@@ -88,8 +88,8 @@ class SpbController extends Controller
        return  DataTables::of($result)
         ->addColumn('action', function ($result) {
             $url_revision = "<a href='".route('logistic.spb.revision', ['id' => Hashids::encode($result->id)])."' title='Revision' data-toggle='tooltip' class='btn btn-outline'><span class='ti-pencil-alt icon-lg'></span> </a>";
-            $url_edit = "<a href='".route('logistic.spb.edit', ['id' => Hashids::encode($result->id)])."' title='".trans('app.edit_title')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-pencil icon-lg'></span> </a>";
-            $url_view = "<a href='".route('logistic.spb.show', ['id' => Hashids::encode($result->id)])."' title='".trans('app.show_title')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-eye icon-lg'></span> </a>";
+            $url_edit = "<a href='".route('logistic.spb.edit', Hashids::encode($result->id))."' title='".trans('app.edit_title')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-pencil icon-lg'></span> </a>";
+            $url_view = "<a href='".route('logistic.spb.show', Hashids::encode($result->id))."' title='".trans('app.show_title')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-eye icon-lg'></span> </a>";
             $url_delete = "<form class='delete' action='".route('logistic.spb.delete', ['id' => $result->id])."' method='POST'>
                                 ".csrf_field()."
                                 <button class='btn btn-outline text-danger' title='".trans('app.delete_title')."' data-toggle='tooltip'><i class='ti-trash icon-lg'></i></button>

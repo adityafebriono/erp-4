@@ -54,8 +54,8 @@ class InsuranceCargoController extends Controller
         
        return  DataTables::of($result)
         ->addColumn('action', function ($result) {
-            $url_edit = "<a href='".route('logistic.insurance_cargo.edit', ['id' => Hashids::encode($result->id)])."' title='".trans('app.edit_title')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-pencil icon-lg'></span> </a>";  
-            $url_view = "<a href='".route('logistic.insurance_cargo.show', ['id' => Hashids::encode($result->id)])."' title='".trans('app.show_title')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-eye icon-lg'></span> </a>";  
+            $url_edit = "<a href='".route('logistic.insurance_cargo.edit',Hashids::encode($result->id))."' title='".trans('app.edit_title')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-pencil icon-lg'></span> </a>";  
+            $url_view = "<a href='".route('logistic.insurance_cargo.show',Hashids::encode($result->id))."' title='".trans('app.show_title')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-eye icon-lg'></span> </a>";  
             $url_delete = "<form class='delete' action='".route('logistic.insurance_cargo.delete', ['id' => $result->id])."' method='POST'>
                                 ".csrf_field()."
                                 <button class='btn btn-outline text-danger' title='".trans('app.delete_title')."' data-toggle='tooltip'><i class='ti-trash icon-lg'></i></button>
@@ -360,68 +360,6 @@ class InsuranceCargoController extends Controller
 
         return redirect()->route('logistic.insurance_cargo.index')->with(['success' => 'Delete Data Berhasil!']);
 
-    }
-
-    public function search(Request $request)
-    { 
-        if (! Gate::allows('asuransi')) {
-            return abort(401);
-        }
-        $data = $request->all();
-        $search = "Cari Berdasarkan: ";
-        
-        if($request->input('doc_no')){
-            $search .= "<strong> Delivery Number: </strong> ".$request->input('doc_no');
-            $doc_no = $request->input('doc_no');
-        }else{
-            $doc_no = "";
-        }
-        if($request->input('spb_no')){
-            $search .= "<strong> No. SPB: </strong> ".$request->input('spb_no');
-            $spb_no = $request->input('spb_no');
-        }else{
-            $spb_no = "";
-        }
-        if($request->input('start_date') || $request->input('end_date')){
-            $search .= "<strong> Periode: </strong>".$request->input('start_date'). " - ". $request->input('end_date');
-            $start_date = $request->input('start_date');
-            $end_date = $request->input('end_date');
-        }else{
-            $start_date = "";
-            $end_date = "";
-        }
-
-        $query = DB::table('insurance_cargos')
-        ->select('insurance_cargos.*','users.name AS created','expeditions.name AS expedition','spb.doc_no AS noSPB')
-        ->leftJoin('spb', 'spb.id', '=', 'insurance_cargos.spb_id')
-        ->leftJoin('expeditions', 'expeditions.id', '=', 'insurance_cargos.shipper_by')
-        ->leftJoin('users', 'users.id', '=', 'insurance_cargos.created_by')
-        ->when(!empty($data['doc_no']), function ($query) use ($data) {
-            return $query->where('insurance_cargos.doc_no',$data['doc_no']);
-        })
-        ->when(!empty($data['spb_no']), function ($query) use ($data) {
-            return $query->where('spb.doc_no',$data['spb_no']);
-        })
-        ->when(!empty($data['start_date']), function ($query) use ($data) {
-            if($data['end_date']){
-                $start = date("Y-m-d",strtotime($data['start_date']));
-                $end   = date("Y-m-d",strtotime($data['end_date']."+1 day"));
-                return $query->whereBetween('insurance_cargos.created_at', [$start , $end]);
-            }else{
-                return $query->where('insurance_cargos.created_at', $data['start_date']);
-            }
-        })
-        ->orderBy('insurance_cargos.created_at','DESC')
-        ->paginate(25);
-
-        $insurance_cargo = $query->appends(array(
-            'doc_no'        => $doc_no,
-            'spb_no'        => $spb_no,
-            'start_date'    => $start_date,
-            'end_date'      => $end_date,
-        ));
-       
-        return view('logistic.insurance_cargo.search', compact('insurance_cargo','search'));
     }
 
     public function export(Request $request)

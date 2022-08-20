@@ -139,7 +139,6 @@ Route::group(['middleware' => ['auth']],  function () {
         'edit' => 'id',
         'destroy' => 'id'
     ]]);
-    Route::post('workarea_delete', ['uses' => 'Master\WorkareaController@delete', 'as' => 'workarea.delete']);
     Route::get('workarea/datatables/{company_id}', ['uses' => 'Master\WorkareaController@datatables', 'as' => 'workarea.datatables'] );
     Route::get('workarea_approval/{id}', ['uses' => 'Master\WorkareaController@approval', 'as' => 'workarea.approval']);
     Route::post('workarea_approval_store', ['uses' => 'Master\WorkareaController@approval_store', 'as' => 'workarea.approval.store']);
@@ -150,7 +149,6 @@ Route::group(['middleware' => ['auth']],  function () {
         'edit' => 'id',
         'destroy' => 'id'
     ]]);
-    Route::post('department_delete', ['uses' => 'Master\DepartmentController@delete', 'as' => 'department.delete']);
     Route::get('department/datatables/{company_id}', ['uses' => 'Master\DepartmentController@datatables', 'as' => 'department.datatables'] );
     Route::match(['get', 'post'], 'department_import', ['uses' => 'Master\DepartmentController@import', 'as' => 'department.import']);
     Route::get('department_export', ['uses' => 'Master\DepartmentController@export', 'as' => 'department.export'] );
@@ -161,7 +159,6 @@ Route::group(['middleware' => ['auth']],  function () {
         'edit' => 'id',
         'destroy' => 'id'
     ]]);
-    Route::post('project_delete', ['uses' => 'Master\ProjectController@delete', 'as' => 'project.delete']);
     Route::get('project/datatables/{company_id}', ['uses' => 'Master\ProjectController@datatables', 'as' => 'project.datatables'] );
     Route::match(['get', 'post'], 'project_import', ['uses' => 'Master\ProjectController@import', 'as' => 'project.import']);
     Route::get('project_export', ['uses' => 'Master\ProjectController@export', 'as' => 'project.export'] );
@@ -172,9 +169,7 @@ Route::group(['middleware' => ['auth']],  function () {
         'edit' => 'id',
         'destroy' => 'id'
     ]]);
-    Route::post('cost_centre_delete', ['uses' => 'Master\CostCentreController@delete', 'as' => 'cost_centre.delete']);
     Route::get('cost_centre/datatables/{company_id}', ['uses' => 'Master\CostCentreController@datatables', 'as' => 'cost_centre.datatables'] );
-
     Route::get('cost_centre_export', ['uses' => 'Master\CostCentreController@export', 'as' => 'cost_centre.export'] );
     Route::get('cost_centre_upload', ['uses' => 'Master\CostCentreController@upload', 'as' => 'cost_centre.upload']);
     Route::post('cost_centre_import', ['uses' => 'Master\CostCentreController@import', 'as' => 'cost_centre.import']);
@@ -472,7 +467,6 @@ Route::group(['prefix' => 'logistic', 'as' => 'logistic.', 'middleware'=>['auth'
     Route::resource('insurance_cargo', 'Logistic\InsuranceCargoController', ['parameters' => ['create' => 'id']]);
     Route::get('insurance_cargo_datatables', ['uses' => 'Logistic\InsuranceCargoController@datatables', 'as' => 'insurance_cargo.datatables'] );
     Route::get('insurance_cargo_spb', ['uses' => 'Logistic\InsuranceCargoController@list', 'as' => 'insurance_cargo.list'] );
-    Route::get('insurance_cargo_search', ['uses' => 'Logistic\InsuranceCargoController@search', 'as' => 'insurance_cargo.search'] );
     Route::post('insurance_cargo_delete', ['uses' => 'Logistic\InsuranceCargoController@delete', 'as' => 'insurance_cargo.delete']);
     Route::get('insurance_cargo_print/{id}/{type}', ['uses' => 'Logistic\InsuranceCargoController@print', 'as' => 'insurance_cargo.print'] );
     Route::post('insurance_cargo_export', ['uses' => 'Logistic\InsuranceCargoController@export', 'as' => 'insurance_cargo.export'] );
@@ -482,7 +476,6 @@ Route::group(['prefix' => 'logistic', 'as' => 'logistic.', 'middleware'=>['auth'
     Route::resource('insurance_unit', 'Logistic\InsuranceUnitController', ['parameters' => ['create' => 'id']]);
     Route::get('insurance_unit_datatables', ['uses' => 'Logistic\InsuranceUnitController@datatables', 'as' => 'insurance_unit.datatables'] );
     Route::get('insurance_unit_spb', ['uses' => 'Logistic\InsuranceUnitController@list', 'as' => 'insurance_unit.list'] );
-    Route::get('insurance_unit_search', ['uses' => 'Logistic\InsuranceUnitController@search', 'as' => 'insurance_unit.search'] );
     Route::post('insurance_unit_delete', ['uses' => 'Logistic\InsuranceUnitController@delete', 'as' => 'insurance_unit.delete']);
     Route::get('insurance_unit_print/{id}/{type}', ['uses' => 'Logistic\InsuranceUnitController@print', 'as' => 'insurance_unit.print'] );
     Route::post('insurance_unit_export', ['uses' => 'Logistic\InsuranceUnitController@export', 'as' => 'insurance_unit.export'] );

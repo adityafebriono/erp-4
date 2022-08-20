@@ -60,7 +60,7 @@ class PoController extends Controller
             return '<div class="btn-group">'.$url_approval.'</div>';
 
         })->editColumn('doc_no', function ($result) {
-            $url_view = "<a href='".route('purchasing.po.show', ['id' => Hashids::encode($result->id)])."' title='".trans('app.show_title')."' data-toggle='tooltip' target='_blank'>".$result->doc_no."</a>";
+            $url_view = "<a href='".route('purchasing.po.show', Hashids::encode($result->id))."' title='".trans('app.show_title')."' data-toggle='tooltip' target='_blank'>".$result->doc_no."</a>";
             return $url_view;
         })
         ->editColumn('payment_amount', function ($result) {

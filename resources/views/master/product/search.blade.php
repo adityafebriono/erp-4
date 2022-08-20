@@ -98,8 +98,8 @@
                                 <td>{{ date('d/m/Y',strtotime( $item->created_at)) }}</td>
                                 <td>
                                 <?php 
-                                    $url_edit = "<a href='".route('master.item_products.edit', ['id' => Hashids::encode($item->id)])."' title='".trans('app.edit_title')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-pencil icon-lg'></span> </a>";  
-                                    $url_view = "<a href='".route('master.item_products.show', ['id' => Hashids::encode($item->id)])."' title='Tampilkan' data-toggle='tooltip' class='btn btn-outline'><span class='ti-eye icon-lg'></span> </a>";  
+                                    $url_edit = "<a href='".route('master.item_products.edit', Hashids::encode($item->id))."' title='".trans('app.edit_title')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-pencil icon-lg'></span> </a>";  
+                                    $url_view = "<a href='".route('master.item_products.show', Hashids::encode($item->id))."' title='Tampilkan' data-toggle='tooltip' class='btn btn-outline'><span class='ti-eye icon-lg'></span> </a>";  
                                     $url_delete = "<form class='delete' action='".route('master.item_products.delete', ['id' => $item->id])."' method='POST'>
                                         ".csrf_field()."
                                             <button class='btn btn-outline text-danger' title='".trans('app.delete_title')."' data-toggle='tooltip'><i class='ti-trash icon-lg'></i></button>

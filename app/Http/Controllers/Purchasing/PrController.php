@@ -72,7 +72,7 @@ class PrController extends Controller
                 ->whereIn('po_status', [0,2]);
             })
             ->distinct('purchase_requisitions.id')
-            ->orderBy('purchase_requisitions.created_at','DESC');
+            ->orderBy('purchase_requisitions.id','DESC');
         }else{
             $result = PurchaseRequisition::
             selectRaw('purchase_requisitions.*,departments.name AS department, master_items.name AS category, users.name AS purchaser')
@@ -86,12 +86,12 @@ class PrController extends Controller
             })
             ->where('assigned_id', Auth::user()->id)
             ->distinct('purchase_requisitions.id')
-            ->orderBy('purchase_requisitions.created_at','DESC');
+            ->orderBy('purchase_requisitions.id','DESC');
         }
 
        return  DataTables::of($result)
         ->addColumn('action', function ($result) {
-            $action = "<a href='".route('purchasing.pr.show', ['id' => Hashids::encode($result->id)])."' title='Detail PR' data-toggle='tooltip' class='btn btn-outline'><span class='ti-eye icon-lg'></span> </a>";
+            $action = "<a href='".route('purchasing.pr.show', Hashids::encode($result->id))."' title='Detail PR' data-toggle='tooltip' class='btn btn-outline'><span class='ti-eye icon-lg'></span> </a>";
             if(Auth::user()->data_access==1) {
                 $action .= "<a data-id='$result->id' data-toggle='modal' data-target='#modalAssigned' title='Assigned Purchaser' class='btn btn-outline'><span class='ti-user icon-lg'></span> </a>";
             }
@@ -201,7 +201,7 @@ class PrController extends Controller
         ->leftJoin('departments', 'departments.id', '=', 'purchase_requisitions.department_id')
         ->leftJoin('master_items', 'master_items.id', '=', 'purchase_requisitions.category_id')
         ->when(!empty($data['pr_no']), function ($query) use ($data) {
-            return $query->where('purchase_requisitions.doc_no',$data['pr_no']);
+            return $query->where('purchase_requisitions.doc_no','ilike','%'.$data['pr_no'].'%');
         })
         ->when(!empty($data['category_id']), function ($query) use ($data) {
             return $query->where('purchase_requisitions.category_id',$data['category_id']);

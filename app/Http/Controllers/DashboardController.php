@@ -61,7 +61,7 @@ class DashboardController extends Controller
                 })
                 ->where('assigned_id', Auth::user()->id)
                 ->distinct('purchase_requisitions.id')
-                ->orderBy('purchase_requisitions.created_at','DESC')
+                ->orderBy('purchase_requisitions.id','DESC')
                 ->paginate(10);
 
                 return view('admin.dashboard.purchasing',compact('loc','countPR','countPO','countSupplier','countApproval','pr'));
@@ -77,7 +77,7 @@ class DashboardController extends Controller
                 ->where('status', 1);
             })
             ->distinct('id')
-            ->orderBy('doc_no','ASC')
+            ->orderBy('id','ASC')
             ->get();
             return view('admin.dashboard.user',compact('announcement','dpm'));
         }

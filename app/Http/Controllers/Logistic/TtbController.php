@@ -117,8 +117,8 @@ class TtbController extends Controller
             $url = 'printExternal("/logistic/ttb_print/'.Hashids::encode($result->id).'")';
             $url_print = "<a onclick='".$url."' data-toggle='Print' class='btn btn-outline'><span class='ti-printer icon-lg'></span> </a>";  
             $url_excel = "<a href='".route('logistic.ttb.print',['id' => Hashids::encode($result->id),'type' => 'excel'])."' data-toggle='Download Excel' class='btn btn-outline text-success'><span class='fa fa-file-excel-o icon-lg'></span> </a>";  
-            $url_show  = "<a href='".route('logistic.ttb.show',['id' => Hashids::encode($result->id)])."' class='btn btn-outline'><span class='ti-eye icon-lg'></span> </a>";  
-            $url_edit = "<a href='".route('logistic.ttb.edit', ['id' => Hashids::encode($result->id)])."' title='Edit' data-toggle='tooltip' class='btn btn-outline'><span class='ti-pencil icon-lg'></span> </a>";  
+            $url_show  = "<a href='".route('logistic.ttb.show',Hashids::encode($result->id))."' class='btn btn-outline'><span class='ti-eye icon-lg'></span> </a>";  
+            $url_edit = "<a href='".route('logistic.ttb.edit', Hashids::encode($result->id))."' title='Edit' data-toggle='tooltip' class='btn btn-outline'><span class='ti-pencil icon-lg'></span> </a>";  
            
             $url_download = '';
             if($result->file != NULL){

@@ -152,13 +152,13 @@
                                 <?php
                                     if($item->status != 5 && $item->status != 4 && (getPRWithLPBisPublish($item->doc_no)->lpb_status == NULL || getPRWithLPBisPublish($item->doc_no)->lpb_status != 1)){
                                         echo "<div class='btn-group'>
-                                            <a href='".route('purchasing.pr.show', ['id' => Hashids::encode($item->id)])."' title='Detail PR' data-toggle='tooltip' class='btn btn-outline'><span class='ti-eye icon-lg'></span> </a>
+                                            <a href='".route('purchasing.pr.show', Hashids::encode($item->id))."' title='Detail PR' data-toggle='tooltip' class='btn btn-outline'><span class='ti-eye icon-lg'></span> </a>
                                             <a href='".route('purchasing.po.create', ['id' => Hashids::encode($item->id)])."' title='Pembuatan PO' data-toggle='tooltip' class='btn btn-outline'><span class='ti-file icon-lg'></span> </a>
                                             <a data-id='$item->id' data-toggle='modal' data-target='#modalBlock' title='Tutup PR' class='btn btn-outline'><span class='ti-power-off text-danger icon-lg'></span> </a>
                                         </div>";
                                     }else{
                                         echo "<div class='btn-group'>
-                                            <a href='".route('purchasing.pr.show', ['id' => Hashids::encode($item->id)])."' title='Detail PR' data-toggle='tooltip' class='btn btn-outline'><span class='ti-eye icon-lg'></span> </a>
+                                            <a href='".route('purchasing.pr.show', Hashids::encode($item->id))."' title='Detail PR' data-toggle='tooltip' class='btn btn-outline'><span class='ti-eye icon-lg'></span> </a>
                                         </div>";
                                     }
                                 ?>
@@ -167,7 +167,7 @@
                     @endforeach
                     @else
                         <tr>
-                            <td colspan="7" class="text-center">Data tidak ditemukan</td>
+                            <td colspan="8" class="text-center">Data tidak ditemukan</td>
                         </tr>
                     @endif
                 </tbody>

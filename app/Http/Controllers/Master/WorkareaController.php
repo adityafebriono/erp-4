@@ -45,8 +45,9 @@ class WorkareaController extends Controller
        return  DataTables::of($result)
         ->addColumn('action', function ($result) {
             $url_approval = "<a href='".route('workarea.approval', ['id' => Hashids::encode($result->id)])."' title='".trans('app.edit_title')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-settings icon-lg'></span> </a>";  
-            $url_edit = "<a href='".route('workarea.edit', ['id' => $result->id, 'company_id' => Hashids::encode($result->company_id)])."' title='".trans('app.edit_title')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-pencil icon-lg'></span> </a>";  
-            $url_delete = "<form class='delete' action='".route('workarea.delete', ['id' => $result->id, 'company_id' => Hashids::encode($result->company_id)])."' method='POST'>
+            $url_edit = "<a href='".route('workarea.edit', $result->id, Hashids::encode($result->company_id))."' title='".trans('app.edit_title')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-pencil icon-lg'></span> </a>";  
+            $url_delete = "<form class='delete' action='".route('workarea.destroy', [$result->id, 'company_id' => Hashids::encode($result->company_id)])."' method='POST'>
+                                <input name='_method' type='hidden' value='DELETE'>
                                 ".csrf_field()."
                                 <button class='btn btn-outline text-danger' title='".trans('app.delete_title')."' data-toggle='tooltip'><i class='ti-trash icon-lg'></i></button>
                             </form>";
@@ -132,18 +133,10 @@ class WorkareaController extends Controller
 
         $workarea  = Workarea::findOrFail($id);
         $workarea->delete();
-        return redirect()->route('workarea.index',['id'=> Hashids::encode($request->company_id)])->with(['success' => 'Delete was successful!']);
-
-    }
-    
-    public function delete(Request $request)
-    {
-
-        $group  = Workarea::findOrFail($request->id);
-        $group->delete();
         return redirect()->route('workarea.index',['id'=> $request->company_id])->with(['success' => 'Delete was successful!']);
 
     }
+    
 
     public function getItem($id = null)
     {

@@ -111,7 +111,7 @@
                         <td>{{ $item->noSPB }}</td>
                         <td>{{ $item->received_by }}</td>
                         <td>
-                            <a href="{{ route('logistic.bpb.show', ['id' => Hashids::encode($item->id)]) }}" title="{{ trans('app.show_title') }}" data-toggle='tooltip' class='btn btn-outline'><span class='ti-eye icon-lg'></span> </a>
+                            <a href="{{ route('logistic.bpb.show', Hashids::encode($item->id)) }}" title="{{ trans('app.show_title') }}" data-toggle='tooltip' class='btn btn-outline'><span class='ti-eye icon-lg'></span> </a>
                         </td>
                     </tr>
                 @endforeach

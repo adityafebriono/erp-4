@@ -99,8 +99,8 @@ class InventoryTransferInController extends Controller
         ->addColumn('action', function ($result) {
             $url = 'printExternal("'.route('logistic.transfer_in.print', ['id' => Hashids::encode($result->id)]).'")';
             $url_print = "<a onclick='".$url."' data-toggle='Print' class='btn btn-outline' title='Cetak' data-toggle='tooltip'><span class='ti-printer icon-lg'></span> </a>";  
-            $url_show  = "<a href='".route('logistic.transfer_in.show',['id' => Hashids::encode($result->id)])."'class='btn btn-outline' title='Detail' data-toggle='tooltip'><span class='ti-eye icon-lg'></span> </a>";  
-            $url_edit = "<a href='".route('logistic.transfer_in.edit', ['id' => Hashids::encode($result->id)])."' title='Edit' data-toggle='tooltip' class='btn btn-outline'><span class='ti-pencil icon-lg'></span> </a>";  
+            $url_show  = "<a href='".route('logistic.transfer_in.show',Hashids::encode($result->id))."'class='btn btn-outline' title='Detail' data-toggle='tooltip'><span class='ti-eye icon-lg'></span> </a>";  
+            $url_edit = "<a href='".route('logistic.transfer_in.edit', Hashids::encode($result->id))."' title='Edit' data-toggle='tooltip' class='btn btn-outline'><span class='ti-pencil icon-lg'></span> </a>";  
             if($result->status==0){
                 return $url_edit.$url_show;
             }else if($result->status==1){

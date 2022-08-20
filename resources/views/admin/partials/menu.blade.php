@@ -28,7 +28,7 @@
                 'master_logistic_setting'
                 ])
                 <li class="dropdown nav-item">
-                    <a class="dropdown-toggle nav-link {{ starts_with($route, ADMIN . '.logistic') ? 'active' : '' }}" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                    <a class="dropdown-toggle nav-link {{ str_starts_with($route, ADMIN . '.logistic') ? 'active' : '' }}" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                         <span class="title">Supply Chain</span>
                     </a>
                     <ul class="dropdown-menu multi-level">
@@ -122,7 +122,7 @@
                 'transfer'
                 ])        
                 <li class="dropdown nav-item">
-                    <a class="dropdown-toggle nav-link {{ starts_with($route, ADMIN . '.logistic') ? 'active' : '' }}" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                    <a class="dropdown-toggle nav-link {{ str_starts_with($route, ADMIN . '.logistic') ? 'active' : '' }}" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                         <span class="title">Inventory</span>
                     </a>
                     <ul class="dropdown-menu">
@@ -171,7 +171,7 @@
                 ])
 
                 <li class="dropdown nav-item">
-                    <a class="dropdown-toggle nav-link {{ starts_with($route, ADMIN . '.users') ? 'active' : '' }}" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                    <a class="dropdown-toggle nav-link {{ str_starts_with($route, ADMIN . '.users') ? 'active' : '' }}" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                         <span class="title">Purchase</span>
                     </a>
                     <ul class="dropdown-menu multi-level">
@@ -200,7 +200,7 @@
                 'setting_company',
                 ])
                 <li class="dropdown nav-item">
-                    <a class="dropdown-toggle nav-link {{ starts_with($route, ADMIN . '.users') ? 'active' : '' }}" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                    <a class="dropdown-toggle nav-link {{ str_starts_with($route, ADMIN . '.users') ? 'active' : '' }}" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                         <span class="title">Setting</span>
                     </a>
                     <ul class="dropdown-menu multi-level">

@@ -122,7 +122,7 @@
                                         Aksi
                                     </a>
                                     <div class="dropdown-menu" aria-labelledby="dropdownMenuButton" >
-                                        <a href="{{ route('logistic.inventory.edit', ['id' => Hashids::encode($item->id)]) }}" class="dropdown-item"><span class="ti-pencil icon-lg mr-2"></span>  Edit</a>
+                                        <a href="{{ route('logistic.inventory.edit', Hashids::encode($item->id)) }}" class="dropdown-item"><span class="ti-pencil icon-lg mr-2"></span>  Edit</a>
                                         @if ( Gate::allows('inv_adjustment'))
                                             <a href="{{ route('logistic.inventory.adjustment', ['id' => Hashids::encode($item->id)]) }}" class="dropdown-item"><span class="ti-write icon-lg mr-2"></span>  Adjustment</a>
                                         @endif

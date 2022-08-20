@@ -55,7 +55,7 @@ class PurchaseController extends Controller
                ;
             })
             ->distinct('id')
-            ->orderBy('doc_no','ASC')
+            ->orderBy('id','ASC')
             ->get();
         }else{
             $result= PurchaseRequest::
@@ -68,7 +68,7 @@ class PurchaseController extends Controller
                 ->where('status', 1);
             })
             ->distinct('id')
-            ->orderBy('doc_no','ASC')
+            ->orderBy('id','ASC')
             ->get();
         }
 

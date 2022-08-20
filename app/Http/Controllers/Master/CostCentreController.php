@@ -58,8 +58,9 @@ class CostCentreController extends Controller
             return $status;
         }) 
         ->addColumn('action', function ($result) {
-            $url_edit = "<a href='".route('cost_centre.edit', ['id' => $result->id, 'company_id' => Hashids::encode($result->company_id)])."' title='".trans('app.edit_title')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-pencil icon-lg'></span> </a>";  
-            $url_delete = "<form class='delete' action='".route('cost_centre.delete', ['id' => $result->id, 'company_id' => Hashids::encode($result->company_id)])."' method='POST'>
+            $url_edit = "<a href='".route('cost_centre.edit', [ $result->id, 'company_id' => Hashids::encode($result->company_id)])."' title='".trans('app.edit_title')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-pencil icon-lg'></span> </a>";  
+            $url_delete = "<form class='delete' action='".route('cost_centre.destroy', [ $result->id, 'company_id' => Hashids::encode($result->company_id)])."' method='POST'>
+                                <input name='_method' type='hidden' value='DELETE'>
                                 ".csrf_field()."
                                 <button class='btn btn-outline text-danger' title='".trans('app.delete_title')."' data-toggle='tooltip'><i class='ti-trash icon-lg'></i></button>
                             </form>";
@@ -155,18 +156,10 @@ class CostCentreController extends Controller
       
         $cost_centre  = CostCentre::findOrFail($id);
         $cost_centre->delete();
-        return redirect()->route('cost_centre.index',['id'=> Hashids::encode($request->company_id)])->with(['success' => 'Delete was successful!']);
-    }
-
-    public function delete(Request $request)
-    {
-
-        $group  = CostCentre::findOrFail($request->id);
-        $group->delete();
         return redirect()->route('cost_centre.index',['id'=> $request->company_id])->with(['success' => 'Delete was successful!']);
     }
 
-    
+
     public function getItem()
     {
         return CostCentre::get()->pluck('name', 'id');

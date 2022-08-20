@@ -100,7 +100,7 @@
                         <td>{{ $item->created }}</td>
                         <td>{{ date('d/m/Y',strtotime( $item->created_at)) }}</td>
                         <td>
-                            <a href="{{ route('logistic.spb.show', ['id' => Hashids::encode($item->id)]) }}" title="{{ trans('app.show_title') }}" data-toggle='tooltip' class='btn btn-outline'><span class='ti-eye icon-lg'></span> </a>
+                            <a href="{{ route('logistic.spb.show', Hashids::encode($item->id)) }}" title="{{ trans('app.show_title') }}" data-toggle='tooltip' class='btn btn-outline'><span class='ti-eye icon-lg'></span> </a>
                         </td>
                     </tr>
                 @endforeach

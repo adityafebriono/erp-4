@@ -142,7 +142,7 @@ class InventoryController extends Controller
                     $action .= "<a href='".route('logistic.inventory.writeoff', ['id' => Hashids::encode($result->id)])."' class='dropdown-item'><span class='fa fa-eraser text-danger mr-2'></span> Write Off</a>";
                 }
             }else{
-                $action = "<a href='".route('logistic.inventory.edit', ['id' => Hashids::encode($result->id)])."' class='dropdown-item'><span class='ti-pencil mr-2'></span> Edit</a>";
+                $action = "<a href='".route('logistic.inventory.edit', Hashids::encode($result->id))."' class='dropdown-item'><span class='ti-pencil mr-2'></span> Edit</a>";
                 if(Gate::allows('adjustment')){
                     $action .= "<a href='".route('logistic.inventory.adjustment', ['id' => Hashids::encode($result->id)])."' class='dropdown-item'><span class='ti-write mr-2'></span> Adjustment</a>";
                 }

@@ -77,6 +77,7 @@ class DpmExport implements FromView
                 return $query->where('purchases.created_at', $this->start_date);
             }
         })
+        ->orderby('purchase_items.id')
         ->orderby('purchases.created_at')
         ->orderby('productCode')
         ->orderBy('lpb.publish',  'ASC')

@@ -56,8 +56,9 @@ class DepartmentController extends Controller
             return $status;
         }) 
         ->addColumn('action', function ($result) {
-            $url_edit = "<a href='".route('department.edit', ['id' => $result->id, 'company_id' => Hashids::encode($result->company_id)])."' title='".trans('app.edit_title')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-pencil icon-lg'></span> </a>";  
-            $url_delete = "<form class='delete' action='".route('department.delete', ['id' => $result->id, 'company_id' => Hashids::encode($result->company_id)])."' method='POST'>
+            $url_edit = "<a href='".route('department.edit', [ $result->id, 'company_id' => Hashids::encode($result->company_id)])."' title='".trans('app.edit_title')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-pencil icon-lg'></span> </a>";  
+            $url_delete = "<form class='delete' action='".route('department.destroy', [$result->id, 'company_id' => Hashids::encode($result->company_id)])."' method='POST'>
+                                <input name='_method' type='hidden' value='DELETE'>
                                 ".csrf_field()."
                                 <button class='btn btn-outline text-danger' title='".trans('app.delete_title')."' data-toggle='tooltip'><i class='ti-trash icon-lg'></i></button>
                             </form>";
@@ -152,15 +153,6 @@ class DepartmentController extends Controller
     {
         $department  = Department::findOrFail($id);
         $department->delete();
-        return redirect()->route('department.index',['id'=> Hashids::encode($request->company_id)])->with(['success' => 'Delete was successful!']);
-
-    }
-
-    public function delete(Request $request)
-    {
-
-        $group  = Department::findOrFail($request->id);
-        $group->delete();
         return redirect()->route('department.index',['id'=> $request->company_id])->with(['success' => 'Delete was successful!']);
 
     }

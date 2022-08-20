@@ -128,7 +128,7 @@
                                                 <tr>
                                                     <td>
                                                         <?php
-                                                        echo "<a href='".route('purchasing.po.show', ['id' => Hashids::encode($val->id)])."'>". $val->doc_no." </a>";
+                                                        echo "<a href='".route('purchasing.po.show', Hashids::encode($val->id))."'>". $val->doc_no." </a>";
                                                         ?>
                                                     </td>
                                                     <td>

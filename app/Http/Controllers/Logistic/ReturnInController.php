@@ -100,8 +100,8 @@ class ReturnInController extends Controller
         ->addColumn('action', function ($result) {
             $url = 'printExternal("/logistic/return_in_print/'.Hashids::encode($result->id).'")';
             $url_print = "<a onclick='".$url."' data-toggle='Print' class='btn btn-outline'><span class='ti-printer icon-lg'></span> </a>";  
-            $url_show  = "<a href='".route('logistic.return_in.show',['id' => Hashids::encode($result->id)])."'class='btn btn-outline'><span class='ti-eye icon-lg'></span> </a>";  
-            $url_edit = "<a href='".route('logistic.return_in.edit', ['id' => Hashids::encode($result->id)])."' title='Edit' data-toggle='tooltip' class='btn btn-outline'><span class='ti-pencil icon-lg'></span> </a>";  
+            $url_show  = "<a href='".route('logistic.return_in.show', Hashids::encode($result->id))."'class='btn btn-outline'><span class='ti-eye icon-lg'></span> </a>";  
+            $url_edit = "<a href='".route('logistic.return_in.edit', Hashids::encode($result->id))."' title='Edit' data-toggle='tooltip' class='btn btn-outline'><span class='ti-pencil icon-lg'></span> </a>";  
           
             $url_approval = "<a href='".route('logistic.return_in.approve', ['id' => Hashids::encode($result->id)])."' title='Approve' data-toggle='tooltip' class='btn btn-outline'><span class='ti-thumb-up icon-lg'></span> </a>";  
         

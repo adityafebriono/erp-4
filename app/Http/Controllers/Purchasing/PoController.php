@@ -98,8 +98,8 @@ class PoController extends Controller
                             <button class='btn btn-outline text-danger btn-cancel' title='Cancel PO' data-toggle='tooltip'><i class='ti-power-off icon-lg'></i></button>
                         </form>";
 
-            $url_edit       = "<a href='".route('purchasing.po.edit', ['id' => Hashids::encode($result->id)])."' title='".trans('app.edit_title')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-pencil icon-lg'></span> </a>";
-            $url_view       = "<a href='".route('purchasing.po.show', ['id' => Hashids::encode($result->id)])."' title='".trans('app.show_title')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-eye icon-lg'></span> </a>";
+            $url_edit       = "<a href='".route('purchasing.po.edit', Hashids::encode($result->id))."' title='".trans('app.edit_title')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-pencil icon-lg'></span> </a>";
+            $url_view       = "<a href='".route('purchasing.po.show', Hashids::encode($result->id))."' title='".trans('app.show_title')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-eye icon-lg'></span> </a>";
             $url_print      = "<a class='btn btn-outline' href='#' title='Print Data' onclick='".$url."' data-toggle='tooltip' ><i class='ti-printer icon-lg'></i></a>";
             $url_delete     = "<form class='delete' action='".route('purchasing.po.delete', ['id' => $result->id])."' method='POST'>
                                 ".csrf_field()."
@@ -410,7 +410,7 @@ class PoController extends Controller
             }
 
             DB::commit();
-            return redirect()->route('purchasing.po.show', ['id' => Hashids::encode($po->id)])->with(['success' => 'Pembuatan Data PO Berhasil!']);
+            return redirect()->route('purchasing.po.show', Hashids::encode($po->id))->with(['success' => 'Pembuatan Data PO Berhasil!']);
 
         } catch (\Exception $e) {
 
@@ -916,7 +916,7 @@ class PoController extends Controller
             ->leftJoin('purchase_requisitions', 'purchase_requisitions.id', '=', 'po.purchase_id')
             ->leftJoin('users', 'users.id', '=', 'po.created_by')
             ->when(!empty($data['pr_no']), function ($query) use ($data) {
-                return $query->where('purchase_requisitions.doc_no',$data['pr_no']);
+                return $query->where('purchase_requisitions.doc_no','ilike','%'.$data['pr_no'].'%');
             })
             ->when(!empty($data['doc_no']), function ($query) use ($data) {
                 return $query->where('po.doc_no',$data['doc_no']);

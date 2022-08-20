@@ -56,9 +56,10 @@ class ProjectController extends Controller
             return $status;
         }) 
         ->addColumn('action', function ($result) {
-            $url_edit = "<a href='".route('project.edit', ['id' => $result->id, 'company_id' => Hashids::encode($result->company_id)])."' title='".trans('app.edit_title')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-pencil icon-lg'></span> </a>";  
-            $url_delete = "<form class='delete' action='".route('project.delete', ['id' => $result->id, 'company_id' => Hashids::encode($result->company_id)])."' method='POST'>
-                                ".csrf_field()."
+            $url_edit = "<a href='".route('project.edit', [$result->id, 'company_id' => Hashids::encode($result->company_id)])."' title='".trans('app.edit_title')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-pencil icon-lg'></span> </a>";  
+            $url_delete = "<form class='delete' action='".route('project.destroy', [$result->id, 'company_id' => Hashids::encode($result->company_id)])."' method='POST'>
+                            <input name='_method' type='hidden' value='DELETE'>
+                            ".csrf_field()."
                                 <button class='btn btn-outline text-danger' title='".trans('app.delete_title')."' data-toggle='tooltip'><i class='ti-trash icon-lg'></i></button>
                             </form>";
             return
@@ -152,18 +153,10 @@ class ProjectController extends Controller
     {
         $project  = Project::findOrFail($id);
         $project->delete();
-        return redirect()->route('project.index',['id'=> Hashids::encode($request->company_id)])->with(['success' => 'Delete was successful!']);
-
-    }
-
-    public function delete(Request $request)
-    {
-
-        $group  = Project::findOrFail($request->id);
-        $group->delete();
         return redirect()->route('project.index',['id'=> $request->company_id])->with(['success' => 'Delete was successful!']);
 
     }
+
 
     public function getItem($id = null)
     {

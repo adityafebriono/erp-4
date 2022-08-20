@@ -112,12 +112,12 @@
                         <td>
                             <div class="btn-group">
                                 @if($item->status == 3 &&  $item->created = Auth::user()->id)
-                                    <a href="{{ route('purchasing.po.edit', ['id' => Hashids::encode($item->id)]) }}" title='Edit' data-toggle='tooltip' class='btn btn-outline'><span class='ti-pencil icon-lg'></span> </a>
+                                    <a href="{{ route('purchasing.po.edit', Hashids::encode($item->id)) }}" title='Edit' data-toggle='tooltip' class='btn btn-outline'><span class='ti-pencil icon-lg'></span> </a>
                                 @endif
                                 @if($item->status == 2 || $item->status == 4 || $item->status == 5)
                                     <a class="btn btn-outline" href="#" title="Print Data" onclick='printExternal("/purchasing/po_print/{{ Hashids::encode($item->id) }}/print")' data-toggle='tooltip' ><i class="ti-printer icon-lg"></i></a>
                                 @endif
-                                <a href="{{ route('purchasing.po.show', ['id' => Hashids::encode($item->id)]) }}" title="{{ trans('app.show_title') }}" data-toggle='tooltip' class='btn btn-outline'><span class='ti-eye text-info icon-lg'></span> </a>
+                                <a href="{{ route('purchasing.po.show', Hashids::encode($item->id)) }}" title="{{ trans('app.show_title') }}" data-toggle='tooltip' class='btn btn-outline'><span class='ti-eye text-info icon-lg'></span> </a>
                                 @if($item->status == 2 && Auth::user()->data_access==1)
                                     {!! Form::open(['method' => 'POST', 'route' => ['purchasing.po.revision'], 'id'=>'form-dpm']) !!}
                                         <input name="id" type="hidden" value="{{ $item->id }}">
@@ -129,7 +129,7 @@
                     </tr>
                 @endforeach
                 @else
-                    <tr><td colspan="7" class="text-center"> Data tidak ditemukan</td></tr>
+                    <tr><td colspan="9" class="text-center"> Data tidak ditemukan</td></tr>
                 @endif
             </tbody>
         </table>

@@ -52,6 +52,7 @@ class ApprovalHistoricalExport implements FromView
                 return $query->where('purchases.created_at', $this->start_date);
             }
         })
+        ->orderby('purchase_items.id')
         ->orderby('purchases.created_at')
         ->orderby('purchase_notes.created_at')
         ->get();

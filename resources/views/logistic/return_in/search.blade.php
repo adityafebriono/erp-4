@@ -105,8 +105,8 @@
 
                                 $url = 'printExternal("/logistic/return_in_print/'.Hashids::encode($item->id).'")';
                                 $url_print = "<a onclick='".$url."' data-toggle='Print' class='btn btn-outline'><span class='ti-printer icon-lg'></span> </a>";  
-                                $url_show  = "<a href='".route('logistic.return_in.show',['id' => Hashids::encode($item->id)])."'class='btn btn-outline'><span class='ti-eye icon-lg'></span> </a>";  
-                                $url_edit = "<a href='".route('logistic.return_in.edit', ['id' => Hashids::encode($item->id)])."' title='Edit' data-toggle='tooltip' class='btn btn-outline'><span class='ti-pencil icon-lg'></span> </a>";  
+                                $url_show  = "<a href='".route('logistic.return_in.show', Hashids::encode($item->id))."'class='btn btn-outline'><span class='ti-eye icon-lg'></span> </a>";  
+                                $url_edit = "<a href='".route('logistic.return_in.edit', Hashids::encode($item->id))."' title='Edit' data-toggle='tooltip' class='btn btn-outline'><span class='ti-pencil icon-lg'></span> </a>";  
 
                                 if($item->status==0){
                                     echo $url_edit.$url_show;
