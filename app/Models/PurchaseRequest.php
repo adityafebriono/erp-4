@@ -1,0 +1,82 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+use Illuminate\Support\Facades\DB;
+
+class PurchaseRequest extends Model
+{
+   
+   /**
+     * The table associated with the model.
+     *
+     * @var string
+     */
+    protected $table = 'purchases';
+
+    /**
+    * The attributes that are mass assignable.
+    *
+    * @var array
+    */
+   protected $fillable = ['doc_no','status', 'uuid','mr_file','location_id','department_id','created_by','created_at','category_id','publish','project_id','description'];
+
+
+   public function scopeSearch($query, $s)
+   {
+      return $query->where('doc_no', 'like', '%'.$s.'%');
+   }
+
+   public static function getByID($id){
+
+      $query = DB::table('purchases')
+        ->select('purchases.*',
+         'users.name AS created',
+         'master_items.name AS category',
+         'departments.name AS department',
+         'projects.name AS project',
+         'locations.name AS location',
+         'locations.alias AS locationAlias',
+         'companies.name AS company', 
+         'companies.address AS companyAddress',
+         'companies.telp AS companyTelp',
+         'companies.fax AS companyFax',
+         'companies.alias AS companyAlias')
+        ->leftJoin('departments', 'departments.id', '=', 'purchases.department_id')
+        ->leftJoin('projects', 'projects.id', '=', 'purchases.project_id')
+        ->leftJoin('locations', 'locations.id', '=', 'purchases.location_id')
+        ->leftJoin('master_items', 'master_items.id', '=', 'purchases.category_id')
+        ->leftJoin('companies', 'companies.id', '=', 'locations.company_id')
+        ->leftJoin('users', 'users.id', '=', 'purchases.created_by')
+        ->where('purchases.id', $id)
+        ->first();
+      return $query;
+
+   }
+
+   public static function getProductItem($id){
+
+      $query = DB::table('purchase_items')
+      ->select('purchase_items.*','master_item_products.name AS product', 'master_item_products.code AS productCode', 'master_item_products.part_number AS productPartNumber','users.name AS approved','master_item_brands.name AS productBrand')
+      ->leftJoin('master_item_products', 'master_item_products.id', '=', 'purchase_items.product_id')
+      ->leftJoin('master_item_brands', 'master_item_products.brand_id', '=', 'master_item_brands.id')
+      ->leftJoin('users', 'users.id', '=', 'purchase_items.last_approved')
+      ->where('purchase_items.purchase_id', $id)
+      ->get();
+
+      return $query;
+   }
+
+
+   public function searchableAs()
+   {
+       return 'purchase_requisition';
+   }
+
+   public function PurchaseRequestItem(){
+      return $this->hasMany('App\Models\PurchaseRequestItem','purchase_id');
+   }
+
+}

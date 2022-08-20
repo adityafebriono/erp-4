@@ -1,0 +1,216 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+use Illuminate\Support\Facades\DB;
+
+class PurchaseOrder extends Model
+{
+
+   
+   /**
+     * The table associated with the model.
+     *
+     * @var string
+     */
+    protected $table = 'po';
+
+    /**
+    * The attributes that are mass assignable.
+    *
+    * @var array
+    */
+   protected $fillable = ['doc_no',
+   'company_id',
+   'purchase_id',
+   'currency',
+   'payment_term_id',
+   'payment_method',
+   'po_term_id',
+   'price_term',
+   'price_term_location',
+   'notes',
+   'payment_amount',
+   'discount_amount',
+   'due_date_payment',
+   'delivery_date',
+   'send_expense','send_expense_ppn',
+   'discount_type',
+   'approved_by',
+   'approved','po_note',
+   'ppn','pph','dp_percentage',
+   'supplier_id',
+   'supplier_contact_id',
+   'down_payment',
+   'created_by',
+   'created_at',
+   'position',
+   'step','status','lpb_status','publish', 'last_print'];
+
+   public function scopeSearch($query, $s)
+   {
+      return $query->where('doc_no', 'like', '%'.$s.'%');
+   }
+
+   public static function getByID($id){
+
+      $query = DB::table('po')
+      ->select('po.*', 'payment_terms.name AS payment_term',  'po_terms.name AS po_term', 'purchases.mr_file',
+          'purchase_requisitions.doc_no AS pr_no','purchase_requisitions.dpm_no AS dpm_no','purchase_requisitions.location_id as locationID',
+          'suppliers.name AS supplier',
+          'supplier_contacts.name AS picName','supplier_contacts.telp AS picTelp','supplier_contacts.title AS picTitle','supplier_contacts.email AS picEmail',
+          'users.name AS created','departments.name AS department')
+      ->leftJoin('suppliers', 'suppliers.id', '=', 'po.supplier_id')
+      ->leftJoin('supplier_contacts', 'supplier_contacts.id', '=', 'po.supplier_contact_id')
+      ->leftJoin('purchase_requisitions', 'purchase_requisitions.id', '=', 'po.purchase_id')
+      ->leftJoin('purchases', 'purchase_requisitions.purchase_id', '=', 'purchases.id')
+      ->leftJoin('payment_terms', 'payment_terms.id', '=', 'po.payment_term_id')
+      ->leftJoin('po_terms', 'po_terms.id', '=', 'po.po_term_id')
+      ->leftJoin('users', 'users.id', '=', 'po.created_by')
+      ->leftJoin('departments', 'departments.id', '=', 'purchase_requisitions.department_id')
+      ->where('po.id', $id)
+      ->first();
+
+      return $query;
+
+   }
+
+   public static function getByDPM($id){
+
+      $query = DB::table('po')
+      ->select('po.*',
+          'purchase_requisitions.doc_no AS pr_no','purchase_requisitions.dpm_no AS dpm_no',
+          'suppliers.name AS supplier', 'supplier_contacts.name AS picName','supplier_contacts.telp AS picTelp','supplier_contacts.title AS picTitle','supplier_contacts.email AS picEmail',
+          'users.name AS created')
+      ->leftJoin('suppliers', 'suppliers.id', '=', 'po.supplier_id')
+      ->leftJoin('supplier_contacts', 'supplier_contacts.id', '=', 'po.supplier_contact_id')
+      ->leftJoin('purchase_requisitions', 'purchase_requisitions.id', '=', 'po.purchase_id')
+      ->leftJoin('purchases', 'purchase_requisitions.purchase_id', '=', 'purchases.id')
+      ->leftJoin('users', 'users.id', '=', 'po.created_by')
+      ->where('purchase_requisitions.purchase_id', $id)
+      ->where('po.status','!=', 10)
+      ->get();
+
+      return $query;
+
+   }
+
+   public static function getByPRID($id){
+
+      $query = DB::table('po')
+      ->select('po.*', 'payment_terms.name AS payment_term',  'po_terms.name AS po_term', 'purchases.mr_file',
+          'purchase_requisitions.doc_no AS pr_no','purchase_requisitions.dpm_no AS dpm_no','purchase_requisitions.location_id as locationID',
+          'suppliers.name AS supplier',
+          'supplier_contacts.name AS picName',
+          'supplier_contacts.telp AS picTelp',
+          'supplier_contacts.title AS picTitle',
+          'supplier_contacts.email AS picEmail',
+          'users.name AS created')
+      ->leftJoin('suppliers', 'suppliers.id', '=', 'po.supplier_id')
+      ->leftJoin('supplier_contacts', 'supplier_contacts.id', '=', 'po.supplier_contact_id')
+      ->leftJoin('purchase_requisitions', 'purchase_requisitions.id', '=', 'po.purchase_id')
+      ->leftJoin('purchases', 'purchase_requisitions.purchase_id', '=', 'purchases.id')
+      ->leftJoin('payment_terms', 'payment_terms.id', '=', 'po.payment_term_id')
+      ->leftJoin('po_terms', 'po_terms.id', '=', 'po.po_term_id')
+      ->leftJoin('users', 'users.id', '=', 'po.created_by')
+      ->where('purchase_requisitions.id', $id)
+      ->where('po.status','!=', 10)
+      ->get();
+
+      return $query;
+
+   }
+
+
+   public static function getByPR($id){
+
+      $query = DB::table('po')
+      ->select('po.*', 'payment_terms.name AS payment_term',  'po_terms.name AS po_term',
+          'purchase_requisitions.doc_no AS pr_no','purchase_requisitions.location_id as locationID',
+          'suppliers.name AS supplier',
+          'supplier_contacts.name AS picName',
+          'supplier_contacts.telp AS picTelp',
+          'supplier_contacts.title AS picTitle',
+          'supplier_contacts.email AS picEmail',
+          'users.name AS created')
+      ->leftJoin('suppliers', 'suppliers.id', '=', 'po.supplier_id')
+      ->leftJoin('supplier_contacts', 'supplier_contacts.id', '=', 'po.supplier_contact_id')
+      ->leftJoin('purchase_requisitions', 'purchase_requisitions.id', '=', 'po.purchase_id')
+      ->leftJoin('payment_terms', 'payment_terms.id', '=', 'po.payment_term_id')
+      ->leftJoin('po_terms', 'po_terms.id', '=', 'po.po_term_id')
+      ->leftJoin('users', 'users.id', '=', 'po.created_by')
+      ->where('purchase_requisitions.id', $id)
+      ->first();
+
+      return $query;
+
+   }
+
+   public static function getProductItem($id){
+
+      $query = DB::table('po_items')
+        ->select('po_items.*','purchase_items.qty_parsial', 'purchase_items.flag AS flag', 'purchase_items.needed_on_date', 'purchase_items.qty AS qty_pr', 'purchase_items.po_status',
+        'master_item_products.name AS product', 
+        'master_item_products.code AS productCode', 'master_item_products.part_number AS productPartNumber','master_item_brands.name AS productBrand')
+        ->leftJoin('master_item_products', 'master_item_products.id', '=', 'po_items.product_id')
+        ->leftJoin('master_item_brands', 'master_item_products.brand_id', '=', 'master_item_brands.id')
+        ->leftJoin('purchase_items', 'purchase_items.id', '=', 'po_items.pr_item_id')
+        ->where('po_items.po_id', $id)
+        ->get();
+      return $query;
+
+   }
+
+
+   public static function getProductItemLPB($id){
+
+      $query = DB::table('po_items')
+        ->select('po_items.*','master_item_products.name AS product',
+         'master_item_products.code AS productCode',
+         'master_item_products.part_number AS productPartNumber',
+         'master_item_brands.name AS productBrand')
+        ->leftJoin('master_item_products', 'master_item_products.id', '=', 'po_items.product_id')
+        ->leftJoin('master_item_brands', 'master_item_products.brand_id', '=', 'master_item_brands.id')
+        ->leftJoin('purchase_items', 'purchase_items.id', '=', 'po_items.pr_item_id')
+        ->where('po_items.po_id', $id)
+        ->where('po_items.lpb_status', '!=' , 1)
+        ->get();
+      return $query;
+
+   }
+
+
+
+   public static function gethistory($id){
+
+      $query =  DB::table('po_histories')
+      ->select('po_histories.*','users.name AS employee')
+      ->leftJoin('users', 'users.id', '=', 'po_histories.user_id')
+      ->where('po_histories.po_id', $id)
+      ->orderBy('po_histories.created_at', 'DESC')
+      ->get();
+
+      return $query;
+
+   }
+
+
+   public static function getProductItemHistory($id){
+      $query = DB::table('po_items')
+        ->select('po_items.*','po.created_at','po.doc_no','suppliers.name AS supplier')
+        ->leftJoin('po', 'po.id', '=', 'po_items.po_id')
+        ->leftJoin('suppliers', 'suppliers.id', '=', 'po.supplier_id')
+        ->where('po_items.product_id', $id)
+        ->get();
+      return $query;
+   }
+
+
+   public function searchableAs()
+   {
+       return 'purchase_order';
+   }
+
+}

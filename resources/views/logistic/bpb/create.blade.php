@@ -1,0 +1,346 @@
+@extends('admin.default')
+
+@section('page-header')
+    Berita Penerimaan Barang (BPB)
+@stop
+
+@section('breadcrumbs')
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ route(ADMIN . '.dashboard') }}">Home</a></li>
+        <li class="breadcrumb-item"><a href="{{ route('logistic.bpb.index') }}">Berita Penerimaan Barang</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Tambah</li>
+    </ol>
+@endsection
+
+
+@section('content')
+    {!! Form::open(['method' => 'POST', 'route' => ['logistic.bpb.store'], 'id' => 'formBPB']) !!}
+    <input type="hidden" name="spb_id" value="{{ $spb->id }}">
+    <input type="hidden" name="companyCode" value="{{$spb->companyCode}}">
+    <input type="hidden" name="locationCode" value="{{$spb->locationCode}}">
+    <input type="hidden" name="locationID" value="{{$spb->locationID}}">
+
+    <div class="bgc-white p-30 bd">
+        <h6>Pembuatan BPB untuk: <strong>{{ $spb->doc_no }}</strong></h6>
+        <hr class='mB-30'>
+
+        <div class="form-group row">
+            <label class="col-sm-2 ">Penerima <span class="text-danger">*</span></label>
+            <div class="col-sm-4">
+                {!! Form::text('received_by', old('received_by'), ['class' => 'form-control', 'placeholder' => '', 'required' => '']) !!}
+            </div>
+        </div>
+
+        <div class="form-group row mb-4">
+            <label class="col-sm-2 ">Catatan </label>
+            <div class="col-sm-8">
+                {!! Form::textarea('notes', old('notes'), ['class' => 'form-control', 'placeholder' => '','rows' => 2]) !!}
+            </div>
+        </div>
+
+        <div class="alert alert-info mT-3">
+           <strong>INFORMASI</strong> <br>
+            - Jika produk terdapat pada inventory maka akan menambahkan pada Stock On Hand (SOH), Jika ada maka akan menambahkan produk baru pada inventory. <br>
+            - Jika QTY atau Item produk yang diterima tidak sesuai, bisa dilakukan BPB Parsial.
+        </div>
+        <p>Daftar Surat Pengantar Barang (SPB) yang akan dibuatkan Berita Penerimaan Barang (BPB).</p>
+        <?php
+			$no =  explode('-',$spb->doc_no);
+		?>
+        <table class="table table-bordered">
+					<thead>
+						<tr>
+							<th class="text-center">No</th>
+                            <th rowspan="2" style="width:50px"><input class="magic-checkbox" name="checkedAll" id="checkedAll" type="checkbox"><label for="checkedAll"></label>  </th>
+							<th>Nama Barang</th>
+							<th style="width:200px" >Spesifikasi</th>
+							<th class="text-center">No. Koli</th>
+							<th class="text-center" >QTY</th>
+							<th class="text-center">SATUAN</th>
+							<th class="text-center">Supplier</th>
+							<th class="text-center">{{ 'DPM-'.$no['1'].'-'.$no['2'] }}</th>
+							<th class="text-center">Nomor PO</th>
+							<th style="min-width:100px" class="text-center">QTY <br> Diterima</th>
+							<th class="text-center">Keterangan</th>
+						</tr>
+					</thead>
+					<tbody>
+							<?php
+							$array = $spb_items;
+							?>
+
+							@php
+								$no = 1;
+							@endphp
+							@foreach ($spb_items as $data)
+                                <?php
+                                    $dpm =  explode('-',$data->noDPM );
+                                    $noDPM = $dpm['3'].'-'.$dpm['4'];
+
+                                ?>
+								<tr>
+                                    <input name="spb_item_id[]" type="hidden" value="{{ $data->idKoli }}">
+                                    <input name="pr_item_id[]" type="hidden" value="{{ $data->pr_item_id }}">
+                                    <input name="no_po[]" type="hidden" value="{{ $data->noPO }}">
+                                    <input name="price[]" type="hidden" value="{{ $data->price }}">
+                                    <input name="discount[]" type="hidden" value="{{ $data->price_discount }}">
+							        <td class="text-center">{{ $no }}</td>
+                                    <td class="text-center"><input type="checkbox" name="iscreateBPB[]" class="checkSingle form-control magic-checkbox"  value="{{ $data->idKoli }}" id="checkbox_{{ $data->idKoli }}"><label for="checkbox_{{ $data->idKoli }}"></label></td>
+									<td>[{{ $data->productCode }}] - {{ $data->product }} <br>
+									    {!! $data->productPartNumber != NULL ? '<br> PN: '.$data->productPartNumber : '' !!}  {{ $data->productBrand != NULL ? 'Brand: '.$data->productBrand : '' }}
+						                <input name="product_id[]" type="hidden" value="{{ $data->productID }}" >
+                                    </td>
+									<td>{{ $data->specification }}</td>
+									<td class="text-center">{{ $data->no_koli }}</td>
+                                    <td class="text-center">
+                                        @if ($data->bpb_status == 2)
+                                            <table class="table border-0">
+                                                <tr>
+                                                    <th style="width:50%">Awal</th>
+                                                    <th style="width:50%"><span class="text-danger">Belum diterima </span></th>
+                                                </tr>
+                                                <tr>
+                                                    <td>{{$data->qtyKoli}} </td>
+                                                    <td>{{$data->qty_parsial}}</td>
+                                                </tr>
+                                            </table>
+                                            <input name="qty_spb[]" type="hidden" value="{{$data->qty_parsial}}"  id='qty_spb_{{$data->idKoli}}'>
+                                        @else
+                                            {{$data->qtyKoli}}
+                                            <input name="qty_spb[]" type="hidden" value="{{$data->qtyKoli}}"  id='qty_spb_{{$data->idKoli}}'>
+                                        @endif
+                                    </td>
+									<td>{{ $data->measure }}</td>
+									<td>{{ $data->supplier }}</td>
+									<td>{{ $noDPM }}</td>
+									<td>{{ $data->noPO }}</td>
+                                    <td><input type='number' name="qty_bpb[]" class="form-control text-center" id='qty_bpb_{{$data->idKoli}}' required  oninput="this.value = Math.abs(this.value)"  value="0"></input></td>
+                                    <td><textarea name="description[]" class="form-control"></textarea></td>
+								</tr>
+								@php
+									$no++;
+								@endphp
+
+							@endforeach
+
+					</tbody>
+
+				</table>
+    </div>
+    <div class="mt-4">
+        <a href="{{ route('logistic.bpb.index') }}" id="btn-cancel" class="btn btn-light text-uppercase fsz-sm fw-600 mr-1">{{ trans('app.cancel_button') }}</a>
+        <button class="btn btn-info text-uppercase fsz-sm fw-600" type="submit" name="save" value="submit" id="btn-draft"><i class="fa fa-save mR-10"></i>Save as Draft</button>
+        <input type="hidden" value="0" name="status">
+        <button class="btn btn-danger text-uppercase fsz-sm fw-600" type="submit" name="publish" id="btn-submit" value="submit"><i class="fa fa-send mR-10"></i>Publish BPB</button>
+    </div>
+    {!! Form::close() !!}
+
+@stop
+
+@section('js')
+<script  type='text/javascript'>
+	$(document).ready(function() {
+
+        @foreach ($spb_items as $item)
+         $('#qty_bpb_{{$data->idKoli}}').on('keyup', function(e) {
+                var qty_spb  = $('#qty_spb_{{$data->idKoli}}').val();
+                var qty_bpb = $('#qty_bpb_{{$data->idKoli}}').val();
+                if(parseInt(qty_bpb) > parseInt(qty_spb)){
+                    e.preventDefault();
+                    Swal.fire(
+                    'Peringatan!',
+                        'QTY BPB tidak boleh melebihi QTY SPB',
+                        'warning'
+                    );
+                    $('#qty_bpb_{{$data->idKoli}}').val('');
+                }
+            });
+        @endforeach
+
+        $("#formBPB").validate({
+            rules: {
+                    "iscreateBPB[]": {
+                        required: true,
+                        minlength: 1
+                    }
+            },
+            messages: {
+                    "iscreateBPB[]": "Minimal Checklist 1 Item"
+            }
+        });
+
+        $(document).on("click", "#btn-submit", function(e) {
+            $('input[name="status"]').val('1');
+            var _this = $(this);
+            var form = _this.parents('form');
+
+            form.validate({
+                onfocusout: false,
+                invalidHandler: function(form, validator) {
+                    var errors = validator.numberOfInvalids();
+                    if (errors) {
+                        validator.errorList[0].element.focus();
+                    }
+                }
+            });
+
+            var checkbox = document.querySelector('input[name="iscreateBPB[]"]:checked');
+            if(!checkbox) {
+                Swal.fire(
+                    'Informasi',
+                    'Minimal Checklist 1 Item untuk pembuatan BPB',
+                    'warning'
+                );
+                return false;
+            }
+
+            var arr_id     = [];
+            var validform  = '';
+
+            $('input[name="iscreateBPB[]"]:checked').each(function() {
+                var checkbox = $(this).val();
+                var qty      = $("#qty_BPB_"+checkbox).val();
+
+                if (qty == 0){
+                    arr_id.push(checkbox);
+                    var current_arr = arr_id.pop();
+                    $('.product_'+current_arr).css("background-color", "#ffd5d5");
+                    $('.product_'+current_arr).find('input').focus();
+                    validform = false;
+                    Swal.fire(
+                        'Informasi',
+                        'Minimal QTY BPB harus diisi 1 Item',
+                        'warning'
+                    );
+                    return false;
+                }else{
+                    validform = true;
+                }
+            });
+
+            e.preventDefault();
+            if (form.valid() && validform === true) {
+                Swal.fire({
+                    title: 'Konfirmasi', // Opération Dangereuse
+                    text: 'Apakah anda yakin melanjutkan ini?', // Êtes-vous sûr de continuer ?
+                    type: 'question',
+                    showCancelButton: true,
+                    confirmButtonColor: 'null',
+                    cancelButtonColor: 'null',
+                    confirmButtonClass: 'btn btn-danger',
+                    cancelButtonClass: 'btn btn-primary',
+                    confirmButtonText: 'Ya, lanjut', // Oui, sûr
+                    cancelButtonText: 'Batal', // Annuler
+                }).then(res => {
+                    if (res.value) {
+                        $('#btn-cancel').attr('disabled', true);
+                        $('#btn-draft').attr('disabled', true);
+                        $('#btn-submit').attr('disabled', true);
+                        $('#btn-submit').html('<span class="spinner"><i class="fa fa-spinner fa-spin"></i></span> Publishing BPB');
+                        Swal.fire({
+                            title: 'Publishing BPB',
+                            html: 'Don\'t refresh or close your browser until process is completed',
+                            showConfirmButton: false,
+                            allowOutsideClick: false,
+                            width: '700px',
+                            onBeforeOpen: () => {
+                                Swal.showLoading();
+                            },
+                        });
+                        _this.closest("form").submit();
+                    }
+                });
+            }
+        });
+
+        $(document).on("click", "#btn-draft", function(e) {
+            $('input[name="status"]').val('0');
+
+            var _this = $(this);
+            var form = _this.parents('form');
+
+            form.validate({
+                onfocusout: false,
+                invalidHandler: function(form, validator) {
+                    var errors = validator.numberOfInvalids();
+                    if (errors) {
+                        validator.errorList[0].element.focus();
+                    }
+                }
+            });
+
+            var checkbox= document.querySelector('input[name="iscreateBPB[]"]:checked');
+            if(!checkbox) {
+                Swal.fire(
+                    'Informasi',
+                    'Minimal Checklist 1 Item untuk pembuatan BPB',
+                    'warning'
+                );
+                return false;
+            }
+
+            e.preventDefault();
+            if (form.valid() ) {
+                Swal.fire({
+                    title: 'Konfirmasi', // Opération Dangereuse
+                    text: 'Apakah anda yakin melanjutkan ini?', // Êtes-vous sûr de continuer ?
+                    type: 'question',
+                    showCancelButton: true,
+                    confirmButtonColor: 'null',
+                    cancelButtonColor: 'null',
+                    confirmButtonClass: 'btn btn-danger',
+                    cancelButtonClass: 'btn btn-primary',
+                    confirmButtonText: 'Ya, lanjut', // Oui, sûr
+                    cancelButtonText: 'Batal', // Annuler
+                }).then(res => {
+                    if (res.value) {
+                        $('#btn-cancel').attr('disabled', true);
+                        $('#btn-draft').attr('disabled', true);
+                        $('#btn-submit').attr('disabled', true);
+                        $('#btn-draft').html('<span class="spinner"><i class="fa fa-spinner fa-spin"></i></span> Saving BPB as Draft');
+                        Swal.fire({
+                            title: 'Saving BPB as Draft',
+                            html: 'Don\'t refresh or close your browser until process is completed',
+                            showConfirmButton: false,
+                            allowOutsideClick: false,
+                            width: '700px',
+                            onBeforeOpen: () => {
+                                Swal.showLoading();
+                            },
+                        });
+                       _this.closest("form").submit();
+                    }
+                });
+            }
+
+        });
+
+        $("#checkedAll").change(function(){
+            if(this.checked){
+            $(".checkSingle").each(function(){
+                this.checked=true;
+            })
+            }else{
+            $(".checkSingle").each(function(){
+                this.checked=false;
+            })
+            }
+        });
+
+        $(".checkSingle").click(function () {
+            if ($(this).is(":checked")){
+            var isAllChecked = 0;
+            $(".checkSingle").each(function(){
+                if(!this.checked)
+                isAllChecked = 1;
+            })
+            if(isAllChecked == 0){ $("#checkedAll").prop("checked", true); }
+            }else {
+            $("#checkedAll").prop("checked", false);
+            }
+        });
+
+
+    });
+    </script>
+@stop

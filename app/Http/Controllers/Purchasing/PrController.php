@@ -1,0 +1,342 @@
+<?php
+
+namespace App\Http\Controllers\Purchasing;
+
+use App\Models\PurchaseOrder;
+use App\Models\PurchaseRequest;
+use App\Models\PurchaseRequestItem;
+use App\Models\PurchaseRequestHistory;
+use App\Models\PurchaseRequisition;
+use App\User;
+use App\Models\Dph;
+use App\Models\Workarea;
+use App\Models\Company;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
+use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\DB;
+use Yajra\DataTables\Facades\DataTables;
+use Carbon\Carbon;
+use App\Traits\UploadTrait;
+use Vinkla\Hashids\Facades\Hashids;
+use App\Exports\PrExport;
+use App\Exports\PrExportMerge;
+use Maatwebsite\Excel\Facades\Excel;
+
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
+use Rap2hpoutre\FastExcel\FastExcel;
+use Box\Spout\Writer\Style\StyleBuilder;
+
+use Auth;
+use PDF;
+
+class PrController extends Controller
+{
+
+    function __construct()
+    {
+        $this->middleware('permission:purchase_requisition', ['only' => ['index','create','destroy','edit','show','datatables','close']]);
+
+    }
+
+    /**
+     * Display a listing of User.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function index()
+    {
+       
+        $location    = DB::table('locations')
+        ->selectRaw("CONCAT (locations.name,' - ', companies.alias) as name, locations.id")
+        ->leftjoin('companies','companies.id','=','locations.company_id')
+        ->get()->pluck('name', 'id')->prepend('Choose something…', '');
+
+        $purchaser = User::where('type',4)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Pilih Purchaser…', '');
+        $category = DB::table('master_items')->where('status', 1)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+        return view('purchase.pr.index',compact('location','category','purchaser'));
+    }
+
+    public function datatables()
+    {
+        if(Auth::user()->data_access==1){
+            $result = PurchaseRequisition::
+            selectRaw('purchase_requisitions.*,departments.name AS department, master_items.name AS category, users.name AS purchaser')
+            ->leftJoin('departments', 'departments.id', '=', 'purchase_requisitions.department_id')
+            ->leftJoin('master_items', 'master_items.id', '=', 'purchase_requisitions.category_id')
+            ->leftJoin('users', 'users.id', '=', 'purchase_requisitions.assigned_id')
+            ->whereHas('PurchaseRequestItem', function($q){
+                $q->where('pr_status', 1)
+                ->where('status', 4)
+                ->whereIn('po_status', [0,2]);
+            })
+            ->distinct('purchase_requisitions.id')
+            ->orderBy('purchase_requisitions.created_at','DESC');
+        }else{
+            $result = PurchaseRequisition::
+            selectRaw('purchase_requisitions.*,departments.name AS department, master_items.name AS category, users.name AS purchaser')
+            ->leftJoin('departments', 'departments.id', '=', 'purchase_requisitions.department_id')
+            ->leftJoin('master_items', 'master_items.id', '=', 'purchase_requisitions.category_id')
+            ->leftJoin('users', 'users.id', '=', 'purchase_requisitions.assigned_id')
+            ->whereHas('PurchaseRequestItem', function($q){
+                $q->where('pr_status', 1)
+                ->where('status', 4)
+                ->whereIn('po_status', [0,2]);
+            })
+            ->where('assigned_id', Auth::user()->id)
+            ->distinct('purchase_requisitions.id')
+            ->orderBy('purchase_requisitions.created_at','DESC');
+        }
+
+       return  DataTables::of($result)
+        ->addColumn('action', function ($result) {
+            $action = "<a href='".route('purchasing.pr.show', ['id' => Hashids::encode($result->id)])."' title='Detail PR' data-toggle='tooltip' class='btn btn-outline'><span class='ti-eye icon-lg'></span> </a>";
+            if(Auth::user()->data_access==1) {
+                $action .= "<a data-id='$result->id' data-toggle='modal' data-target='#modalAssigned' title='Assigned Purchaser' class='btn btn-outline'><span class='ti-user icon-lg'></span> </a>";
+            }
+            if(Auth::user()->data_access==2) {
+                $action .= "<a href='".route('purchasing.dph', ['id' => Hashids::encode($result->id)])."' title='DPH' data-toggle='tooltip' class='btn btn-outline'><span class='ti-money icon-lg'></span> </a>";
+            }
+            $action .= "
+            <a href='".route('purchasing.po.create', ['id' => Hashids::encode($result->id)])."' title='Pembuatan PO' data-toggle='tooltip' class='btn btn-outline'><span class='ti-file icon-lg'></span> </a>
+            <a data-id='$result->id' data-toggle='modal' data-target='#modalBlock' title='Tutup PR' class='btn btn-outline'><span class='ti-power-off text-danger icon-lg'></span> </a>";
+            
+            return "<div class='btn-group'>
+                        ". $action ."
+                    </div>";
+        })
+        ->editColumn('status', function ($result) {
+            return getStatusPR($result->status);
+        })
+        ->editColumn('created_at', function ($result) {
+            return $result->created_at ? with(new Carbon($result->created_at))->format('d/m/Y') : '';
+        })
+        ->rawColumns(['action', 'status','check'])
+        ->make(true);
+
+    }
+
+
+
+    public function show($id)
+    {
+       
+        $id = Hashids::decode($id);
+
+        $pr = PurchaseRequisition::getByID($id['0']);
+        if($pr->status == 4){
+            $pr_items   = PurchaseRequisition::getItem($id['0']);
+        }else{
+            $pr_items   = PurchaseRequisition::getProductItem($id['0']);
+        }
+
+        return view('purchase.pr.show', compact('pr', 'pr_items'));
+    }
+
+    public function history($id)
+    {
+      
+        $id = Hashids::decode($id);
+
+        $pr         = PurchaseRequisition::getByID($id['0']);
+        $pr_items   = PurchaseRequestItem::getItem($id['0']);
+        $po         = PurchaseOrder::getByPRID($id['0']);
+
+        return view('purchase.pr.history', compact('pr', 'po','pr_items'));
+    }
+
+
+    public function close(Request $request)
+    {
+       
+        $pr   = PurchaseRequisition::findOrFail($request->get('pr_id'));
+        $update['po_status'] = 3;
+        DB::table('purchase_items')->where('pr_id', $pr->id)->whereIn('po_status', [0,2])->update($update);
+        $data['status'] = 5;
+        $data['notes']  = $request->get('reason');
+        $data['rejected_by'] = Auth::user()->id;
+        $pr->update($data);
+        return redirect()->route('purchasing.pr')->with(['success' => 'Close PR Berhasil!']);
+
+    }
+
+
+    public function search(Request $request)
+    {
+       
+        $data = $request->all();
+        $search = "Cari Berdasarkan: ";
+
+        if($request->input('pr_no')){
+            $search .= "<strong> No. PR: </strong> ".$request->input('pr_no');
+            $pr_no = $request->input('pr_no');
+        }else{
+            $pr_no = "";
+        }
+        if($request->input('category_id')){
+            $search .= "<strong> Kategori: </strong>".getDataByID('master_items',$request->input('category_id'))->name;
+            $category_id = $request->input('category_id');
+        }else{
+            $category_id = "";
+        }
+        if($request->input('location_id')){
+            $search .= "<strong> Lokasi: </strong>".getDataByID('locations',$request->input('location_id'))->name;
+            $location_id = $request->input('location_id');
+        }else{
+            $location_id = "";
+        }
+        if($request->input('start_date') || $request->input('end_date')){
+            $search .= "<strong> Periode: </strong>".$request->input('start_date'). " - ". $request->input('end_date');
+            $start_date = $request->input('start_date');
+            $end_date = $request->input('end_date');
+        }else{
+            $start_date = "";
+            $end_date = "";
+        }
+
+
+        $query = DB::table('purchase_requisitions')
+        ->select('purchase_requisitions.*','departments.name AS department','master_items.name AS category')
+        ->leftJoin('departments', 'departments.id', '=', 'purchase_requisitions.department_id')
+        ->leftJoin('master_items', 'master_items.id', '=', 'purchase_requisitions.category_id')
+        ->when(!empty($data['pr_no']), function ($query) use ($data) {
+            return $query->where('purchase_requisitions.doc_no',$data['pr_no']);
+        })
+        ->when(!empty($data['category_id']), function ($query) use ($data) {
+            return $query->where('purchase_requisitions.category_id',$data['category_id']);
+        })
+        ->when(!empty($data['location_id']), function ($query) use ($data) {
+            return $query->where('purchase_requisitions.location_id',$data['location_id']);
+        })
+        ->when(!empty($data['start_date']), function ($query) use ($data) {
+            if($data['end_date']){
+                $start = date("Y-m-d",strtotime($data['start_date']));
+                $end   = date("Y-m-d",strtotime($data['end_date']."+1 day"));
+                return $query->whereBetween('purchase_requisitions.created_at', [$start , $end]);
+            }else{
+                return $query->where('purchase_requisitions.created_at', $data['start_date']);
+            }
+        })
+        //->whereIn('purchase_requisitions.status',[0,2])
+        ->orderBy('purchase_requisitions.created_at','DESC')
+        ->paginate(25);
+
+        $pr = $query->appends(array(
+            'pr_no' => $pr_no,
+            'category_id' => $category_id,
+            'location_id' => $location_id,
+            'start_date' => $start_date,
+            'end_date' => $end_date,
+        ));
+
+        if(isAdministrator()){
+            $location    = DB::table('locations')
+            ->selectRaw("CONCAT (locations.name,' - ', companies.alias) as name, locations.id")
+            ->leftjoin('companies','companies.id','=','locations.company_id')
+            ->get()->pluck('name', 'id')->prepend('Choose something…', '');
+        }else{
+            $location = DB::table('locations')->where('company_id', Auth::user()->company_id)->get()->pluck('name', 'id')->prepend('Choose something…', '');
+        }
+        $category = DB::table('master_items')->where('status', 1)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+        return view('purchase.pr.search', compact('pr','location', 'search','category'));
+    }
+
+
+    public function print($id, $type)
+    {
+
+        $id = Hashids::decode($id);
+
+        $pr         = PurchaseRequisition::getByID($id['0']);
+        if($pr->status == 4){
+            $pr_items   = PurchaseRequisition::getItem($pr->id);
+        }else{
+            $pr_items   = PurchaseRequisition::getProductItem($pr->id);
+        }
+
+        if($type =="pdf"){
+            $data['pr'] = $pr;
+            $data['pr_items'] = $pr_items;
+            $pdf = PDF::loadView('purchase.pr.pdf', $data);
+            $pdf->setPaper('A4', 'landscape');
+            return $pdf->download($pr->doc_no.'.pdf');
+        }else{
+            return view('purchase.pr.print', compact('pr', 'pr_items'));
+        }
+    }
+
+    public function print_merge(Request $request)
+    {
+        $id = explode(',',$request->get('pr_id'));
+
+        $query = DB::table('purchase_items')
+        ->select('purchase_items.*',
+        'purchase_requisitions.doc_no','purchase_requisitions.dpm_no','purchase_requisitions.doc_no','purchase_requisitions.created_at',
+        'departments.name AS department',
+        'master_item_products.name AS productName', 'master_item_products.part_number AS productPartNumber',
+        'master_item_brands.name AS productBrand')
+        ->leftJoin('purchase_requisitions', 'purchase_requisitions.id', '=', 'purchase_items.pr_id')
+        ->leftJoin('departments', 'departments.id', '=', 'purchase_requisitions.department_id')
+        ->leftJoin('master_item_products', 'master_item_products.id', '=', 'purchase_items.product_id')
+        ->leftJoin('master_item_brands', 'master_item_products.brand_id', '=', 'master_item_brands.id')
+        ->whereIn('purchase_requisitions.id',$id)
+        ->whereIn('purchase_items.po_status',[0,2])
+        ->orderBy('purchase_requisitions.created_at','DESC')
+        ->orderBy('master_item_products.name','ASC')
+        ->get();
+
+        $pr = [];
+        foreach ($query as $element) {
+            $pr[$element->doc_no][] = $element;
+        }
+        return view('purchase.pr.print_merge', compact('pr'));
+    }
+
+
+
+    public function export(Request $request)
+    {
+        $date = date('d-m-Y', strtotime($request->get('start_date')));
+        return Excel::download(new PrExport($request->get('doc_no'),$request->get('category_id'), $request->get('location_id'), $request->get('start_date'), $request->get('end_date')), 'Report-PR-'.$date.'.xlsx');
+    }
+
+    public function export_merge(Request $request)
+    {
+        $date = date('d-m-Y');
+        return Excel::download(new PrExportMerge($request->get('pr_id')), 'Report-PR-'.$date.'.xlsx');
+    }
+
+
+    public function dph($id)
+    {
+        $id = Hashids::decode($id);
+        $pr = PurchaseRequisition::findOrFail($id['0']);
+        $pr_items   = PurchaseRequisition::getProductItem($id['0']);
+
+        $dph = Dph::where('pr_id',$id['0'])->whereNull('deleted_at')->get();
+        return view('purchase.pr.dph', compact('pr','pr_items','dph'));
+    }
+
+    public function dph_store(Request $request)
+    {
+
+        $data = $request->all();
+        $data['created_by'] = Auth::user()->id;
+        Dph::create($data);
+        return redirect()->route('purchasing.pr')->with(['success' => 'Add was successful!']);
+    }
+
+
+    public function assign(Request $request)
+    {
+       
+        $pr   = PurchaseRequisition::findOrFail($request->get('pr_id'));
+        $data['status'] = 1;
+        $data['assigned_id'] = $request->get('user_id');
+        $pr->update($data);
+        return redirect()->route('purchasing.pr')->with(['success' =>'Assigned PR Berhasil!']);
+
+    }
+
+}

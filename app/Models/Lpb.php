@@ -1,0 +1,108 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+use Illuminate\Support\Facades\DB;
+
+class Lpb extends Model
+{
+    
+   
+   /**
+     * The table associated with the model.
+     *
+     * @var string
+     */
+    protected $table = 'lpb';
+
+    /**
+    * The attributes that are mass assignable.
+    *
+    * @var array
+    */
+   protected $fillable = ['doc_no','po_id','received_by','created_by','updated_by','status','spb_status','publish','location_id'];
+
+   public function scopeSearch($query, $s)
+   {
+      return $query->where('doc_no', 'like', '%'.$s.'%');
+   }
+
+   public static function getByID($id){
+
+      $query = DB::table('lpb')
+      ->select('lpb.*', 'po.doc_no AS po_no', 'purchase_requisitions.doc_no as pr_no', 'purchase_requisitions.dpm_no as dpm_no','purchase_requisitions.location_id as locationID',
+          'suppliers.name AS supplier', 'supplier_contacts.id AS supplierPICID', 'supplier_contacts.name AS supplierPIC','supplier_contacts.telp AS supplierTelp',
+          'users.name AS created')
+      ->leftJoin('po', 'po.id', '=', 'lpb.po_id')
+      ->leftJoin('purchase_requisitions', 'purchase_requisitions.id', '=', 'po.purchase_id')
+      ->leftJoin('suppliers', 'suppliers.id', '=', 'po.supplier_id')
+      ->leftJoin('supplier_contacts', 'supplier_contacts.id', '=', 'po.supplier_contact_id')
+      ->leftJoin('users', 'users.id', '=', 'lpb.created_by')
+      ->where('lpb.id', $id)
+      ->first();
+
+      return $query;
+
+   }
+
+
+   public static function getByDPM($id){
+
+      $query = DB::table('lpb')
+      ->select('lpb.*', 'po.doc_no AS po_no', 'purchase_requisitions.doc_no as pr_no', 'purchase_requisitions.dpm_no as dpm_no','purchase_requisitions.location_id as locationID',
+          'users.name AS created')
+      ->leftJoin('po', 'po.id', '=', 'lpb.po_id')
+      ->leftJoin('purchase_requisitions', 'purchase_requisitions.id', '=', 'po.purchase_id')
+      ->leftJoin('users', 'users.id', '=', 'lpb.created_by')
+      ->where('purchase_requisitions.purchase_id', $id)
+      ->get();
+
+      return $query;
+
+   }
+
+   public static function getProductItem($id){
+
+      $query = DB::table('lpb_items')
+        ->select('lpb_items.*','po_items.qty as qtyPO','po_items.qty_parsial as qty_parsial', 'po_items.lpb_status',
+        'po_items.price as price',
+        'master_item_products.name AS product','po_items.specification',
+         'master_item_products.code AS productCode', 'master_item_products.part_number AS productPartNumber', 
+         'po_items.measure','master_item_brands.name AS productBrand')
+        ->leftJoin('master_item_products', 'master_item_products.id', '=', 'lpb_items.product_id')
+        ->leftJoin('master_item_brands', 'master_item_products.brand_id', '=', 'master_item_brands.id')
+        ->leftJoin('po_items', 'po_items.id', '=', 'lpb_items.po_item_id')
+        ->leftJoin('purchase_items', 'purchase_items.id', '=', 'po_items.pr_item_id')
+        ->where('lpb_items.lpb_id', $id)
+        ->where('lpb_items.status', 1)
+        ->get();
+      return $query;
+
+   }
+
+   public static function gethistory($id){
+
+      $query =  DB::table('lpb_histories')
+      ->select('lpb_histories.*','users.name AS employee')
+      ->leftJoin('users', 'users.id', '=', 'lpb_histories.user_id')
+      ->where('lpb_histories.lpb_id', $id)
+      ->orderBy('lpb_histories.created_at', 'DESC')
+      ->get();
+
+      return $query;
+
+   }
+
+
+   public function searchableAs()
+   {
+       return 'lpb';
+   }
+
+   public function LpbItem(){
+      return $this->hasMany('App\Models\LpbItem','lpb_id');
+   }
+
+}

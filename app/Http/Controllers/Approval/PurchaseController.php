@@ -1,0 +1,309 @@
+<?php
+
+namespace App\Http\Controllers\Approval;
+
+use App\Models\PurchaseRequest;
+use App\Models\PurchaseRequestItem;
+use App\Models\PurchaseRequestNotes;
+use App\Models\PurchaseRequestHistory;
+use App\Models\PurchaseRequisition;
+use App\Models\MasterItemProduct;
+use App\Models\Notification;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Mail;
+use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\DB;
+use Yajra\DataTables\Facades\DataTables;
+use Carbon\Carbon;
+use Vinkla\Hashids\Facades\Hashids;
+use App\Mail\SendMailable;
+
+use Auth;
+
+class PurchaseController extends Controller
+{
+
+    /**
+     * Display a listing of User.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function index()
+    {
+        if (! Gate::allows('approval_dpm')) {
+            return abort(401);
+        }
+        $user_id = Auth::user()->id;
+        return view('approval.purchase.index');
+    }
+
+    public function datatables()
+    {
+        if (! Gate::allows('approval_dpm')) {
+            return abort(401);
+        }
+
+        if(isAdministrator()){
+            $result= PurchaseRequest::
+            selectRaw('purchases.*,departments.name AS department,users.name AS created')
+            ->leftJoin('departments', 'departments.id', '=', 'purchases.department_id')
+            ->leftJoin('users', 'users.id', '=', 'purchases.created_by')
+            ->whereHas('PurchaseRequestItem', function($q){
+                $q->where('pr_status', 0)
+                ->where('status', 1)
+               ;
+            })
+            ->distinct('id')
+            ->orderBy('doc_no','ASC')
+            ->get();
+        }else{
+            $result= PurchaseRequest::
+            selectRaw('purchases.*,departments.name AS department,users.name AS created')
+            ->leftJoin('departments', 'departments.id', '=', 'purchases.department_id')
+            ->leftJoin('users', 'users.id', '=', 'purchases.created_by')
+            ->whereHas('PurchaseRequestItem', function($q){
+                $q->where('position', Auth::user()->id)
+                ->where('pr_status', 0)
+                ->where('status', 1);
+            })
+            ->distinct('id')
+            ->orderBy('doc_no','ASC')
+            ->get();
+        }
+
+       return  DataTables::of($result)
+        ->addColumn('action', function ($result) {
+            $url_approval = "<a href='".route('approval.purchase.set', ['id' => Hashids::encode($result->id)])."' title='".trans('app.show_title')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-thumb-up icon-lg'></span> </a>";
+            return '<div class="btn-group">'.$url_approval.'</div>';
+        })
+        ->editColumn('updated_at', function ($result) {
+            return $result->updated_at ? with(new Carbon($result->updated_at))->format('d/m/Y H:i:s') : '';
+        })
+        ->rawColumns(['doc_no','action'])
+        ->make(true);
+
+    }
+
+    public function set($id)
+    {
+        if (! Gate::allows('approval_dpm')) {
+            return abort(401);
+        }
+
+        $id = Hashids::decode($id);
+        $pr = PurchaseRequest::getByID($id['0']);
+
+        if ($pr) {
+
+            $user = '';
+            if (!isAdministrator()) {
+                $user = Auth::user()->id;
+            }
+
+            $pr_items = DB::table('purchase_items')
+            ->select('purchase_items.*', 'master_item_brands.name AS productBrand', 'master_items.name AS item', 'master_item_products.name as product', 'master_item_products.name AS product', 'master_item_products.code AS productCode', 'master_item_products.part_number AS productPartNumber', 'measures.name AS measure')
+            ->leftJoin('master_item_products', 'master_item_products.id', '=', 'purchase_items.product_id')
+            ->leftJoin('master_item_brands', 'master_item_brands.id', '=', 'master_item_products.brand_id')
+            ->leftJoin('master_items', 'master_items.id', '=', 'master_item_products.item_id')
+            ->leftJoin('measures', 'master_item_products.measure_id', '=', 'measures.id')
+            ->when(!empty($user), function ( $pr_items) use ($user) {
+                return $pr_items->where('purchase_items.position', $user);
+
+            })
+            ->where('purchase_items.purchase_id', $id['0'])
+            ->where('purchase_items.status', 1)
+            ->where('purchase_items.pr_status', 0)
+            ->get();
+
+            return view('approval.purchase.set', compact('pr', 'pr_items'));
+        }else{
+            return redirect()->route('approval.purchase.index')->with(['error' => 'Data tidak ditemukan!']);
+        }
+    }
+
+
+    public function update(Request $request, $id)
+    {
+        if (! Gate::allows('approval_dpm')) {
+            return abort(401);
+        }
+
+        $status  = $request->get('status');
+        $product = $request->get('pr_item');
+        $pr_item_step = PurchaseRequestItem::whereIn('id',$product)->distinct()->get('step')->toArray();
+
+        $pr_step = $pr_item_step['0']['step'];
+
+        $dpm = PurchaseRequest::findOrFail($id);
+
+        $data = $request->all();
+        $message = [];
+
+        if($pr_step+1 > count(getAllApprovalLogistic($dpm->location_id)) && $status == 1){
+
+            $increment = DB::table('purchase_requisitions')
+            ->whereYear("created_at", date('Y'))
+            ->where('location_id',$dpm->location_id)
+            ->get()
+            ->count();
+
+            $doc_no = explode('-',$dpm->doc_no);
+            $num = sprintf("%'.05d", $increment + 1) ;
+            $no_pr = "PR-".$doc_no['1']."-".$doc_no['2']."-".date('my')."-".$num;
+
+            $data_pr['doc_no']          = $no_pr;
+            $data_pr['dpm_no']          = $dpm->doc_no;
+            $data_pr['purchase_id']     = $dpm->id;
+            $data_pr['location_id']     = $dpm->location_id;
+            $data_pr['department_id']   = $dpm->department_id;
+            $data_pr['category_id']     = $dpm->category_id;
+            $data_pr['created_at']      = Carbon::today()->toDateString();
+
+            $pr = PurchaseRequisition::create($data_pr);
+
+            $dataPRNotes = [];
+            $product = $request->get('pr_item');
+
+            for($i=0;$i < count($product);$i++) {
+
+                $pr_item = PurchaseRequestItem::findOrFail($request->get('pr_item')[$i]);
+                $notesMessage = '';
+                if($pr_item->qty != $request->get('qty')[$i]){
+                    $notesMessage = "Merubah QTY dari ".$pr_item->qty." ke ".$request->get('qty')[$i];
+                }
+
+                $dataPR['pr_status']    = 1;
+                $dataPR['status']       = 4;
+                $dataPR['pr_id']        = $pr->id;
+                $dataPR['qty']              = $request->get('qty')[$i];
+                $dataPR['last_approved_at'] =  date('Y-m-d H:i:s');
+                $dataPR['last_approved']    = Auth::user()->id;
+
+                $dataPRNotes[] = [
+                    'user_id'       => Auth::user()->id,
+                    'notes'         => $request->get('reason')[$i],
+                    'message'       => $notesMessage,
+                    'pr_item_id'    => $request->get('pr_item')[$i],
+                    'created_at'    =>  date('Y-m-d H:i:s')
+                ];
+                $pr_item->update($dataPR);
+
+            }
+
+            $purchase_notes = PurchaseRequestNotes::insert($dataPRNotes);
+            $purchasing = getPurchaser();
+
+            $email = [];
+            $dataNotification = [];
+            foreach($purchasing as $val){
+                if($val->notification_email == 1){
+                    $email[] = $val->email;
+                }
+                $dataNotification[] = array(
+                    'title'     => "Konfirmasi PR",
+                    'link'      => "purchasing.pr",
+                    'content'   => "Terdapat pengajuan PR dengan nomor: ". $no_pr,
+                    'user_id'   => $val->id
+                );
+            }
+            $notifications = Notification::insert($dataNotification);
+
+            $cekDPM = cekDPM($id);
+            if($cekDPM == 0){
+                $data_purchase['status'] = 4;
+                $dpm->update($data_purchase);
+            }
+
+            $content = "Terdapat pengajuan PR dengan Nomor: ". $no_pr. " yang menunggu pembuatan PO anda. Mohon segara untuk menindaklanjuti dengan login kedalam aplikasi ERP Shipping.";
+            $msgData = array(
+                'title'     => 'Konfirmasi Purchase Requisition (PR)',
+                'content'   => $content,
+                'no_pr'     => $no_pr,
+                'email'     => $email,
+            );
+            if (config('app.mail_status')=='on') {
+                Mail::send('emails.notification', $msgData, function ($message) use ($msgData) {
+                    $message->to($msgData['email'])->subject('Pengajuan PR dengan no: '. $msgData['no_pr']);
+                });
+            }
+
+
+        }
+        else{
+
+            if($status == 1){
+                $approval = getApprovalLogistic($dpm->location_id, $pr_step+1);
+                $position = $approval->user_id;
+            }else{
+                $position = Auth::user()->id;
+            }
+
+            $product = $request->get('pr_item');
+            $dataPRNotes = [];
+
+            for($i=0;$i < count($product);$i++) {
+
+                $dataPR['status']           = $request->get('status');
+                $dataPR['qty']              = $request->get('qty')[$i];
+                $dataPR['last_approved_at'] =  date('Y-m-d H:i:s');
+                $dataPR['last_approved']    = Auth::user()->id;
+                $dataPR['position']         = $position;
+                $dataPR['step']             = $pr_step+1;
+
+                $pr_item = PurchaseRequestItem::findOrFail($request->get('pr_item')[$i]);
+
+                $notesMessage = '';
+                if($pr_item->qty != $request->get('qty')[$i]){
+                    $notesMessage = "Merubah QTY dari ".$pr_item->qty." ke ".$request->get('qty')[$i];
+                }
+
+                $dataPRNotes[] = [
+                    'user_id'       => Auth::user()->id,
+                    'notes'         => $request->get('reason')[$i],
+                    'message'       => $notesMessage,
+                    'pr_item_id'    => $request->get('pr_item')[$i],
+                    'created_at'    =>  date('Y-m-d H:i:s')
+                ];
+                $pr_item->update($dataPR);
+
+            }
+
+            $purchase_notes = PurchaseRequestNotes::insert($dataPRNotes);
+
+            if($status == 1){
+                $content = "Terdapat pengajuan DPM dengan Nomor: ". $dpm->doc_no. " yang menunggu approval anda. Mohon segara untuk melakukan approval dengan login kedalam aplikasi ERP Shipping.";
+                $msgData = array(
+                    'title'         => 'Konfirmasi Approval DPM',
+                    'content'       => $content,
+                    'name'          => $approval->name,
+                    'email'         => $approval->email,
+                    'no_dpm'        => $dpm->doc_no
+                );
+                $dataNotification['title']      = "Approval DPM";
+                $dataNotification['link']       = "approval.purchase.index";
+                $dataNotification['content']    =  "Terdapat pengajuan DPM dengan nomor: ". $dpm->doc_no;
+                $dataNotification['user_id']    = $approval->user_id;
+                $notifications = Notification::create($dataNotification);
+                if (config('app.mail_status')=='on' && $approval->notification_email == 1 ) {
+                    Mail::send('emails.notification', $msgData, function ($message) use ($msgData) {
+                        $message->to($msgData['email'], $msgData['name'])->subject('Pengajuan DPM dengan no: '.  $msgData['no_dpm']);
+                    });
+                }
+            }else{
+                $dataNotification['title']      = "Reject DPM";
+                $dataNotification['link']       = "approval.purchase.index";
+                $dataNotification['content']    = "Reject pengajuan DPM dengan nomor: ". $dpm->doc_no;
+                $dataNotification['user_id']    = $dpm->created_by;
+                $notifications = Notification::create($dataNotification);
+            }
+
+
+        }
+
+
+        return redirect()->route('approval.purchase.index')->with(['success' => 'Approval Data Berhasil!']);
+
+    }
+
+}
