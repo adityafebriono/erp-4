@@ -265,7 +265,7 @@ class ReturnOutController extends Controller
                 InventoryHistory::insert($invHistory);
             }
             DB::commit();
-            return redirect()->route('logistic.return_out.show',['id' => Hashids::encode($return_out->id)])->with(['success' => 'Berhasil melakukan ROT!']);
+            return redirect()->route('logistic.return_out.show', Hashids::encode($return_out->id))->with(['success' => 'Berhasil melakukan ROT!']);
                 
         } catch (\Exception $e) {
 
@@ -449,7 +449,7 @@ class ReturnOutController extends Controller
         }
 
         InventoryHistory::insert($invHistory);
-        return redirect()->route('logistic.return_out.show',['id' => Hashids::encode($return_out->id)])->with(['success' => 'Publish Data Berhasil!']);
+        return redirect()->route('logistic.return_out.show',Hashids::encode($return_out->id))->with(['success' => 'Publish Data Berhasil!']);
         
     }
 

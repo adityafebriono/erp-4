@@ -35,7 +35,7 @@
                                     <ul class="ovY-a pos-r scrollable lis-n p-0 m-0 fsz-sm">
                                         <?php foreach ($notification as $val) { ?>
                                             <li>
-                                                <a href="{{ route('notifications.show',['id' => Hashids::encode($val->id)]) }}" class='peers fxw-nw td-n p-20 bdB c-grey-800 cH-blue bgcH-grey-100'>
+                                                <a href="{{ route('notifications.show',Hashids::encode($val->id)) }}" class='peers fxw-nw td-n p-20 bdB c-grey-800 cH-blue bgcH-grey-100'>
                                                     <div class="peer peer-greed">
                                                         <span>
                                                             <span class="fw-500">{{ $val->title }}</span><br>

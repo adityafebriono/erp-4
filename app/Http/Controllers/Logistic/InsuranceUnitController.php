@@ -201,7 +201,7 @@ class InsuranceUnitController extends Controller
             InsuranceUnitItem::insert($dataInsurance);
             
             DB::commit();
-            return redirect()->route('logistic.insurance_unit.show',['id' => Hashids::encode($insurance->id)])->with(['success' => 'Input Data Berhasil!']);
+            return redirect()->route('logistic.insurance_unit.show',Hashids::encode($insurance->id))->with(['success' => 'Input Data Berhasil!']);
       
         } catch (\Exception $e) {
 
@@ -318,7 +318,7 @@ class InsuranceUnitController extends Controller
 
         \DB::update("UPDATE insurance_unit_items SET ppn = CASE {$ppn} END, discount = CASE {$discount} END WHERE id in ({$ids})");
 
-        return redirect()->route('logistic.insurance_unit.show',['id' => Hashids::encode($id)])->with(['success' => 'Edit Data Berhasil!']);
+        return redirect()->route('logistic.insurance_unit.show',Hashids::encode($id))->with(['success' => 'Edit Data Berhasil!']);
         
     }
 
@@ -347,7 +347,7 @@ class InsuranceUnitController extends Controller
         $data['publish']   = date('Y-m-d');
 
         $insurance->update($data);
-        return redirect()->route('logistic.insurance_unit.show',['id' => Hashids::encode($id)])->with(['success' => 'Publish Data Berhasil!']);
+        return redirect()->route('logistic.insurance_unit.show', Hashids::encode($id))->with(['success' => 'Publish Data Berhasil!']);
     }
 
     public function delete(Request $request)

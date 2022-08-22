@@ -372,12 +372,12 @@ class SpbController extends Controller
                     if ($request->get('status')==1 && config('app.mail_status')=='on') {
                             $this->sendEmail($spb->id,$request->get('tipe'));
                     }
-                    return redirect()->route('logistic.spb.show',['id' => Hashids::encode($spb->id)])->with(['success' => 'Input Data Berhasil!']);
+                    return redirect()->route('logistic.spb.show', Hashids::encode($spb->id))->with(['success' => 'Input Data Berhasil!']);
                 }else{
-                    return redirect()->route('logistic.spb.show',['id' => Hashids::encode($spb->id)])->with(['success' => 'SPB Berhasil di input, namun email tidak berhasil dikirim ke vendor karena alamat email tidak valid!']);
+                    return redirect()->route('logistic.spb.show',Hashids::encode($spb->id))->with(['success' => 'SPB Berhasil di input, namun email tidak berhasil dikirim ke vendor karena alamat email tidak valid!']);
                 }
             }else{
-                return redirect()->route('logistic.spb.show',['id' => Hashids::encode($spb->id)])->with(['success' => 'Input Data Berhasil!']);
+                return redirect()->route('logistic.spb.show', Hashids::encode($spb->id))->with(['success' => 'Input Data Berhasil!']);
             }
 
         // } catch (\Exception $e) {
@@ -576,12 +576,12 @@ class SpbController extends Controller
             // SpbKoli::insert($dataSPBKoli);
         }
 
-        $ids           = implode(',', $ids);
+        $ids  = implode(',', $ids);
 
         $dataHistory['spb_id']   = $spb->id;
         $dataHistory['user_id']  = Auth::user()->id;
         $spb_history = SpbHistory::create($dataHistory);
-        return redirect()->route('logistic.spb.show',['id' => Hashids::encode($spb->id)])->with(['success' => 'Edit Data Berhasil!']);
+        return redirect()->route('logistic.spb.show', Hashids::encode($spb->id))->with(['success' => 'Edit Data Berhasil!']);
 
     }
 
@@ -626,12 +626,12 @@ class SpbController extends Controller
                 if (config('app.mail_status')=='on') {
                      $this->sendEmail($spb->id,$request->get('tipe'));
                 }
-                return redirect()->route('logistic.spb.show',['id' => Hashids::encode($spb->id)])->with(['success' => 'Input Data Berhasil!']);
+                return redirect()->route('logistic.spb.show',Hashids::encode($spb->id))->with(['success' => 'Input Data Berhasil!']);
             }else{
-                return redirect()->route('logistic.spb.show',['id' => Hashids::encode($spb->id)])->with(['success' => 'SPB Berhasil di input, namun email tidak berhasil dikirim ke vendor karena alamat email tidak valid!']);
+                return redirect()->route('logistic.spb.show',Hashids::encode($spb->id))->with(['success' => 'SPB Berhasil di input, namun email tidak berhasil dikirim ke vendor karena alamat email tidak valid!']);
             }
         }else{
-            return redirect()->route('logistic.spb.show',['id' => Hashids::encode($spb->id)])->with(['success' => 'Input Data Berhasil!']);
+            return redirect()->route('logistic.spb.show',Hashids::encode($spb->id))->with(['success' => 'Input Data Berhasil!']);
         }
 
     }
@@ -742,7 +742,7 @@ class SpbController extends Controller
         $dataHistory['user_id']  = Auth::user()->id;
         SpbHistory::create($dataHistory);
 
-        return redirect()->route('logistic.spb.show',['id' => Hashids::encode($spb->id)])->with(['success' => 'Edit Data Berhasil!']);
+        return redirect()->route('logistic.spb.show',Hashids::encode($spb->id))->with(['success' => 'Edit Data Berhasil!']);
 
     }
 

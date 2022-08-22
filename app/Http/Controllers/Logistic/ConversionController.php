@@ -280,7 +280,7 @@ class ConversionController extends Controller
             InventoryHistory::insert($invHistoryConversion);
 
             DB::commit();
-            return redirect()->route('logistic.conversion.show',['id' => Hashids::encode($knv->id)])->with(['success' => 'Berhasil melakukan Konversi!']);
+            return redirect()->route('logistic.conversion.show',Hashids::encode($knv->id))->with(['success' => 'Berhasil melakukan Konversi!']);
         } catch (\Exception $e) {
 
             DB::rollback();

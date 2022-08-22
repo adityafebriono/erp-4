@@ -31,7 +31,7 @@
                 <div class="col-lg-6">
                     <div class="row">
                         <label class="col-sm-3">Location  <span class="text-danger">*</span></label>
-                        <div class="col-sm-6">
+                        <div class="col-sm-7">
                             @if(isAdministrator() || isAdministratorCompany() || isEmployeeAdministrator() )
                                 {!! Form::select('location_id', $location, old('location_id'), ['class' => 'form-control select2', 'required' => '','id'=>'location_id']) !!}
                             @elseif(isAdministratorLocation())
@@ -52,7 +52,7 @@
         
                     <div class="row">
                         <label  class="col-sm-3">Project  <span class="text-danger">*</span></label>
-                        <div class="col-sm-6">
+                        <div class="col-sm-7">
                             {!! Form::select('project_id', $project, old('project_id'), ['class' => 'form-control select2', 'required' => '','id' =>'project']) !!}
                             <p class="help-block"></p>
                             @if($errors->has('project_id'))
@@ -67,7 +67,7 @@
                 <div class="col-lg-6">
                     <div class="row">
                         <label  class="col-sm-3">Kapal/Departemen </label>
-                        <div class="col-sm-6">
+                        <div class="col-sm-7">
                             {!! Form::select('department_id', $department, old('department_id'), ['class' => 'form-control select2', 'id' =>'department']) !!}
                             <p class="help-block"></p>
                             @if($errors->has('department_id'))
@@ -79,7 +79,7 @@
                     </div>
                      <div class="row">
                         <label  class="col-sm-3">Kategori Produk <span class="text-danger">*</span></label>
-                        <div class="col-sm-6">
+                        <div class="col-sm-7">
                             {!! Form::select('category_id', $category, old('category_id'), ['class' => 'form-control select2', 'required' => '','id' =>'category']) !!}
                             <p class="help-block"></p>
                             @if($errors->has('category_id'))

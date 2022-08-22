@@ -243,7 +243,7 @@ class LpbController extends Controller
             $po_history = LpbHistory::create($dataHistory);
 
             DB::commit();
-            return redirect()->route('logistic.lpb.show',['id' => Hashids::encode($lpb->id)])->with(['success' => 'Pembuatan LPB Berhasil!']);
+            return redirect()->route('logistic.lpb.show',Hashids::encode($lpb->id))->with(['success' => 'Pembuatan LPB Berhasil!']);
       
         } catch (\Exception $e) {
 
@@ -384,7 +384,7 @@ class LpbController extends Controller
         $dataHistory['user_id'] = Auth::user()->id;
         $lpb_history = LpbHistory::create($dataHistory);
 
-        return redirect()->route('logistic.lpb.show',['id' => Hashids::encode($lpb->id)])->with(['success' => 'Pembuatan LPB Berhasil!']);
+        return redirect()->route('logistic.lpb.show', Hashids::encode($lpb->id))->with(['success' => 'Pembuatan LPB Berhasil!']);
         
     }
 

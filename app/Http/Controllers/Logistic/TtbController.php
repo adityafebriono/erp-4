@@ -336,7 +336,7 @@ class TtbController extends Controller
             }
 
             DB::commit();
-            return redirect()->route('logistic.ttb.show',['id' => Hashids::encode($ttb->id)])->with(['success' => 'Berhasil melakukan TTB!']);
+            return redirect()->route('logistic.ttb.show',Hashids::encode($ttb->id))->with(['success' => 'Berhasil melakukan TTB!']);
             
         } catch (\Exception $e) {
 
@@ -598,7 +598,7 @@ class TtbController extends Controller
             });
         }
 
-        return redirect()->route('logistic.ttb.show',['id' => Hashids::encode($ttb->id)])->with(['success' => 'Publish Data Berhasil!']);
+        return redirect()->route('logistic.ttb.show', Hashids::encode($ttb->id))->with(['success' => 'Publish Data Berhasil!']);
         
     }
 

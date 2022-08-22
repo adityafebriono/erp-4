@@ -248,7 +248,7 @@ class InventoryTransferOutController extends Controller
             }
 
             DB::commit();
-            return redirect()->route('logistic.transfer_out.show',['id' => Hashids::encode($trf->id)])->with(['success' => 'Berhasil melakukan Konversi!']);
+            return redirect()->route('logistic.transfer_out.show', Hashids::encode($trf->id))->with(['success' => 'Berhasil melakukan Konversi!']);
         } catch (\Exception $e) {
 
             DB::rollback();
@@ -409,7 +409,7 @@ class InventoryTransferOutController extends Controller
             }
 
             DB::commit();
-            return redirect()->route('logistic.transfer_out.show',['id' => Hashids::encode($transfer->id)])->with(['success' => 'Berhasil melakukan Warehouse Transfer Stock!']);
+            return redirect()->route('logistic.transfer_out.show', Hashids::encode($transfer->id))->with(['success' => 'Berhasil melakukan Warehouse Transfer Stock!']);
         } catch (\Exception $e) {
             DB::rollback();
             return redirect()->back()->withErrors(['error' => $e->getMessage()]);

@@ -733,7 +733,7 @@ class PoController extends Controller
                 }
             }
 
-            return redirect()->route('purchasing.po.show',['id' => Hashids::encode($po->id)])->with(['success' => 'Pembuatan PO Data Berhasil!']);
+            return redirect()->route('purchasing.po.show', Hashids::encode($po->id))->with(['success' => 'Pembuatan PO Data Berhasil!']);
 
         }else{
             return redirect()->back()
@@ -799,7 +799,7 @@ class PoController extends Controller
             });
         }
 
-        return redirect()->route('purchasing.po.show',['id' => Hashids::encode($po->id)])->with(['success' => 'Pembuatan PO Berhasil!']);
+        return redirect()->route('purchasing.po.show',Hashids::encode($po->id))->with(['success' => 'Pembuatan PO Berhasil!']);
 
     }
 

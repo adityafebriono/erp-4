@@ -234,7 +234,7 @@ class InventoryTransferInController extends Controller
             }
 
             DB::commit();
-            return redirect()->route('logistic.transfer_in.show',['id' => Hashids::encode($id)])->with(['success' => 'Berhasil melakukan Warehouse Transfer In!']);
+            return redirect()->route('logistic.transfer_in.show', Hashids::encode($id))->with(['success' => 'Berhasil melakukan Warehouse Transfer In!']);
         } catch (\Exception $e) {
             DB::rollback();
             return redirect()->back()->withErrors(['error' => $e->getMessage()]);

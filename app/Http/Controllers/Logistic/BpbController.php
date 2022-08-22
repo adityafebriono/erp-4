@@ -302,7 +302,7 @@ class BpbController extends Controller
 
             DB::commit();
 
-            return redirect()->route('logistic.bpb.show',['id' => Hashids::encode($bpb->id) ])->with(['success' => 'Input BPB Berhasil!']);
+            return redirect()->route('logistic.bpb.show',Hashids::encode($bpb->id))->with(['success' => 'Input BPB Berhasil!']);
         } catch (\Exception $e) {
 
             DB::rollback();
@@ -510,7 +510,7 @@ class BpbController extends Controller
             InventoryHistory::insert($invHistory);
         }
 
-        return redirect()->route('logistic.bpb.show',['id' => Hashids::encode($bpb->id)])->with(['success' => 'Pembuatan BPB  Berhasil!']);
+        return redirect()->route('logistic.bpb.show',Hashids::encode($bpb->id))->with(['success' => 'Pembuatan BPB  Berhasil!']);
 
     }
 
@@ -664,7 +664,7 @@ class BpbController extends Controller
             $bpb->update($data);
 
             DB::commit();
-            return redirect()->route('logistic.bpb.show',['id' => Hashids::encode($bpb->id)])->with(['success' => 'Publish Data Berhasil!']);
+            return redirect()->route('logistic.bpb.show',Hashids::encode($bpb->id))->with(['success' => 'Publish Data Berhasil!']);
         } catch (\Exception $e) {
 
             DB::rollback();

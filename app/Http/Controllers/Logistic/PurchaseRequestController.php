@@ -324,7 +324,7 @@ class PurchaseRequestController extends Controller
                 }
 
                 DB::commit();
-                return redirect()->route('purchase_request.show',['id' => Hashids::encode($purchase->id)])->with(['success' => 'Input Data Berhasil!']);
+                return redirect()->route('purchase_request.show',Hashids::encode($purchase->id))->with(['success' => 'Input Data Berhasil!']);
 
             } catch (\Exception $e) {
 
@@ -521,7 +521,7 @@ class PurchaseRequestController extends Controller
                 }
             }
 
-            return redirect()->route('purchase_request.show',['id' => Hashids::encode($pr->id)])->with(['success' => 'Edit Data Berhasil!']);
+            return redirect()->route('purchase_request.show', Hashids::encode($pr->id))->with(['success' => 'Edit Data Berhasil!']);
 
         }else{
             return redirect()->back()

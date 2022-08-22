@@ -452,7 +452,7 @@
 						<div class="bd p-20 mt-5" style="background: #f8f9fa;">
 							<div class="row">
 								<div class="col-sm-12">
-									<a class="btn btn-outline float-right" target="_blank" href="{{ route('logistic.spb.show',['id' => Hashids::encode($item['spb_id'])]) }}" title="Detail SPB"><i class="ti ti-eye text-success icon-lg"></i></a>
+									<a class="btn btn-outline float-right" target="_blank" href="{{ route('logistic.spb.show',Hashids::encode($item['spb_id'])) }}" title="Detail SPB"><i class="ti ti-eye text-success icon-lg"></i></a>
 									<h6 class="font-weight-bold mB-10">{{ $item['doc_no'] }}</h6>
 									<hr>
 								</div>
@@ -553,7 +553,7 @@
 						<div class="bd p-20 mt-5" style="background: #f8f9fa;">
 							<div class="row">
 								<div class="col-sm-12">
-									<a class="btn btn-outline float-right" href="{{ route('logistic.bpb.show',['id' => Hashids::encode($item['bpb_id'])]) }}" title="Detail BPB"><i class="ti ti-eye text-success icon-lg"></i></a>
+									<a class="btn btn-outline float-right" href="{{ route('logistic.bpb.show',Hashids::encode($item['bpb_id'])) }}" title="Detail BPB"><i class="ti ti-eye text-success icon-lg"></i></a>
 									<h6 class="font-weight-bold mB-10">{{ $item['doc_no'] }}</h6>
 									<hr>
 								</div>

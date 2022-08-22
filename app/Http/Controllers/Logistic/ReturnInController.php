@@ -287,7 +287,7 @@ class ReturnInController extends Controller
             $rot->update($dataROT);
             DB::commit();
             
-            return redirect()->route('logistic.return_in.show',['id' => Hashids::encode($return_in->id)])->with(['success' => 'Berhasil melakukan ROT!']);
+            return redirect()->route('logistic.return_in.show',Hashids::encode($return_in->id))->with(['success' => 'Berhasil melakukan ROT!']);
         } catch (\Exception $e) {
 
             DB::rollback();
@@ -333,7 +333,7 @@ class ReturnInController extends Controller
         }
 
         InventoryHistory::insert($invHistory);
-        return redirect()->route('logistic.return_in.show',['id' => Hashids::encode($return_in->id)])->with(['success' => 'Publish Data Berhasil!']);
+        return redirect()->route('logistic.return_in.show', Hashids::encode($return_in->id))->with(['success' => 'Publish Data Berhasil!']);
         
     }
 
