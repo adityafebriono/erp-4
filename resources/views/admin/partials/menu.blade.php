@@ -14,6 +14,7 @@
 
             @canany(['dpm',
                 'dpm_monitoring',
+                'dpm_monitoring_item',
                 'approval_dpm',
                 'lpb',
                 'spb',
@@ -37,6 +38,9 @@
                         @endif
                         @if ( Gate::allows('dpm_monitoring'))
                             <li class="dropdown-item"><a href="{{ route('logistic.monitoring.dpm') }}">Monitoring DPM</a></li>
+                        @endif
+                        @if ( Gate::allows('dpm_monitoring_item'))
+                            <li class="dropdown-item"><a href="{{ route('logistic.monitoring.item') }}">Monitoring Item DPM</a></li>
                         @endif
                         @canany([ 'lpb','spb','bpb'])
                             <li class="dropdown-submenu dropdown-item">

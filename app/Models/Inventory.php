@@ -29,24 +29,26 @@ class Inventory extends Model
      *
      * @var array
      */
-    protected $fillable = ['product_id', 
-    'uuid',
-    'code_rack',
-    'stock_min',
-    'stock_max',
-    'stock_onhand',
-    'location_id',
-    'created_by',
-    'in',
-    'out', 
-    'initial',
-    'stock_status',
-    'kind',
-    'price',
-    'is_local',
-    'department_id',
-    'status',
-    'notes'];
+    protected $fillable = [
+        'product_id', 
+        'uuid',
+        'code_rack',
+        'stock_min',
+        'stock_max',
+        'stock_onhand',
+        'location_id',
+        'created_by',
+        'in',
+        'out', 
+        'initial',
+        'stock_status',
+        'kind',
+        'price',
+        'is_local',
+        'department_id',
+        'status',
+        'notes'
+    ];
 
     public function searchableAs()
     {

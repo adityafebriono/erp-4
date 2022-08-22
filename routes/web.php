@@ -314,6 +314,11 @@ Route::group(['prefix' => 'logistic', 'as' => 'logistic.', 'middleware'=>['auth'
     Route::get('monitoring_inv_search', ['uses' => 'Logistic\MonitoringInvController@search', 'as' => 'monitoring.inv.search'] );
     Route::post('monitoring_inv_export/', ['uses' => 'Logistic\MonitoringInvController@export', 'as' => 'monitoring.inv.export'] );
 
+    Route::get('monitoring_item', ['uses' => 'Logistic\MonitoringItemController@index', 'as' => 'monitoring.item'] );
+    Route::get('monitoring_item_datatables', ['uses' => 'Logistic\MonitoringItemController@datatables', 'as' => 'monitoring.item.datatables'] );
+    Route::get('monitoring_item_detail/{id}', ['uses' => 'Logistic\MonitoringItemController@detail', 'as' => 'monitoring.item.detail'] );
+    Route::get('monitoring_item_search', ['uses' => 'Logistic\MonitoringItemController@search', 'as' => 'monitoring.item.search'] );
+
 /*
 |------------------------------------------------------------------------------------
 | Monitoring Inventory

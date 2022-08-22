@@ -318,6 +318,9 @@ class InventoryController extends Controller
         if($request->get('kind') != "Dead Stock"){
             $data['notes'] = null;
         }
+        if($inventory->uuid == NULL){
+            $data['uuid'] = Str::uuid();
+        }
         $data['stock_status']   = getStatusInventory($request->get('stock_max'), $request->get('stock_min'), $inventory->stock_onhand,'raw');
         $inventory->update($data);
 

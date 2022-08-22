@@ -87,7 +87,7 @@
             <a class="btn btn-success c-white add_item float-right mb-2 fw-600"><i class="ti-plus"></i> TAMBAH ITEM</a>
             <table class="table table-bordered mt-2">
                 <thead>
-                    <th style="width: 400px">Nama Barang <span class="text-danger">*</span></th>
+                    <th style="max-width: 350px">Nama Barang <span class="text-danger">*</span></th>
                     <th style="width: 200px">QTY / Satuan<span class="text-danger">*</span></th>
                     <th>Spesifikasi/Catatan</th>
                     <th>Flag <span class="text-danger">*</span></th>
@@ -131,10 +131,10 @@
                 e.preventDefault();
                 $(wrapper).append(
                     '<tr class="product[]" level_'+i+'">' +
-                        '<td>' +
+                        '<td style="max-width: 350px">' +
                             '<input type="hidden" name="index[]" value="'+i+'">' +
                             '<small>Nama Produk [Part Number] [Kode]</small>'+
-                            '<select name="product_id[]" class="form-control productItem product" id="product_'+i+'" required></select>' +
+                            '<select name="product_id[]" class="form-control productItem product narrow wrap" id="product_'+i+'" required></select>' +
                         '<td>' +
                             '<input type="number" name="qty[]" class="form-control qtyItem"  min="1" required id="input_qty_'+i+'" oninput="this.value = Math.abs(this.value)">' +
                             '<input name="measure[]"  class="form-control select2" id="measure_'+i+'" style="display:none" readonly>' +

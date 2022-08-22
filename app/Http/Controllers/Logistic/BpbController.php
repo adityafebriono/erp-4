@@ -493,6 +493,7 @@ class BpbController extends Controller
                         'initial'       => 0,
                         'in'            => $request->get('qty_bpb')[$i],
                         'stock_status'  => 'Over Stock',
+                        'uuid'          => Str::uuid(),
                         'price'         => $request->get('price')[$i]
                  ];
                     $inv = Inventory::create($dataInv);
@@ -641,6 +642,7 @@ class BpbController extends Controller
                         'initial'       => 0,
                         'in'            => $request->get('qty')[$i],
                         'stock_status'  => 'Over Stock',
+                        'uuid'          => Str::uuid(),
                         'price'         => $request->get('price')[$i]
 
                     ];

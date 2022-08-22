@@ -14,7 +14,7 @@ a:hover {
 .breadcrumb {
     background-color: transparent !important;
     font-size: 12px;
-    padding: .1rem 0rem !important;
+    padding: 0.1rem 0rem !important;
 }
 
 .datepicker {
@@ -41,19 +41,19 @@ a:hover {
     padding: 5px;
 }
 
-.sidebar-menu>li>a {
+.sidebar-menu > li > a {
     font-size: 14px;
 }
 
 .col-form-label {
-    text-align: right
+    text-align: right;
 }
 
 body.is-collapsed .sidebar-link .ti-angle-down {
     display: none;
 }
 
-.sidebar-menu>li>a .icon-holder {
+.sidebar-menu > li > a .icon-holder {
     margin-right: 5px !important;
 }
 
@@ -61,19 +61,18 @@ body.is-collapsed .sidebar-link .ti-angle-down {
     display: inline-block;
     width: 0;
     height: 0;
-    margin-left: .25rem;
+    margin-left: 0.25rem;
     vertical-align: middle;
     content: "";
-    border-top: .3em solid;
-    border-right: .3em solid transparent;
-    border-left: .3em solid transparent;
+    border-top: 0.3em solid;
+    border-right: 0.3em solid transparent;
+    border-left: 0.3em solid transparent;
 }
 
 .select2-container {
     margin-bottom: 5px !important;
     width: 100% !important;
 }
-
 
 /*
 P.S: if you like my content maybe you will become a donator and donate some money? That helps me to create new awesome materials. https://www.paypal.me/melnik909
@@ -109,7 +108,7 @@ P.S: if you like my content maybe you will become a donator and donate some mone
 }
 
 .timeline__year {
-    padding: .5rem 1.5rem;
+    padding: 0.5rem 1.5rem;
     color: var(--uiTimelineSecondaryColor);
     background-color: var(--uiTimelineMainColor);
     position: absolute;
@@ -141,7 +140,7 @@ P.S: if you like my content maybe you will become a donator and donate some mone
     position: absolute;
     left: 23px;
     box-sizing: border-box;
-    padding: .5rem .5rem;
+    padding: 0.5rem 0.5rem;
     text-align: center;
     background-color: var(--uiTimelineMainColor);
     color: var(--uiTimelineSecondaryColor);
@@ -156,7 +155,7 @@ P.S: if you like my content maybe you will become a donator and donate some mone
 
 .timeline__month {
     display: block;
-    font-size: .8em;
+    font-size: 0.8em;
     text-transform: uppercase;
 }
 
@@ -164,7 +163,7 @@ P.S: if you like my content maybe you will become a donator and donate some mone
     padding: 1rem 1rem;
     border-radius: 2px;
     border-left: 3px solid var(--uiTimelineMainColor);
-    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, .12), 0 1px 2px 0 rgba(0, 0, 0, .24);
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.12), 0 1px 2px 0 rgba(0, 0, 0, 0.24);
     background-color: var(--uiTimelineSecondaryColor);
 }
 
@@ -276,7 +275,7 @@ P.S: if you like my content maybe you will become a donator and donate some mone
     height: 14px;
     cursor: pointer;
     border: none;
-    background-color: #9E9E9E;
+    background-color: #9e9e9e;
     position: relative;
     -moz-transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
     -ms-transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
@@ -291,7 +290,7 @@ P.S: if you like my content maybe you will become a donator and donate some mone
     background-clip: padding-box;
 }
 
-.custom-switch+span {
+.custom-switch + span {
     padding-left: 8px;
 }
 
@@ -304,9 +303,13 @@ P.S: if you like my content maybe you will become a donator and donate some mone
     outline: 0px none;
     height: 20px;
     width: 20px;
-    background-color: #FAFAFA;
-    -webkit-box-shadow: 0px 1px 3px 0px rgba(0, 0, 0, 0.2), 0px 1px 1px 0px rgba(0, 0, 0, 0.14), 0px 2px 1px -1px rgba(0, 0, 0, 0.12);
-    box-shadow: 0px 1px 3px 0px rgba(0, 0, 0, 0.2), 0px 1px 1px 0px rgba(0, 0, 0, 0.14), 0px 2px 1px -1px rgba(0, 0, 0, 0.12);
+    background-color: #fafafa;
+    -webkit-box-shadow: 0px 1px 3px 0px rgba(0, 0, 0, 0.2),
+        0px 1px 1px 0px rgba(0, 0, 0, 0.14),
+        0px 2px 1px -1px rgba(0, 0, 0, 0.12);
+    box-shadow: 0px 1px 3px 0px rgba(0, 0, 0, 0.2),
+        0px 1px 1px 0px rgba(0, 0, 0, 0.14),
+        0px 2px 1px -1px rgba(0, 0, 0, 0.12);
     -webkit-border-radius: 50%;
     -moz-border-radius: 50%;
     border-radius: 50%;
@@ -377,7 +380,7 @@ P.S: if you like my content maybe you will become a donator and donate some mone
 
 .custom-switch.disabled:before,
 .custom-switch.disabled.checked:before {
-    background-color: #BDBDBD;
+    background-color: #bdbdbd;
 }
 
 .switch.switch-primary.checked {
@@ -506,14 +509,14 @@ P.S: if you like my content maybe you will become a donator and donate some mone
 .onoffswitch-inner:before {
     content: "IND";
     padding-left: 10px;
-    background-color: #34A7C1;
-    color: #FFFFFF;
+    background-color: #34a7c1;
+    color: #ffffff;
 }
 
 .onoffswitch-inner:after {
     content: "ENG";
     padding-right: 10px;
-    background-color: #EEEEEE;
+    background-color: #eeeeee;
     color: #999999;
     text-align: right;
 }
@@ -522,7 +525,7 @@ P.S: if you like my content maybe you will become a donator and donate some mone
     display: block;
     width: 18px;
     margin: 6px;
-    background: #FFFFFF;
+    background: #ffffff;
     position: absolute;
     top: 0;
     bottom: 0;
@@ -532,11 +535,11 @@ P.S: if you like my content maybe you will become a donator and donate some mone
     transition: all 0.3s ease-in 0s;
 }
 
-.onoffswitch-checkbox:checked+.onoffswitch-label .onoffswitch-inner {
+.onoffswitch-checkbox:checked + .onoffswitch-label .onoffswitch-inner {
     margin-left: 0;
 }
 
-.onoffswitch-checkbox:checked+.onoffswitch-label .onoffswitch-switch {
+.onoffswitch-checkbox:checked + .onoffswitch-label .onoffswitch-switch {
     right: 0px;
 }
 
@@ -576,8 +579,8 @@ P.S: if you like my content maybe you will become a donator and donate some mone
     cursor: not-allowed;
 }
 
-.magic-radio+label,
-.magic-checkbox+label {
+.magic-radio + label,
+.magic-checkbox + label {
     position: relative;
     display: block;
     padding-left: 30px;
@@ -585,73 +588,73 @@ P.S: if you like my content maybe you will become a donator and donate some mone
     vertical-align: middle;
 }
 
-.magic-radio+label:hover:before,
-.magic-checkbox+label:hover:before {
+.magic-radio + label:hover:before,
+.magic-checkbox + label:hover:before {
     animation-duration: 0.4s;
     animation-fill-mode: both;
     animation-name: hover-color;
 }
 
-.magic-radio+label:before,
-.magic-checkbox+label:before {
+.magic-radio + label:before,
+.magic-checkbox + label:before {
     position: absolute;
     top: 0;
     left: 0;
     display: inline-block;
     width: 20px;
     height: 20px;
-    content: '';
+    content: "";
     border: 1px solid #c0c0c0;
 }
 
-.magic-radio+label:after,
-.magic-checkbox+label:after {
+.magic-radio + label:after,
+.magic-checkbox + label:after {
     position: absolute;
     display: none;
-    content: '';
+    content: "";
 }
 
-.magic-radio[disabled]+label,
-.magic-checkbox[disabled]+label {
+.magic-radio[disabled] + label,
+.magic-checkbox[disabled] + label {
     cursor: not-allowed;
     color: #e4e4e4;
 }
 
-.magic-radio[disabled]+label:hover,
-.magic-radio[disabled]+label:before,
-.magic-radio[disabled]+label:after,
-.magic-checkbox[disabled]+label:hover,
-.magic-checkbox[disabled]+label:before,
-.magic-checkbox[disabled]+label:after {
+.magic-radio[disabled] + label:hover,
+.magic-radio[disabled] + label:before,
+.magic-radio[disabled] + label:after,
+.magic-checkbox[disabled] + label:hover,
+.magic-checkbox[disabled] + label:before,
+.magic-checkbox[disabled] + label:after {
     cursor: not-allowed;
 }
 
-.magic-radio[disabled]+label:hover:before,
-.magic-checkbox[disabled]+label:hover:before {
+.magic-radio[disabled] + label:hover:before,
+.magic-checkbox[disabled] + label:hover:before {
     border: 1px solid #e4e4e4;
     animation-name: none;
 }
 
-.magic-radio[disabled]+label:before,
-.magic-checkbox[disabled]+label:before {
+.magic-radio[disabled] + label:before,
+.magic-checkbox[disabled] + label:before {
     border-color: #e4e4e4;
 }
 
-.magic-radio:checked+label:before,
-.magic-checkbox:checked+label:before {
+.magic-radio:checked + label:before,
+.magic-checkbox:checked + label:before {
     animation-name: none;
 }
 
-.magic-radio:checked+label:after,
-.magic-checkbox:checked+label:after {
+.magic-radio:checked + label:after,
+.magic-checkbox:checked + label:after {
     display: block;
 }
 
-.magic-radio+label:before {
+.magic-radio + label:before {
     border-radius: 50%;
 }
 
-.magic-radio+label:after {
+.magic-radio + label:after {
     top: 6px;
     left: 6px;
     width: 8px;
@@ -660,23 +663,23 @@ P.S: if you like my content maybe you will become a donator and donate some mone
     background: #3e97eb;
 }
 
-.magic-radio:checked+label:before {
+.magic-radio:checked + label:before {
     border: 1px solid #3e97eb;
 }
 
-.magic-radio:checked[disabled]+label:before {
+.magic-radio:checked[disabled] + label:before {
     border: 1px solid #c9e2f9;
 }
 
-.magic-radio:checked[disabled]+label:after {
+.magic-radio:checked[disabled] + label:after {
     background: #c9e2f9;
 }
 
-.magic-checkbox+label:before {
+.magic-checkbox + label:before {
     border-radius: 3px;
 }
 
-.magic-checkbox+label:after {
+.magic-checkbox + label:after {
     top: 2px;
     left: 7px;
     box-sizing: border-box;
@@ -690,12 +693,12 @@ P.S: if you like my content maybe you will become a donator and donate some mone
     border-left: 0;
 }
 
-.magic-checkbox:checked+label:before {
+.magic-checkbox:checked + label:before {
     border: #3e97eb;
     background: #3e97eb;
 }
 
-.magic-checkbox:checked[disabled]+label:before {
+.magic-checkbox:checked[disabled] + label:before {
     border: #c9e2f9;
     background: #c9e2f9;
 }
@@ -764,8 +767,8 @@ P.S: if you like my content maybe you will become a donator and donate some mone
 
 @media (min-width: 992px) {
     .navbar-expand-lg .navbar-nav .nav-link {
-        padding-right: .9rem !important;
-        padding-left: .9rem !important;
+        padding-right: 0.9rem !important;
+        padding-left: 0.9rem !important;
         padding-top: 0.8rem;
     }
 }
@@ -774,7 +777,7 @@ P.S: if you like my content maybe you will become a donator and donate some mone
     position: relative;
 }
 
-.dropdown-submenu>.dropdown-menu {
+.dropdown-submenu > .dropdown-menu {
     top: 0;
     left: 100%;
     margin-top: -6px;
@@ -784,11 +787,11 @@ P.S: if you like my content maybe you will become a donator and donate some mone
     border-radius: 0 6px 6px 6px;
 }
 
-.dropdown-submenu:hover>.dropdown-menu {
+.dropdown-submenu:hover > .dropdown-menu {
     display: block;
 }
 
-.dropdown-submenu>a:after {
+.dropdown-submenu > a:after {
     display: block;
     content: " ";
     float: right;
@@ -802,7 +805,7 @@ P.S: if you like my content maybe you will become a donator and donate some mone
     margin-right: -10px;
 }
 
-.dropdown-submenu:hover>a:after {
+.dropdown-submenu:hover > a:after {
     border-left-color: #fff;
 }
 
@@ -810,7 +813,7 @@ P.S: if you like my content maybe you will become a donator and donate some mone
     float: none;
 }
 
-.dropdown-submenu.pull-left>.dropdown-menu {
+.dropdown-submenu.pull-left > .dropdown-menu {
     left: -100%;
     margin-left: 10px;
     -webkit-border-radius: 6px 0 6px 6px;
@@ -822,7 +825,7 @@ P.S: if you like my content maybe you will become a donator and donate some mone
     overflow-y: visible !important;
 }
 
-.header .header-container .dropdown-menu>li>a {
+.header .header-container .dropdown-menu > li > a {
     width: 100%;
     cursor: pointer;
     display: block;
@@ -861,7 +864,7 @@ Politely add spaces to input values to increase readability (credit card numbers
     display: none;
 }
 
-.politespace-proxy.active.notempty>.politespace-proxy-val {
+.politespace-proxy.active.notempty > .politespace-proxy-val {
     display: block;
     position: absolute;
     left: 0;
@@ -876,9 +879,7 @@ Politely add spaces to input values to increase readability (credit card numbers
     z-index: 1;
 }
 
-
 /* Safari 9 has a weird top/bottom margin on form elements inside of politespace proxies */
-
 
 /* This caused issues with proxy positioning.
 .politespace-proxy > input {
@@ -891,21 +892,23 @@ Politely add spaces to input values to increase readability (credit card numbers
     color: transparent;
 }
 
-.politespace-proxy.active.notempty input[type=number] {
+.politespace-proxy.active.notempty input[type="number"] {
     -moz-appearance: textfield;
 }
 
-.politespace-proxy.active.notempty input[type=number]::-webkit-inner-spin-button,
-.politespace-proxy.active.notempty input[type=number]::-webkit-outer-spin-button {
+.politespace-proxy.active.notempty
+    input[type="number"]::-webkit-inner-spin-button,
+.politespace-proxy.active.notempty
+    input[type="number"]::-webkit-outer-spin-button {
     -webkit-appearance: none;
     margin: 0;
 }
 
 .yellow::before {
-    background-color: #ffd04b
+    background-color: #ffd04b;
 }
 
-.custom-control-input:checked~.yellow::before {
+.custom-control-input:checked ~ .yellow::before {
     color: #555;
     background-color: #ffd04b;
     border-color: #ffd04b;
@@ -915,7 +918,7 @@ Politely add spaces to input values to increase readability (credit card numbers
     background-color: #00dca9;
 }
 
-.custom-control-input:checked~.green::before {
+.custom-control-input:checked ~ .green::before {
     color: #555;
     background-color: #00dca9;
     border-color: #00dca9;
@@ -925,17 +928,17 @@ Politely add spaces to input values to increase readability (credit card numbers
     background-color: #e6edf5;
 }
 
-.custom-control-input:checked~.light::before {
+.custom-control-input:checked ~ .light::before {
     color: #555;
     background-color: #e6edf5;
 }
 
-input[type=number] {
-    -moz-appearance:textfield;
+input[type="number"] {
+    -moz-appearance: textfield;
 }
 
-input[type=number]::-webkit-inner-spin-button,
-input[type=number]::-webkit-outer-spin-button {
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
     -webkit-appearance: none;
     margin: 0;
 }
@@ -947,6 +950,26 @@ input[type=number]::-webkit-outer-spin-button {
     height: 2rem;
 }
 
-.custom-checkbox .custom-control-input:checked~.custom-control-label::after {
+.custom-checkbox .custom-control-input:checked ~ .custom-control-label::after {
     background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3e%3cpath fill='%777' d='M6.564.75l-3.59 3.612-1.538-1.55L0 4.26 2.974 7.25 8 2.193z'/%3e%3c/svg%3e") !important;
+}
+
+.select2-container .select2-selection--single .select2-selection__rendered {
+    max-width: 100%;
+    overflow: hidden;
+    /*Altered two below to make word wrap work */
+    word-wrap: normal !important;
+    white-space: normal !important;
+}
+.select2-container--default
+    .select2-selection--single
+    .select2-selection__arrow,
+.select2-container .select2-selection--single,
+.select2-container--default
+    .select2-selection--single
+    .select2-selection__rendered {
+    height: 100% !important;
+}
+.select2-selection__rendered {
+    padding-right: 12px !important;
 }
