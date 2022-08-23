@@ -22,6 +22,7 @@
                         <th>No. DPM</th>
                         <th>Kapal/Departemen</th>
                         <th>Dibuat Oleh</th>
+                        <th>Tgl Input</th>
                         <th>Aksi</th>
                     </tr>
                 </thead>
@@ -45,9 +46,10 @@
                 {data: 'doc_no', name: 'doc_no'},
                 {data: 'department', name: 'department'},
                 {data: 'created', name: 'created', searchable: false},
+                {data: 'created_at', name: 'created_at', searchable: false},
                 {data: 'action', name: 'action', orderable: false, searchable: false}
             ],
-            "order": [[ 0, "desc" ]]
+            "order": [[ 3, "desc" ]]
         });
     });
 </script>

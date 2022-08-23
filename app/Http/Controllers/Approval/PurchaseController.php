@@ -77,8 +77,8 @@ class PurchaseController extends Controller
             $url_approval = "<a href='".route('approval.purchase.set', ['id' => Hashids::encode($result->id)])."' title='".trans('app.show_title')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-thumb-up icon-lg'></span> </a>";
             return '<div class="btn-group">'.$url_approval.'</div>';
         })
-        ->editColumn('updated_at', function ($result) {
-            return $result->updated_at ? with(new Carbon($result->updated_at))->format('d/m/Y H:i:s') : '';
+        ->editColumn('created_at', function ($result) {
+            return $result->created_at ? with(new Carbon($result->created_at))->format('d/m/Y H:i:s') : '';
         })
         ->rawColumns(['doc_no','action'])
         ->make(true);
