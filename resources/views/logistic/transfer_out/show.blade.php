@@ -93,7 +93,7 @@
 
                 <div class="mt-4 btn-group">
 
-                    <a href="{{ route('logistic.transfer_out.edit',['id' => Hashids::encode($transfer->id)]) }}" class="btn btn-info mr-1 text-uppercase fsz-sm fw-600">Edit Draft</a>
+                    <a href="{{ route('logistic.transfer_out.edit', Hashids::encode($transfer->id)) }}" class="btn btn-info mr-1 text-uppercase fsz-sm fw-600">Edit Draft</a>
 
                     <form class='delete' action="{{ route('logistic.transfer_out.delete', ['id' => $transfer->id]) }}" method='POST'>
                         {{ csrf_field() }}

@@ -479,46 +479,37 @@ class ItemProductController extends Controller
     {
 
         if ($request->has('q')) {
-            if($cat_id =='null'){
-                $query = DB::table('master_item_products')
-                ->select('master_item_products.*', 'measures.name AS measure')
-                ->leftJoin('measures', 'master_item_products.measure_id', '=', 'measures.id')
-                ->where('master_item_products.status', 1)
-                ->where('master_item_products.publish', 1)
-                ->where(function ($query) use ($request) {
-                    $query
-                    ->where('master_item_products.name', 'ilike','%'.$request->q.'%')
-                    ->orWhere('master_item_products.code', 'ilike','%'.$request->q.'%')
-                    ->orWhere('master_item_products.part_number', 'ilike','%'.$request->q.'%');
-                })
-                ->get();
 
-            }else{
-                $query = DB::table('master_item_products')
-                ->select('master_item_products.*', 'measures.name AS measure')
-                ->leftJoin('measures', 'master_item_products.measure_id', '=', 'measures.id')
-                ->where('master_item_products.status', 1)
-                ->where('master_item_products.publish', 1)
-                ->where(function ($query) use ($request) {
-                    $query
-                    ->where('master_item_products.name', 'ilike','%'.$request->q.'%')
-                    ->orwhere('master_item_products.code', 'ilike','%'.$request->q.'%')
-                    ->orWhere('master_item_products.part_number', 'ilike','%'.$request->q.'%');
-                })
-                ->where('master_item_products.item_id', $cat_id)
-                ->get();
-            }
+            $query = DB::table('master_item_products')
+            ->select('master_item_products.*', 'measures.name AS measure','master_item_brands.name AS brand')
+            ->leftJoin('measures', 'master_item_products.measure_id', '=', 'measures.id')
+            ->leftJoin('master_item_brands', 'master_item_products.brand_id', '=', 'master_item_brands.id')
+            ->where('master_item_products.status', 1)
+            ->where('master_item_products.publish', 1)
+            ->where(function ($query) use ($request) {
+                $query
+                ->where('master_item_products.name', 'ilike','%'.$request->q.'%')
+                ->orWhere('master_item_products.code', 'ilike','%'.$request->q.'%')
+                ->orWhere('master_item_products.part_number', 'ilike','%'.$request->q.'%');
+            })
+            ->when(!empty($cat_id), function ($query) use ($cat_id) {
+                return $query->where('master_item_products.item_id', $cat_id);
+            })
+            ->get();
 
             $result = array();
             foreach ($query as $val) {
                 if($val->status == 1 && $val->publish == 1){
-                    $result[] = array('id' => $val->id, 
-                    'measure' => $val->measure, 
-                    'name' => $val->name, 
-                    'code' => $val->code,
-                    'item_id' => $val->item_id,
-                    'description' => $val->description,
-                    'part_number' => $val->part_number);
+                    $result[] = array(
+                        'id' => $val->id, 
+                        'measure' => $val->measure, 
+                        'brand' => ($val->brand) ? $val->brand : '-', 
+                        'name' => $val->name, 
+                        'code' => $val->code,
+                        'item_id' => $val->item_id,
+                        'description' => $val->description,
+                        'part_number' => ($val->part_number) ? $val->part_number : '-', 
+                    );
                 }
             }
             return response()->json($result);

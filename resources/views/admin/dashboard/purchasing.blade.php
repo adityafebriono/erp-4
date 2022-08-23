@@ -110,7 +110,7 @@
                                 <h6 class="lh-1">Total Pending PR</h6>
                             </div>
                             <div class="layer w-100">
-                                <table class="table table-striped table-bordered" cellspacing="0" width="100%">
+                                <table class="table table-bordered" cellspacing="0" width="100%">
                                     <thead>
                                         <tr>
                                             <th>NO. PR</th>
@@ -122,7 +122,12 @@
                                     </thead>
                                     <tbody>
                                         @forelse ($pr as $item)
-                                            <tr>
+                                            @if($item->is_seen == 1)
+                                                @php $class_seen = 'seen'; @endphp
+                                            @else
+                                                @php $class_seen = 'not_seen';  @endphp
+                                            @endif
+                                            <tr class="{{ $class_seen }}">
                                                 <td>{{ $item->doc_no }}</td>
                                                 <td>{{ $item->category }}</td>
                                                 <td>{{ $item->department }}</td>

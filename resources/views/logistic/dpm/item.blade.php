@@ -130,10 +130,10 @@
 
                 e.preventDefault();
                 $(wrapper).append(
-                    '<tr class="product[]" level_'+i+'">' +
+                    '<tr class="product[] dpm" level_'+i+'">' +
                         '<td style="max-width: 350px">' +
                             '<input type="hidden" name="index[]" value="'+i+'">' +
-                            '<small>Nama Produk [Part Number] [Kode]</small>'+
+                            '<small>Nama Produk [Part Number] [Kode] [Merk]</small>'+
                             '<select name="product_id[]" class="form-control productItem product narrow wrap" id="product_'+i+'" required></select>' +
                         '<td>' +
                             '<input type="number" name="qty[]" class="form-control qtyItem"  min="1" required id="input_qty_'+i+'" oninput="this.value = Math.abs(this.value)">' +
@@ -156,7 +156,7 @@
                             '</select>' +
                         '</td>' +
                         '<td>' +
-                            '<input type="text" name="needed_on_date[]" class="form-control dateItem" required id="datepicker_'+i+'" onchage="checkDate(this.value)" >' +
+                            '<input type="text" name="needed_on_date[]" class="form-control dateItem" required id="datepicker_'+i+'"  value="{{ date("m/d/Y") }}">' +
                         '</td>' +
                         '<td>' +
                             '<a class="remove_item text-white btn btn-danger btn-md pull-right"><i class="ti-trash"></i></a>' +
@@ -210,24 +210,6 @@
         var $item   = $('.item');
         var $product = $("#product_1");
         
-        $(".needed_on_date").datepicker().on('change', function() {
-            checkDate($(this).datepicker('getDate'));
-            $(this).valid();
-        });
-
-        function checkDate(val) {
-            var selectedDate = val;
-            var now = new Date(new Date().getFullYear(),new Date().getMonth() , new Date().getDate());
-            var dt1 = Date.parse(now),
-            dt2 = Date.parse(selectedDate);
-            if (dt2 < dt1) {
-                Swal.fire(
-                    'Informasi',
-                    'Tanggal dibutuhkan Item DPM adalah Back Date',
-                    'info'
-                );
-            }
-        }
 
         $(document).on('click', "#btn-submit-dpm", function(e) {
             $('input[name="status"]').val('1');

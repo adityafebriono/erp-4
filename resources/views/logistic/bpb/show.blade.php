@@ -120,7 +120,7 @@
 		@if($bpb->status==0)
 			<div class="mt-4 btn-group">
 
-				<a href="{{ route('logistic.bpb.edit',['id' => Hashids::encode($bpb->id)]) }}" class="btn btn-outline-dark text-uppercase fsz-sm fw-600 mr-1" id="btn-edit"><i class="fa fa-edit mR-10"></i>Edit Draft</a>
+				<a href="{{ route('logistic.bpb.edit',Hashids::encode($bpb->id)) }}" class="btn btn-light text-uppercase fsz-sm fw-600 mr-1" id="btn-edit"><i class="fa fa-edit mR-10"></i>Edit Draft</a>
 
 				<form class="delete" action="{{ route('logistic.bpb.delete', ['id' => $bpb->id]) }}" id="bpb_delete" method='POST'>
 					{{ csrf_field() }}

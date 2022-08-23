@@ -148,7 +148,7 @@
 
 					<div class="mt-4 btn-group">
 
-						<a href="{{ route('purchase_request.edit',['id' => Hashids::encode($pr->id)]) }}" class="btn btn-info mr-1 text-uppercase fsz-sm fw-600">Edit Draft</a>
+						<a href="{{ route('purchase_request.edit', Hashids::encode($pr->id)) }}" class="btn btn-info mr-1 text-uppercase fsz-sm fw-600">Edit Draft</a>
 
 						<form class='delete' action="{{ route('purchase_request.delete', ['id' => $pr->id]) }}" method='POST'>
 							{{ csrf_field() }}

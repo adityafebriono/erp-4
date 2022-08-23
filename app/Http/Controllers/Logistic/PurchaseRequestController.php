@@ -151,7 +151,7 @@ class PurchaseRequestController extends Controller
             "urgent" => "Urgent",
         );
        
-        if(isAdministrator()){
+        if(isAdministrator() || isAdmin() ){
             $location    = DB::table('locations')
                 ->selectRaw("CONCAT (locations.name,' - ', companies.alias) as name, locations.id")
                 ->leftjoin('companies','companies.id','=','locations.company_id')
@@ -218,14 +218,10 @@ class PurchaseRequestController extends Controller
 
         $location  = Workarea::where("id", $request->get('location_id'))->first();
 
-        if(isAdministrator()){
+        if(isAdministrator() || isAdmin() ){
             $company   = Company::where('id', $location->company_id)->first()->alias;
-        }elseif(isAdministratorCompany()){
-	        $company   = Company::where('id', Auth::user()->company_id)->first()->alias;
-	    }elseif(isAdministratorLocation()){
-            $company   = Company::where('id', Auth::user()->company_id)->first()->alias;
         }else{
-            $company   = Company::where('id', Auth::user()->employee()->company_id)->first()->alias;
+            $company   = Company::where('id', Auth::user()->company_id)->first()->alias;
         }
         $approval = getApprovalLogistic($location->id, 1);
 
@@ -374,7 +370,7 @@ class PurchaseRequestController extends Controller
             "urgent" => "Urgent",
         );
        
-        if(isAdministrator()){
+        if(isAdministrator() || isAdmin() ){
             $department  = DB::table('departments')
                         ->selectRaw("CONCAT (departments.name,' - ', companies.alias) as name, departments.id")
                         ->leftjoin('companies','companies.id','=','departments.company_id')
@@ -401,9 +397,11 @@ class PurchaseRequestController extends Controller
         $pr_items = DB::table('purchase_items')
         ->select('purchase_items.*',
             'master_item_products.name as product',
+            'master_item_brands.name as productBrand',
             'master_item_products.part_number as productPartNumber',
             'master_item_products.code as productCode' )
         ->leftJoin('master_item_products', 'master_item_products.id', '=', 'purchase_items.product_id')
+        ->leftJoin('master_item_brands', 'master_item_products.brand_id', '=', 'master_item_brands.id')
         ->where('purchase_items.purchase_id', $id['0'])
         ->orderBy('purchase_items.id','ASC')
         ->get();
@@ -423,8 +421,6 @@ class PurchaseRequestController extends Controller
         if (! Gate::allows('dpm')) {
             return abort(401);
         }
-
-
 
         $pr = PurchaseRequest::findOrFail($id);
 

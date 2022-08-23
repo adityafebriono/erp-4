@@ -90,6 +90,18 @@ class PrController extends Controller
         }
 
        return  DataTables::of($result)
+        ->addColumn('doc_no', function ($result) {
+           
+            if(Auth::user()->data_access==1 && $result->assigned_id == NULL) {
+                $doc_no = "<a href='".route('purchasing.pr.show', Hashids::encode($result->id))."' title='Detail PR' data-toggle='tooltip' ><span class='font-weight-bold'>".$result->doc_no."</span></a>";
+            }elseif(Auth::user()->data_access==2 && $result->is_seen == NULL) {
+                $doc_no = "<a href='".route('purchasing.pr.show', Hashids::encode($result->id))."' title='Detail PR' data-toggle='tooltip' ><span class='font-weight-bold'>".$result->doc_no."</span></a>";
+            }else{
+                $doc_no = $result->doc_no;
+            }
+            
+            return $doc_no;
+        })
         ->addColumn('action', function ($result) {
             $action = "<a href='".route('purchasing.pr.show', Hashids::encode($result->id))."' title='Detail PR' data-toggle='tooltip' class='btn btn-outline'><span class='ti-eye icon-lg'></span> </a>";
             if(Auth::user()->data_access==1) {
@@ -112,7 +124,7 @@ class PrController extends Controller
         ->editColumn('created_at', function ($result) {
             return $result->created_at ? with(new Carbon($result->created_at))->format('d/m/Y') : '';
         })
-        ->rawColumns(['action', 'status','check'])
+        ->rawColumns(['action', 'status','check','doc_no'])
         ->make(true);
 
     }
@@ -129,6 +141,13 @@ class PrController extends Controller
             $pr_items   = PurchaseRequisition::getItem($id['0']);
         }else{
             $pr_items   = PurchaseRequisition::getProductItem($id['0']);
+        }
+
+        if($pr->is_seen == NULL && Auth::user()->data_access==2){
+            $prUpdate= PurchaseRequisition::findOrFail($id['0']);
+            $data['is_seen'] = true;
+            $data['updated_by'] = Auth::user()->id;
+            $prUpdate->update($data);
         }
 
         return view('purchase.pr.show', compact('pr', 'pr_items'));

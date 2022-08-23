@@ -32,7 +32,7 @@
                     <div class="row">
                         <label class="col-sm-3">Location  <span class="text-danger">*</span></label>
                         <div class="col-sm-7">
-                            @if(isAdministrator() || isAdministratorCompany() || isEmployeeAdministrator() )
+                            @if(isAdministrator() || isAdministratorCompany() || isEmployeeAdministrator()  || isAdmin() )
                                 {!! Form::select('location_id', $location, old('location_id'), ['class' => 'form-control select2', 'required' => '','id'=>'location_id']) !!}
                             @elseif(isAdministratorLocation())
                                 <input type="text" readonly class="form-control" value="{{ getDataByID('locations',Auth::user()->location_id )->name }}">

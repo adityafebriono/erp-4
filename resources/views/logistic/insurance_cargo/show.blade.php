@@ -152,7 +152,7 @@
 
 			<div class="mt-4 btn-group">
 
-				<a href="{{ route('logistic.insurance_cargo.edit',['id' => Hashids::encode($insurance->id)]) }}" class="btn btn-info mr-1 text-uppercase fsz-sm fw-600">Edit Draft</a>
+				<a href="{{ route('logistic.insurance_cargo.edit',Hashids::encode($insurance->id)) }}" class="btn btn-info mr-1 text-uppercase fsz-sm fw-600">Edit Draft</a>
 				<form class='delete' action="{{ route('logistic.insurance_cargo.delete', ['id' => $insurance->id]) }}" method='POST'>
 					{{ csrf_field() }}
 					<button class='btn btn-danger mr-1 text-uppercase fsz-sm fw-600' title='Hapus'>Hapus Draft</button>

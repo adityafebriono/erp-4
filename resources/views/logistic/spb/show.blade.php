@@ -242,7 +242,7 @@
 			@if($spb->status==0)
 				<div class="mt-4 btn-group">
 
-					<a href="{{ route('logistic.spb.edit',['id' => Hashids::encode($spb->id)]) }}" class="btn btn-light mr-1 text-uppercase fsz-sm fw-600">Edit Draft</a>
+					<a href="{{ route('logistic.spb.edit',Hashids::encode($spb->id)) }}" class="btn btn-light mr-1 text-uppercase fsz-sm fw-600">Edit Draft</a>
 
 					<form class="delete" action="{{ route('logistic.spb.delete', ['id' => $spb->id]) }}" method='POST'>
 						{{ csrf_field() }}

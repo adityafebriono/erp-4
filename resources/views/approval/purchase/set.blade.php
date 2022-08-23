@@ -76,7 +76,7 @@
                         <thead>
                             <th style="width:50px" class="text-center"><input class="magic-checkbox" name="checkedAll" id="checkedAll" type="checkbox">  <label for="checkedAll"></label></th>
                             <th style="min-width:250px">Nama Barang</th>
-                            <th style="width:150px">QTY</th>
+                            <th style="width:200px">QTY</th>
                             <th>Flag</th>
                             <th>Tgl Dibutuhkan</th>
                             <th >Catatan</th>
@@ -91,8 +91,8 @@
                                             <td class="text-center"><input name="pr_item[]" class="checkSingle magic-checkbox" type="checkbox" value="{{ $item->id }}" id="checkbox_{{ $item->id }}"><label for="checkbox_{{ $item->id }}"></label></td>
                                             <td>
                                                 [{{ $item->productCode }}] - {{ $item->product }} {!! $item->productPartNumber != NULL ? '<br> PN: '.$item->productPartNumber : '' !!}
-											    <br>{{ $item->productBrand != NULL ? 'Brand: '.$item->productBrand : '' }}<br>
-                                                {{ $item->notes  != NULL ? 'Catatan: '.$item->notes : '' }}</td>
+											    {!! $item->productBrand != NULL ? '<br>Brand: '.$item->productBrand : '' !!}
+                                                {!! $item->notes  != NULL ? ' Catatan: '.$item->notes : '' !!}</td>
                                             <td>
                                                 <input type="number" min="1" name="qty[]" class="form-control" value="{{$item->qty}}" required> {{ $item->measure }}
                                                 <div class="info_stock_{{ $item->id }}">

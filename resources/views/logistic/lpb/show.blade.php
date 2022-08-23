@@ -116,7 +116,7 @@
 
 					<div class="mt-2 btn-group">
 
-					<a href="{{ route('logistic.lpb.edit',['id' => Hashids::encode($lpb->id)]) }}" class="btn btn-info mr-2 text-uppercase fsz-sm fw-600">Edit Draft</a>
+					<a href="{{ route('logistic.lpb.edit',Hashids::encode($lpb->id)) }}" class="btn btn-info mr-2 text-uppercase fsz-sm fw-600">Edit Draft</a>
 
 					<form class='delete' action="{{ route('logistic.lpb.delete', ['id' => $lpb->id]) }}" method='POST'>
 						{{ csrf_field() }}

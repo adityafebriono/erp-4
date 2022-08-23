@@ -42,13 +42,13 @@ $(document).ready(function() {
                 return {
                     results: $.map(data, function(item) {
                         if(item.part_number === '' || item.part_number == null){
-                            var part_number = "";
+                            var part_number = " [" + item.code + " - " + item.brand + "]";
                         }else{
-                            var part_number = " [" + item.part_number + "]";
+                            var part_number = " [" + item.part_number + "] ["+ item.code + "] [" + item.brand + "]";
                         }
                         return {
                             id: item.id,
-                            text: item.name + part_number + " [" + item.code + "]",
+                            text: item.name + part_number,
                             measure: item.measure,
                             code: item.code,
                             description: item.description,

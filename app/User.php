@@ -6,7 +6,6 @@ use Illuminate\Notifications\Notifiable;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Spatie\Permission\Traits\HasRoles;
-use App\Models\Employee;
 use App\Models\Department;
 use App\Models\Workarea;
 use App\Models\Group;
@@ -121,11 +120,6 @@ class User extends Authenticatable
         return $this->belongsToMany(Role::class, 'role_user');
     }
 
-
-    public function employee()
-    {
-        return $this->hasOne('App\Models\Employee')->first();
-    }
 
     public function company($id)
     {

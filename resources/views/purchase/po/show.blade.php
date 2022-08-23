@@ -300,7 +300,7 @@ View <small>{{ $po->doc_no }}</small>
 
 
 				<div class="mt-4 btn-group">
-					<a href="{{ route('purchasing.po.edit',['id' => Hashids::encode($po->id)]) }}" class="btn btn-light mr-1 text-uppercase fsz-sm fw-600">Edit Draft</a>
+					<a href="{{ route('purchasing.po.edit',Hashids::encode($po->id)) }}" class="btn btn-light mr-1 text-uppercase fsz-sm fw-600">Edit Draft</a>
 
 					<form class='delete' action="{{ route('purchasing.po.delete', ['id' => $po->id]) }}" method='POST'>
 						{{ csrf_field() }}

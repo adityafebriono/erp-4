@@ -120,7 +120,7 @@
             <b>INFORMASI</b>: Halaman ini menampilkan Data PR yang masih pending/parsial. Gunakan fitur pencarian untuk melihat PR yang sudah diterbitkan menjadi PO.
         </div>
 
-        <table id="dataTables" class="table table-striped table-bordered" cellspacing="0" width="100%">
+        <table id="dataTables" class="table table-bordered" cellspacing="0" width="100%">
             <thead>
                 <tr>
                     <th style="width:50px" class="text-center">

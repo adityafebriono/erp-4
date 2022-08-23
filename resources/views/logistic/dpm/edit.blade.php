@@ -114,66 +114,66 @@
                 - Hanya bisa mengajukan Maksimal 25 Item DPM
             </div>
             <a class="btn btn-success btn-sm c-white add_item float-right mb-2 fw-600"><i class="ti-plus"></i> TAMBAH ITEM</a>
-            <table class="table table-bordered mt-2">
-                <thead>
-                    <tr>
-                        <th style="width:300px">Nama Barang <span class="text-danger">*</span></th>
-                        <th style="width:100px">QTY <span class="text-danger">*</span></th>
-                        <th style="width:200px">Spesifikasi/Catatan</th>
-                        <th style="width:120px">Flag <span class="text-danger">*</span></th>
-                        <th style="width:120px">Tgl Dibutuhkan <span class="text-danger">*</span></th>
-                        <th style="width:60px">Aksi</th>
-                    </tr>
-                </thead>
-                <tbody class="item_form">
-                    @if (count($pr_items) > 0)
-                        @php
-                            $no = 1
-                        @endphp
-                        @foreach ($pr_items as $item)
-                                <?php 
-                                    if ($item->productPartNumber !=null) {
-                                        $partNumber = "[".$item->productPartNumber."]";
-                                    } else{
-                                        $partNumber = '';
-                                    }
-                                ?>
-                                <tr class="itemDPM product_{{$no}} level_{{$no}}" id="itemDPM">
-                                        <td>
-                                            <input type="hidden" name="index[]" value="{{$no}}">
-                                            <select name="product_id[]" class="form-control select2 mB-5 productItem product" id="product_{{$no}}" required>
-                                                <option value="{{$item->product_id}}" selected data-item="{{$pr->category_id}}" data-code="{{$item->productCode}}">{{$item->product}} {{$partNumber}} [{{$item->productCode}}]</option>
-                                            </select>
-                                        </td>
-                                        <td>
-                                            <input type="number" name="qty[]" class="form-control qtyItem" value="{{$item->qty}}" id="inputs_qty_{{$no}}" min="1" required oninput="this.value = Math.abs(this.value)">
-                                            <input type="text" readonly name="measure[]" class="form-control" value="{{$item->measure}}" id="measure_{{$no}}" readonly>
-                                            <div class="text-danger" id="previews_qty_{{$no}}" style="display:none"></div>
-                                        </td>
-                                        <td>
-                                            <textarea name="notes[]" class="form-control">{{$item->notes}}</textarea>
-                                        </td>
-                                        <td>
-                                            {!! Form::select('flag[]', $flag, $item->flag , ['class' => 'form-control select2', 'required' => '']) !!}
-                                        </td>
-                                        <td>
-                                            <input type="text" name="needed_on_date[]" class="form-control datepicker dateItem" id="datepicker_{{$no}}" value="{{ date('m/d/Y',strtotime( $item->needed_on_date)) }}" >
-                                        </td>
-                                        <td>
-                                            <a href="#" class="remove_item btn btn-danger btn-md pull-right"><i class="ti-trash"></i></a>
-                                        </td>
-                                </tr>
-                                @php
-                                    $no++
-                                @endphp
-                        @endforeach
-                    @endif
-                </tbody>
-            </table>
-
+            <div class="table-responsive">
+                <table class="table table-bordered mt-2">
+                    <thead>
+                        <tr>
+                            <th style="width:300px">Nama Barang <span class="text-danger">*</span></th>
+                            <th style="width:100px">QTY <span class="text-danger">*</span></th>
+                            <th style="width:200px">Spesifikasi/Catatan</th>
+                            <th style="width:120px">Flag <span class="text-danger">*</span></th>
+                            <th style="width:120px">Tgl Dibutuhkan <span class="text-danger">*</span></th>
+                            <th style="width:60px">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody class="item_form">
+                        @if (count($pr_items) > 0)
+                            @php
+                                $no = 1
+                            @endphp
+                            @foreach ($pr_items as $item)
+                                    <?php 
+                                        if ($item->productPartNumber !=null) {
+                                            $partNumber = "[".$item->productPartNumber."]";
+                                        } else{
+                                            $partNumber = '';
+                                        }
+                                    ?>
+                                    <tr class="itemDPM product_{{$no}} level_{{$no}} dpm" id="itemDPM">
+                                            <td>
+                                                <input type="hidden" name="index[]" value="{{$no}}">
+                                                <small>Nama Produk [Part Number] [Kode] [Merk]</small>
+                                                <select name="product_id[]" class="form-control select2 mB-5 productItem product" id="product_{{$no}}" required>
+                                                    <option value="{{$item->product_id}}" selected data-item="{{$pr->category_id}}" data-code="{{$item->productCode}}">{{$item->product}} {{$partNumber}} [{{$item->productCode}}]  [{{$item->productBrand}}]</option>
+                                                </select>
+                                            </td>
+                                            <td>
+                                                <input type="number" name="qty[]" class="form-control qtyItem" value="{{$item->qty}}" id="inputs_qty_{{$no}}" min="1" required oninput="this.value = Math.abs(this.value)">
+                                                <input type="text" readonly name="measure[]" class="form-control" value="{{$item->measure}}" id="measure_{{$no}}" readonly>
+                                                <div class="text-danger" id="previews_qty_{{$no}}" style="display:none"></div>
+                                            </td>
+                                            <td>
+                                                <textarea name="notes[]" class="form-control">{{$item->notes}}</textarea>
+                                            </td>
+                                            <td>
+                                                {!! Form::select('flag[]', $flag, $item->flag , ['class' => 'form-control select2', 'required' => '']) !!}
+                                            </td>
+                                            <td>
+                                                <input type="text" name="needed_on_date[]" class="form-control datepicker dateItem" id="datepicker_{{$no}}" value="{{ date('m/d/Y',strtotime( $item->needed_on_date)) }}" >
+                                            </td>
+                                            <td>
+                                                <a href="#" class="remove_item btn btn-danger btn-md pull-right"><i class="ti-trash"></i></a>
+                                            </td>
+                                    </tr>
+                                    @php
+                                        $no++
+                                    @endphp
+                            @endforeach
+                        @endif
+                    </tbody>
+                </table>
+		    </div>
 		</div>
-
-
         
         <div class="mt-4">
             <a href="{{ route('purchase_request.index') }}" class="btn btn-light  text-uppercase fsz-sm fw-600">{{ trans('app.cancel_button') }}</a>
@@ -219,7 +219,7 @@
                     var i = count;
 
                     $(wrapper).append(
-                        '<tr class="product_'+i+' level_'+i+'">' +
+                        '<tr class="dpm product_'+i+' level_'+i+'">' +
                             '<td>' +
                                 '<input type="hidden" name="index[]" value="'+i+'">' +
                                 '<small>Nama Produk [Part Number] [Kode]</small>'+

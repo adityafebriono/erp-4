@@ -76,7 +76,7 @@
 
             @if ($transfer->status == '0'  )
                 <div class="mt-4 btn-group">
-                    <a href="{{ route('logistic.transfer_in.edit',['id' => Hashids::encode($transfer->id)]) }}" class="btn btn-info mr-1 text-uppercase fsz-sm fw-600">Edit Draft</a>
+                    <a href="{{ route('logistic.transfer_in.edit', Hashids::encode($transfer->id)) }}" class="btn btn-info mr-1 text-uppercase fsz-sm fw-600">Edit Draft</a>
 
                     <form class='delete' action="{{ route('logistic.transfer_in.delete', ['id' => $transfer->id]) }}" method='POST'>
                         {{ csrf_field() }}

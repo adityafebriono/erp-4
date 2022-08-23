@@ -67,7 +67,7 @@
 
                 <div class="mt-4 btn-group">
 
-                    <a href="{{ route('logistic.return_out.edit',['id' => Hashids::encode($return_out->id)]) }}" class="btn btn-info mr-1 text-uppercase fsz-sm fw-600">Edit Draft</a>
+                    <a href="{{ route('logistic.return_out.edit',Hashids::encode($return_out->id)) }}" class="btn btn-info mr-1 text-uppercase fsz-sm fw-600">Edit Draft</a>
 
                     <form class='delete' action="{{ route('logistic.return_out.delete', ['id' => $return_out->id]) }}" method='POST'>
                         {{ csrf_field() }}

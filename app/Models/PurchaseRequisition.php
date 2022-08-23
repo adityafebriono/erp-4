@@ -22,7 +22,19 @@ class PurchaseRequisition extends Model
     *
     * @var array
     */
-   protected $fillable = ['doc_no','purchase_id','created_at','department_id','location_id','dpm_no','status','category_id','notes','rejected_by','assigned_id'];
+   protected $fillable = [
+      'doc_no',
+      'purchase_id',
+      'created_at',
+      'department_id',
+      'location_id',
+      'dpm_no','status',
+      'category_
+      id','notes',
+      'rejected_by',
+      'assigned_id',
+      'is_seen',
+   ];
 
 
    public function scopeSearch($query, $s)
