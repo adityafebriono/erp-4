@@ -23,7 +23,7 @@
     <div class="collapse mB-20" id="filter" aria-expanded="false">
         <form class="form-horizontal" action="{{ route('logistic.monitoring.dpm.search') }}" method='GET'>
             {{ csrf_field() }}
-            <div class="bgc-white bd bdrs-3 p-20">
+            <div class="bd bdrs-3 p-20">
                 <h6>Form Pencarian </h6>
                 <hr>
                 <div class="form-group row">
@@ -33,8 +33,18 @@
                     </div>
                     <div class="col-sm-3">
                         <label>No. DPM</label>
-                        <input type="text" name="doc_no" class="form-control">
+                        <input type="text" name="dpm_no" class="form-control">
                     </div>
+                    <div class="col-sm-3">
+                        <label>Deskripsi DPM</label>
+                        <input type="text" name="description" class="form-control">
+                    </div>
+                    <div class="col-sm-3">
+                        <label>No. PR</label>
+                        <input type="text" name="pr_no" class="form-control">
+                    </div>
+                </div>
+                <div class="form-group row">
                     <div class="col-sm-3">
                         <label>Lokasi</label>
                         @if(isAdministrator() || isAdministratorCompany() || isAdmin())
@@ -50,11 +60,11 @@
                     <div class="col-sm-4">
                         <label>Periode</label>
                         <div class="input-group w-100">
-                            <input type="text" name="start_date" class="form-control datepicker m-r-n-1" placeholder="mm/dd/yyyy" id="inlineDate" value="{{ date('m/d/Y') }}">
+                            <input type="text" name="start_date" class="form-control datepicker m-r-n-1" placeholder="mm/dd/yyyy" id="inlineDate" value="">
                             <div class="input-group-prepend">
                                 <div class="input-group-text">ke</div>
                             </div>
-                            <input type="text" name="end_date"  class="form-control datepicker" placeholder="mm/dd/yyyy" id="inlineDate"  value="{{ date('m/d/Y') }}">
+                            <input type="text" name="end_date"  class="form-control datepicker" placeholder="mm/dd/yyyy" id="inlineDate"  value="">
                         </div>
                     </div>
                 </div>

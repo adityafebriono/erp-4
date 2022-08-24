@@ -177,7 +177,6 @@ class MonitoringController extends Controller
             $product_name = "";
         }
 
-
         if($request->input('dpm_no')){
             $search .= "<strong> No. DPM: </strong> ".$request->input('dpm_no');
             $dpm_no = $request->input('dpm_no');
@@ -185,6 +184,20 @@ class MonitoringController extends Controller
             $dpm_no = "";
         }
 
+        if($request->input('pr_no')){
+            $search .= "<strong> No. PR: </strong> ".$request->input('pr_no');
+            $pr_no = $request->input('pr_no');
+        }else{
+            $pr_no = "";
+        }
+
+        if($request->input('description')){
+            $search .= "<strong> Deskripsi: </strong> ".$request->input('description');
+            $description = $request->input('description');
+        }else{
+            $description = "";
+        }
+   
         if($request->input('location_id')){
             $search .= "<strong> Lokasi: </strong>".getDataByID('locations',$request->input('location_id'))->name;
             $location_id = $request->input('location_id');
@@ -201,18 +214,30 @@ class MonitoringController extends Controller
         }
 
         $query = DB::table('purchases')
-        ->select('purchases.*','departments.name AS department')
+        ->select(
+            'purchases.*',
+            'departments.name AS department'
+        )
         ->leftJoin('departments', 'departments.id', '=', 'purchases.department_id')
         ->when(!empty($data['product_name']), function ($query) use ($data) {
             return $query->leftJoin('purchase_items', 'purchase_items.purchase_id', '=', 'purchases.id')
                 ->leftJoin('master_item_products', 'master_item_products.id', '=', 'purchase_items.product_id')
-                ->where('master_item_products.name','like', '%' . $data['product_name'] . '%');
+                ->where('master_item_products.name','ilike', '%' . $data['product_name'] . '%');
         })
-        ->when(!empty($data['doc_no']), function ($query) use ($data) {
-            return $query->where('purchases.doc_no',$data['doc_no']);
-        })->when(!empty($data['location_id']), function ($query) use ($data) {
+        ->when(!empty($data['pr_no']), function ($query) use ($data) {
+            return $query->leftJoin('purchase_requisitions', 'purchase_requisitions.purchase_id', '=', 'purchases.id')
+                ->where('purchase_requisitions.doc_no','ilike', '%' . $data['pr_no'] . '%');
+        })
+        ->when(!empty($data['description']), function ($query) use ($data) {
+            return $query->where('purchases.description','ilike', '%' . $data['description'] . '%');
+        })
+        ->when(!empty($data['dpm_no']), function ($query) use ($data) {
+            return $query->where('purchases.doc_no','ilike', '%' . $data['dpm_no']. '%');
+        })
+        ->when(!empty($data['location_id']), function ($query) use ($data) {
             return $query->where('purchases.location_id',$data['location_id']);
-        })->when(!empty($data['start_date']), function ($query) use ($data) {
+        })
+        ->when(!empty($data['start_date']), function ($query) use ($data) {
             if($data['end_date']){
                 $start = date("Y-m-d",strtotime($data['start_date']));
                 $end   = date("Y-m-d",strtotime($data['end_date']."+1 day"));
@@ -226,13 +251,15 @@ class MonitoringController extends Controller
 
         $pr = $query->appends(array(
             'product_name' => $product_name,
+            'description' => $description,
             'dpm_no' => $dpm_no,
+            'pr_no' => $pr_no,
             'location_id' => $location_id,
             'start_date' => $start_date,
             'end_date' => $end_date,
         ));
 
-        if(isAdministrator()){
+        if(isAdministrator() || isAdmin()){
             $location    = DB::table('locations')
                 ->selectRaw("CONCAT (locations.name,' - ', companies.alias) as name, locations.id")
                 ->leftjoin('companies','companies.id','=','locations.company_id')
