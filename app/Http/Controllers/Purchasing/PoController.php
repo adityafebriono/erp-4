@@ -403,7 +403,8 @@ class PoController extends Controller
                     });
                 }
                 $dataNotification['title']      = "Approval PO";
-                $dataNotification['link']       = "approval.po.index";
+                $dataNotification['link']       = "/approval/po_set/".Hashids::encode($po->id);
+                $dataNotification['data_id']    = $po->id;
                 $dataNotification['content']    =  "Terdapat pengajuan PO dengan nomor: ". $no_po;
                 $dataNotification['user_id']    = $approval->user_id;
                 $notifications = Notification::create($dataNotification);
@@ -478,6 +479,12 @@ class PoController extends Controller
     {
         
         $id = Hashids::decode($id);
+
+        $notification = Notification::where(['user_id' => Auth::user()->id, 'data_id' => $id, 'status' => 0])->first();
+        if($notification){
+            $data['status'] = 1;
+            $notification->update($data);
+        }
 
         $currency       = DB::table('currencies')->orderBy('name','ASC')->get()->pluck('name', 'name')->prepend('Choose something…', '');
         $payment_term   = DB::table('payment_terms')->orderBy('name','ASC')->where('status',1)->get()->pluck('name', 'id')->prepend('Choose something…', '');
@@ -555,7 +562,8 @@ class PoController extends Controller
                 $dataHistory['jenis']   = 'publish';
 
                 $dataNotification['title']      = "Approval PO";
-                $dataNotification['link']       = "approval.po.index";
+                $dataNotification['link']       = "/approval/po_set/".Hashids::encode($po->id);
+                $dataNotification['data_id']    = $po->id;
                 $dataNotification['content']    =  "Terdapat pengajuan PO dengan nomor: ". $po->doc_no;
                 $dataNotification['user_id']    = $approval->user_id;
                 $notifications = Notification::create($dataNotification);

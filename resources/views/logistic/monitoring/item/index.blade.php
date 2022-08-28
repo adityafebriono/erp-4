@@ -77,6 +77,7 @@
                 <th>Nama Barang</th>
                 <th>No. DPM</th>
                 <th>Kapal/Departemen</th>
+                <th>Status</th>
                 <th>Tgl Input</th>
                 <th></th>
             </tr>
@@ -103,10 +104,11 @@
                 {data: 'product', name: 'master_item_products.name'},
                 {data: 'no_dpm', name: 'purchases.doc_no'},
                 {data: 'department', name: 'departments.name'},
+                {data: 'status', name: 'status', searchable: false},
                 {data: 'created', name: 'purchases.created_at'},
                 {data: 'action', name: 'action', orderable: false, searchable: false}
             ],
-            "order": [[ 3, "desc" ]]
+            "order": [[ 4, "desc" ]]
         });
     });
 </script>

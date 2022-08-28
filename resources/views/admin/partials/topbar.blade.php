@@ -33,17 +33,13 @@
                             if($notification){?>
                                 <li>
                                     <ul class="ovY-a pos-r scrollable lis-n p-0 m-0 fsz-sm">
-                                        <?php foreach ($notification as $val) { ?>
+                                        <?php foreach ($notification->take(5) as $val) { ?>
                                             <li>
-                                                <a href="{{ route('notifications.show',Hashids::encode($val->id)) }}" class='peers fxw-nw td-n p-20 bdB c-grey-800 cH-blue bgcH-grey-100'>
+                                                <a href="{{ route('notifications.show',Hashids::encode($val->id)) }}" class='peers fxw-nw td-n pY-10 pX-20 bdB c-grey-800 cH-blue bgcH-grey-100'>
                                                     <div class="peer peer-greed">
-                                                        <span>
-                                                            <span class="fw-500">{{ $val->title }}</span><br>
-                                                            <small class="c-grey-600">{{ $val->content }}</small>
-                                                        </span>
-                                                        <p class="m-0">
-                                                            <small class="fsz-xs"> {{ \Carbon\Carbon::parse($val->created_at)->diffForHumans() }}</small>
-                                                        </p>
+                                                        <small class="fsz-xs pull-right"> {{ \Carbon\Carbon::parse($val->created_at)->diffForHumans() }}</small>
+                                                        <span class="fw-500">{{ $val->title }}</span> <br>
+                                                        <small class="c-grey-600">{{ $val->content }}</small>
                                                     </div>
                                                 </a>
                                             </li>

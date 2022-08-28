@@ -131,12 +131,15 @@ class MonitoringItemController extends Controller
 
        return  DataTables::of($result)
         ->addColumn('action', function ($result) {
-            $url_view = "<a href='".route('logistic.monitoring.item.detail', ['id' => Hashids::encode($result->id)])."' title='".trans('app.show_title')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-eye icon-lg'></span> </a>";
+            $url_view = "<a href='".route('logistic.monitoring.item.detail', ['id' => Hashids::encode($result->purchase_id)])."' title='".trans('app.show_title')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-eye icon-lg'></span> </a>";
             return '<div class="btn-group">'.$url_view.'</div>';
 
         })
         ->editColumn('created_at', function ($result) {
             return $result->created_at ? with(new Carbon($result->created_at))->format('d/m/Y H:i:s') : '';
+        })
+        ->addColumn('status', function ($result) {
+            return getStatusItemDPM($result->status, $result->pr_status, $result->po_status, $result->qty_parsial);
         })
         ->rawColumns(['action', 'status'])
         ->make(true);

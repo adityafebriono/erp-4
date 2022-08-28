@@ -100,7 +100,6 @@
             </div>
 
             <hr>
-    
 
             <h6>Daftar Item</h6>
             <hr>
@@ -113,9 +112,13 @@
                 - Jika terdapat stock silahkan hubungi bagian Logistik untuk melakukan Delivery Order (DO) <br>
                 - Hanya bisa mengajukan Maksimal 25 Item DPM
             </div>
+            <div class='border col-1 p-10 pull-left text-center '>
+                Jumlah Item
+                <h4 id="countDPM" class="font-weight-bold mb-0 text-danger"> {{ count($pr_items) }} </h4>
+            </div>
             <a class="btn btn-success btn-sm c-white add_item float-right mb-2 fw-600"><i class="ti-plus"></i> TAMBAH ITEM</a>
             <div class="table-responsive">
-                <table class="table table-bordered mt-2">
+                <table class="table table-bordered mt-2" id="tableDPM">
                     <thead>
                         <tr>
                             <th style="width:300px">Nama Barang <span class="text-danger">*</span></th>
@@ -240,7 +243,7 @@
                                 '</select>' +
                             '</td>' +
                             '<td>' +
-                                '<input type="text" name="needed_on_date[]" class="form-control dateItem" required id="datepicker_'+i+'" >' +
+                                '<input type="text" name="needed_on_date[]" class="form-control dateItem" required id="datepicker_'+i+'" value="{{ date("m/d/Y") }}">' +
                             '</td>' +
                             '<td>' +
                                 '<a class="text-white remove_item btn btn-danger btn-md pull-right"><i class="ti-trash"></i></a>' +
@@ -248,6 +251,9 @@
                             '</td>' +
                         '</tr>'
                     );
+
+                    var countDPM = $('#tableDPM tbody tr').length;
+                    $("#countDPM").html(countDPM);
                     
                     $.ajax({
                         url: "/get_dpm_js/"+i,
@@ -268,6 +274,8 @@
 
             $(document).on("click", ".remove_item", function() {
                 $(this).parents("tr").remove();
+                var countDPM = $('#tableDPM tbody tr').length;
+                $("#countDPM").html(countDPM);
             });
 
             $('#form-dpm').validate({
@@ -283,7 +291,6 @@
                     }
                 }
             });
-
 
 
             $(document).on('click', "#btn-submit-dpm", function(e) {
@@ -449,13 +456,13 @@
                                 return {
                                     results:  $.map(data, function (item) {
                                             if(item.part_number === '' || item.part_number == null){
-                                                var part_number = "";
+                                                var part_number = " [" + item.code + " - " + item.brand + "]";
                                             }else{
-                                                var part_number = " [" + item.part_number + "]";
+                                                var part_number = " [" + item.part_number + "] ["+ item.code + "] [" + item.brand + "]";
                                             }
                                             return {
                                             id: item.id,
-                                            text: item.name + part_number + " [" + item.code + "]",
+                                            text: item.name + part_number,
                                             measure: item.measure,
                                             code: item.code,
                                             item: item.item_id

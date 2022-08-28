@@ -455,7 +455,7 @@ function getNotifications($user_id)
 		->select('*')
 		->where('user_id', $user_id)
 		->where('status', 0)
-		->limit(4)
+		->orderBy('created_at','DESC')
 		->get();
 	return $query;
 }

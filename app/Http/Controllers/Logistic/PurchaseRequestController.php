@@ -313,8 +313,9 @@ class PurchaseRequestController extends Controller
                     }
 
                     $dataNotification['title']      = "Approval DPM";
-                    $dataNotification['link']       = "approval.purchase.index";
-                    $dataNotification['content']    =  "Terdapat pengajuan DPM dengan nomor: ". $no_dpm;
+                    $dataNotification['link']       = "/approval/purchase_set/".Hashids::encode($purchase->id);
+                    $dataNotification['data_id']    = $purchase->id;
+                    $dataNotification['content']    = "Terdapat pengajuan DPM dengan nomor: ". $no_dpm;
                     $dataNotification['user_id']    = $approval->user_id;
                     $notifications = Notification::create($dataNotification);
                 }
@@ -447,7 +448,8 @@ class PurchaseRequestController extends Controller
                 $data['doc_no']    = $doc_no;
 
                 $dataNotification['title']      = "Approval DPM";
-                $dataNotification['link']       = "approval.purchase.index";
+                $dataNotification['link']       = "/approval/purchase_set/".Hashids::encode($pr->id);
+                $dataNotification['data_id']    = $pr->id;
                 $dataNotification['content']    =  "Terdapat pengajuan DPM dengan nomor: ". $doc_no;
                 $dataNotification['user_id']    = $approval->user_id;
                 $notifications = Notification::create($dataNotification);

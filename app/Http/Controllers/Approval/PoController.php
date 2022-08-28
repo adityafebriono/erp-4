@@ -90,6 +90,12 @@ class PoController extends Controller
         $po_items   = PurchaseOrder::getProductItem($id['0']);
         $po_history = PurchaseOrder::getHistory($id['0']);
 
+        $notification = Notification::where(['user_id' => Auth::user()->id, 'data_id' => $po->id, 'status' => 0])->first();
+        if($notification){
+            $data['status'] = 1;
+            $notification->update($data);
+        }
+
         return view('approval.po.set', compact('po','po_items','po_history'));
     }
 
@@ -113,7 +119,13 @@ class PoController extends Controller
                     $data_po['step']     = $po->step+1;
                     $data_po['position'] = $approval->user_id;
                     $dataHistory['jenis']= 'approval';
-
+                    
+                    $dataNotification['title']      = "Approval PO";
+                    $dataNotification['link']       = "/approval/po_set/".Hashids::encode($po->id);
+                    $dataNotification['data_id']    = $po->id;
+                    $dataNotification['content']    =  "Terdapat pengajuan PO dengan nomor: ". $po->doc_no;
+                    $dataNotification['data_id']    = $po->id;
+                    $dataNotification['user_id']    =  $approval->user_id;
                 }else{
                     $users = User::findOrFail($po->created_by);
 
@@ -133,10 +145,10 @@ class PoController extends Controller
                         'no_po'         => $po->doc_no
                     );
                     $dataNotification['title']      = "Perbaikan PO";
-                    $dataNotification['link']       = "purchasing.po.index";
+                    $dataNotification['link']       = "/purchasing/po/".Hashids::encode($po->id);
+                    $dataNotification['data_id']    = $po->id;
                     $dataNotification['content']    =  "Terdapat perbaikan PO dengan nomor: ". $po->doc_no;
                     $dataNotification['user_id']    = $po->created_by;
-                    $notifications = Notification::create($dataNotification);
                     if (config('app.mail_status')=='on' && $users->notification_email == 1) {
                         Mail::send('emails.notification', $msgData, function ($message) use ($msgData) {
                             $message->to($msgData['email'], $msgData['name'])->subject('Pengajuan PO dengan no: '.  $msgData['no_po']);
@@ -145,6 +157,8 @@ class PoController extends Controller
                     $dataHistory['jenis'] = 'revisi';
                     $position = Auth::user()->id;
                 }
+
+                $notifications = Notification::create($dataNotification);
               
         }
 

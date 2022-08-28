@@ -77,7 +77,7 @@ class DashboardController extends Controller
                 ->where('status', 1);
             })
             ->distinct('id')
-            ->orderBy('id','ASC')
+            ->orderBy('id','DESC')
             ->get();
             return view('admin.dashboard.user',compact('announcement','dpm'));
         }

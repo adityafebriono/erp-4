@@ -38,7 +38,8 @@ class NotificationController extends Controller
             $data['status'] = 1;
             $notification->update($data);
         }
-        return redirect()->route($notification->link);
+        $link = $notification->link;
+        return redirect()->intended($link);
     
     }
 

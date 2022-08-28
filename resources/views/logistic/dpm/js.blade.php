@@ -93,7 +93,7 @@ $(document).ready(function() {
                     stock_onhand = data.stock_onhand;
                     checkStockOnhand = (stock_onhand !== null && stock_onhand !== "" && stock_onhand !== undefined) ? stock_onhand : "-";
                     updated_at = data.updated_at;
-                    checkUpdated = (updated_at !== null && updated_at !== "" && updated_at !== undefined) ? " <br /><small>(Update terakhir : "+  convertDateTimeDBtoIndo(updated_at)+")</small>" : " <small>(Update terakhir tidak tersedia)</small>";
+                    checkUpdated = (updated_at !== null && updated_at !== "" && updated_at !== undefined) ? " <br /><small>(Update terakhir : "+  convertDateTimeDBtoIndo(updated_at)+")</small>" : " <small>(Tidak ada di Inventory)</small>";
                     infoStock = "Min: "+checkStockMin+", Max: "+checkStockMax+", Onhand: " + checkStockOnhand + checkUpdated;
 
                     $('.info_stock_' + i).html(infoStock);

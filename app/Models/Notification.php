@@ -26,7 +26,7 @@ class Notification extends Model
      *
      * @var array
      */
-    protected $fillable = ['content','title', 'user_id','link','status','created_at'];
+    protected $fillable = ['content','title', 'user_id','link','status','created_at','data_id'];
 
       /*
     |------------------------------------------------------------------------------------

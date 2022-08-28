@@ -7,6 +7,7 @@ use App\Models\PurchaseRequest;
 use App\Models\PurchaseRequestItem;
 use App\Models\PurchaseRequestHistory;
 use App\Models\PurchaseRequisition;
+use App\Models\Notification;
 use App\User;
 use App\Models\Dph;
 use App\Models\Workarea;
@@ -137,6 +138,13 @@ class PrController extends Controller
         $id = Hashids::decode($id);
 
         $pr = PurchaseRequisition::getByID($id['0']);
+
+        $notification = Notification::where(['user_id' => Auth::user()->id, 'data_id' => $pr->id, 'status' => 0])->first();
+        if($notification){
+            $data['status'] = 1;
+            $notification->update($data);
+        }
+
         if($pr->status == 4){
             $pr_items   = PurchaseRequisition::getItem($id['0']);
         }else{
@@ -354,6 +362,15 @@ class PrController extends Controller
         $data['status'] = 1;
         $data['assigned_id'] = $request->get('user_id');
         $pr->update($data);
+        
+    
+        $dataNotification['title']      = "Assigned PR";
+        $dataNotification['link']       = "/purchasing/pr_show/".Hashids::encode($pr->id);
+        $dataNotification['data_id']    = $pr->id;
+        $dataNotification['content']    =  "Terdapat PR dengan nomor: ". $pr->doc_no;
+        $dataNotification['user_id']    = $request->get('user_id');
+        $notifications = Notification::create($dataNotification);
+
         return redirect()->route('purchasing.pr')->with(['success' =>'Assigned PR Berhasil!']);
 
     }

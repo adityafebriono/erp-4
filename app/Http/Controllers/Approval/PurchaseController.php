@@ -96,6 +96,12 @@ class PurchaseController extends Controller
 
         if ($pr) {
 
+            $notification = Notification::where(['user_id' => Auth::user()->id, 'data_id' => $pr->id, 'status' => 0])->first();
+            if($notification){
+                $data['status'] = 1;
+                $notification->update($data);
+            }
+
             $user = '';
             if (!isAdministrator()) {
                 $user = Auth::user()->id;
@@ -281,7 +287,8 @@ class PurchaseController extends Controller
                     'no_dpm'        => $dpm->doc_no
                 );
                 $dataNotification['title']      = "Approval DPM";
-                $dataNotification['link']       = "approval.purchase.index";
+                $dataNotification['link']       = "/approval/purchase_set/".Hashids::encode($dpm->id);
+                $dataNotification['data_id']    = $dpm->id;
                 $dataNotification['content']    =  "Terdapat pengajuan DPM dengan nomor: ". $dpm->doc_no;
                 $dataNotification['user_id']    = $approval->user_id;
                 $notifications = Notification::create($dataNotification);
@@ -292,7 +299,7 @@ class PurchaseController extends Controller
                 }
             }else{
                 $dataNotification['title']      = "Reject DPM";
-                $dataNotification['link']       = "approval.purchase.index";
+                $dataNotification['link']       = "/logistic/monitoring_detail/".Hashids::encode($dpm->id);
                 $dataNotification['content']    = "Reject pengajuan DPM dengan nomor: ". $dpm->doc_no;
                 $dataNotification['user_id']    = $dpm->created_by;
                 $notifications = Notification::create($dataNotification);

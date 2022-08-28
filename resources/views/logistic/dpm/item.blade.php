@@ -83,9 +83,13 @@
                 - Hanya bisa mengajukan Maksimal 25 Item DPM
             </div>
 
+            <div class='border col-1 p-10 pull-left text-center '>
+                Jumlah Item
+                <h4 id="countDPM" class="font-weight-bold mb-0 text-danger"> 0 </h4>
+            </div>
 
             <a class="btn btn-success c-white add_item float-right mb-2 fw-600"><i class="ti-plus"></i> TAMBAH ITEM</a>
-            <table class="table table-bordered mt-2">
+            <table class="table table-bordered mt-2" id="tableDPM">
                 <thead>
                     <th style="max-width: 350px">Nama Barang <span class="text-danger">*</span></th>
                     <th style="width: 200px">QTY / Satuan<span class="text-danger">*</span></th>
@@ -165,6 +169,9 @@
                     '</tr>'
                 );
 
+                var countDPM = $('#tableDPM tbody tr').length;
+                $("#countDPM").html(countDPM);
+
                 $.ajax({
                     url: "/get_dpm_js/"+i,
                     type: "GET",
@@ -193,24 +200,15 @@
             return false;
         }
 
-        function convertDateTimeDBtoIndo(string) {
-            bulanIndo = ['', 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September' , 'Oktober', 'November', 'Desember'];
-            date = string.split(" ")[0];
-            time = string.split(" ")[1];
-            tanggal = date.split("-")[2];
-            bulan = date.split("-")[1];
-            tahun = date.split("-")[0];
-            return tanggal + " " + bulanIndo[Math.abs(bulan)] + " " + tahun + " Jam " + time;
-        }
-
         $(document).on("click", ".remove_item", function() {
             $(this).parents("tr").remove();
+            var countDPM = $('#tableDPM tbody tr').length;
+            $("#countDPM").html(countDPM);
         });
 
         var $item   = $('.item');
         var $product = $("#product_1");
         
-
         $(document).on('click', "#btn-submit-dpm", function(e) {
             $('input[name="status"]').val('1');
 
