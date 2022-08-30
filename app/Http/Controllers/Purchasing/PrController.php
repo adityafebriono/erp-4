@@ -63,7 +63,10 @@ class PrController extends Controller
     {
         if(Auth::user()->data_access==1){
             $result = PurchaseRequisition::
-            selectRaw('purchase_requisitions.*,departments.name AS department, master_items.name AS category, users.name AS purchaser')
+            selectRaw('purchase_requisitions.*,
+            departments.name AS department, 
+            master_items.name AS category, 
+            users.name AS purchaser')
             ->leftJoin('departments', 'departments.id', '=', 'purchase_requisitions.department_id')
             ->leftJoin('master_items', 'master_items.id', '=', 'purchase_requisitions.category_id')
             ->leftJoin('users', 'users.id', '=', 'purchase_requisitions.assigned_id')
@@ -76,7 +79,10 @@ class PrController extends Controller
             ->orderBy('purchase_requisitions.id','DESC');
         }else{
             $result = PurchaseRequisition::
-            selectRaw('purchase_requisitions.*,departments.name AS department, master_items.name AS category, users.name AS purchaser')
+            selectRaw('purchase_requisitions.*,
+            departments.name AS department, 
+            master_items.name AS category, 
+            users.name AS purchaser')
             ->leftJoin('departments', 'departments.id', '=', 'purchase_requisitions.department_id')
             ->leftJoin('master_items', 'master_items.id', '=', 'purchase_requisitions.category_id')
             ->leftJoin('users', 'users.id', '=', 'purchase_requisitions.assigned_id')
@@ -91,8 +97,7 @@ class PrController extends Controller
         }
 
        return  DataTables::of($result)
-        ->addColumn('doc_no', function ($result) {
-           
+        ->editColumn('doc_no', function ($result) {
             if(Auth::user()->data_access==1 && $result->assigned_id == NULL) {
                 $doc_no = "<a href='".route('purchasing.pr.show', Hashids::encode($result->id))."' title='Detail PR' data-toggle='tooltip' ><span class='font-weight-bold'>".$result->doc_no."</span></a>";
             }elseif(Auth::user()->data_access==2 && $result->is_seen == NULL) {
@@ -100,7 +105,6 @@ class PrController extends Controller
             }else{
                 $doc_no = $result->doc_no;
             }
-            
             return $doc_no;
         })
         ->addColumn('action', function ($result) {
