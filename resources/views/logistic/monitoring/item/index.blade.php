@@ -37,7 +37,7 @@
                     </div>
                     <div class="col-sm-3">
                         <label>Lokasi</label>
-                        @if(isAdministrator() || isAdministratorCompany() || isAdmin())
+                        @if(isAdministrator() || isAdministratorCompany() || isAdmin() || isPurchasing() )
                             {!! Form::select('location_id', $location, old('location_id'), ['class' => 'form-control select2','id'=>'location_id']) !!}
                         @elseif(isAdministratorLocation())
                             <input type="text" readonly class="form-control" value="{{ getDataByID('locations',Auth::user()->location_id )->name }}">

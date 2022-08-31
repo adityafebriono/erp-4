@@ -65,7 +65,7 @@ class MonitoringItemController extends Controller
     public function datatables()
     {
        
-        if(isAdministrator() || isAdmin() ){
+        if(isAdministrator() || isAdmin()  || isPurchasing() ){
             $result = DB::table('purchase_items')
             ->select(
                 'purchase_items.*',
