@@ -105,7 +105,7 @@
 							@else
 								<td>{{ $item->qty}} {{ $item->measure }}</td>
 							@endif
-							<td>{{ $item->flag == 1 ? "Normal" : "Urgent" }}</td>
+							<td>{{ $item->flag == "normal" ? "Normal" : "Urgent" }}</td>
 							<td>{{ date('d/m/Y',strtotime( $item->needed_on_date)) }}</td>
 						</tr>
 					@php

@@ -142,7 +142,7 @@
 									<td>[{{ $item->productCode }}] - {{ $item->product }} <br><small>Part Number: {{ $item->productPartNumber }} | Brand: {{ $item->productBrand }}</small></td>
 									<td>{{ $item->qty }} {{ $item->measure }}</td>
 									<td>{{ $item->notes }}</td>
-									<td>{{ $item->flag == 1 ? "Normal" : "Urgent" }} </td>
+									<td>{{ $item->flag == "normal" ? "Normal" : "Urgent" }} </td>
 									<td>{{ date('d/m/Y',strtotime( $item->needed_on_date)) }}</td>
 									<td>{{ $item->approved }} <br><small>
 											@if ($item->approved != NULL)
@@ -241,7 +241,7 @@
 											{{ $item->notes }} 
 										</td>
 										<td>{{ $item->qty }} {{ $item->measure }}</td>
-										<td>{{ $item->flag == 1 ? "Normal" : "Urgent" }} </td>
+										<td>{{ $item->flag == "normal" ? "Normal" : "Urgent" }} </td>
 										<td>{{ date('d/m/Y',strtotime( $item->needed_on_date)) }}</td>
 										<td>
 											@if($item->po_status == 3 && $item->qty_parsial == 0)

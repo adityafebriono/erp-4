@@ -103,7 +103,7 @@
                                                         Onhand: {!! !empty(getStock($item->product_id, $pr->location_id))  ? getStock($item->product_id, $pr->location_id)[0]->stock_onhand : "-" !!} <br><small>{!! !empty(getStock($item->product_id, $pr->location_id)) ? "(Update terakhir : ". Carbon\Carbon::parse(getStock($item->product_id, $pr->location_id)[0]->updated_at)->formatLocalized('%A, %d %B %Y Jam %H:%M')." )" : "(Update terakhir tidak tersedia)" !!}</small>
                                                 </div>
                                             </td>
-                                            <td>{{ $item->flag == 1 ? "Normal" : "Urgent" }} </td>
+                                            <td>{{ $item->flag == "normal" ? "Normal" : "Urgent" }} </td>
                                             <td>{{ date('d/m/Y',strtotime( $item->needed_on_date)) }}</td>
                                             <td>
                                                 <input type="hidden" name="status[]" id="statusv_{{ $item->id}}" value="{{ $item->status }}">

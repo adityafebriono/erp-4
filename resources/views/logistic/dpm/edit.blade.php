@@ -238,8 +238,8 @@
                             '</td>' +
                             '<td>' +
                                 '<select name="flag[]" class="form-control">' +
-                                    '<option value="1">Normal</option>'+
-                                    '<option value="2">Urgent</option>'+
+                                    '<option value="normal">Normal</option>'+
+                                    '<option value="urgent">Urgent</option>'+
                                 '</select>' +
                             '</td>' +
                             '<td>' +

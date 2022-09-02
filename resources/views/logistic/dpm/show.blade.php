@@ -107,7 +107,7 @@
 									</td>
 									<td> {{ $item->notes }}</td>
 									<td>{{ $item->qty }} {{ $item->measure }}</td>
-									<td>{{ $item->flag == 1 ? "Normal" : "Urgent" }} </td>
+									<td>{{ $item->flag == "normal" ? "Normal" : "Urgent" }} </td>
 									<td>{{ date('d/m/Y',strtotime( $item->needed_on_date)) }}</td>
 									<td>{{ $item->approved }} <br><small>
 											@if ($item->last_approved_at != NULL)
