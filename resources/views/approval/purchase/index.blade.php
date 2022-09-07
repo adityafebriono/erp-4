@@ -36,21 +36,24 @@
 
 @section('js')
     <script>
-    $(document).ready(function() {
-        $('#dataTables').DataTable({
-            processing: true,
-            serverSide: true,
-            ajax: '{{ route('approval.purchase.datatables') }}',
-            "pageLength": 50,
-            columns: [
-                {data: 'doc_no', name: 'doc_no'},
-                {data: 'department', name: 'department'},
-                {data: 'created', name: 'created', searchable: false},
-                {data: 'created_at', name: 'created_at', searchable: false},
-                {data: 'action', name: 'action', orderable: false, searchable: false}
-            ],
-            "order": [[ 3, "desc" ]]
+        $(document).ready(function() {
+
+            $('#dataTables').DataTable({
+                processing: true,
+                serverSide: true,
+                ajax: '{{ route('approval.purchase.datatables') }}',
+                "pageLength": 50,
+                "columnDefs" : [{"targets":3, "type":"date-eu"}],
+                columns: [
+                    {data: 'doc_no', name: 'doc_no'},
+                    {data: 'department', name: 'departments.name'},
+                    {data: 'created', name: 'created', searchable: false},
+                    {data: 'updated_at', name: 'updated_at'},
+                    {data: 'action', name: 'action', orderable: false, searchable: false}
+                ],
+                "order": [[ 3, "desc" ]]
+            });
         });
-    });
-</script>
+    </script>
+
 @stop

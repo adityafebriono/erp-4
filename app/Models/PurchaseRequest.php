@@ -59,7 +59,12 @@ class PurchaseRequest extends Model
    public static function getProductItem($id){
 
       $query = DB::table('purchase_items')
-      ->select('purchase_items.*','master_item_products.name AS product', 'master_item_products.code AS productCode', 'master_item_products.part_number AS productPartNumber','users.name AS approved','master_item_brands.name AS productBrand')
+      ->select('purchase_items.*',
+      'master_item_products.name AS product', 
+      'master_item_products.code AS productCode', 
+      'master_item_products.part_number AS productPartNumber',
+      'users.name AS approved',
+      'master_item_brands.name AS productBrand')
       ->leftJoin('master_item_products', 'master_item_products.id', '=', 'purchase_items.product_id')
       ->leftJoin('master_item_brands', 'master_item_products.brand_id', '=', 'master_item_brands.id')
       ->leftJoin('users', 'users.id', '=', 'purchase_items.last_approved')
@@ -78,5 +83,23 @@ class PurchaseRequest extends Model
    public function PurchaseRequestItem(){
       return $this->hasMany('App\Models\PurchaseRequestItem','purchase_id');
    }
+
+   public function creator(){
+      return $this->belongsTo('App\User','created_by');
+   }
+
+   public function department(){
+      return $this->belongsTo('App\Models\Department','department_id');
+   }
+
+   public function project(){
+      return $this->belongsTo('App\Models\Project','project_id');
+   }
+
+   public function history(){
+      return $this->belongsTo('App\Models\PurchaseRequestHistory','purchase_id');
+   }
+
+
 
 }

@@ -38,7 +38,6 @@
                         else
                             $badge = "";
                         ?>
-
 					    <a class="nav-link" data-toggle="tab" href="#tab2" role="tab">Dokumen MR {!! $badge !!}</a>
                     </li>
                 </ul>
@@ -51,26 +50,27 @@
                         <div class="col-sm-6">
                             <div class="row">
                                 <label class="col-sm-3">Kapal/Departemen </label>
-                                <div class="col-sm-8">: {{ $pr->department }}</div>
+                                <div class="col-sm-8">: {{ ($pr->department) ? $pr->department->name : '' }}</div>
                             </div>
                         </div>
                         <div class="col-sm-6">
                             <div class="row">
                                 <label class="col-sm-3">Project </label>
-                                <div class="col-sm-8">: {{ $pr->project }}</div>
+                                <div class="col-sm-8">: {{ ($pr->project) ? $pr->project->name : '' }}</div>
                             </div>
                         </div>
                         <div class="col-sm-6">
                             <div class="row">
                                 <label class="col-sm-3">Dibuat Oleh</label>
-                                <div class="col-sm-8">: {{ $pr->created }}</div>
+                                <div class="col-sm-8">: {{ ($pr->creator) ? $pr->creator->name : '' }}</div>
                             </div>
                         </div>
                     </div>
 
                     <hr>
                     <div class="alert alert-info">
-                        Checklist Item Barang yang disetujui atau direject, Catatan bisa diberikan per Item Barang
+                        - Checklist Item Barang yang disetujui atau direject, Catatan bisa diberikan per Item Barang <br>
+                        - Fitur Hold akan mengembalikan seluruh item DPM ke pembuat untuk direvisi/tambah item, Fitur ini hanya bisa digunakan jika tidak ada parsial Approval
                     </div>
                     <table class="table table-bordered mt-2">
                         <thead>
@@ -141,13 +141,22 @@
 		    </div>
 		</div>
 
-        <div class="mt-4">
-            <a href="{{ route('approval.purchase.index') }}" class="btn btn-light text-uppercase fsz-sm fw-600">{{ trans('app.cancel_button') }}</a>
-            <input class="btn btn-success btn-submit text-uppercase fsz-sm fw-600" type="submit" name="publish" id="btn-submit" value="Approve">
-            <input class="btn btn-warning btn-hold text-uppercase fsz-sm fw-600" type="submit" name="publish" id="btn-hold" value="Hold">
-            <input class="btn btn-danger btn-reject text-uppercase fsz-sm fw-600 float-right" type="submit" name="reject"  id="btn-submit" value="Reject">
-            <input type="hidden" value="1" name="status">
+        <div class="mt-4 row">
+            <div class="col-6">
+                <a href="{{ route('approval.purchase.index') }}" class="btn btn-light text-uppercase fsz-sm fw-600">{{ trans('app.cancel_button') }}</a>
+                <input class="btn btn-success btn-submit text-uppercase fsz-sm fw-600" type="submit" name="publish" id="btn-submit" value="Approve">
+            </div>
+            <div class="col-6">
+                <div class="float-right">
+                    @if (count($pr->PurchaseRequestItem) == count($pr_items))
+                        <a class="btn btn-warning text-uppercase fsz-sm fw-600 text-dark" data-toggle="modal" data-target="#modalHold"> Hold </a>
+                    @endif
+                    <input class="btn btn-danger btn-reject text-uppercase fsz-sm fw-600" type="submit" name="reject"  id="btn-submit" value="Reject">
+                </div>
+            </div>
         </div>
+
+        <input type="hidden" value="1" name="status">
 
 	{!! Form::close() !!}
 </div>
@@ -182,17 +191,35 @@
 	</div>
 </div>
 
+
+<div class="modal fade" id="modalHold" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
+	<div class="modal-dialog" role="document">
+		<div class="modal-content">
+            <form action="{{ route('approval.purchase.hold') }}" method="POST">
+                @csrf
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalMdTitle">Apakah anda yakin untuk melakukan Hold Approval?</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                </div>
+                <div class="modal-body">
+                    <input type='hidden' value="{{ $pr->id }}" name="dpm_id">
+                    <textarea name="message" class="form-control" placeholder='Isi Alasan kenapa hold'></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light text-uppercase fsz-sm fw-600" data-dismiss="modal" aria-label="Close">Batal</button>
+                    <button class="btn btn-danger text-uppercase fsz-sm fw-600" type="submit" id="btn-hold">Submit</button>
+                </div>
+            </form>
+		</div>
+	</div>
+</div>
+
+
 @stop
 
 @section('js')
 
 <script  type='text/javascript'>
-   function printExternal(url) {
-        var printWindow = window.open(url, 'Print', 'left=200, top=200, width=950, height=800, toolbar=0, resizable=0');
-        printWindow.addEventListener('load', function() {
-            printWindow.print();
-        }, true);
-    }
 
 	$(document).ready(function() {
 
@@ -219,6 +246,19 @@
 
         $(document).on("click", ".btn-reject", function(e) {
             $('input[name="status"]').val('2');
+            var checkbox= document.querySelector('input[name="pr_item[]"]:checked');
+            if(!checkbox) {
+                Swal.fire(
+                    'Informasi',
+                    'Minimal Checklist 1 Item',
+                    'warning'
+                );
+                return false;
+            }
+        });
+
+        $(document).on("click", ".btn-hold", function(e) {
+            $('input[name="status"]').val('3');
             var checkbox= document.querySelector('input[name="pr_item[]"]:checked');
             if(!checkbox) {
                 Swal.fire(

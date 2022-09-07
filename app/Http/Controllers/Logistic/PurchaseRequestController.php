@@ -9,6 +9,8 @@ use App\Models\PurchaseRequestHistory;
 use App\Models\MasterItem;
 use App\Models\Workarea;
 use App\Models\Company;
+use App\Models\Notification;
+
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Mail;
@@ -19,7 +21,6 @@ use Carbon\Carbon;
 use App\Traits\UploadTrait;
 use Vinkla\Hashids\Facades\Hashids;
 use App\Mail\SendMailable;
-use App\Models\Notification;
 use App\Exports\DpmExport;
 use Illuminate\Support\Facades\Redirect;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
@@ -91,7 +92,7 @@ class PurchaseRequestController extends Controller
             ->leftJoin('companies', 'companies.id', '=', 'locations.company_id')
             ->leftJoin('users', 'users.id', '=', 'purchases.created_by')
             ->where('companies.id', Auth::user()->company_id)
-            ->whereIn('purchases.status', ['0'])
+            ->whereIn('purchases.status', ['0','3'])
             ->orderBy('purchases.updated_at', 'DESC');
         }elseif(isAdministratorLocation()){
             $result = DB::table('purchases')
@@ -99,7 +100,7 @@ class PurchaseRequestController extends Controller
             ->leftJoin('departments', 'departments.id', '=', 'purchases.department_id')
             ->leftJoin('users', 'users.id', '=', 'purchases.created_by')
             ->where('purchases.location_id', Auth::user()->location_id)
-            ->whereIn('purchases.status', ['0'])
+            ->whereIn('purchases.status', ['0','3'])
             ->orderBy('purchases.updated_at', 'DESC');
         }else{
             $result = DB::table('purchases')
@@ -107,13 +108,14 @@ class PurchaseRequestController extends Controller
             ->leftJoin('departments', 'departments.id', '=', 'purchases.department_id')
             ->leftJoin('users', 'users.id', '=', 'purchases.created_by')
             ->where('purchases.location_id', Auth::user()->location_id)
-            ->whereIn('purchases.status', ['0'])
+            ->whereIn('purchases.status', ['0','3'])
             ->orderBy('purchases.updated_at', 'DESC');
         }
 
         return  DataTables::of($result)
         ->addColumn('action', function ($result) {
 
+            $url_revision = "<a href='".route('purchase_request.edit', Hashids::encode($result->id))."' title='".trans('app.edit_title')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-pencil-alt icon-lg'> </a>";
             $url_edit = "<a href='".route('purchase_request.edit', Hashids::encode($result->id))."' title='".trans('app.edit_title')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-pencil icon-lg'></span> </a>";
             $url_view = "<a href='".route('purchase_request.show', Hashids::encode($result->id))."' title='".trans('app.show_title')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-eye icon-lg'></span> </a>";
             $url_delete = "<form class='delete' action='".route('purchase_request.delete', ['id' => $result->id])."' method='POST'>
@@ -122,15 +124,21 @@ class PurchaseRequestController extends Controller
                             </form>";
             if($result->status==0){
                 return '<div class="btn-group">'.$url_edit .$url_view .$url_delete.'</div>';
+            }elseif($result->status==3){
+                return '<div class="btn-group">'.$url_revision.$url_view .$url_delete.'</div>';
             }else{
                 return '<div class="btn-group">'.$url_view.'</div>';
             }
 
         })
+        ->editColumn('doc_no', function ($result) {
+            if($result->status==3) return $result->doc_no." <span class='badge badge-danger'> Hold </span>";
+            else return $result->doc_no;
+        })
         ->editColumn('updated_at', function ($result) {
             return $result->updated_at ? with(new Carbon($result->updated_at))->format('d/m/Y H:i:s' ) : '';
         })
-        ->rawColumns(['action', 'status'])
+        ->rawColumns(['action', 'status', 'doc_no'])
         ->make(true);
 
     }
@@ -344,11 +352,10 @@ class PurchaseRequestController extends Controller
             return abort(401);
         }
         $id = Hashids::decode($id);
-
         $pr         = PurchaseRequest::getByID($id['0']);
+        $pr_history = PurchaseRequestHistory::where('purchase_id',$pr->id)->where('jenis','hold')->latest()->first();
         $pr_items   = PurchaseRequest::getProductItem($id['0']);
-
-        return view('logistic.dpm.show', compact('pr', 'pr_items'));
+        return view('logistic.dpm.show', compact('pr', 'pr_items','pr_history'));
     }
 
     /**
@@ -394,20 +401,9 @@ class PurchaseRequestController extends Controller
         $category = MasterItem::whereNull('deleted_at')->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
 
         $pr = PurchaseRequest::getByID($id['0']);
-
-        $pr_items = DB::table('purchase_items')
-        ->select('purchase_items.*',
-            'master_item_products.name as product',
-            'master_item_brands.name as productBrand',
-            'master_item_products.part_number as productPartNumber',
-            'master_item_products.code as productCode' )
-        ->leftJoin('master_item_products', 'master_item_products.id', '=', 'purchase_items.product_id')
-        ->leftJoin('master_item_brands', 'master_item_products.brand_id', '=', 'master_item_brands.id')
-        ->where('purchase_items.purchase_id', $id['0'])
-        ->orderBy('purchase_items.id','ASC')
-        ->get();
-
-        return view('logistic.dpm.edit', compact('pr','pr_items','department','category','flag','project'));
+        $pr_items   = PurchaseRequest::getProductItem($id['0']);
+        $pr_history = PurchaseRequestHistory::where('purchase_id',$pr->id)->where('jenis','hold')->latest()->first();
+        return view('logistic.dpm.edit', compact('pr','pr_items','department','category','flag','project','pr_history'));
     }
 
     /**
@@ -446,16 +442,7 @@ class PurchaseRequestController extends Controller
                 $data['publish']   = date('Y-m-d H:i:s');
                 $data['status']    = 1;
                 $data['doc_no']    = $doc_no;
-
-                $dataNotification['title']      = "Approval DPM";
-                $dataNotification['link']       = "/approval/purchase_set/".Hashids::encode($pr->id);
-                $dataNotification['data_id']    = $pr->id;
-                $dataNotification['content']    =  "Terdapat pengajuan DPM dengan nomor: ". $doc_no;
-                $dataNotification['user_id']    = $approval->user_id;
-                $notifications = Notification::create($dataNotification);
-
             }
-
 
             if ($request->hasFile('mr_file')) {
                 $file = $request->file('mr_file');
@@ -471,7 +458,9 @@ class PurchaseRequestController extends Controller
             $data['department_id'] = $request->get('department_id');
             $data['project_id'] = $request->get('project_id');
             $data['description'] = $request->get('description');
-
+            if ($request->get('revision')==1) {
+                $data['status'] = 1;
+            }
             $pr->update($data);
 
             $purchase_items_delete = PurchaseRequestItem::where('purchase_id',$id)->delete();
@@ -489,7 +478,7 @@ class PurchaseRequestController extends Controller
                     'qty'           => $request->get('qty')[$i],
                     'measure'       => $request->get('measure')[$i],
                     'position'      => $approval->user_id,
-                    'status'        => $request->get('status'),
+                    'status'        => ($request->get('revision')==1) ? '1' : $request->get('status'),
                     'step'          => 1
                 ];
             }
@@ -502,20 +491,34 @@ class PurchaseRequestController extends Controller
 
             $purchase = PurchaseRequestHistory::create($dataHistory);
 
-            if ($request->get('status')==1) {
-
-                $content = "Terdapat pengajuan DPM dengan Nomor: ". $doc_no. " yang menunggu approval anda. Mohon segara untuk melakukan approval dengan login kedalam aplikasi ERP Shipping.";
+            if ($request->get('status')==1 || $request->get('revision')==1 ) {
+                $content = "Terdapat pengajuan DPM dengan Nomor: ". $pr->doc_no. " yang menunggu approval anda. Mohon segara untuk melakukan approval dengan login kedalam aplikasi ERP Shipping.";
                 $msgData = array(
                     'title'         => 'Konfirmasi Approval DPM',
                     'content'       => $content,
                     'name'          => $approval->name,
                     'email'         => $approval->email,
-                    'no_dpm'        => $doc_no
+                    'no_dpm'        => $pr->doc_no
                 );
                 if (config('app.mail_status')=='on' && $approval->notification_email) {
                     Mail::send('emails.notification', $msgData, function ($message) use ($msgData) {
                         $message->to($msgData['email'], $msgData['name'])->subject('Pengajuan DPM dengan no: '.  $msgData['no_dpm']);
                     });
+                }
+
+                $dataNotification['title']      = "Approval DPM";
+                $dataNotification['link']       = "/approval/purchase_set/".Hashids::encode($pr->id);
+                $dataNotification['data_id']    = $pr->id;
+                $dataNotification['content']    =  "Terdapat pengajuan DPM dengan nomor: ". $pr->doc_no;
+                $dataNotification['user_id']    = $approval->user_id;
+                Notification::create($dataNotification);
+            }
+
+            if ($request->get('revision')==1) {
+                $notification = Notification::where(['user_id' => Auth::user()->id, 'data_id' => $pr->id, 'status' => 0])->first();
+                if($notification){
+                    $data['status'] = 1;
+                    $notification->update($data);
                 }
             }
 

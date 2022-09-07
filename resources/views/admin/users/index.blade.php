@@ -19,7 +19,6 @@
         </a>
     </div>
 
-
     <div class="bgc-white bd bdrs-3 p-20 mB-20">
         <table id="dataTables" class="table table-striped table-bordered" cellspacing="0" width="100%">
             <thead>

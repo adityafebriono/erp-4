@@ -54,9 +54,7 @@ class PurchaseController extends Controller
                 ->where('status', 1)
                ;
             })
-            ->distinct('id')
-            ->orderBy('id','ASC')
-            ->get();
+            ->where('purchases.status', 1);
         }else{
             $result= PurchaseRequest::
             selectRaw('purchases.*,departments.name AS department,users.name AS created')
@@ -67,9 +65,7 @@ class PurchaseController extends Controller
                 ->where('pr_status', 0)
                 ->where('status', 1);
             })
-            ->distinct('id')
-            ->orderBy('id','ASC')
-            ->get();
+            ->where('purchases.status', 1);
         }
 
        return  DataTables::of($result)
@@ -77,8 +73,8 @@ class PurchaseController extends Controller
             $url_approval = "<a href='".route('approval.purchase.set', ['id' => Hashids::encode($result->id)])."' title='".trans('app.show_title')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-thumb-up icon-lg'></span> </a>";
             return '<div class="btn-group">'.$url_approval.'</div>';
         })
-        ->editColumn('created_at', function ($result) {
-            return $result->created_at ? with(new Carbon($result->created_at))->format('d/m/Y H:i:s') : '';
+        ->editColumn('updated_at', function ($result) {
+            return $result->updated_at ? with(new Carbon($result->updated_at))->format('d/m/Y H:i:s') : '';
         })
         ->rawColumns(['doc_no','action'])
         ->make(true);
@@ -92,7 +88,7 @@ class PurchaseController extends Controller
         }
 
         $id = Hashids::decode($id);
-        $pr = PurchaseRequest::getByID($id['0']);
+        $pr = PurchaseRequest::findOrFail($id['0']);
 
         if ($pr) {
 
@@ -115,7 +111,6 @@ class PurchaseController extends Controller
             ->leftJoin('measures', 'master_item_products.measure_id', '=', 'measures.id')
             ->when(!empty($user), function ( $pr_items) use ($user) {
                 return $pr_items->where('purchase_items.position', $user);
-
             })
             ->where('purchase_items.purchase_id', $id['0'])
             ->where('purchase_items.status', 1)
@@ -302,6 +297,7 @@ class PurchaseController extends Controller
                 $dataNotification['link']       = "/logistic/monitoring_detail/".Hashids::encode($dpm->id);
                 $dataNotification['content']    = "Reject pengajuan DPM dengan nomor: ". $dpm->doc_no;
                 $dataNotification['user_id']    = $dpm->created_by;
+                $dataNotification['data_id']    = $dpm->id;
                 $notifications = Notification::create($dataNotification);
             }
 
@@ -310,6 +306,70 @@ class PurchaseController extends Controller
 
 
         return redirect()->route('approval.purchase.index')->with(['success' => 'Approval Data Berhasil!']);
+
+    }
+
+
+    public function hold(Request $request)
+    {
+        if (! Gate::allows('approval_dpm')) {
+            return abort(401);
+        }
+
+        $dpm = PurchaseRequest::findOrFail($request->get('dpm_id'));
+        $approval = getApprovalLogistic($dpm->location_id, 1);
+
+        DB::beginTransaction();
+
+        try {
+
+            if($dpm->creator){
+                $content = "Terdapat Hold DPM dengan Nomor: ". $dpm->doc_no. " yang menunggu perbaikan anda. Mohon segara untuk melakukan perbaikan dengan login kedalam aplikasi ERP Shipping.";
+                $msgData = array(
+                    'title'         => 'Konfirmasi Hold DPM',
+                    'content'       => $content,
+                    'name'          => $dpm->creator->name,
+                    'email'         => $dpm->creator->email,
+                    'no_dpm'        => $dpm->doc_no
+                );
+
+                if (config('app.mail_status')=='on' && $dpm->creator->notification_email == 1 ) {
+                    Mail::send('emails.notification', $msgData, function ($message) use ($msgData) {
+                        $message->to($msgData['email'], $msgData['name'])->subject('Hold DPM dengan no: '.  $msgData['no_dpm']);
+                    });
+                }
+            }
+
+            $data_dpm['status'] =  3;
+            $dpm->update($data_dpm);
+
+            $dataHistory['purchase_id'] = $dpm->id;
+            $dataHistory['user_id'] = Auth::user()->id;
+            $dataHistory['jenis'] = 'hold';
+            $dataHistory['message'] = $request->get('message');
+
+            $dataNotification['title']      = "Hold DPM";
+            $dataNotification['link']       = "/purchase_request/".Hashids::encode($dpm->id);
+            $dataNotification['content']    = "Hold DPM dengan nomor: ". $dpm->doc_no;
+            $dataNotification['user_id']    = $dpm->created_by;
+            $dataNotification['data_id']    = $dpm->id;
+            
+            $pr_item = PurchaseRequestItem::where('purchase_id',$dpm->id)
+            ->update([
+                'step' => 1,
+                'position' => $approval->user_id
+            ]);
+
+            PurchaseRequestHistory::create($dataHistory);
+            Notification::create($dataNotification);
+
+            DB::commit();
+            return redirect()->route('approval.purchase.index')->with(['success' => 'Hold Data Berhasil!']);
+
+        } catch (\Exception $e) {
+            DB::rollback();
+            return redirect()->route('approval.purchase.index')->withErrors(['error' => 'Hold tidak berhasil!']);
+        }
 
     }
 

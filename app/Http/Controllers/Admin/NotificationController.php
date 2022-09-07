@@ -34,7 +34,7 @@ class NotificationController extends Controller
         $id = Hashids::decode($id);
           
         $notification = Notification::findOrFail($id['0']);
-        if($notification->status==0){
+        if($notification->status==0 && $notification->title != 'Hold DPM' ){
             $data['status'] = 1;
             $notification->update($data);
         }

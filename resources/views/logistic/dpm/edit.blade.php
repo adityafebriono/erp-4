@@ -112,6 +112,12 @@
                 - Jika terdapat stock silahkan hubungi bagian Logistik untuk melakukan Delivery Order (DO) <br>
                 - Hanya bisa mengajukan Maksimal 25 Item DPM
             </div>
+            @if($pr->status==3)
+                <div class="alert alert-warning mb-4">
+                    <h6 class="alert-heading">Alasan Hold</h6>
+                    {{ $pr_history->message }}
+                </div>
+            @endif
             <div class='border col-1 p-10 pull-left text-center '>
                 Jumlah Item
                 <h4 id="countDPM" class="font-weight-bold mb-0 text-danger"> {{ count($pr_items) }} </h4>
@@ -180,10 +186,14 @@
         
         <div class="mt-4">
             <a href="{{ route('purchase_request.index') }}" class="btn btn-light  text-uppercase fsz-sm fw-600">{{ trans('app.cancel_button') }}</a>
-		    <button type="submit" class="btn btn-primary text-uppercase fsz-sm fw-600" id="btn-draft-dpm" >Save As Draft</button>
             @if($pr->status==0)
+		        <button type="submit" class="btn btn-primary text-uppercase fsz-sm fw-600" id="btn-draft-dpm" >Save As Draft</button>
                 <input type="hidden" value="0" name="status">
                 <input type="submit" class="btn btn-danger text-uppercase fsz-sm fw-600" name="publish" id="btn-submit-dpm" value="Publish DPM">
+            @endif
+            @if($pr->status==3)
+                <input type="hidden" value="1" name="revision">
+                <input type="submit" class="btn btn-danger text-uppercase fsz-sm fw-600" name="publish" id="btn-submit-dpm" value="Revisi DPM">
             @endif
         </div>
 

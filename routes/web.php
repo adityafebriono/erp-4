@@ -281,6 +281,7 @@ Route::group(['prefix' => 'purchasing', 'as' => 'purchasing.', 'middleware'=>['a
 Route::group(['prefix' => 'approval', 'as' => 'approval.', 'middleware'=>['auth']], function () {
 
     Route::get('purchase', ['uses' => 'Approval\PurchaseController@index', 'as' => 'purchase.index'] );
+    Route::post('purchase_hold', ['uses' => 'Approval\PurchaseController@hold', 'as' => 'purchase.hold'] );
     Route::get('purchase_set/{id}', ['uses' => 'Approval\PurchaseController@set', 'as' => 'purchase.set'] );
     Route::post('purchase_update/{id}', ['uses' => 'Approval\PurchaseController@update', 'as' => 'purchase.update'] );
     Route::get('purchase_datatables', ['uses' => 'Approval\PurchaseController@datatables', 'as' => 'purchase.datatables'] );

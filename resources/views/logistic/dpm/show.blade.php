@@ -76,6 +76,19 @@
 								<div class="col-sm-8">: {{ idDate($pr->updated_at) }}</div>
 							</div>
 						@endif
+
+						@if ( $pr->status == '3' )
+							<div class="row">
+								<label class="col-sm-3">Status</label>
+								<div class="col-sm-8">: <span class="badge badge-warning">HOLD </span> 
+								</div>
+							</div>
+							<div class="row">
+								<label class="col-sm-3"></label>
+								<div class="col-sm-8"><div class="alert alert-warning p-10"> Alasan: {{ $pr_history->message }} </div>
+								</div>
+							</div>
+						@endif
 					</div>
 				</div>
 
@@ -89,7 +102,9 @@
 						<th>Tgl Dibutuhkan</th>
 						<th>Last Approved</th>
 						<th>Next Approval</th>
-						<th>Status</th>
+						@if ( $pr->status != '3' )
+							<th>Status</th>
+						@endif
 						<th>Aksi</th>
 					</thead>
 					<tbody>
@@ -123,7 +138,9 @@
 											{{ getNextApprovalDPM($pr->location_id,$item->step) }}
 										@endif
 									</td>
-									<td>{!! getStatusDPM($item->status) !!}</td>
+									@if ( $pr->status != '3' )
+										<td>{!! getStatusDPM($item->status ) !!} </td>
+									@endif
 									<td>
 										@if(getDPMLog($item->id) > 0)
 											<a href="#" value="{{ action('Logistic\PurchaseRequestController@getPrItemNotes',['id'=>$item->id]) }}" class="icon-lg modalMd" title="Show Data" data-toggle="modal" data-target="#modalMd"><span class="ti-eye text-danger"></span></a>
@@ -144,7 +161,7 @@
 					</tbody>
 				</table>
 				<hr>
-				@if ($pr->status == '0'  )
+				@if ($pr->status == '0')
 
 					<div class="mt-4 btn-group">
 
@@ -153,6 +170,20 @@
 						<form class='delete' action="{{ route('purchase_request.delete', ['id' => $pr->id]) }}" method='POST'>
 							{{ csrf_field() }}
 							<button class='btn btn-danger mr-1 text-uppercase fsz-sm fw-600' title='Hapus'>Hapus Draft</button>
+						</form>
+					</div>
+
+				@endif
+
+				@if ($pr->status == '3')
+
+					<div class="mt-4 btn-group">
+
+						<a href="{{ route('purchase_request.edit', Hashids::encode($pr->id)) }}" class="btn btn-info mr-1 text-uppercase fsz-sm fw-600">Revisi DPM</a>
+
+						<form class='delete' action="{{ route('purchase_request.delete', ['id' => $pr->id]) }}" method='POST'>
+							{{ csrf_field() }}
+							<button class='btn btn-danger mr-1 text-uppercase fsz-sm fw-600' title='Hapus'>Hapus DPM</button>
 						</form>
 					</div>
 
