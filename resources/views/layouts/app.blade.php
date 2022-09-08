@@ -13,10 +13,16 @@
     <!-- Styles -->
     <link rel="icon" href="{!! asset('images/cmos_icon.png') !!}"/>
     <link href="{{ asset('/css/app.css') }}" rel="stylesheet">
+    <link href="{{ asset('/css/custom.css') }}" rel="stylesheet">
   </head>
   <body class="app">
 
       @include('admin.partials.spinner')
+
+      @if(config('app.env') == 'local')
+        <div class="triangle-left"></div>
+        <span class="demo">DEMO</span>
+      @endif
 
       <div class="peers ai-s fxw-nw h-100vh">
         <div class="d-n@sm- peer peer-greed  pos-r"  style="background-image:url('/images/bg.png');background-size:cover"></div>

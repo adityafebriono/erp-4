@@ -978,3 +978,23 @@ input[type="number"]::-webkit-outer-spin-button {
     font-weight: bold;
     background-color: #f8fafd;
 }
+
+.triangle-left {
+    width: 0;
+    height: 0;
+    border-top: 80px solid #c23616;
+    border-bottom: 120px solid transparent;
+    border-right: 80px solid transparent;
+    position: fixed;
+    z-index: 999;
+}
+.demo {
+    position: fixed;
+    top: 13px;
+    left: 6px;
+    z-index: 1000;
+    color: white;
+    transform: rotate(-45deg);
+    font-weight: bold;
+    font-size: 15px;
+}

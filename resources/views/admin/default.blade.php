@@ -21,6 +21,12 @@
 
 <body class="app">
 
+    @if(config('app.env') == 'local')
+        <div class="triangle-left"></div>
+        <span class="demo">DEMO</span>
+    @endif
+
+
     <div class="row">
         <!-- #Left Sidebar ==================== -->
 
