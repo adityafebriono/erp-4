@@ -19,7 +19,7 @@
 
       @include('admin.partials.spinner')
 
-      @if(config('app.env') == 'local')
+      @if(config('app.debug') == 'true')
         <div class="triangle-left"></div>
         <span class="demo">DEMO</span>
       @endif
