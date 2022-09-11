@@ -49,23 +49,23 @@ class PurchaseController extends Controller
             selectRaw('purchases.*,departments.name AS department,users.name AS created')
             ->leftJoin('departments', 'departments.id', '=', 'purchases.department_id')
             ->leftJoin('users', 'users.id', '=', 'purchases.created_by')
+            ->where('purchases.status', 1)
             ->whereHas('PurchaseRequestItem', function($q){
                 $q->where('pr_status', 0)
                 ->where('status', 1)
                ;
-            })
-            ->where('purchases.status', 1);
+            });
         }else{
             $result= PurchaseRequest::
             selectRaw('purchases.*,departments.name AS department,users.name AS created')
             ->leftJoin('departments', 'departments.id', '=', 'purchases.department_id')
             ->leftJoin('users', 'users.id', '=', 'purchases.created_by')
+            ->where('purchases.status', 1)
             ->whereHas('PurchaseRequestItem', function($q){
                 $q->where('position', Auth::user()->id)
                 ->where('pr_status', 0)
                 ->where('status', 1);
-            })
-            ->where('purchases.status', 1);
+            });
         }
 
        return  DataTables::of($result)

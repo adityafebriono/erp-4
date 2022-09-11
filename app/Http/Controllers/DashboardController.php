@@ -71,13 +71,13 @@ class DashboardController extends Controller
             selectRaw('purchases.*,departments.name AS department,users.name AS created')
             ->leftJoin('departments', 'departments.id', '=', 'purchases.department_id')
             ->leftJoin('users', 'users.id', '=', 'purchases.created_by')
+            ->where('purchases.status', 1)
             ->whereHas('PurchaseRequestItem', function($q){
                 $q->where('position', Auth::user()->id)
                 ->where('pr_status', 0)
                 ->where('status', 1);
             })
-            ->distinct('id')
-            ->orderBy('id','DESC')
+            ->orderBy('updated_at','DESC')
             ->get();
             return view('admin.dashboard.user',compact('announcement','dpm'));
         }

@@ -30,7 +30,7 @@
                             <tr>
                                 <th>No. DPM</th>
                                 <th>Kapal/Departemen</th>
-                                <th>Dibuat Tgl</th>
+                                <th>Tgl Update</th>
                                 <th>Aksi</th>
                             </tr>
                         </thead>
@@ -39,7 +39,7 @@
                                 <tr>
                                     <td>{{ $item->doc_no }}</td>
                                     <td>{{ $item->department }}</td>
-                                    <td>{{ date('d/m/Y',strtotime( $item->created_at)) }}</td>
+                                    <td>{{ date('d/m/Y H:i:s',strtotime( $item->updated_at)) }}</td>
                                     <td>
                                         <?php
                                             echo "<div class='btn-group'>

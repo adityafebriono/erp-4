@@ -983,7 +983,6 @@ input[type="number"]::-webkit-outer-spin-button {
     width: 0;
     height: 0;
     border-top: 80px solid #c23616;
-    border-bottom: 120px solid transparent;
     border-right: 80px solid transparent;
     position: fixed;
     z-index: 999;
