@@ -475,7 +475,7 @@ class ItemProductController extends Controller
         return MasterItemProduct::where('category_id', $cat_id)->pluck('name', 'id');
     }
 
-    public function loadData($cat_id = null,Request $request)
+    public function loadData(Request $request,$cat_id = null)
     {
 
         if ($request->has('q')) {

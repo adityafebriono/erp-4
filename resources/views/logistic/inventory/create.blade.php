@@ -34,8 +34,7 @@
                         <p><span class="text-info mb-2" id="filter">Filter</span></p>
                         <div id="filter-form" style="display:none">
                             <span class="text-default float-right mb-2" id="filter-hide"><i class="ti-close"></i></span>
-                            {!! Form::select('pid', $item, null , ['class' => 'form-control select2 item mB-5', 'id'=>'item_id']) !!}
-                            <select name="category_id" class="form-control select2 category mB-5" id="category_id"></select>
+                            {!! Form::select('pid', $item, null , ['class' => 'form-control select2 category mB-5', 'id'=>'item_id']) !!}
                         </div>
                     </div>
                 </div>
@@ -129,8 +128,7 @@
     <script>
         $(document).ready(function() {
             
-        var $item   = $('.item');
-        var $category = $(".category");
+        var $category  = $('.category');
         var $product = $(".product");
         var $type   = $(".type");
         $type.next(".select2-container").hide();
@@ -140,35 +138,7 @@
             $('#filter-form').show();
         });
 
-        $('#filter-hide').click(function() {
-            $('#filter-form').hide();
-            $category.empty();
-            $category.select2({placeholder: "Silahkan Pilih Kategori...",});
-            $item.val('').trigger('change');
-        });
-
         $('.currency').inputmask({ 'alias': 'decimal', 'groupSeparator': ',', 'autoGroup': true, 'digits': 2, 'digitsOptional': false, 'placeholder': '0.00'});
-
-        $item.select2({
-            placeholder: "Silahkan Pilih Master Item...",
-            allowClear: true
-        }).on('change', function() {
-            $('#input_qty').val('');
-            $('#preview_qty').text('');
-            $.ajax({
-                url:"/master/get_category/" + $item.val(), // if you say $(this) here it will refer to the ajax call not $('.item')
-                type:'GET',
-                success:function(data) {
-                    $category.empty();
-					$category.append($("<option></option>").attr("value", "").text("Silahkan pilih...")); 
-                    $.each(data, function(value, key) {
-                        $category.append($("<option></option>").attr("value", value).text(key)); // name refers to the objects value when you do you ->lists('name', 'id') in laravel
-                    });
-                    $category.select2(); //reload the list and select the first option
-                }
-            });
-        });
-
 
 
         $category.select2({
@@ -177,7 +147,6 @@
         }).on('change', function() {
             $('#input_qty').val('');
             $('#preview_qty').text('');
-            $('.mastercategory').html("");
             $('.masteritem').html("");
             $product.empty();
             $type.next(".select2-container").hide();
@@ -257,7 +226,6 @@
             }
         }).on('change', function() {
             $type.next(".select2-container").hide();
-            $('.mastercategory').html("");
             $('.masteritem').html("");
 
             var category = $('.product').select2('data')[0].category;
@@ -274,15 +242,6 @@
                 }
             });
 
-            $.ajax({
-                url:"/master/get_category_detail/"+ category,
-                method: "GET",
-                dataType: 'json',
-                success:function(data){
-                    $('.mastercategory').append(" / " + data.name);
-                }
-            });
-          
 
         });
 
