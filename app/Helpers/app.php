@@ -4,13 +4,15 @@ use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use App\User;
 
-function getStatusDPM($status, $raw = null)
+function getStatusDPM($status, $raw = null, $hold = null)
 {
 	if ($status == 1) {
 		if ($raw == null) {
-			return "<span class='badge badge-info'>On Progress Approval</span>";
+			if($hold == 3) return "<span class='badge badge-warning'>Hold DPM</span>";
+			else  return "<span class='badge badge-info'>On Progress Approval</span>";
 		} else {
-			return "On Progress";
+			if($hold == 3) return "Hold DPM";
+			else return "On Progress Approval";
 		}
 	} else if ($status == 2) {
 		if ($raw == null) {

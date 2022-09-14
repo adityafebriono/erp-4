@@ -340,6 +340,20 @@ class PurchaseController extends Controller
                 }
             }
 
+            $dataPRNotes = [];
+
+            foreach($dpm->PurchaseRequestItem as $value) {
+                $dataPRNotes[] = [
+                    'user_id'       => Auth::user()->id,
+                    'notes'         => $request->get('message'),
+                    'message'       => 'Hold DPM',
+                    'pr_item_id'    => $value->id,
+                    'created_at'    =>  date('Y-m-d H:i:s')
+                ];
+            }
+
+            $purchase_notes = PurchaseRequestNotes::insert($dataPRNotes);
+
             $data_dpm['status'] =  3;
             $dpm->update($data_dpm);
 
