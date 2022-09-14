@@ -603,7 +603,6 @@ class PoController extends Controller
                 } else {
                     $itemprice  = str_replace(",", "", $request->get('price')[$i]);
                 }
-                //$itemprice = str_replace(",", "", $request->get('price')[$i]);
                 $diskon     = $request->get('qty')[$i] *  $itemprice * ($request->get('diskon_item')[$i] / 100);
                 $payment_amount  += $request->get('qty')[$i] * floatval($itemprice) - $diskon;
             }
@@ -613,7 +612,6 @@ class PoController extends Controller
             }
 
             $netto = $payment_amount - $discount_amount;
-
 
             $ppn = 0;
             if($request->get('ppn')==11){
@@ -628,7 +626,6 @@ class PoController extends Controller
                 $data['pph'] = $request->get('pph');
                 $pph = ($request->get('pph')/100) * $netto;
             }
-
 
             $send_expense = 0;
             if ($request->get('send_expense')) {
