@@ -710,15 +710,18 @@ class PoController extends Controller
             $qty_parsial= implode(' ', $qty_parsial);
 
             \DB::update("UPDATE purchase_items SET po_status  = CASE {$cases} END, qty_parsial = CASE {$qty_parsial} END WHERE id in ({$ids})");
+           
+            $pr = PurchaseRequisition::findOrFail($request->get('pr_id'));
 
-            if(in_array('2',$parsial)) {
-                $dataPR['status'] = '2';
-            }else{
-                $dataPR['status'] = '4';
+            if($pr->status == '4'){
+                if(in_array('2',$parsial)) {
+                    $dataPR['status'] = '2';
+                }else{
+                    $dataPR['status'] = '4';
+                }
+                $pr->update($dataPR);
             }
 
-            $pr = PurchaseRequisition::findOrFail($request->get('pr_id'));
-            $pr->update($dataPR);
 
             $dataHistory['po_id']   = $po->id;
             $dataHistory['user_id'] = Auth::user()->id;
