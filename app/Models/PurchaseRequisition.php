@@ -29,8 +29,8 @@ class PurchaseRequisition extends Model
       'department_id',
       'location_id',
       'dpm_no','status',
-      'category_
-      id','notes',
+      'category_id',
+      'notes',
       'rejected_by',
       'assigned_id',
       'is_seen',
