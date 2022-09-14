@@ -713,7 +713,7 @@ class PoController extends Controller
            
             $pr = PurchaseRequisition::findOrFail($request->get('pr_id'));
 
-            if($pr->status == '4'){
+            if($pr->status == 4){
                 if(in_array('2',$parsial)) {
                     $dataPR['status'] = '2';
                 }else{
