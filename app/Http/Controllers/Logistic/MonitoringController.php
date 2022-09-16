@@ -39,7 +39,7 @@ class MonitoringController extends Controller
     public function index()
     {
       
-        if(isAdministrator() || isAdmin()){
+        if(isAdministrator() || isAdmin() || isPurchasing() ){
             $location    = DB::table('locations')
                 ->selectRaw("CONCAT (locations.name,' - ', companies.alias) as name, locations.id")
                 ->leftjoin('companies','companies.id','=','locations.company_id')

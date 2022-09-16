@@ -147,9 +147,6 @@ class PoController extends Controller
                 return '<div class="btn-group">'.$url_view.'</div>';
             }
         })
-        ->editColumn('id', function ($result) {
-            return Hashids::encode($result->id);
-        })
         ->editColumn('payment_amount', function ($result) {
             return "<span class='currency' data-content='".getCurrencySymbol($result->currency)."'>".number_format($result->payment_amount,2,".",',')."</span>";
         })
@@ -1077,6 +1074,17 @@ class PoController extends Controller
         }
     }
 
+
+    public function print_merge(Request $request)
+    {
+        $id = explode(',',$request->get('po_id'));
+
+        $po_data  =  PurchaseOrder::whereIn('id',$id)
+        ->orderBy('created_at','DESC')
+        ->get();
+
+        return view('purchase.po.print_multiple', compact('po_data'));
+    }
 
 
     public function export(Request $request)

@@ -233,7 +233,7 @@ class AdjustmentStockController extends Controller
         })
         ->get();
         if( $query->isEmpty() ){
-            return redirect()->route('logistic.adjustment.index')->with(['error' => 'Tidak terdapat data untuk di Export']);
+            return redirect()->route('logistic.adjustment_stock.index')->with(['error' => 'Tidak terdapat data untuk di Export']);
         }else{
 
             $style = (new StyleBuilder())

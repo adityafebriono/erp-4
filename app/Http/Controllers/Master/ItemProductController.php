@@ -393,14 +393,11 @@ class ItemProductController extends Controller
         if( $query->isEmpty() ){
             return redirect()->route('master.item_products.index')->with(['error' => 'Tidak terdapat data untuk di Export']);
         }else{
-            $style = (new StyleBuilder())
-            ->setFontBold()
-            ->build();
 
             header('Content-Type: application/vnd.ms-excel');
             header('Content-Disposition: attachment;filename="your_name.xls"');
             header('Cache-Control: max-age=0');
-            return (new FastExcel($query))->headerStyle($style)->download('product-'.date('d-m-Y').'.xlsx', function ($inv) {
+            return (new FastExcel($query))->download('product-'.date('d-m-Y').'.xlsx', function ($inv) {
 
                 return [
                     'Kode Produk'   => $inv->code,

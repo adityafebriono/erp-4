@@ -149,11 +149,7 @@ class PrController extends Controller
             $notification->update($data);
         }
 
-        if($pr->status == 4){
-            $pr_items   = PurchaseRequisition::getItem($id['0']);
-        }else{
-            $pr_items   = PurchaseRequisition::getProductItem($id['0']);
-        }
+        $pr_items   = PurchaseRequisition::getItem($id['0']);
 
         if($pr->is_seen == NULL && Auth::user()->data_access==2){
             $prUpdate= PurchaseRequisition::findOrFail($id['0']);
@@ -280,11 +276,8 @@ class PrController extends Controller
         $id = Hashids::decode($id);
 
         $pr         = PurchaseRequisition::getByID($id['0']);
-        if($pr->status == 4){
-            $pr_items   = PurchaseRequisition::getItem($pr->id);
-        }else{
-            $pr_items   = PurchaseRequisition::getProductItem($pr->id);
-        }
+        $pr_items   = PurchaseRequisition::getItem($pr->id);
+       
 
         if($type =="pdf"){
             $data['pr'] = $pr;
@@ -301,27 +294,11 @@ class PrController extends Controller
     {
         $id = explode(',',$request->get('pr_id'));
 
-        $query = DB::table('purchase_items')
-        ->select('purchase_items.*',
-        'purchase_requisitions.doc_no','purchase_requisitions.dpm_no','purchase_requisitions.doc_no','purchase_requisitions.created_at',
-        'departments.name AS department',
-        'master_item_products.name AS productName', 'master_item_products.part_number AS productPartNumber',
-        'master_item_brands.name AS productBrand')
-        ->leftJoin('purchase_requisitions', 'purchase_requisitions.id', '=', 'purchase_items.pr_id')
-        ->leftJoin('departments', 'departments.id', '=', 'purchase_requisitions.department_id')
-        ->leftJoin('master_item_products', 'master_item_products.id', '=', 'purchase_items.product_id')
-        ->leftJoin('master_item_brands', 'master_item_products.brand_id', '=', 'master_item_brands.id')
-        ->whereIn('purchase_requisitions.id',$id)
-        ->whereIn('purchase_items.po_status',[0,2])
-        ->orderBy('purchase_requisitions.created_at','DESC')
-        ->orderBy('master_item_products.name','ASC')
+        $pr_data  =  PurchaseRequisition::whereIn('id',$id)
+        ->orderBy('created_at','DESC')
         ->get();
 
-        $pr = [];
-        foreach ($query as $element) {
-            $pr[$element->doc_no][] = $element;
-        }
-        return view('purchase.pr.print_merge', compact('pr'));
+        return view('purchase.pr.print_merge', compact('pr_data'));
     }
 
 

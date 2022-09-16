@@ -997,3 +997,8 @@ input[type="number"]::-webkit-outer-spin-button {
     font-weight: bold;
     font-size: 15px;
 }
+
+.badge-purple {
+    background: #7774e7;
+    color: #fff;
+}

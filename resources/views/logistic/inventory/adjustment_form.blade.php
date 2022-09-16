@@ -30,90 +30,100 @@
                 <input type="hidden" value="{{ $inventory->id }}"  name="inventory_id" class="form-control">
                 <input type="hidden" value="{{ $inventory->locationID }}"  name="location_id" class="form-control">
                 <div class="row">
-                    <label class="col-sm-3 text-right">Inventory ID </label>
+                    <label class="col-sm-2">Inventory ID </label>
                     <div class="col-sm-4">: {{ $inventory->id }}</div>
                 </div>
                 <div class="row">
-                    <label class="col-sm-3 text-right">No. Rak </label>
-                    <div class="col-sm-2">
+                    <label class="col-sm-2">No. Rak </label>
+                    <div class="col-sm-6">
                         : {{ $inventory->code_rack }}
                     </div>
                 </div>
                 <div class="row">
-                    <label class="col-sm-3 text-right">Nama Produk </label>
+                    <label class="col-sm-2">Nama Produk </label>
                     <div class="col-sm-6">
                        : {{ $inventory->productCode }} - {{ $inventory->productName }}
                     </div>
                 </div>
                 <div class="row">
-                    <label class="col-sm-3 text-right">Part Number  </label>
-                    <div class="col-sm-4">
+                    <label class="col-sm-2">Part Number  </label>
+                    <div class="col-sm-6">
                         : {{ $inventory->productPartNumber }}
                     </div>
                 </div>
                 <div class="row">
-                    <label class="col-sm-3 text-right">Lokasi Warehouse </label>
-                    <div class="col-sm-4">
+                    <label class="col-sm-2">Lokasi Warehouse </label>
+                    <div class="col-sm-6">
                         : {{ $inventory->location }}
                     </div>
                 </div>
                 <div class="form-group row">
-                    <label class="col-sm-3 text-right">Stok </label>
-                    <div class="col-sm-2">
+                    <label class="col-sm-2">Stok </label>
+                    <div class="col-sm-6">
                         : <span class="font-weight-bold bd p-10 fsz-lg">{{ $inventory->stock_onhand }}</span> {{ $inventory->unit }}
                        <input type="hidden" name="qty_awal" value="{{ $inventory->stock_onhand }}" id="qty_awal">
                     </div>
                 </div>
                 <hr>
+                <div class="row mt-5">
+                    <div class="col-6">
+                        <div class="row">
+                            <label class="col-sm-4">Nama Pemeriksa</label>
+                            <div class="col-sm-6">
+                                {!! Form::text('operator', old('operator'), ['class' => 'form-control', 'placeholder' => '', 'required' => '','id' => 'qty_fisik']) !!}
+                                <p class="help-block"></p>
+                                @if($errors->has('operator'))
+                                    <p class="help-block">
+                                        {{ $errors->first('operator') }}
+                                    </p>
+                                @endif
+                            </div>
+                        </div>
+                        <div class="row">
+                            <label class="col-sm-4">Qty Fisik </label>
+                            <div class="col-sm-6">
+                                {!! Form::number('qty_fisik', old('qty_fisik'), ['class' => 'form-control', 'placeholder' => '', 'required' => '','id' => 'qty_fisik']) !!}
+                                <p class="help-block"></p>
+                                @if($errors->has('qty_fisik'))
+                                    <p class="help-block">
+                                        {{ $errors->first('qty_fisik') }}
+                                    </p>
+                                @endif
+                            </div>
+                        </div>
 
-                <div class="form-group row mt-5">
-                    <label class="col-sm-3 col-form-label text-right">Nama Pemeriksa</label>
-                    <div class="col-sm-4">
-                        {!! Form::text('operator', old('operator'), ['class' => 'form-control', 'placeholder' => '', 'required' => '','id' => 'qty_fisik']) !!}
-                        <p class="help-block"></p>
-                        @if($errors->has('operator'))
-                            <p class="help-block">
-                                {{ $errors->first('operator') }}
-                            </p>
-                        @endif
+                        <div class="row">
+                            <label class="col-sm-4"> <kbd class="btn-danger"><i class="fa fa-file-pdf-o"></i> PDF</kbd> <br> Attachment Berita Acara</label>
+                            <div class="col-sm-4">
+                                {!! Form::myFile('file', '',['class' => '']) !!}
+                            </div>
+                        </div>
+                       
+                    </div>
+                    <div class="col-6">
+
+                        <div class="form-group row">
+                            <label class="col-sm-3">Alasan <span class="text-danger">*</span></label>
+                            <div class="col-sm-8">
+                                {!! Form::textarea('reason', old('reason'), ['class' => 'form-control', 'rows' => 3, 'placeholder' => '', 'required' => '']) !!}
+                                <p class="help-block"></p>
+                                @if($errors->has('reason'))
+                                <p class="help-block">
+                                    {{ $errors->first('reason') }}
+                                </p>
+                                @endif
+                            </div>
+                        </div>
+
                     </div>
                 </div>
+        
 
-                <div class="form-group row">
-                    <label class="col-sm-3 col-form-label text-right">Qty Fisik </label>
-                    <div class="col-sm-2">
-                        {!! Form::number('qty_fisik', old('qty_fisik'), ['class' => 'form-control', 'placeholder' => '', 'required' => '','id' => 'qty_fisik']) !!}
-                        <p class="help-block"></p>
-                        @if($errors->has('qty_fisik'))
-                            <p class="help-block">
-                                {{ $errors->first('qty_fisik') }}
-                            </p>
-                        @endif
-                    </div>
-                </div>
+               
 
-                <div class="form-group row">
-                    <label class="col-sm-3 col-form-label text-right">Alasan <span class="text-danger">*</span></label>
-                    <div class="col-sm-6">
-                        {!! Form::textarea('reason', old('reason'), ['class' => 'form-control', 'rows' => 3, 'placeholder' => '', 'required' => '']) !!}
-                        <p class="help-block"></p>
-                        @if($errors->has('reason'))
-                        <p class="help-block">
-                            {{ $errors->first('reason') }}
-                        </p>
-                        @endif
-                    </div>
-                </div>
-
-                <div class="form-group row">
-                    <label class="col-sm-3 col-form-label text-right"> <kbd class="btn-danger"><i class="fa fa-file-pdf-o"></i> PDF</kbd> <br> Attachment Berita Acara</label>
-                    <div class="col-sm-6">
-                        {!! Form::myFile('file', '',['class' => 'form-control']) !!}
-                    </div>
-                </div>
                 <hr>
                 <div class="form-group row">
-                    <label class="col-sm-3 col-form-label text-right"></label>
+                    <label class="col-sm-2"></label>
                     <div class="col-sm-8">
                         <a href="{{ route('logistic.inventory.index') }}" class="btn btn-light text-uppercase fsz-sm fw-600">{{ trans('app.cancel_button') }}</a>
                         <input class="btn btn-success text-uppercase fsz-sm fw-600" type="submit" name="publish" id="btn-submit" value="Submit">

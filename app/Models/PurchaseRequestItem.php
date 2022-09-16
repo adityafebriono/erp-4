@@ -46,4 +46,8 @@ class PurchaseRequestItem extends Model
       return $this->belongsTo('App\Models\PurchaseRequestion','id');
    }
 
+   public function product(){
+      return $this->belongsTo('App\Models\MasterItemProduct','product_id');
+   }
+
 }

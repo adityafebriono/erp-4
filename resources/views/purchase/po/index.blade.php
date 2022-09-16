@@ -22,9 +22,12 @@
                 </a>
             </div>
             <div class="col-sm-6">
-                <a href="#" id="printAll" class="btn btn-outline border float-right  ml-2">
-                    <i class="ti-printer icon-lg"></i> Print
-                </a>
+                <form class="form-horizontal" target="_blank" action="{{ route('purchasing.po.print.merge')}}" method='POST'>
+                    {{ csrf_field() }}
+                    <input type="hidden" name="po_id">
+                    <button type="submit" class="btn  btn-outline float-right  border ml-2" id="btnPrint"> <i class="ti-printer icon-lg"></i> PRINT</button>
+                </form>
+               
                 <a href="#" data-toggle="collapse" data-target="#export"  class="btn btn-outline border float-right">
                     <i class="fa fa-file-excel-o text-success icon-lg"></i> Export Data
                 </a>
@@ -140,6 +143,7 @@
 
 @section('js')
     <script>
+        
         $(document).ready(function() {
             var rows_selected = [];
             var table =  $('#dataTables').DataTable({
@@ -206,36 +210,10 @@
                 e.stopPropagation();
             });
 
+
             $('#dataTables').on('click', 'tbody td, thead th:first-child', function(e){
                 $(this).parent().find('input[type="checkbox"]').trigger('click');
             });
-
-            $('#printAll').on('click', function(e){
-                var arr_id = [];
-
-                $.each(rows_selected, function(index, rowId){
-                    arr_id.push(rowId);
-                });
-
-                if(arr_id.length === 0){
-                    Swal.fire(
-                        'Informasi',
-                        'Minimal Checklist 1 Item PO',
-                        'warning'
-                    );
-                    return false;
-                }else{
-                    $.each(rows_selected, function(index, rowId){
-                        var po_id = rowId;
-                        var date = new Date();
-                        var mSec = date.getTime();
-                        var url = '/purchasing/po_print/'+ po_id+'/print';
-                        var printWindow = window.open(url, "Print"+mSec, 'left=200, top=200, width=950, height=800, toolbar=0, resizable=0');
-                            printWindow.print();
-                    });
-                }
-            });
-
 
             $(document).on('click', ".btn-revision", function(e) {
 
@@ -317,6 +295,28 @@
 
                 }); 
 
+
+                $(document).on("click", "#btnPrint", function(e) {
+                    var form = this;
+                    var arr_id = [];
+
+                    $.each(rows_selected, function(index, rowId){
+                        arr_id.push(rowId);
+                    });
+                    if(arr_id.length === 0){
+                            Swal.fire(
+                                'Informasi',
+                                'Minimal Checklist 1 Item PO',
+                                'warning'
+                            );
+                            return false;
+                    }else{
+                        var id = arr_id;
+                        $('input[name="po_id"]').val(id);
+                    }
+                });
+
+
         });
 
         function printExternal(url) {
@@ -325,7 +325,7 @@
                 printWindow.print();
             }, true);
         }
-
+       
         
 
     </script>

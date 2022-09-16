@@ -163,7 +163,7 @@ class PurchaseRequisition extends Model
    }
 
    public function PurchaseRequest(){
-      return $this->belongsTo('App\Models\PurchaseRequest','id');
+      return $this->belongsTo('App\Models\PurchaseRequest','purchase_id');
    }
 
    public function category(){
@@ -174,8 +174,24 @@ class PurchaseRequisition extends Model
       return $this->belongsTo('App\Models\User','assigned_id');
    }
 
+   public function creator(){
+      return $this->belongsTo('App\User','created_by');
+   }
+
+   public function department(){
+      return $this->belongsTo('App\Models\Department','department_id');
+   }
+
+   public function project(){
+      return $this->belongsTo('App\Models\Project','project_id');
+   }
+
    public function PurchaseRequestItem(){
       return $this->hasMany('App\Models\PurchaseRequestItem','pr_id');
+   }
+
+   public function location(){
+      return $this->belongsTo('App\Models\Workarea','location_id');
    }
 
 }

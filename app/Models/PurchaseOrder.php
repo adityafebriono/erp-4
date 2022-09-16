@@ -213,4 +213,37 @@ class PurchaseOrder extends Model
        return 'purchase_order';
    }
 
+   public function purchaseRequisition(){
+      return $this->belongsTo('App\Models\PurchaseRequisition','purchase_id');
+   }
+
+   public function supplier(){
+      return $this->belongsTo('App\Models\Supplier','supplier_id');
+   }
+
+   public function supplierContact(){
+      return $this->belongsTo('App\Models\SupplierContact','supplier_contact_id');
+   }
+
+   public function creator(){
+      return $this->belongsTo('App\User','created_by');
+   }
+
+   public function paymentTerm(){
+      return $this->belongsTo('App\Models\PaymentTerm','payment_term_id');
+   }
+
+
+   public function poTerm(){
+      return $this->belongsTo('App\Models\PoTerm','po_term_id');
+   }
+
+   public function poNote(){
+      return $this->belongsTo('App\Models\PoNotes','po_note');
+   }
+
+   public function purchaseOrderItem(){
+      return $this->hasMany('App\Models\PurchaseOrderItem','po_id');
+   }
+
 }

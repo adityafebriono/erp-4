@@ -28,13 +28,13 @@ function getStatusDPM($status, $raw = null, $hold = null)
 		}
 	} else if ($status == 4) {
 		if ($raw == null) {
-			return "<span class='badge badge-primary'>PR Issued</span>";
+			return "<span class='badge badge-info'>PR Issued</span>";
 		} else {
 			return "PR Issued";
 		}
 	} else if ($status == 5) {
 		if ($raw == null) {
-			return "<span class='badge badge-primary'>PO Issued</span>";
+			return "<span class='badge badge-success'>PO Issued</span>";
 		} else {
 			return "PO Issued";
 		}
@@ -166,13 +166,51 @@ function getStatusItemExportDPM($status, $statusPR = null, $statusPO = null, $pa
 	}
 }
 
-
+function getStatusItemPR($statusPR, $statusPO, $parsial, $raw = null)
+{
+	if ($statusPR == 1 && $statusPO == 0) {
+		if ($raw == null) {
+			return "<span class='badge badge-primary'>Belum PO</span>";
+		} else {
+			return "Belum PO";
+		}
+	}
+	if ($statusPR == 1 && $statusPO == 1) {
+		if ($raw == null) {
+			return "<span class='badge badge-success'>Sudah PO</span>";
+		} else {
+			return "Sudah PO";
+		}
+	}
+	if ($statusPR == 1 && $statusPO == 2) {
+		if ($raw == null) {
+			return "<span class='badge badge-primary'>Parsial PO</span>";
+		} else {
+			return "Parsial PO";
+		}
+	}
+	if ($statusPR == 1 && $statusPO == 3) {
+		if ($parsial == 0) {
+			if ($raw == null) {
+				return "<span class='badge badge-danger'>Closed</span>";
+			} else {
+				return "Closed";
+			}
+		} else {
+			if ($raw == null) {
+				return "<span class='badge badge-primary'>Sudah PO Parsial</span>";
+			} else {
+				return "Sudah PO Parsia";
+			}
+		}
+	}
+}
 
 function getStatusPR($status, $raw = null)
 {
 	if ($status == 1) {
 		if ($raw == null) {
-			return "<span class='badge badge-warning'>On Progress</span>";
+			return "<span class='badge badge-info'>On Progress</span>";
 		} else {
 			return "On Progress";
 		}
@@ -184,9 +222,9 @@ function getStatusPR($status, $raw = null)
 		}
 	} else if ($status == 3) {
 		if ($raw == null) {
-			return "<span class='badge badge-danger'>Rejected</span>";
+			return "<span class='badge badge-purple'>Perbaikan</span>";
 		} else {
-			return "Rejected";
+			return "Perbaikan";
 		}
 	} else if ($status == 4) {
 		if ($raw == null) {
@@ -196,7 +234,7 @@ function getStatusPR($status, $raw = null)
 		}
 	} else if ($status == 5) {
 		if ($raw == null) {
-			return "<span class='badge badge-info'>Closed</span>";
+			return "<span class='badge badge-danger'>Closed</span>";
 		} else {
 			return "Closed";
 		}

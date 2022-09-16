@@ -17,111 +17,159 @@
 	<link href="{{ mix('/css/app.css') }}" rel="stylesheet"> 
 	
 	@yield('css')
-
+	<style>
+		body{
+			font-size: 9pt;
+		}
+		@media print {
+			body, @page {
+				margin: 0;
+				box-shadow: 0;
+			}
+			html, body {
+				margin: 0;
+				display: block;
+				font-family: "Calibri";
+				/*font-size: auto; NOT A VALID PROPERTY */
+			}
+			@media print {
+				.purchase_page { page-break-after: always; }
+			}
+			@page {
+				size: letter;
+			}
+			header, footer, aside, nav, form, iframe, .menu, .hero, .adslot {
+				display: none;
+			}
+			.table-bordered th, .table-bordered td,.border {
+				border: 1px solid #555 !important;
+			}
+			.border-0{
+				border: 0;
+			}
+		}
+	</style>
 </head>
+<body>
+	<div class="purchase_page">
+		<div class="p-30">
+			<table class="table border-0">
+				<tr>
+					<td class="border-0" style="width:50%"> 
+						<strong>{{ $pr->company }}</strong><br>
+						{!! $pr->companyAddress !!}<br>
+						Telp. {{ $pr->companyTelp }} Fax. {{ $pr->companyFax }}
+					</td>
+					<td class="border-0 text-right" style="width:50%"> 
+						<span class="text-bold" style="font-size: 17px;text-decoration:underline"> PURCHASE REQUISITION </span> <br>
+						<span class="text-bold" style="font-weight:bold; font-size: 17px;"> {{ $pr->doc_no }} </span> <br>
+						Tanggal Terbit : {{  date('d M Y', strtotime($pr->created_at))  }}
+					</td>
+				</tr>
+			</table>
 
-<div class="mB-40">
-	<div class="p-30">
-		<table class="table border-0">
-			<tr>
-				<td class="border-0" style="width:50%"> 
-					<strong>{{ $pr->company }}</strong><br>
-					{!! $pr->companyAddress !!}<br>
-					Telp. {{ $pr->companyTelp }} Fax. {{ $pr->companyFax }}
-				</td>
-				<td class="border-0 text-right" style="width:50%"> 
-					<span class="text-bold" style="font-weight:bold; font-size: 17px;text-decoration:underline"> PURCHASE REQUISITION </span> <br>
-					{{ $pr->doc_no }}
-				</td>
-			</tr>
-		</table>
+			<table class="table border-0">
+				<tr>
+					<td class="border-0">
+						<table>
+							<tr>
+								<td class="border-0 p-0">Nomor DPM</td>
+								<td class="border-0 p-0">: {{ $pr->no_dpm }} </td>
+							</tr>
+							<tr>
+								<td class="border-0 p-0">Departemen </td>
+								<td class="border-0 p-0">: {{ $pr->department }} </td>
+							</tr>
+							<tr>
+								<td class="border-0 p-0">Project </td>
+								<td class="border-0 p-0">: {{ $pr->project }} </td>
+							</tr>
+						</table>
+					</td>
+					<td class="border-0">
+						<table>
+							<tr>
+								<td class="border-0 p-0">Kategori </td>
+								<td class="border-0 p-0">: {{ $pr->category }} </td>
+							</tr>
+							<tr>
+								<td class="border-0 p-0">Deskripsi DPM</td>
+								<td class="border-0 p-0">: {{ $pr->description }} </td>
+							</tr>
+							<tr>
+								<td class="border-0 p-0">DPM Dibuat Oleh </td>
+								<td class="border-0 p-0">: {{ $pr->created }}</td>
+							</tr>
+						</table>
+					</td>
+				</tr>
+			</table>
 
-		<table class="table border-0">
-			<tr>
-				<td class="border-0">
-					<table>
+			<h6 class="mT-30">Daftar Barang</h6>
+			<table class="table table-bordered">
+				<thead>
+					<th>No</th>
+					<th>Nama Barang</th>
+					<th  style="width:200px">Spesifikasi/Catatan</th>
+					<th>QTY</th>
+					<th>Flag</th>
+					<th>Tgl Dibutuhkan</th>
+					<th>Status</th>
+				</thead>
+				<tbody>
+					@if (count($pr_items) > 0)
+						@php
+							$no = 1
+						@endphp
+						@foreach ($pr_items as $item)
+							<tr data-entry-id="{{ $item->id }}">
+								<td>{{ $no }}</td>
+								<td>
+									{{ $item->product }}
+									<br>
+									{{ $item->productPartNumber != NULL ? 'PN: '.$item->productPartNumber : '' }}  
+									{{ $item->productBrand != NULL ? 'Brand: '.$item->productBrand : '' }}
+								</td>
+								<td>
+									{{ $item->notes }}
+								</td>
+								@if ($item->po_status == 2)
+									<td>{{ $item->qty_parsial }} {{ $item->measure }}</td>
+								@else
+									<td>{{ $item->qty}} {{ $item->measure }}</td>
+								@endif
+								<td>{{ $item->flag == "normal" ? "Normal" : "Urgent" }}</td>
+								<td>{{ date('d/m/Y',strtotime( $item->needed_on_date)) }}</td>
+								<td>{!! getStatusItemPR($item->pr_status, $item->po_status, $item->qty_parsial,'raw') !!} </td>
+							</tr>
+						@php
+							$no++
+						@endphp
+						@endforeach
+					@else
 						<tr>
-							<td class="border-0 p-0">Tanggal Terbit</td>
-							<td class="border-0 p-0">: {{  date('d M Y', strtotime($pr->created_at))  }} </td>
+							<td colspan="8">@lang('global.app_no_entries_in_table')</td>
 						</tr>
-						<tr>
-							<td class="border-0 p-0">Departemen </td>
-							<td class="border-0 p-0">: {{ $pr->department }} </td>
-						</tr>
-						<tr>
-							<td class="border-0 p-0">Project </td>
-							<td class="border-0 p-0">: {{ $pr->project }} </td>
-						</tr>
-					</table>
-				</td>
-				<td class="border-0">
-					<table>
-						<tr>
-							<td class="border-0 p-0">Kategori </td>
-							<td class="border-0 p-0">: {{ $pr->category }} </td>
-						</tr>
-						<tr>
-							<td class="border-0 p-0">Deskripsi DPM</td>
-							<td class="border-0 p-0">: {{ $pr->description }} </td>
-						</tr>
-						<tr>
-							<td class="border-0 p-0">DPM Dibuat Oleh </td>
-							<td class="border-0 p-0">: {{ $pr->created }}</td>
-						</tr>
-					</table>
-				</td>
-			</tr>
-		</table>
+					@endif
+				</tbody>
+			</table>
+		</div>
 
-		<h6 class="mT-30">Daftar Barang</h6>
-		<table class="table table-bordered">
-			<thead>
-				<th>No</th>
-				<th>Nama Barang</th>
-				<th>Spesifikasi/Catatan</th>
-				<th>QTY</th>
-				<th>Flag</th>
-				<th>Tgl Dibutuhkan</th>
-			</thead>
-			<tbody>
-				@if (count($pr_items) > 0)
-					@php
-						$no = 1
-					@endphp
-					@foreach ($pr_items as $item)
-						<tr data-entry-id="{{ $item->id }}">
-							<td>{{ $no }}</td>
-							<td>
-								{{ $item->product }}
-								<br>
-								{{ $item->productPartNumber != NULL ? 'PN: '.$item->productPartNumber : '' }}  
-								{{ $item->productBrand != NULL ? 'Brand: '.$item->productBrand : '' }}
-							</td>
-							<td>
-								{{ $item->notes }}
-							</td>
-							@if ($item->po_status == 2)
-								<td>{{ $item->qty_parsial }} {{ $item->measure }}</td>
-							@else
-								<td>{{ $item->qty}} {{ $item->measure }}</td>
-							@endif
-							<td>{{ $item->flag == "normal" ? "Normal" : "Urgent" }}</td>
-							<td>{{ date('d/m/Y',strtotime( $item->needed_on_date)) }}</td>
-						</tr>
-					@php
-						$no++
-					@endphp
-					@endforeach
-				@else
-					<tr>
-						<td colspan="8">@lang('global.app_no_entries_in_table')</td>
-					</tr>
-				@endif
-			</tbody>
-		</table>
 	</div>
-</div>
+	<div class="purchase_page">
+		@if ($pr->mr_file)
+			<div onload="printPDF()"> </div>
+		@endif
+	</div>
 	
+	<script type="text/javascript">
+		function printPDF(pdfUrl) 
+		{
+			var w = window.open('{{ asset('storage'.$pr->mr_file) }}');
+			w.print();
+		}
+	</script>
+
 </body>
 
 </html>

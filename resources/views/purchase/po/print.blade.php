@@ -23,8 +23,6 @@
 			vertical-align: middle !important;
 		}
 
-
-
 		body {
 			font-size: 11pt;
 		}
@@ -70,7 +68,6 @@
 
 		.border-0 {
 			border: 0;
-		}
 		}
 	</style>
 

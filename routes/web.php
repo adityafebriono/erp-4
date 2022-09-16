@@ -197,6 +197,7 @@ Route::group(['prefix' => 'purchasing', 'as' => 'purchasing.', 'middleware'=>['a
     Route::get('po_datatables', ['uses' => 'Purchasing\PoController@datatables', 'as' => 'po.datatables'] );
     Route::get('po_search', ['uses' => 'Purchasing\PoController@search', 'as' => 'po.search'] );
     Route::get('po_print/{id}/{type}', ['uses' => 'Purchasing\PoController@print', 'as' => 'po.print'] );
+    Route::post('po_print_merge', ['uses' => 'Purchasing\PoController@print_merge', 'as' => 'po.print.merge'] );
     Route::post('po_export', ['uses' => 'Purchasing\PoController@export', 'as' => 'po.export'] );
     Route::post('po_publish/{id}', ['uses' => 'Purchasing\PoController@publish', 'as' => 'po.publish'] );
     Route::post('po_revision', ['uses' => 'Purchasing\PoController@revision', 'as' => 'po.revision'] );

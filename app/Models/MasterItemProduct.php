@@ -55,6 +55,10 @@ class MasterItemProduct extends Model
   
         return $query;
      }
-   
+     
+
+     public function brand(){
+        return $this->belongsTo('App\Models\MasterBrand','brand_id');
+     }
 
 }

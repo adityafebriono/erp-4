@@ -24,28 +24,28 @@
             <h6><a class="float-left" href="{{ route('logistic.inventory.index') }}"><i class="ti-arrow-left mR-10"></i></a> Inventory</h6>
             <hr class="mB-30">
                 <div class="row">
-                    <label class="col-sm-3 text-right">Inventory ID </label>
+                    <label class="col-sm-2">Inventory ID </label>
                     <div class="col-sm-4">: {{ $inventory->id }}</div>
                 </div>
                 <div class="row">
-                    <label class="col-sm-3 text-right">Nomor Rak </label>
+                    <label class="col-sm-2">Nomor Rak </label>
                     <div class="col-sm-4">: {{ $inventory->code_rack }}</div>
                 </div>
                 <div class="row">
-                    <label class="col-sm-3 text-right">Nama Produk </label>
+                    <label class="col-sm-2">Nama Produk </label>
                     <div class="col-sm-6">: {{ $inventory->productCode }} - {{ $inventory->productName }}
                     </div>
                 </div>
                 <div class="row">
-                    <label class="col-sm-3 text-right">Part Number </label>
+                    <label class="col-sm-2">Part Number </label>
                     <div class="col-sm-4">: {{ $inventory->productPartNumber }}</div>
                 </div>
                 <div class="row">
-                    <label class="col-sm-3 text-right">Lokasi Warehouse </label>
+                    <label class="col-sm-2">Lokasi Warehouse </label>
                     <div class="col-sm-4">: {{ $inventory->location }}  </div>
                 </div>
                 <div class="row">
-                    <label class="col-sm-3 text-right">Stock </label>
+                    <label class="col-sm-2">Stock </label>
                     <div class="col-sm-2">: <span class="font-weight-bold bd p-10 fsz-lg">{{ $inventory->stock_onhand }}</span> {{ $inventory->unit }}</div>
                 </div>
               

@@ -42,4 +42,6 @@ class Supplier extends Model
     {
         return 'suppliers';
     }
+
+    
 }

@@ -106,8 +106,9 @@
 						<th>Spesifikasi/Catatan</th>
 						<th style="min-width:100px">QTY</th>
 						<th>Flag </th>
+						<th>Status</th>
 						<th>Tgl Dibutuhkan</th>
-						<th></th>
+						<th>Aksi</th>
 					</thead>
 					<tbody>
 						@if (count($pr_items) > 0)
@@ -130,8 +131,8 @@
 											<td>{{ $item->qty}} {{ $item->measure }}</td>
 										@endif
 
-										<td></td>
 										<td>{{ $item->flag == "normal" ? "Normal" : "Urgent" }} </td>
+										<td>{!! getStatusItemPR($item->pr_status, $item->po_status, $item->qty_parsial) !!} </td>
 										<td>{{ date('d/m/Y',strtotime( $item->needed_on_date)) }}</td>
 										<td>
 											@if(getDPMLog($item->id) > 0)
