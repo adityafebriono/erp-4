@@ -223,8 +223,8 @@
 				<thead>
 					<tr>
 						<th class="text-center text-uppercase" style="width:30px">No</th>
-						<th class="text-center text-uppercase" style="min-width:250px">{{ $t_item }}</th>
-						<th class="text-center text-uppercase" style="min-width:200px">{{ $t_spesifikasi }}</th>
+						<th class="text-center text-uppercase" style="width:300px">{{ $t_item }}</th>
+						<th class="text-center text-uppercase" style="width:350px">{{ $t_spesifikasi }}</th>
 						<th colspan="2" class="text-center text-uppercase">QTY</th>
 						<th class="text-center text-uppercase" style="min-width:150px">{{ $t_harga }} </th>
 						<th class="text-center text-uppercase" style="min-width:30px">DISC <br>(%)</th>
