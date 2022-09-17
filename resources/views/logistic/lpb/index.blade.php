@@ -37,25 +37,6 @@
                 <hr>
                 <div class="form-group row">
                     <div class="col-sm-3">
-                        <label>No. LPB</label>
-                        <input type="text" name="doc_no" class="form-control">
-                    </div>
-                    <div class="col-sm-3">
-                        <label>No. PO</label>
-                        <input type="text" name="po_no" class="form-control">
-                    </div>
-                    <div class="col-sm-3">
-                        <label>No. PR</label>
-                        <input type="text" name="pr_no" class="form-control">
-                    </div>
-                    <div class="col-sm-3">
-                        <label>No. DPM</label>
-                        <input type="text" name="dpm_no" class="form-control">
-                    </div>
-                </div>
-
-                <div class="form-group row">
-                    <div class="col-sm-3">
                         <label>Location </label>
                         @if(isAdministrator() || isAdministratorCompany() || isAdmin())
                             {!! Form::select('location_id', $location, old('location_id'), ['class' => 'form-control select2', 'id'=>'location_id']) !!}
@@ -67,7 +48,7 @@
                             <input type="hidden" name="location_id" id="location_id" value="{{Auth::user()->location_id}}">
                         @endif
                     </div>
-                    <div class="col-sm-3">
+                    <div class="col-sm-4">
                         <label>Periode</label>
                         <div class="input-group w-100">
                             <input type="text" name="start_date"  class="form-control datepicker m-r-n-1" placeholder="mm/dd/yyyy" id="inlineDate">
@@ -77,16 +58,12 @@
                             <input type="text" name="end_date"  class="form-control datepicker" placeholder="mm/dd/yyyy" id="inlineDate">
                         </div>
                     </div>
-                </div>
-            </div>
-
-            <div class="row">
-                <div class="col-sm-12">
-                    <div class="float-right">
-                        <button type="submit" class="btn btn-danger mt-3 text-uppercase fsz-sm fw-600">CARI</button>
+                    <div class="col-sm-3">
+                        <button type="submit" class="btn btn-danger mt-4 text-uppercase fsz-sm fw-600">CARI</button>
                     </div>
                 </div>
             </div>
+
         </form>
     </div>
 
@@ -98,18 +75,6 @@
                 <hr>
              
                 <div class="form-group row">
-                     <div class="col-sm-3">
-                        <label>No. PO</label>
-                        <input type="text" name="po_no" class="form-control">
-                    </div>
-                    <div class="col-sm-3">
-                        <label>No. PR</label>
-                        <input type="text" name="pr_no" class="form-control">
-                    </div>
-                    <div class="col-sm-3">
-                        <label>No. DPM</label>
-                        <input type="text" name="dpm_no" class="form-control">
-                    </div>
                     <div class="col-sm-3">
                         <label>Location </label>
                         @if(isAdministrator() || isAdministratorCompany() || isAdmin())
@@ -122,8 +87,6 @@
                             <input type="hidden" name="location_id" id="location_id" value="{{Auth::user()->location_id}}">
                         @endif
                     </div>
-                </div>
-                <div class="form-group row">
                     <div class="col-sm-4">
                         <label>Periode </label>
                         <div class="input-group w-100">
@@ -134,17 +97,13 @@
                             <input type="text" name="end_date"  class="form-control datepicker" placeholder="mm/dd/yyyy" id="inlineDate">
                         </div>
                     </div>
+                    <div class="col-sm-3">
+                        <button type="submit" class="btn btn-danger mt-4 text-uppercase fsz-sm fw-600">Export</button>
+                    </div>
                 </div>
                   
             </div>
 
-            <div class="row">
-                <div class="col-sm-12">
-                    <div class="float-right">
-                        <button type="submit" class="btn btn-danger mt-3 text-uppercase fsz-sm fw-600">Export</button>
-                    </div>
-                </div>
-            </div>
         </form>
     </div>
     

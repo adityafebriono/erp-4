@@ -36,7 +36,17 @@ class Bpb extends Model
       $query = DB::table('bpb')
       ->select('bpb.*','users.name AS created',
       'spb.doc_no AS noSPB',
-      'locations.alias AS locationCode','locations.id AS locationID','companies.alias AS companyCode', 'companies.id AS companyID'
+      'locations.name AS locationName',
+      'locations.alias AS locationCode',
+      'locations.address AS locationAddress',
+      'locations.telp AS locationTelp',
+      'locations.id AS locationID',
+      'companies.name AS companyName',
+      'companies.logo AS companyLogo',
+      'companies.alias AS companyCode',
+      'companies.address AS companyAddress',
+      'companies.email AS companyEmail',
+       'companies.id AS companyID'
       )
       ->leftJoin('spb', 'spb.id', '=', 'bpb.spb_id')
       ->leftJoin('locations', 'locations.id', '=', 'spb.location_id')

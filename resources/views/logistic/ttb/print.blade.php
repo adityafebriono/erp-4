@@ -31,9 +31,9 @@
 				<td class="border-0 p-0" style="width:80px" > 
 					<img src="{{ asset('storage'.$ttb->companyLogo) }}" alt="Logo"  style="width:70px" >
 				</td>
-				<td class="border-0"> 
+				<td class="border-0" style="width:60%"> 
 					<strong>{{ $ttb->company }}</strong><br>
-					Site {{ $ttb->location }} <br>
+					SITE {{ $ttb->location }} <br>
 					{!! $ttb->locationAddress !!}<br>
 					Telp. {{ $ttb->locationTelp }}
 				</td>

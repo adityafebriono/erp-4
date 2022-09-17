@@ -36,14 +36,6 @@
                 
                     <div class="form-group row">
                         <div class="col-sm-3">
-                            <label>No. BPB</label>
-                            <input type="text" name="doc_no" class="form-control">
-                        </div>
-                        <div class="col-sm-3">
-                            <label>No. SPB</label>
-                            <input type="text" name="spb_no" class="form-control">
-                        </div>
-                        <div class="col-sm-3">
                             <label>Location </label>
                             @if(isAdministrator() || isAdministratorCompany() || isAdmin())
                                 {!! Form::select('location_id', $location, old('location_id'), ['class' => 'form-control select2', 'id'=>'location_id']) !!}
@@ -55,7 +47,7 @@
                                 <input type="hidden" name="location_id" id="location_id" value="{{Auth::user()->location_id}}">
                             @endif
                         </div>
-                        <div class="col-sm-3">
+                        <div class="col-sm-4">
                             <label>Periode </label>
                             <div class="input-group w-100">
                                 <input type="text" name="start_date"  class="form-control datepicker m-r-n-1" placeholder="mm/dd/yyyy" required>
@@ -65,17 +57,13 @@
                                 <input type="text" name="end_date"  class="form-control datepicker" placeholder="mm/dd/yyyy" required>
                             </div>
                         </div>
+                        <div class="col-sm-3">
+                            <button type="submit" class="btn btn-danger mt-4">CARI DATA</button>
+                        </div>
                     </div>
                     
                 </div>
 
-                <div class="row">
-                    <div class="col-sm-12">
-                        <div class="float-right">
-                            <button type="submit" class="btn btn-danger mt-3">CARI DATA</button>
-                        </div>
-                    </div>
-                </div>
             </form>
         </div>
 
@@ -88,14 +76,6 @@
                 
                     <div class="form-group row">
                         <div class="col-sm-3">
-                            <label>No. BPB</label>
-                            <input type="text" name="doc_no" class="form-control">
-                        </div>
-                        <div class="col-sm-3">
-                            <label>No. SPB</label>
-                            <input type="text" name="spb_no" class="form-control">
-                        </div>
-                        <div class="col-sm-3">
                             <label>Location </label>
                             @if(isAdministrator() || isAdministratorCompany() || isAdmin())
                                 {!! Form::select('location_id', $location, old('location_id'), ['class' => 'form-control select2', 'id'=>'location_id']) !!}
@@ -107,7 +87,7 @@
                                 <input type="hidden" name="location_id" id="location_id" value="{{Auth::user()->location_id}}">
                             @endif
                         </div>
-                        <div class="col-sm-3">
+                        <div class="col-sm-4">
                             <label>Location </label>
                             <div class="input-group w-100">
                                 <input type="text" name="start_date"  class="form-control datepicker m-r-n-1" placeholder="mm/dd/yyyy" required>
@@ -117,17 +97,13 @@
                                 <input type="text" name="end_date"  class="form-control datepicker" placeholder="mm/dd/yyyy" required>
                             </div>
                         </div>
+                        <div class="col-sm-3">
+                                <button type="submit" class="btn btn-danger mt-4">Submit</button>
+                        </div>
                     </div>
                     
                 </div>
 
-                <div class="row">
-                    <div class="col-sm-12">
-                        <div class="float-right">
-                            <button type="submit" class="btn btn-danger mt-4">Submit</button>
-                        </div>
-                    </div>
-                </div>
             </form>
         </div>
 

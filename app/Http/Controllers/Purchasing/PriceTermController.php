@@ -102,9 +102,6 @@ class PriceTermController extends Controller
      */
     public function edit($id)
     {
-        if (! Gate::allows('purchasing')) {
-            return abort(401);
-        }
         $id = Hashids::decode($id);
         $supplier = PriceTerm::findOrFail($id['0']);
         return view('purchase.master.price_term.edit', compact('supplier'));

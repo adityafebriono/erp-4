@@ -32,7 +32,7 @@
             
                 <div class="form-group row">
                     <label class="col-sm-3 col-form-label text-right">Title <span class="text-danger">*</span></label>
-                    <div class="col-sm-6">
+                    <div class="col-sm-8">
                         {!! Form::text('name', old('name'), ['class' => 'form-control', 'placeholder' => '', 'required' => '']) !!}
                         <p class="help-block"></p>
                         @if($errors->has('name'))
@@ -45,7 +45,7 @@
 
                 <div class="form-group row">
                     <label class="col-sm-3 col-form-label text-right">Content</label>
-                    <div class="col-sm-6">
+                    <div class="col-sm-8">
                         {!! Form::textarea('description', old('description'), ['class' => 'form-control description', 'rows' => 10, 'placeholder' => '']) !!}
                         <p class="help-block"></p>
                         @if($errors->has('description'))

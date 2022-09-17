@@ -483,18 +483,6 @@ class LpbController extends Controller
         ->leftJoin('po', 'po.id', '=', 'lpb.po_id')
         ->leftJoin('purchase_requisitions', 'purchase_requisitions.id', '=', 'po.purchase_id')
         ->leftJoin('departments', 'departments.id', '=', 'purchase_requisitions.department_id')
-        ->when(!empty($data['doc_no']), function ($query) use ($data) {
-            return $query->where('lpb.doc_no',$data['doc_no']);
-        })
-        ->when(!empty($data['dpm_no']), function ($query) use ($data) {
-            return $query->where('purchase_requisitions.dpm_no',$data['dpm_no']);
-        })
-        ->when(!empty($data['pr_no']), function ($query) use ($data) {
-            return $query->where('purchase_requisitions.doc_no',$data['pr_no']);
-        })
-        ->when(!empty($data['po_no']), function ($query) use ($data) {
-            return $query->where('po.doc_no',$data['po_no']);
-        })
         ->when(!empty($data['location_id']), function ($query) use ($data) {
             return $query->where('purchase_requisitions.location_id',$data['location_id']);
         })
@@ -511,7 +499,6 @@ class LpbController extends Controller
         ->paginate(25);
 
         $po = $query->appends(array(
-            'doc_no'        => $doc_no,
             'location_id'   => $location_id,
             'start_date'    => $start_date,
             'end_date'      => $end_date,
@@ -590,15 +577,6 @@ class LpbController extends Controller
         ->leftJoin('po', 'po.id', '=', 'lpb.po_id')
         ->leftJoin('purchase_requisitions', 'purchase_requisitions.id', '=', 'po.purchase_id')
         ->leftJoin('departments', 'departments.id', '=', 'purchase_requisitions.department_id')
-        ->when(!empty($data['dpm_no']), function ($query) use ($data) {
-            return $query->where('purchase_requisitions.dpm_no',$data['dpm_no']);
-        })
-        ->when(!empty($data['pr_no']), function ($query) use ($data) {
-            return $query->where('purchase_requisitions.doc_no',$data['pr_no']);
-        })
-        ->when(!empty($data['po_no']), function ($query) use ($data) {
-            return $query->where('po.doc_no',$data['po_no']);
-        })
         ->when(!empty($data['location_id']), function ($query) use ($data) {
             return $query->where('purchase_requisitions.location_id',$data['location_id']);
         })->when(!empty($data['start_date']), function ($query) use ($data) {

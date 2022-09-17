@@ -98,7 +98,7 @@
                                         <li class="dropdown-item"><a  href="{{ route('master.expeditions.index') }}">Ekspedisi</a></li>
                                     @endif
                                     @if ( Gate::allows('master_logistic_setting'))
-                                        <li class="dropdown-item"><a  href="{{ route('master.setting.index') }}"> Setting SPB </a></li>
+                                        <li class="dropdown-item"><a  href="{{ route('master.setting.index') }}"> Setting </a></li>
                                     @endif
                                 </ul>
                             </li>

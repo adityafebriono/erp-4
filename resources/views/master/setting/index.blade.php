@@ -23,7 +23,7 @@
 
             <ul class="nav nav-tabs" id="myTab" role="tablist">
                 <li class="nav-item">
-                    <a class="nav-link active" >SPB</a>
+                    <a class="nav-link active" >SPB OPERATOR</a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link" >ASURANSI</a>

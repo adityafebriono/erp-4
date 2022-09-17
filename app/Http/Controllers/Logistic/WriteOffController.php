@@ -164,7 +164,7 @@ class WriteOffController extends Controller
 
         $query = DB::table('inventory_writeoffs')
         ->select('inventory_writeoffs.*','users.name AS created','inventories.code_rack','locations.name AS warehouse','master_item_products.name AS productName', 'master_item_products.code AS productCode', 'master_item_products.part_number AS productPartNumber',
-        DB::raw('ROW_NUMBER () OVER (ORDER BY inventory_ttbs.id) as number'))
+        DB::raw('ROW_NUMBER () OVER (ORDER BY inventory_writeoffs.id) as number'))
         ->leftJoin('inventories', 'inventories.id', '=', 'inventory_writeoffs.inventory_id')
         ->leftJoin('master_item_products', 'master_item_products.id', '=', 'inventories.product_id')
         ->leftJoin('locations', 'locations.id', '=', 'inventories.location_id')
@@ -184,7 +184,7 @@ class WriteOffController extends Controller
         })
         ->get();
         if( $query->isEmpty() ){
-            return redirect()->route('logistic.writeoff.index')->with(['error' => 'Tidak terdapat data untuk di Export']);
+            return redirect()->route('logistic.write_off.index')->with(['error' => 'Tidak terdapat data untuk di Export']);
         }else{
             
             header('Content-Type: application/vnd.ms-excel');

@@ -24,25 +24,23 @@
 	<div class="p-30">
 		<table class="table border-0">
 			<tr>
-				<td class="border-0"> 
-					<span class="text-uppercase icon-lg font-weight-bold">{{ $company->name }}</span><br>
-					{!! $company->address !!}
-					Telp. {{ $company->telp }} Fax. {{ $company->fax }} <br>
-					{{ $company->locationAddress }} Telp. {{ $company->locationTelp }}
+				<td class="border-0 p-0" style="width:80px" > 
+					<img src="{{ asset('storage'.$bpb->companyLogo) }}" alt="Logo"  style="width:70px" >
+				</td>
+				<td class="border-0" style="width:60%"> 
+					<strong>{{ $bpb->companyName }}</strong><br>
+					SITE {{ $bpb->locationName }} <br>
+					{!! $bpb->locationAddress !!}<br>
+					Telp. {{ $bpb->locationTelp }}
+				</td>
+				<td class="border-0 text-right"> 
+					<span style="font-weight:bold; font-size: 17px;text-decoration:underline"> BUKTI PENERIMAAN BARANG </span> <br>
+					{{ $bpb->doc_no }} 
 				</td>
 			</tr>
 			
 		</table>
 
-
-		<table class="table border-0">
-			<tr>
-				<td class="border-0 text-center"> 
-					<span style="font-weight:bold; font-size: 17px;text-decoration:underline"> BUKTI PENERIMAAN BARANG </span> <br>
-					{{ $bpb->doc_no }} 
-				</td>
-			</tr>
-		</table>
 
 
 		<table class="table border-0">
@@ -162,7 +160,7 @@
 				<td class="p-0 text-center"><small>Logistics</small></td>
 				<td class="p-0 text-center"><small>Logistics</small></td>
 				<td class="p-0 text-center"></td>
-				<td class="p-0 text-center"><small>Logistics {{ $company->locationName }}</small></td>
+				<td class="p-0 text-center"><small>Logistics {{ $bpb->locationName }}</small></td>
 			</tr>
 		</table>
 		<strong>NOTE: </strong>

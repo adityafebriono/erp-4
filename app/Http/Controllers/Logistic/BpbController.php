@@ -681,18 +681,6 @@ class BpbController extends Controller
         $data = $request->all();
         $search = "Cari Berdasarkan: ";
 
-        if($request->input('doc_no')){
-            $search .= "<strong> No. BPB: </strong> ".$request->input('doc_no');
-            $doc_no = $request->input('doc_no');
-        }else{
-            $doc_no = "";
-        }
-        if($request->input('spb_no')){
-            $search .= "<strong> No. SPB: </strong> ".$request->input('spb_no');
-            $spb_no = $request->input('spb_no');
-        }else{
-            $spb_no = "";
-        }
         if($request->input('location_id')){
             $search .= "<strong> Lokasi: </strong>".getDataByID('locations',$request->input('location_id'))->name;
             $location_id = $request->input('location_id');
@@ -712,12 +700,6 @@ class BpbController extends Controller
         ->select('bpb.*', 'locations.name AS location','spb.doc_no AS noSPB')
         ->leftJoin('spb', 'spb.id', '=', 'bpb.spb_id')
         ->leftJoin('locations', 'locations.id', '=', 'bpb.location_id')
-        ->when(!empty($data['doc_no']), function ($query) use ($data) {
-            return $query->where('bpb.doc_no',$data['doc_no']);
-        })
-        ->when(!empty($data['spb_no']), function ($query) use ($data) {
-            return $query->where('spb.doc_no',$data['spb_no']);
-        })
         ->when(!empty($data['location_id']), function ($query) use ($data) {
             return $query->where('bpb.location_id',$data['location_id']);
         })
@@ -734,8 +716,6 @@ class BpbController extends Controller
         ->paginate(25);
 
         $po = $query->appends(array(
-            'doc_no'        => $doc_no,
-            'spb_no'        => $spb_no,
             'location_id'   => $location_id,
             'start_date'    => $start_date,
             'end_date'      => $end_date,
@@ -846,28 +826,10 @@ class BpbController extends Controller
 
         $id = Hashids::decode($id);
 
-        $bpb = DB::table('bpb')
-        ->select('bpb.*', 'spb.doc_no AS noSPB','users.name AS created')
-        ->leftJoin('spb', 'spb.id', '=', 'bpb.spb_id')
-        ->leftJoin('users', 'users.id', '=', 'bpb.created_by')
-        ->where('bpb.id', $id['0'])
-        ->first();
-
-        $location = explode('-',$bpb->doc_no);
-
-        $company = DB::table('companies')
-        ->select('companies.*',
-        'locations.address AS locationAddress',
-        'locations.telp AS locationTelp',
-        'locations.name AS locationName'
-        )
-        ->leftJoin('locations', 'companies.id', '=', 'locations.company_id')
-        ->where('locations.alias', $location[2])
-        ->first();
-
+        $bpb = Bpb::getByID($id['0']);
         $bpb_items   = Bpb::getProductItem($id['0']);
 
-        return view('logistic.bpb.print', compact('bpb', 'bpb_items','company'));
+        return view('logistic.bpb.print', compact('bpb', 'bpb_items'));
 
     }
 
