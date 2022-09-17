@@ -17,22 +17,24 @@
  
     <div class="col-sm-12">
         <div class="bgc-white p-20 bd">
-            <div class="mB-20  float-right ">
-                <a  href="#" data-toggle="dropdown" class="dropdown-toggle btn btn-outline border text-uppercase fsz-sm fw-600 mr-2 ">
-                    <i class="fa fa-file-excel-o text-success icon-lg"></i> Download
-                </a>
-                <ul class="dropdown-menu">
-                    <li class="dropdown-item">
-                        <a  href="#" data-toggle="collapse" data-target="#export">
-                            Export Data
-                        </a>
-                    </li>
-                    <li class="dropdown-item">
-                        <a   href="#" data-toggle="collapse"  data-target="#stock">
-                            Blangko Stock Opname
-                        </a>
-                     </li>
-                </ul>
+            <div class="row">
+                <div class="col">
+                    <a  href="#" data-toggle="dropdown" class="dropdown-toggle btn btn-outline border text-uppercase fsz-sm fw-600 mr-2 float-right">
+                        <i class="fa fa-file-excel-o text-success icon-lg"></i> Download
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li class="dropdown-item">
+                            <a  href="#" data-toggle="collapse" data-target="#export">
+                                Export Data
+                            </a>
+                        </li>
+                        <li class="dropdown-item">
+                            <a   href="#" data-toggle="collapse"  data-target="#stock">
+                                Blangko Stock Opname
+                            </a>
+                        </li>
+                    </ul>
+                </div>
             </div>
 
             <div class="collapse mB-20" id="export" aria-expanded="false">

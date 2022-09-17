@@ -19,7 +19,6 @@ use Yajra\DataTables\Facades\DataTables;
 use Illuminate\Support\Facades\Redirect;
 use Carbon\Carbon;
 use Rap2hpoutre\FastExcel\FastExcel;
-use Box\Spout\Writer\Style\StyleBuilder;
 use PhpOffice\PhpSpreadsheet\Worksheet\Drawing;
 use App\Traits\UploadTrait;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
@@ -418,15 +417,11 @@ class InventoryController extends Controller
         if( $query->isEmpty() ){
             return redirect()->route('logistic.inventory.index')->with(['error' => 'Tidak terdapat data untuk di Export']);
         }else{
-            $style = (new StyleBuilder())
-            ->setFontBold()
-            ->build();
-
 
             header('Content-Type: application/vnd.ms-excel');
             header('Content-Disposition: attachment;filename="your_name.xls"');
             header('Cache-Control: max-age=0');
-            return (new FastExcel($query))->headerStyle($style)->download('inventory-'.date('d-m-Y').'.xlsx', function ($inv) {
+            return (new FastExcel($query))->download('inventory-'.date('d-m-Y').'.xlsx', function ($inv) {
                 return [
                     'No'            => $inv->number,
                     'Nomor Rak'     => $inv->code_rack,
@@ -491,16 +486,12 @@ class InventoryController extends Controller
         if( $query->isEmpty() ){
             return redirect()->route('logistic.inventory.index')->with(['error' => 'Tidak terdapat data untuk di Export']);
         }else{
-            $style = (new StyleBuilder())
-            ->setFontBold()
-            ->build();
-
 
             header('Content-Type: application/vnd.ms-excel');
             header('Content-Disposition: attachment;filename="your_name.xls"');
             header('Cache-Control: max-age=0');
             setlocale(LC_TIME, 'id_ID.utf8');
-            return (new FastExcel($query))->headerStyle($style)->download('Aging-inventory-'.date('d-m-Y').'.xlsx', function ($inv) {
+            return (new FastExcel($query))->download('Aging-inventory-'.date('d-m-Y').'.xlsx', function ($inv) {
                 return [
                     'No'                                    => $inv->number,
                     'Nomor Rak'                             => $inv->code_rack,
@@ -520,7 +511,7 @@ class InventoryController extends Controller
                     'Lokasi'                                => $inv->location,
                     'No BPB Terakhir'        => $inv->inventory_history_doc_no,
                     'Tgl BPB Terakhir'       => ($inv->inventory_history_created ? with(new Carbon($inv->inventory_history_created))->formatLocalized('%A, %d %B %Y Pukul %H:%M') : ''),
-                    'Aging Inventory'                       => agingInventory(Carbon::now()->diffInDays(new Carbon($inv->inventory_history_created)))
+                    'Aging Inventory'        => agingInventory(Carbon::now()->diffInDays(new Carbon($inv->inventory_history_created)))
                 ];
             });
         }
@@ -565,9 +556,6 @@ class InventoryController extends Controller
         if( $query->isEmpty() ){
             return redirect()->route('logistic.inventory.index')->with(['error' => 'Tidak terdapat data untuk di Export']);
         }else{
-            $style = (new StyleBuilder())
-            ->setFontBold()
-            ->build();
 
             $location = getDataByID('locations',$request->input('location_id'));
 

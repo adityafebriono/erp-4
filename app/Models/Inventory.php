@@ -45,7 +45,6 @@ class Inventory extends Model
         'kind',
         'price',
         'is_local',
-        'department_id',
         'status',
         'notes'
     ];
@@ -76,12 +75,10 @@ class Inventory extends Model
         'master_item_products.code AS productCode', 
         'master_item_products.part_number AS productPartNumber',
         'locations.id AS locationID',
-        'departments.name AS department',
         'locations.name AS location',
         'locations.email AS locationEmail',
         'measures.name AS unit')
         ->leftJoin('locations', 'locations.id', '=', 'inventories.location_id')
-        ->leftJoin('departments', 'departments.id', '=', 'inventories.department_id')
         ->leftJoin('master_item_products', 'master_item_products.id', '=', 'inventories.product_id')
         ->leftJoin('measures', 'measures.id', '=', 'master_item_products.measure_id')
         ->where('inventories.id', $id)

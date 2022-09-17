@@ -15,7 +15,6 @@ use Carbon\Carbon;
 use File;
 use Auth;
 use Rap2hpoutre\FastExcel\FastExcel;
-use Box\Spout\Writer\Style\StyleBuilder;
 
 class DepartmentController extends Controller
 {
@@ -180,14 +179,11 @@ class DepartmentController extends Controller
         if( $query->isEmpty() ){
             return redirect()->route('department.index',['id'=> $request->id])->with(['error' => 'Tidak terdapat data untuk di Export']);
         }else{
-            $style = (new StyleBuilder())
-            ->setFontBold()
-            ->build();
-
+           
             header('Content-Type: application/vnd.ms-excel');
             header('Content-Disposition: attachment;filename="your_name.xls"');
             header('Cache-Control: max-age=0');
-            return (new FastExcel($query))->headerStyle($style)->download('Master-Cost-Centre'.date('d-m-Y').'.xlsx', function ($query ) {
+            return (new FastExcel($query))->download('Master-Cost-Centre'.date('d-m-Y').'.xlsx', function ($query ) {
                 return [
                     'Kode'          => $query->code,
                     'Nama'          => $query ->name,

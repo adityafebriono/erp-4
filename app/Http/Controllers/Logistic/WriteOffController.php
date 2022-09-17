@@ -17,7 +17,6 @@ use Vinkla\Hashids\Facades\Hashids;
 use Yajra\DataTables\Facades\DataTables;
 use Carbon\Carbon;
 use Rap2hpoutre\FastExcel\FastExcel;
-use Box\Spout\Writer\Style\StyleBuilder;
 use Auth;
 
 class WriteOffController extends Controller
@@ -187,15 +186,11 @@ class WriteOffController extends Controller
         if( $query->isEmpty() ){
             return redirect()->route('logistic.writeoff.index')->with(['error' => 'Tidak terdapat data untuk di Export']);
         }else{
-
-            $style = (new StyleBuilder())
-            ->setFontBold()
-            ->build();
             
             header('Content-Type: application/vnd.ms-excel');
             header('Content-Disposition: attachment;filename="your_name.xls"');
             header('Cache-Control: max-age=0');
-            return (new FastExcel($query))->headerStyle($style)->download('inventory-writeoff-'.date('d-m-Y').'.xlsx', function ($inv) {
+            return (new FastExcel($query))->download('inventory-writeoff-'.date('d-m-Y').'.xlsx', function ($inv) {
                 return [
                     'No'            => $inv->number,
                     'Nomor Dokumen' => $inv->doc_no,

@@ -31,9 +31,9 @@
 				<td class="border-0 p-0" style="width:80px" > 
 					<img src="{{ asset('storage'.$transfer->companyLogo) }}" alt="Logo"  style="width:70px" >
 				</td>
-				<td class="border-0"> 
-					<strong>{{ $transfer->company }}</strong><br>
-					Site {{ $transfer->location }} <br>
+				<td class="border-0" style="width:60%"> 
+					<strong>{{ strtoupper($transfer->company) }}</strong><br>
+					SITE {{ $transfer->location }} <br>
 					{!! $transfer->locationAddress !!}<br>
 					Telp. {{ $transfer->locationTelp }}
 				</td>
@@ -71,7 +71,7 @@
 						<td>{{ $no }}</td>
 						<td>
 						{{ $item->productcode }} -  {{ $item->productname }} <br>
-						<small>Part Number: {{ $item->productpartnumber }}  Tipe: {{ $item->producttype }} </small></td>
+						<small>Part Number: {{ $item->productpartnumber }} </small></td>
 						<td class="text-right"style="border-right:0 !important">{{ $item->qty }} {{ $item->productunit }}</td>
 						<td>{{ $item->notes }}</td>
 					</tr>

@@ -13,7 +13,6 @@ use Carbon\Carbon;
 use Auth;
 use Illuminate\Support\Facades\Redirect;
 use Rap2hpoutre\FastExcel\FastExcel;
-use Box\Spout\Writer\Style\StyleBuilder;
 
 class ItemController extends Controller
 {
@@ -249,14 +248,12 @@ class ItemController extends Controller
         if( $query->isEmpty() ){
             return redirect()->route('master.items.index')->with(['error' => 'Tidak terdapat data untuk di Export']);
         }else{
-            $style = (new StyleBuilder())
-            ->setFontBold()
-            ->build();
+         
 
             header('Content-Type: application/vnd.ms-excel');
             header('Content-Disposition: attachment;filename="your_name.xls"');
             header('Cache-Control: max-age=0');
-            return (new FastExcel($query))->headerStyle($style)->download('Master-Item-'.date('d-m-Y').'.xlsx', function ($inv) {
+            return (new FastExcel($query))->download('Master-Item-'.date('d-m-Y').'.xlsx', function ($inv) {
                 return [
                     'ID'            => $inv->id,
                     'Kode'          => $inv->code,

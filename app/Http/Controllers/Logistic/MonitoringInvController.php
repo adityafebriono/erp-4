@@ -19,7 +19,6 @@ use Yajra\DataTables\Facades\DataTables;
 use Illuminate\Support\Facades\Redirect;
 use Carbon\Carbon;
 use Rap2hpoutre\FastExcel\FastExcel;
-use Box\Spout\Writer\Style\StyleBuilder;
 use PhpOffice\PhpSpreadsheet\Worksheet\Drawing;
 use App\Traits\UploadTrait;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
@@ -110,10 +109,10 @@ class MonitoringInvController extends Controller
 
             $action = "<a href='".route('logistic.inventory.history', ['id' => Hashids::encode($result->id)])."' class='dropdown-item'><span class='ti-server mr-2'></span> Kartu Stock</a>";  
            
-            if(Gate::allows('inv_adjustment')){
+            if(Gate::allows('adjustment')){
                 $action .= "<a href='".route('logistic.inventory.adjustment', ['id' => Hashids::encode($result->id)])."' class='dropdown-item'><span class='ti-write mr-2'></span> Adjustment</a>";  
             }
-            if(Gate::allows('inv_writeoff')){
+            if(Gate::allows('writeoff')){
                 $action .= "<a href='".route('logistic.inventory.writeoff', ['id' => Hashids::encode($result->id)])."' class='dropdown-item'><span class='fa fa-eraser text-danger mr-2'></span> Write Off</a>";  
             }
            
@@ -179,15 +178,10 @@ class MonitoringInvController extends Controller
         if( $query->isEmpty() ){
             return redirect()->route('logistic.inventory.index')->with(['error' => 'Tidak terdapat data untuk di Export']);
         }else{
-            $style = (new StyleBuilder())
-            ->setFontBold()
-            ->build();
-
-
             header('Content-Type: application/vnd.ms-excel');
             header('Content-Disposition: attachment;filename="your_name.xls"');
             header('Cache-Control: max-age=0');
-            return (new FastExcel($query))->headerStyle($style)->download('inventory-'.date('d-m-Y').'.xlsx', function ($inv) {
+            return (new FastExcel($query))->download('inventory-'.date('d-m-Y').'.xlsx', function ($inv) {
                 return [
                     'No'            => $inv->number,
                     'Nomor Rak'     => $inv->code_rack,

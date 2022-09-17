@@ -15,7 +15,6 @@ use Auth;
 use File;
 
 use Rap2hpoutre\FastExcel\FastExcel;
-use Box\Spout\Writer\Style\StyleBuilder;
 
 class BrandController extends Controller
 {
@@ -204,14 +203,10 @@ class BrandController extends Controller
         if( $query->isEmpty() ){
             return redirect()->route('master.item_brands.index')->with(['error' => 'Tidak terdapat data untuk di Export']);
         }else{
-            $style = (new StyleBuilder())
-            ->setFontBold()
-            ->build();
-
             header('Content-Type: application/vnd.ms-excel');
             header('Content-Disposition: attachment;filename="your_name.xls"');
             header('Cache-Control: max-age=0');
-            return (new FastExcel($query))->headerStyle($style)->download('Master-Brand'.date('d-m-Y').'.xlsx', function ($inv) {
+            return (new FastExcel($query))->download('Master-Brand'.date('d-m-Y').'.xlsx', function ($inv) {
                 return [
                     'ID'            => $inv->id,
                     'Nama'          => $inv->name,

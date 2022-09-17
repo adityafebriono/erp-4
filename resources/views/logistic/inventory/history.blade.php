@@ -39,7 +39,7 @@
                                     <input type="text" name="end_date"  class="form-control datepicker" placeholder="mm/dd/yyyy">
                                 </div>
                             </div>
-                            <div class="col-sm-4">
+                            <div class="col-sm-6">
                                 <button type="submit" class="btn btn-danger text-uppercase fsz-sm fw-600">Export</button>
                             </div>
                         </div>
@@ -50,11 +50,11 @@
                     <div class="col-sm-6">
                          <div class="row">
                             <label class="col-sm-3">Inventory ID </label>
-                            <div class="col-sm-4">: {{ $inventory->id }}</div>
+                            <div class="col-sm-6">: {{ $inventory->id }}</div>
                         </div>
                         <div class="row">
                             <label class="col-sm-3">Nomor Rak </label>
-                            <div class="col-sm-4">: {{ $inventory->code_rack }}</div>
+                            <div class="col-sm-6">: {{ $inventory->code_rack }}</div>
                         </div>
                         <div class="row">
                             <label class="col-sm-3">Nama Produk </label>
@@ -63,17 +63,17 @@
                         </div>
                         <div class="row">
                             <label class="col-sm-3">Part Number </label>
-                            <div class="col-sm-4">: {{ $inventory->productPartNumber }}</div>
+                            <div class="col-sm-6">: {{ $inventory->productPartNumber }}</div>
                         </div>
                     </div>
                     <div class="col-sm-6">
                         <div class="row">
                             <label class="col-sm-3">Perusahan </label>
-                            <div class="col-sm-4">: {{ $inventory->company }}  </div>
+                            <div class="col-sm-6">: {{ $inventory->company }}  </div>
                         </div>
                         <div class="row">
-                            <label class="col-sm-3">Lokasi Warehouse </label>
-                            <div class="col-sm-4">: {{ $inventory->location }}  </div>
+                            <label class="col-sm-3">Warehouse </label>
+                            <div class="col-sm-6">: {{ $inventory->location }}  </div>
                         </div>
                         <div class="row">
                             <label class="col-sm-3">Stock </label>
@@ -81,7 +81,7 @@
                         </div>
                         <div class="row">
                             <label class="col-sm-3">Satuan</label>
-                            <div class="col-sm-4">: {{ $inventory->unit }}</div>
+                            <div class="col-sm-6">: {{ $inventory->unit }}</div>
                         </div>
                     </div>
                 </div>

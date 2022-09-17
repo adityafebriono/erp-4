@@ -22,7 +22,6 @@ use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use Auth;
 
 use Rap2hpoutre\FastExcel\FastExcel;
-use Box\Spout\Writer\Style\StyleBuilder;
 
 class LpbController extends Controller
 {
@@ -618,14 +617,10 @@ class LpbController extends Controller
             return redirect()->route('logistic.lpb.index')->with(['error' => 'Tidak terdapat data untuk di Export']);
         }else{
 
-            $style = (new StyleBuilder())
-            ->setFontBold()
-            ->build();
-            
             header('Content-Type: application/vnd.ms-excel');
             header('Content-Disposition: attachment;filename="your_name.xls"');
             header('Cache-Control: max-age=0');
-            return (new FastExcel($query))->headerStyle($style)->download('REPORT-LPB-'.date('d-m-Y').'.xlsx', function ($data) {
+            return (new FastExcel($query))->download('REPORT-LPB-'.date('d-m-Y').'.xlsx', function ($data) {
                 return [
                     'Nomor LPB'         => $data->doc_no,
                     'Nomor PO'          => $data->po_no,

@@ -20,7 +20,6 @@ use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use Auth;
 use Maatwebsite\Excel\Facades\Excel;
 use Rap2hpoutre\FastExcel\FastExcel;
-use Box\Spout\Writer\Style\StyleBuilder;
 use PhpOffice\PhpSpreadsheet\Worksheet\Drawing;
 
 class InsuranceCargoController extends Controller

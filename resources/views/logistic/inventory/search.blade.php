@@ -123,12 +123,15 @@
                                     </a>
                                     <div class="dropdown-menu" aria-labelledby="dropdownMenuButton" >
                                         <a href="{{ route('logistic.inventory.edit', Hashids::encode($item->id)) }}" class="dropdown-item"><span class="ti-pencil icon-lg mr-2"></span>  Edit</a>
-                                        @if ( Gate::allows('inv_adjustment'))
+                                        @if ( Gate::allows('adjustment'))
                                             <a href="{{ route('logistic.inventory.adjustment', ['id' => Hashids::encode($item->id)]) }}" class="dropdown-item"><span class="ti-write icon-lg mr-2"></span>  Adjustment</a>
                                         @endif
-                                        @if ( Gate::allows('inv_writeoff'))
+                                        @if ( Gate::allows('writeoff'))
                                         <a href="{{ route('logistic.inventory.writeoff', ['id' => Hashids::encode($item->id)]) }}" class="dropdown-item"><span class="fa fa-eraser text-danger icon-lg mr-2"></span> Write Off</a>
                                         @endif
+
+                                        <a href='#' title='Print Data' onclick="printExternal('{{ route('logistic.inventory.print_qr',['id' => Hashids::encode($item->id) ] ) }}')" class='dropdown-item' ><span class='ti-search mr-2'></span> Print QR</a>
+
                                         <div class="dropdown-divider"></div>
                                         <a href="{{ route('logistic.inventory.history', ['id' => Hashids::encode($item->id)]) }}" class="dropdown-item"><span class="ti-server icon-lg mr-2"></span>  Kartu Stock</a>
                                     </div>
@@ -144,4 +147,16 @@
         </div>
     </div>
 
+@endsection
+
+
+@section('js')
+    <script>
+        function printExternal(url) {
+            var printWindow = window.open(url, 'Print', 'left=200, top=200, width=950, height=800, toolbar=0, resizable=0');
+            printWindow.addEventListener('load', function() {
+                printWindow.print();
+            }, true);
+        }
+    </script>
 @endsection

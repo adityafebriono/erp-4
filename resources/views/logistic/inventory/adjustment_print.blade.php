@@ -31,10 +31,10 @@
 				<td class="border-0 p-0" style="width:80px" > 
 					<img src="{{ asset('storage'.$inventory->companyLogo) }}" alt="Logo"  style="width:70px" >
 				</td>
-				<td class="border-0"> 
+				<td class="border-0" style="width:60%"> 
 					<strong>{{ $inventory->company }}</strong><br>
-					Site {{ $inventory->location }} <br>
-					{{ $inventory->locationAddress }}<br>
+					SITE {{ $inventory->location }} <br>
+					{!! $inventory->locationAddress !!}<br>
 					Telp. {{ $inventory->locationTelp }}
 				</td>
 				<td class="border-0 text-right">

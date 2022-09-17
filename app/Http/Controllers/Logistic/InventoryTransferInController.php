@@ -16,7 +16,6 @@ use Illuminate\Support\Facades\DB;
 use Vinkla\Hashids\Facades\Hashids;
 use Yajra\DataTables\Facades\DataTables;
 use Rap2hpoutre\FastExcel\FastExcel;
-use Box\Spout\Writer\Style\StyleBuilder;
 use App\Exports\InventoryTransferInExport;
 use App\Traits\UploadTrait;
 use Illuminate\Support\Str;

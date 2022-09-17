@@ -25,7 +25,6 @@ use Auth;
 use PDF;
 
 use Rap2hpoutre\FastExcel\FastExcel;
-use Box\Spout\Writer\Style\StyleBuilder;
 
 class SpbController extends Controller
 {
@@ -906,14 +905,10 @@ class SpbController extends Controller
             return redirect()->route('logistic.spb.index')->with(['error' => 'Tidak terdapat data untuk di Export']);
         }else{
 
-            $style = (new StyleBuilder())
-            ->setFontBold()
-            ->build();
-
             header('Content-Type: application/vnd.ms-excel');
             header('Content-Disposition: attachment;filename="your_name.xls"');
             header('Cache-Control: max-age=0');
-            return (new FastExcel($query))->headerStyle($style)->download('REPORT-SPB-'.date('d-m-Y').'.xlsx', function ($data) {
+            return (new FastExcel($query))->download('REPORT-SPB-'.date('d-m-Y').'.xlsx', function ($data) {
                 return [
                     'Nomor DPM'         => $data->noDPM,
                     'Nomor PO'          => $data->noPO,

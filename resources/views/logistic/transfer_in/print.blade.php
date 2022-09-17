@@ -75,7 +75,7 @@
 						<td>{{ $no }}</td>
 						<td>
 						{{ $item->productcode }} -  {{ $item->productname }} <br>
-						<small>Part Number: {{ $item->productpartnumber }}  Tipe: {{ $item->producttype }} </small></td>
+						<small>Part Number: {{ $item->productpartnumber }} </small></td>
 						<td class="text-right"style="border-right:0 !important">{{ $item->qty }} {{ $item->productunit }}</td>
 						<td>{{ $item->notes }}</td>
 					</tr>

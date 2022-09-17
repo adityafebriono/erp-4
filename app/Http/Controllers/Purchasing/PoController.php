@@ -29,7 +29,6 @@ use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use Maatwebsite\Excel\Facades\Excel;
 
 use Rap2hpoutre\FastExcel\FastExcel;
-use Box\Spout\Writer\Style\StyleBuilder;
 use Auth;
 use PDF;
 
@@ -1130,14 +1129,11 @@ class PoController extends Controller
                 return redirect()->route('purchasing.po.index')->with(['error' => 'Tidak terdapat data untuk di Export']);
             }else{
 
-                $style = (new StyleBuilder())
-                ->setFontBold()
-                ->build();
 
                 header('Content-Type: application/vnd.ms-excel');
                 header('Content-Disposition: attachment;filename="your_name.xls"');
                 header('Cache-Control: max-age=0');
-                return (new FastExcel($query))->headerStyle($style)->download('REPORT-PO-'.date('d-m-Y').'.xlsx', function ($data) {
+                return (new FastExcel($query))->download('REPORT-PO-'.date('d-m-Y').'.xlsx', function ($data) {
                     return [
                         'Nomor PO'          => $data->doc_no,
                         'Nomor PR'          => $data->pr_no,
