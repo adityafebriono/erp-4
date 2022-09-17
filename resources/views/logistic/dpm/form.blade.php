@@ -140,7 +140,7 @@
                                 <br> {{ $item->itemName }}
                             </td>
                             <td>
-                                {!! Form::number('qty[]', old('qty'), ['class' => 'form-control', 'placeholder' => '', 'required' => '','min' => '1','oninput'=>'this.value = Math.abs(this.value)']) !!}
+                                {!! Form::number('qty[]', old('qty'), ['class' => 'form-control', 'placeholder' => '', 'required' => '','min' => '0.1']) !!}
                                 <input name="measure[]"  class="form-control measure mB-5" id="measure" value="{{ $item->unit }}" readonly>
                                 <small class="text-danger ml-2"> Stock: {{ $item->stock_onhand }} | Min:  {{ $item->stock_min }} | Max: {{ $item->stock_max }}</small>
                             </td>
@@ -213,7 +213,7 @@
                             '</div>' +
                         '</td>' +
                         '<td>' +
-                            '<input type="number" name="qty[]" class="form-control qtyItem"  min="1" required id="input_qty_'+i+'" oninput="this.value = Math.abs(this.value)">' +
+                            '<input type="number" name="qty[]" class="form-control qtyItem" min="0.1" required id="input_qty_'+i+'">' +
                             '<input name="measure[]"  class="form-control select2" id="measure_'+i+'" style="display:none" readonly>' +
                             '<span class="text-danger" id="preview_qty_'+i+'" style="display:none"></span>' +
                         '</td>' +

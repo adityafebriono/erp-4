@@ -140,7 +140,7 @@
                             '<small>Nama Produk [Part Number] [Kode] [Merk]</small>'+
                             '<select name="product_id[]" class="form-control productItem product narrow wrap" id="product_'+i+'" required></select>' +
                         '<td>' +
-                            '<input type="number" name="qty[]" class="form-control qtyItem"  min="1" required id="input_qty_'+i+'" oninput="this.value = Math.abs(this.value)">' +
+                            '<input type="number" name="qty[]" class="form-control qtyItem"  min="0.1" required id="input_qty_'+i+'" >' +
                             '<input name="measure[]"  class="form-control select2" id="measure_'+i+'" style="display:none" readonly>' +
                             '<span class="text-danger" id="preview_qty_'+i+'" style="display:none"></span>' +
                             '<div class="info_stock_'+i+'" id="info_stock"></div>'+
