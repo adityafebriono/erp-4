@@ -142,9 +142,9 @@
 	$(document).ready(function() {
 
         @foreach ($spb_items as $item)
-         $('#qty_bpb_{{$data->idKoli}}').on('keyup', function(e) {
-                var qty_spb  = $('#qty_spb_{{$data->idKoli}}').val();
-                var qty_bpb = $('#qty_bpb_{{$data->idKoli}}').val();
+         $('#qty_bpb_{{ $item->idKoli }}').on('keyup', function(e) {
+                var qty_spb  = $('#qty_spb_{{ $item->idKoli }}').val();
+                var qty_bpb = $('#qty_bpb_{{ $item->idKoli }}').val();
                 if(parseInt(qty_bpb) > parseInt(qty_spb)){
                     e.preventDefault();
                     Swal.fire(
@@ -152,7 +152,7 @@
                         'QTY BPB tidak boleh melebihi QTY SPB',
                         'warning'
                     );
-                    $('#qty_bpb_{{$data->idKoli}}').val('');
+                    $('#qty_bpb_{{ $item->idKoli }}').val(0);
                 }
             });
         @endforeach
@@ -199,7 +199,7 @@
 
             $('input[name="iscreateBPB[]"]:checked').each(function() {
                 var checkbox = $(this).val();
-                var qty      = $("#qty_BPB_"+checkbox).val();
+                var qty      = $("#qty_bpb_"+checkbox).val();
 
                 if (qty == 0){
                     arr_id.push(checkbox);
@@ -209,7 +209,7 @@
                     validform = false;
                     Swal.fire(
                         'Informasi',
-                        'Minimal QTY BPB harus diisi 1 Item',
+                        'Minimal QTY BPB harus diisi 1',
                         'warning'
                     );
                     return false;
@@ -279,8 +279,32 @@
                 return false;
             }
 
+            var arr_id     = [];
+            var validform  = '';
+
+            $('input[name="iscreateBPB[]"]:checked').each(function() {
+                var checkbox = $(this).val();
+                var qty      = $("#qty_bpb_"+checkbox).val();
+
+                if (qty == 0){
+                    arr_id.push(checkbox);
+                    var current_arr = arr_id.pop();
+                    $('.product_'+current_arr).css("background-color", "#ffd5d5");
+                    $('.product_'+current_arr).find('input').focus();
+                    validform = false;
+                    Swal.fire(
+                        'Informasi',
+                        'Minimal QTY BPB harus diisi 1',
+                        'warning'
+                    );
+                    return false;
+                }else{
+                    validform = true;
+                }
+            });
+
             e.preventDefault();
-            if (form.valid() ) {
+            if (form.valid()  && validform === true) {
                 Swal.fire({
                     title: 'Konfirmasi', // Opération Dangereuse
                     text: 'Apakah anda yakin melanjutkan ini?', // Êtes-vous sûr de continuer ?

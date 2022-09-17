@@ -30,6 +30,9 @@
                     <i class="ti-search"></i> Pencarian
                 </a>
             </div>
+            
+            <hr class="mB-30">
+
 
             <div class="collapse mB-20" id="filter" aria-expanded="false">
                 <form class="form-horizontal" action="{{ route('logistic.return_in.search')}}" method='GET'>
@@ -38,10 +41,6 @@
                         <h6>Form Pencarian </h6>
                         <hr>
                         <div class="form-group row">
-                            <div class="col-sm-3">
-                                <label>Nomor</label>
-                                <input type="text" name="doc_no" class="form-control">
-                            </div>
                             <div class="col-sm-3">
                                 <label>Lokasi</label>
                                 @if(isAdministrator() || isAdministratorCompany() || isAdmin())
@@ -64,13 +63,8 @@
                                     <input type="text" name="end_date" class="form-control datepicker" placeholder="mm/dd/yyyy" required>
                                 </div>
                             </div>
-                        </div>
-                    </div>
-
-                    <div class="row">
-                        <div class="col-sm-12">
-                            <div class="float-right">
-                                <button type="submit" class="btn btn-danger mt-3">Submit</button>
+                            <div class="col-sm-3">
+                                <button type="submit" class="btn btn-danger mt-4">Submit</button>
                             </div>
                         </div>
                     </div>
@@ -115,7 +109,6 @@
             </div>   
 
 
-            <hr class="mB-30">
             <table id="dataTables" class="table table-striped table-bordered" cellspacing="0" width="100%">
                 <thead>
                     <tr>

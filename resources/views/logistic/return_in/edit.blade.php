@@ -1,14 +1,14 @@
 @extends('admin.default')
 
 @section('page-header')
-    Return Out
+    Return In
 @stop
 
 @section('breadcrumbs')
     <ol class="breadcrumb">
         <li class="breadcrumb-item"><a href="{{ route(ADMIN . '.dashboard') }}">Home</a></li>
         <li class="breadcrumb-item"><a href="{{ route('logistic.inventory.index') }}">Inventory</a></li>
-        <li class="breadcrumb-item"><a href="{{ route('logistic.return_in.index') }}"> Return Out</a></li>
+        <li class="breadcrumb-item"><a href="{{ route('logistic.return_in.index') }}"> Return In</a></li>
         <li class="breadcrumb-item active" aria-current="page">Edit </li>
     </ol>
 @endsection
@@ -16,7 +16,7 @@
 
 @section('content')
     {!! Form::model($return_in, [
-            'action' => ['Logistic\ReturnOutController@update', $return_in->id],
+            'action' => ['Logistic\ReturnInController@update', $return_in->id],
             'method' => 'put', 
             'class' => 'form-horizontal mt-3',
             'id'    => 'form-return_in', 
@@ -39,15 +39,6 @@
                 </div>
             </div>
 
-            <div class="form-group row">
-                <label class="col-sm-3 text-right">Attachment File <kbd class="btn-danger mr-2"><i class="fa fa-file-pdf-o"></i> PDF</kbd></label>
-                <div class="col-sm-4">
-                    {!! Form::myFile('file', '',['class' => 'form-control']) !!}
-                    @if ($return_in->file)
-                        <code> {{ asset('storage'.$return_in->file) }}</code> 
-                    @endif
-                </div>
-            </div>
 
             <div class="form-group row">
                 <label class="col-sm-3 text-right">Location  <span class="text-danger">*</span></label>
@@ -96,7 +87,7 @@
                             </td>
                             <td class="text-left">{{ $item->unit }}</td>
                             <td>
-                                {!! Form::textarea('notes[]', $item->reason, ['class' => 'form-control', 'rows' => 2, 'placeholder' => '']) !!}
+                                {!! Form::textarea('notes[]', $item->notes, ['class' => 'form-control', 'rows' => 2, 'placeholder' => '']) !!}
                             </td>
                         </tr>
                     @endforeach

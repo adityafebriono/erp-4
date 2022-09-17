@@ -349,7 +349,7 @@ Route::group(['prefix' => 'logistic', 'as' => 'logistic.', 'middleware'=>['auth'
     Route::post('spb_export/', ['uses' => 'Logistic\SpbController@export', 'as' => 'spb.export'] );
     Route::post('spb_publish/{id}', ['uses' => 'Logistic\SpbController@publish', 'as' => 'spb.publish'] );
     Route::get('spb_popup/{id}', ['uses' => 'Logistic\SpbController@popup', 'as' => 'spb.popup'] );
-    Route::get('spb_items', ['uses' => 'Logistic\SpbController@add', 'as' => 'spb.item'] );
+    Route::get('spb_items', ['uses' => 'Logistic\SpbController@remove', 'as' => 'spb.item'] );
 
 
     Route::resource('bpb', 'Logistic\BpbController', ['parameters' => ['create' => 'id']]);
@@ -449,7 +449,6 @@ Route::group(['prefix' => 'logistic', 'as' => 'logistic.', 'middleware'=>['auth'
     Route::post('return_out_export', ['uses' => 'Logistic\ReturnOutController@export', 'as' => 'return_out.export'] );
     Route::get('return_out_print/{id}', ['uses' => 'Logistic\ReturnOutController@print', 'as' => 'return_out.print'] );
     Route::post('return_out_delete', ['uses' => 'Logistic\ReturnOutController@deleteReturn', 'as' => 'return_out.delete']);
-    Route::post('return_out_publish/{id}', ['uses' => 'Logistic\ReturnOutController@publish', 'as' => 'return_out.publish'] );
     Route::get('return_out_popup/{id}', ['uses' => 'Logistic\ReturnOutController@popup', 'as' => 'return_out.popup'] );
 
     Route::resource('return_in','Logistic\ReturnInController');
@@ -458,7 +457,6 @@ Route::group(['prefix' => 'logistic', 'as' => 'logistic.', 'middleware'=>['auth'
     Route::post('return_in_export', ['uses' => 'Logistic\ReturnInController@export', 'as' => 'return_in.export'] );
     Route::get('return_in_print/{id}', ['uses' => 'Logistic\ReturnInController@print', 'as' => 'return_in.print'] );
     Route::post('return_in_delete', ['uses' => 'Logistic\ReturnInController@deleteReturn', 'as' => 'return_in.delete']);
-    Route::post('return_in_publish/{id}', ['uses' => 'Logistic\ReturnInController@publish', 'as' => 'return_in.publish'] );
 
     Route::get('return_in_approve/{id}', ['uses' => 'Logistic\ReturnInController@approve', 'as' => 'return_in.approve'] );
     Route::post('return_in_approve', ['uses' => 'Logistic\ReturnInController@approve_store', 'as' => 'return_in.approve.store'] );

@@ -1,14 +1,14 @@
 @extends('admin.default')
 
 @section('page-header')
-    Stock Adjustment 
+    Adjustment Stock 
 @stop
 
 @section('breadcrumbs')
     <ol class="breadcrumb">
         <li class="breadcrumb-item"><a href="{{ route(ADMIN . '.dashboard') }}">Home</a></li>
         <li class="breadcrumb-item"><a href="{{ route('logistic.inventory.index') }}">Inventory</a></li>
-        <li class="breadcrumb-item active" aria-current="page">Stock Adjustment </li>
+        <li class="breadcrumb-item active" aria-current="page">Adjustment Stock </li>
     </ol>
 @endsection
 

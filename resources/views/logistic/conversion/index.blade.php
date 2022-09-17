@@ -19,14 +19,19 @@
 	<div class="col-sm-12">
         <div class="bgc-white p-30 bd">
 
-            <div class="mB-20 mT-10">
-                <a href="#" class="btn btn-info" data-toggle="collapse" data-target="#filter">
-                    <i class="ti-search"></i> Pencarian
-                </a>
-                <a  href="#" data-toggle="collapse" data-target="#export" class="btn btn-outline border float-right">
-                    <i class="fa fa-file-excel-o text-success icon-lg"></i> Export Data
-                </a>
+            <div class="row">
+                <div class="col">
+                    <a href="#" data-toggle="collapse" data-target="#export" class="btn btn-outline border float-right">
+                        <i class="fa fa-file-excel-o text-success icon-lg"></i> Export Data
+                    </a>
+                    <a href="#" class="btn btn-outline border float-right mr-2" data-toggle="collapse" data-target="#filter">
+                        <i class="ti-search"></i> Pencarian
+                    </a>
+                </div>
             </div>
+
+            <hr class="mB-30">
+
 
             <div class="collapse mB-20" id="filter" aria-expanded="false">
                 <form class="form-horizontal" action="{{ route('logistic.conversion.search')}}" method='GET'>
@@ -35,10 +40,6 @@
                         <h6>Form Pencarian </h6>
                         <hr>
                         <div class="form-group row">
-                            <div class="col-sm-3">
-                                <label>Nomor</label>
-                                <input type="text" name="doc_no" class="form-control">
-                            </div>
                             <div class="col-sm-3">
                                 <label>Lokasi</label>
                                 @if(isAdministrator() || isAdministratorCompany() || isAdmin())
@@ -51,7 +52,7 @@
                                     <input type="hidden" name="location_id" id="location_id" value="{{Auth::user()->location_id}}">
                                 @endif
                             </div>
-                            <div class="col-sm-3">
+                            <div class="col-sm-4">
                                 <label>Periode</label>
                                 <div class="input-group w-100">
                                     <input name="start_date" type="text" class="form-control datepicker m-r-n-1" placeholder="mm/dd/yyyy" required>
@@ -61,16 +62,12 @@
                                     <input type="text" name="end_date" class="form-control datepicker" placeholder="mm/dd/yyyy" required>
                                 </div>
                             </div>
-                        </div>
-                    </div>
-
-                    <div class="row">
-                        <div class="col-sm-12">
-                            <div class="float-right">
-                                <button type="submit" class="btn btn-danger mt-3">Submit</button>
+                            <div class="col-sm-3">
+                                <button type="submit" class="btn btn-danger mt-4">Submit</button>
                             </div>
                         </div>
                     </div>
+
                 </form>
             </div>  
 
@@ -93,7 +90,7 @@
                                     <input type="hidden" name="location_id" id="location_id" value="{{Auth::user()->location_id}}">
                                 @endif
                             </div>
-                            <div class="col-sm-3">
+                            <div class="col-sm-4">
                                 <label>Tanggal Input</label>
                                 <div class="input-group w-100">
                                     <input type="text" class="form-control datepicker m-r-n-1" placeholder="mm/dd/yyyy" name="start_date" required>
@@ -112,7 +109,6 @@
             </div>   
 
 
-            <hr class="mB-30">
             <div class="alert alert-info">Pembuatan Konversi Barang dilakukan di Menu Inventory</div>
             <table id="dataTables" class="table table-striped table-bordered" cellspacing="0" width="100%">
                 <thead>

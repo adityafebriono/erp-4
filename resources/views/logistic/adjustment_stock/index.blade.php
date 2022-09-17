@@ -1,14 +1,14 @@
 @extends('admin.default')
 
 @section('page-header')
-    Stock Adjustment
+    Adjustment Stock
 @stop
 
 @section('breadcrumbs')
     <ol class="breadcrumb">
         <li class="breadcrumb-item"><a href="{{ route(ADMIN . '.dashboard') }}">Home</a></li>
         <li class="breadcrumb-item"><a href="{{ route('logistic.inventory.index') }}">Inventory</a></li>
-        <li class="breadcrumb-item active" aria-current="page">Stock Adjustment</li>
+        <li class="breadcrumb-item active" aria-current="page">Adjustment Stock</li>
     </ol>
 @endsection
 
@@ -19,16 +19,20 @@
 	<div class="col-sm-12">
         <div class="bgc-white p-30 bd">
 
-            <div class="mB-20 mT-10">
-                <a href="#" class="btn btn-success" data-toggle="collapse" data-target="#filter">
-                    <i class="ti-search"></i> Pencarian
-                </a>
-                <a  href="#" data-toggle="collapse" data-target="#export" class="btn btn-outline border float-right">
-                    <i class="fa fa-file-excel-o text-success icon-lg"></i> Export Data
-                </a>
+            <div class="row">
+                <div class="col">
+                    <a href="#" data-toggle="collapse" data-target="#export" class="btn btn-outline border float-right">
+                        <i class="fa fa-file-excel-o text-success icon-lg"></i> Export Data
+                    </a>
+                    <a href="#" class="btn btn-outline border float-right mr-2" data-toggle="collapse" data-target="#filter">
+                        <i class="ti-search"></i> Pencarian
+                    </a>
+                </div>
             </div>
 
-            <div class="alert alert-info">Pembuatan Stock Adjustment dilakukan di Menu Inventory</div>
+            <hr class="mB-30">
+
+            <div class="alert alert-info">Pembuatan Adjustment Stock dilakukan di Menu Inventory</div>
 
             <div class="collapse mB-20" id="filter" aria-expanded="false">
                 <form class="form-horizontal" action="{{ route('logistic.adjustment_stock.search')}}" method='GET'>
@@ -37,10 +41,6 @@
                         <h6>Form Pencarian </h6>
                         <hr>
                         <div class="form-group row">
-                            <div class="col-sm-3">
-                                <label>Nomor</label>
-                                <input type="text" name="doc_no" class="form-control">
-                            </div>
                             <div class="col-sm-3">
                                 <label>Kode Barang</label>
                                 <input type="text" name="product_code" class="form-control">
@@ -67,16 +67,12 @@
                                     <input type="text" name="end_date" class="form-control datepicker" placeholder="mm/dd/yyyy" required>
                                 </div>
                             </div>
-                        </div>
-                    </div>
-
-                    <div class="row">
-                        <div class="col-sm-12">
-                            <div class="float-right">
-                                <button type="submit" class="btn btn-danger mt-3">Submit</button>
+                            <div class="col-sm-3">
+                                <button type="submit" class="btn btn-danger mt-4">Submit</button>
                             </div>
                         </div>
                     </div>
+
                 </form>
             </div>      
 
@@ -118,9 +114,6 @@
                 </form>
             </div>   
  
-
-
-            <hr class="mB-30">
             <table id="dataTables" class="table table-striped table-bordered" cellspacing="0" width="100%">
                 <thead>
                     <tr>

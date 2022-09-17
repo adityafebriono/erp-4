@@ -36,7 +36,8 @@ class ConversionExport implements FromView
         inventory_conversions.doc_no, inventory_conversions.operator,
         inventories.code_rack AS coderack1, master_item_products.code AS productcode1, master_item_products.name AS productname1, 
         master_item_products.part_number AS productpartnumber1, measures.name AS productunit1, t1.qty_from AS qty_stock,
-        t2.coderack2, t2.productcode2, t2.producttype2, t2.productname2, t2.productpartnumber2, t2.productunit2, t2.qty_conversion
+        t2.coderack2, t2.productcode2,
+        t2.productname2, t2.productpartnumber2, t2.productunit2, t2.qty_conversion
         
         FROM 
          inventory_conversion_items AS t1

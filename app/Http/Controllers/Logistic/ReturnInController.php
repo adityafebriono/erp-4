@@ -287,54 +287,12 @@ class ReturnInController extends Controller
             $rot->update($dataROT);
             DB::commit();
             
-            return redirect()->route('logistic.return_in.show',Hashids::encode($return_in->id))->with(['success' => 'Berhasil melakukan ROT!']);
+            return redirect()->route('logistic.return_in.show',Hashids::encode($return_in->id))->with(['success' => 'Berhasil melakukan RIN!']);
         } catch (\Exception $e) {
 
             DB::rollback();
             return redirect()->back()->withErrors(['error' => $e->getMessage()]);
         }
-    }
-
-
-    public function publish(Request $request, $id)
-    {
-        $return_in = InventoryReturnOut::findOrFail($id);
-
-        $data = $request->all();
-
-        $increment = DB::table('inventory_return_in')
-            ->whereYear("publish", date('Y'))
-            ->where('status', '!=', 0)
-            ->where('location_id',$request->get('location_id'))
-            ->count();
-        $num = sprintf("%'.05d", $increment + 1) ;
-        $doc_no     = explode('-',$return_in->doc_no);
-        $location   = $doc_no['2'];
-        $company    = $doc_no['1'];
-        $data['doc_no'] = "ROT-".$company."-".$location."-".date('my')."-".$num;
-        $data['status']  = 1;
-        $data['publish'] = date('Y-m-d');
-        $data['updated_by']  = Auth::user()->id;
-        $return_in->update($data);
-
-        
-        $return_in_itemID = $request->get('return_in_itemID');
-
-        $invHistory = [];
-
-        for($i=0;$i < count($return_in_itemID);$i++) {
-            $invHistory[] = [
-                'inventory_id'  => $request->get('inv_id')[$i],
-                'qty_out'       => $request->get('qty_return_in')[$i],
-                'qty_awal'      => $request->get('qty_stock')[$i],
-                'message'       => $return_in->doc_no,
-                'description'   => $request->get('notes')[$i],
-            ];
-        }
-
-        InventoryHistory::insert($invHistory);
-        return redirect()->route('logistic.return_in.show', Hashids::encode($return_in->id))->with(['success' => 'Publish Data Berhasil!']);
-        
     }
 
 
@@ -352,8 +310,8 @@ class ReturnInController extends Controller
     {
         $id = Hashids::decode($id);
 
-        $return_in      = InventoryReturnOut::getById($id['0']);
-        $return_in_items= InventoryReturnOutItem::getByReturnOutId($return_in->id);
+        $return_in      = InventoryReturnIn::getById($id['0']);
+        $return_in_items= InventoryReturnInItem::getByReturnInId($return_in->id);
 
         $usage_data = array('Perusahaan','Perorangan');
         $usage = array();
@@ -384,7 +342,7 @@ class ReturnInController extends Controller
     public function update(Request $request, $id)
     {
        
-        $return_in = InventoryReturnOut::findOrFail($id);
+        $return_in = InventoryReturnIn::findOrFail($id);
     
         if ($request->get('status')==1) {
             $increment = DB::table('inventory_return_in')
@@ -397,7 +355,7 @@ class ReturnInController extends Controller
             $doc_no     = explode('-',$return_in->doc_no);
             $location   = $doc_no['2'];
             $company    = $doc_no['1'];
-            $data['doc_no'] = "ROT-".$company."-".$location."-".date('my')."-".$num;
+            $data['doc_no'] = "RIN-".$company."-".$location."-".date('my')."-".$num;
             $data['status']  = 1;
             $data['publish'] = date('Y-m-d');
         }else{
@@ -431,51 +389,15 @@ class ReturnInController extends Controller
 
         \DB::update("UPDATE inventory_return_items SET qty = CASE {$qty} END, reason = CASE {$notes}  END WHERE id in ({$ids})");
 
-        $ids    =[];
-        $update =[];
-        $product = $request->get('inv_id');
-        for($i=0;$i < count($product);$i++) {
-            if($request->get('qty')[$i] > $request->get('qty_return_in')[$i]){
-                $stock_onhand   = $request->get('qty_stock')[$i] -  $request->get('qty')[$i];
-            }elseif($request->get('qty')[$i] < $request->get('qty_return_in')[$i]){
-                $qty_retur      = $request->get('qty_return_in')[$i] - $request->get('qty')[$i];
-                $stock_onhand   = $request->get('qty_real')[$i] + $qty_retur;
-            }else{
-                $stock_onhand   = $request->get('qty_real')[$i];
-            }
-            $ids[]      = $request->get('inv_id')[$i];
-            $update[]   = "WHEN id = {$request->get('inv_id')[$i]} THEN $stock_onhand";
-        }
-        $ids        = implode(',', $ids);
-        $update     = implode(' ', $update);
 
-        \DB::update("UPDATE inventories SET stock_onhand = CASE {$update} END WHERE id in ({$ids})");
-
-        if ($request->get('status')==1) {
-
-            for($i=0;$i < count($return_in_itemID);$i++) {
-                
-                $invHistory[] = [
-                    'inventory_id'  => $request->get('inv_id')[$i],
-                    'qty_out'       => $request->get('qty')[$i],
-                    'qty_awal'      => $request->get('qty_stock')[$i],
-                    'message'       => $return_in->doc_no,
-                    'description'   => $request->get('notes')[$i],
-                ];
-            }
-
-            InventoryHistory::insert($invHistory);
-          
-        }
        
-        return redirect()->route('logistic.return_in.index')->with(['success' => 'Berhasil melakukan ROT!']);
+        return redirect()->route('logistic.return_in.index')->with(['success' => 'Berhasil melakukan RIN!']);
     }
 
 
 
     public function delete(Request $request)
     {
-
        
         $return_in  = InventoryReturnOut::findOrFail($request->id);
         $return_in_items   = InventoryReturnOutItem::getByReturnOutId($request->id);
@@ -513,13 +435,7 @@ class ReturnInController extends Controller
        
         $data = $request->all();
         $search = "Cari Berdasarkan: ";
-        
-        if($request->input('doc_no')){
-            $search .= "<strong> No. Dokumen: </strong> ".$request->input('doc_no');
-            $doc_no = $request->input('doc_no');
-        }else{
-            $doc_no = "";
-        }
+    
         if($request->input('location_id')){
             $search .= "<strong> Lokasi: </strong>".getDataByID('locations',$request->input('location_id'))->name;
             $location_id = $request->input('location_id');
@@ -540,9 +456,7 @@ class ReturnInController extends Controller
         ->select('inventory_return_in.*','users.name AS created')
         ->leftJoin('locations', 'locations.id', '=', 'inventory_return_in.location_id')
         ->leftJoin('users', 'users.id', '=', 'inventory_return_in.created_by')
-        ->when(!empty($data['doc_no']), function ($query) use ($data) {
-            return $query->where('inventory_return_in.doc_no',$data['doc_no']);
-        })->when(!empty($data['location_id']), function ($query) use ($data) {
+       ->when(!empty($data['location_id']), function ($query) use ($data) {
             return $query->where('inventory_return_in.location_id',$data['location_id']);
         })->when(!empty($data['start_date']), function ($query) use ($data) {
             if($data['end_date']){
@@ -557,7 +471,6 @@ class ReturnInController extends Controller
         ->paginate(25);
 
         $data = $query->appends(array(
-            'doc_no'        => $doc_no,
             'location_id'   => $location_id,
             'start_date'    => $start_date,
             'end_date'      => $end_date,

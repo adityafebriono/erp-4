@@ -89,12 +89,6 @@ class WriteOffController extends Controller
         $data = $request->all();
         $search = "Cari Berdasarkan: ";
         
-        if($request->input('doc_no')){
-            $search .= "<strong> No. Adjusment: </strong> ".$request->input('doc_no');
-            $doc_no = $request->input('doc_no');
-        }else{
-            $doc_no = "";
-        }
         if($request->input('product_code')){
             $search .= "<strong> Kode Produk: </strong> ".$request->input('product_code');
             $product_code = $request->input('product_code');
@@ -123,9 +117,7 @@ class WriteOffController extends Controller
         ->leftJoin('master_item_products', 'master_item_products.id', '=', 'inventories.product_id')
         ->leftJoin('locations', 'locations.id', '=', 'inventories.location_id')
         ->leftJoin('users', 'users.id', '=', 'inventory_writeoffs.created_by')
-        ->when(!empty($data['doc_no']), function ($query) use ($data) {
-            return $query->where('inventory_writeoffs.doc_no',$data['doc_no']);
-        })->when(!empty($data['product_code']), function ($query) use ($data) {
+        ->when(!empty($data['product_code']), function ($query) use ($data) {
             return $query->where('master_item_products.code','like', "%{$data['product_code']}%");
         })->when(!empty($data['location_id']), function ($query) use ($data) {
             return $query->where('inventories.location_id',$data['location_id']);
@@ -142,7 +134,6 @@ class WriteOffController extends Controller
         ->paginate(25);
 
         $data = $query->appends(array(
-            'doc_no'        => $doc_no,
             'product_code'  => $product_code,
             'location_id'   => $location_id,
             'start_date'    => $start_date,

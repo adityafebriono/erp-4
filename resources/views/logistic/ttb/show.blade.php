@@ -41,6 +41,14 @@
                             : {{ $ttb->received }}
                         </div>
                     </div>
+                    @if ($ttb->file)
+                    <div class="row">
+                        <label class="col-sm-3">Attachment Dokumen</label>
+                        <div class="col-sm-8">
+							: <a download href="{{ asset('storage'.$ttb->file) }}">Download</a>
+                        </div>
+                    </div>
+					@endif
                 </div>
                 <div class="col-sm-6">
                     <div class="row">
@@ -55,11 +63,11 @@
                             : {{ $ttb->coa }} - {{ $ttb->cost_center }}
                         </div>
                     </div>
+                    
                 </div>
             </div>
 
             <h6 class=" mt-5">Daftar Item </h6>
-            <hr>
 
             <table class="table table-bordered mt-2">
                 <thead>
@@ -101,25 +109,6 @@
                         <button class='btn btn-danger mr-1 text-uppercase fsz-sm fw-600' title='Hapus'>Hapus Draft</button>
                     </form>
 
-                    {!! Form::model($ttb, [
-                                'action' => ['Logistic\TtbController@publish', $ttb->id],
-                                'method' => 'post', 
-                            ])
-                        !!}
-                        <input type="hidden" name="location_id" value="{{ $ttb->location_id }}">
-
-                        @foreach($ttb_items as $item) 
-                            <input type="hidden" value="{{ $item->id }}" name="ttb_itemID[]">
-                            <input type="hidden" value="{{ $item->inventory_id }}" name="inv_id[]">
-                            <input type="hidden" value="{{ $item->stock_min }}" name="stock_min[]">
-                            <input type="hidden" value="{{ $item->stock_max }}" name="stock_max[]">
-                            <input name="qty_stock[]" type="hidden" value="{{$item->stock_onhand + $item->qty}}">
-                            <input type="hidden" name="qty_ttb[]" class="form-control text-right" value="{{$item->qty}}" >
-                        </tr>
-                    @endforeach
-                        <input type="hidden" value="1" name="status">
-                        <input class="btn btn-success text-uppercase fsz-sm fw-600"  type="submit" name="publish" id="btn-submit" value="Publish">
-                    {!! Form::close() !!}
                 </div>
 
             @endif

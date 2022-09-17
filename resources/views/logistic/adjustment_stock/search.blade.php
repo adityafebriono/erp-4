@@ -1,14 +1,14 @@
 @extends('admin.default')
 
 @section('page-header')
-    Stock Adjustment
+    Adjustment Stock
 @endsection
 
 @section('breadcrumbs')
     <ol class="breadcrumb">
         <li class="breadcrumb-item"><a href="{{ route(ADMIN . '.dashboard') }}">Home</a></li>
         <li class="breadcrumb-item"><a href="{{ route('logistic.inventory.index') }}">Inventory</a></li>
-        <li class="breadcrumb-item"><a href="{{ route('logistic.adjustment_stock.index') }}">Stock Adjustment</a></li>
+        <li class="breadcrumb-item"><a href="{{ route('logistic.adjustment_stock.index') }}">Adjustment Stock</a></li>
         <li class="breadcrumb-item active" aria-current="page">Search</li>
     </ol>
 @endsection
@@ -35,60 +35,40 @@
                 <div class="bgc-white bd bdrs-3 p-20">
                     <h6>Pencarian Data</h6>
                     <hr>
-                    <div class="row">
-                        <div class="col-sm-6">
-                            <div class="form-group row">
-                                <label class="col-form-label col-sm-3">No. Dokumen</label>
-                                <div class="col-sm-6">
-                                    <input type="text" name="doc_no" class="form-control">
-                                </div>
-                            </div>
-                            <div class="form-group row">
-                                <label class="col-form-label col-sm-3">Kode Barang</label>
-                                <div class="col-sm-6">
-                                    <input type="text" name="product_code" class="form-control">
-                                </div>
-                            </div>
-                           
+                    <div class="form-group row">
+                        <div class="col-sm-3">
+                            <label>Kode Barang</label>
+                            <input type="text" name="product_code" class="form-control">
                         </div>
-                        <div class="col-sm-6">
-                            <div class="form-group row">
-                                <label class="col-sm-3 col-form-label">Location </label>
-                                <div class="col-sm-6">
-                                    @if(isAdministrator() || isAdministratorCompany()  || isAdmin())
-                                        {!! Form::select('location_id', $location, old('location_id'), ['class' => 'form-control select2', 'id'=>'location_id']) !!}
-                                    @elseif(isAdministratorLocation())
-                                        <input type="text" readonly class="form-control" value="{{ getDataByID('locations',Auth::user()->location_id )->name }}">
-                                        <input type="hidden" name="location_id" id="location_id" value="{{ Auth::user()->location_id }}">
-                                    @else
-                                        <input type="text" readonly class="form-control" value="{{ getDataByID('locations',Auth::user()->location_id)->name }}">
-                                        <input type="hidden" name="location_id" id="location_id" value="{{Auth::user()->location_id}}">
-                                    @endif
+                        <div class="col-sm-3">
+                            <label>Lokasi</label>
+                            @if(isAdministrator() || isAdministratorCompany() || isAdmin() )
+                                {!! Form::select('location_id', $location, old('location_id'), ['class' => 'form-control select2', 'id'=>'location_id']) !!}
+                            @elseif(isAdministratorLocation())
+                                <input type="text" readonly class="form-control" value="{{ getDataByID('locations',Auth::user()->location_id )->name }}">
+                                <input type="hidden" name="location_id" id="location_id" value="{{ Auth::user()->location_id }}">
+                            @else
+                                <input type="text" readonly class="form-control" value="{{ getDataByID('locations',Auth::user()->location_id)->name }}">
+                                <input type="hidden" name="location_id" id="location_id" value="{{Auth::user()->location_id}}">
+                            @endif
+                        </div>
+                        <div class="col-sm-3">
+                            <label>Periode</label>
+                            <div class="input-group w-100">
+                                <input name="start_date" type="text" class="form-control datepicker m-r-n-1" placeholder="mm/dd/yyyy" required >
+                                <div class="input-group-prepend">
+                                    <div class="input-group-text">ke</div>
                                 </div>
+                                <input type="text" name="end_date" class="form-control datepicker" placeholder="mm/dd/yyyy" required>
                             </div>
-                            <div class="form-group row">
-                                <label class="col-form-label col-sm-3">Periode</label>
-                                <div class="col-sm-9">
-                                    <div class="input-group w-100">
-                                        <input type="text" name="start_date"  class="form-control datepicker m-r-n-1" placeholder="mm/dd/yyyy" required>
-                                        <div class="input-group-prepend">
-                                            <div class="input-group-text">ke</div>
-                                        </div>
-                                        <input type="text"name="end_date"   class="form-control datepicker" placeholder="mm/dd/yyyy" required>
-                                    </div>
-                                </div>
-                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <button type="submit" class="btn btn-danger mt-4">Submit</button>
                         </div>
                     </div>
                 </div>
 
-                <div class="row">
-                    <div class="col-sm-12">
-                        <div class="float-right">
-                            <button type="submit" class="btn btn-danger mt-3">Submit</button>
-                        </div>
-                    </div>
-                </div>
+             
             </form>
         </div>
 

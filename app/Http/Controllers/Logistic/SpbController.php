@@ -247,7 +247,7 @@ class SpbController extends Controller
     }
 
 
-    public function add(Request $request)
+    public function remove(Request $request)
     {
         $lpbID = $request->id;
         $lpb_array = explode(',',$request->lpb_id);
@@ -427,8 +427,6 @@ class SpbController extends Controller
     }
 
 
-
-
     public function show($id)
     {
 
@@ -558,22 +556,6 @@ class SpbController extends Controller
 
             \DB::update("UPDATE spb_kolis SET no = CASE {$no} END, qty = CASE {$qty} END WHERE id in ({$idKoli})");
 
-            $dataSPBKoli  = [];
-            for($r=0;$r < count($koli);$r++){
-                $dataSPBKoli [] = [
-                    'spb_item_id'  => $lpb_item_id,
-                    'no'           => $request->get('no_koli_'.$lpb_item_id)[$r],
-                    'qty'          => $request->get('qty_koli_'.$lpb_item_id)[$r],
-                    'status_insurance_cargo' => 0,
-                    'status_insurance_unit'  => 0,
-                    'qty_parsial'            => 0,
-                    'bpb_status'             => 0,
-                    'spb_id'                 => $spb->id,
-                    'lpb_id'                 => $request->get('lpb_id')[$i],
-                    'annotation'             => $request->get('annotation')[$i],
-                ];
-            }
-            // SpbKoli::insert($dataSPBKoli);
         }
 
         $ids  = implode(',', $ids);

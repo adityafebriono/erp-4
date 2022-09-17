@@ -161,18 +161,18 @@ class InventoryTransferOutController extends Controller
     {
 
         if ($request->get('status')==1) {
-            $increment = InventoryTransferOut::whereDate("publish", Carbon::today()->toDateString())
+            $increment = InventoryTransferOut::whereYear("publish", date('Y'))
             ->where('status', '!=', 0)
             ->where('location_id',$request->get('location_id'))
             ->count();
 
             $num = sprintf("%'.05d", $increment + 1) ;
-            $no = "WTO-".$request->get('companyCode')."-".$request->get('locationCode')."-".date('dmy')."-".$num;
+            $no = "WTO-".$request->get('companyCode')."-".$request->get('locationCode')."-".date('my')."-".$num;
             $data['publish'] = date('Y-m-d');
             $data['status']    = 1;
             $data['publish']   = date('Y-m-d');
         }else{
-            $no = "WTO-".$request->get('companyCode')."-".$request->get('locationCode')."-".date('dmy')."-DRAFT";
+            $no = "WTO-".$request->get('companyCode')."-".$request->get('locationCode')."-".date('my')."-DRAFT";
             $data['status']        = 0;
             $dataHistory['jenis']  = 'draft';
         }
@@ -289,7 +289,7 @@ class InventoryTransferOutController extends Controller
     
         if ($request->get('status')==1) {
             $increment = DB::table('inventory_transfer_out')
-            ->whereDate("publish", Carbon::today()->toDateString())
+            ->whereYear("publish", date('Y'))
             ->where('status', '!=', 0)
             ->where('location_id',$request->get('location_id'))
             ->count();
@@ -298,7 +298,7 @@ class InventoryTransferOutController extends Controller
             $doc_no     = explode('-',$transfer->doc_no);
             $location   = $doc_no['2'];
             $company    = $doc_no['1'];
-            $document_no = "WTO-".$company."-".$location."-".date('dmy')."-".$num;
+            $document_no = "WTO-".$company."-".$location."-".date('my')."-".$num;
             $data['doc_no'] = $document_no;
             $data['status']  = 1;
             $data['publish'] = date('Y-m-d');
@@ -445,12 +445,6 @@ class InventoryTransferOutController extends Controller
         $data = $request->all();
         $search = "Cari Berdasarkan: ";
         
-        if($request->input('doc_no')){
-            $search .= "<strong> No. Konversi: </strong> ".$request->input('doc_no');
-            $doc_no = $request->input('doc_no');
-        }else{
-            $doc_no = "";
-        }
         if($request->input('location_id')){
             $search .= "<strong> Lokasi: </strong>".getDataByID('locations',$request->input('location_id'))->name;
             $location_id = $request->input('location_id');
@@ -471,9 +465,6 @@ class InventoryTransferOutController extends Controller
         ->select('inventory_transfer_out.*','users.name AS created')
         ->leftJoin('locations', 'locations.id', '=', 'inventory_transfer_out.location_id')
         ->leftJoin('users', 'users.id', '=', 'inventory_transfer_out.created_by')
-        ->when(!empty($data['doc_no']), function ($query) use ($data) {
-            return $query->where('inventory_transfer_out.doc_no',$data['doc_no']);
-        })
         ->when(!empty($data['location_id']), function ($query) use ($data) {
             return $query->where('inventory_transfer_out.location_id',$data['location_id']);
         })
@@ -490,7 +481,6 @@ class InventoryTransferOutController extends Controller
         ->paginate(25);
 
         $data = $query->appends(array(
-            'doc_no'        => $doc_no,
             'location_id'   => $location_id,
             'start_date'    => $start_date,
             'end_date'      => $end_date,

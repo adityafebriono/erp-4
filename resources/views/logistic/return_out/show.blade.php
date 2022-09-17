@@ -73,26 +73,6 @@
                         {{ csrf_field() }}
                         <button class='btn btn-danger mr-1 text-uppercase fsz-sm fw-600' title='Hapus'>Hapus Draft</button>
                     </form>
-
-                    {!! Form::model($return_out, [
-                                'action' => ['Logistic\TtbController@publish', $return_out->id],
-                                'method' => 'post', 
-                            ])
-                        !!}
-                        <input type="hidden" name="location_id" value="{{ $return_out->location_id }}">
-
-                        @foreach($return_out_items as $item) 
-                            <input type="hidden" value="{{ $item->id }}" name="return_out_itemID[]">
-                            <input type="hidden" value="{{ $item->inventory_id }}" name="inv_id[]">
-                            <input type="hidden" value="{{ $item->stock_min }}" name="stock_min[]">
-                            <input type="hidden" value="{{ $item->stock_max }}" name="stock_max[]">
-                            <input name="qty_stock[]" type="hidden" value="{{$item->stock_onhand + $item->qty}}">
-                            <input type="hidden" name="qty_return_out[]" class="form-control text-right" value="{{$item->qty}}" >
-                        </tr>
-                    @endforeach
-                        <input type="hidden" value="1" name="status">
-                        <input class="btn btn-success text-uppercase fsz-sm fw-600"  type="submit" name="publish" id="btn-submit" value="Publish">
-                    {!! Form::close() !!}
                 </div>
 
             @endif

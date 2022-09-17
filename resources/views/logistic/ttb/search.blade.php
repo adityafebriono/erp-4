@@ -29,6 +29,7 @@
             </div>
         </div>
 
+        <hr>
 
         <div class="collapse mB-20" id="filter" aria-expanded="false">
             <form class="form-horizontal" action="{{ route('logistic.ttb.search')}}" method='GET'>
@@ -37,10 +38,6 @@
                     <h6>Form Pencarian </h6>
                     <hr>
                     <div class="form-group row">
-                        <div class="col-sm-3">
-                            <label>Nomor</label>
-                            <input type="text" name="doc_no" class="form-control">
-                        </div>
                         <div class="col-sm-3">
                             <label>Kapal/Departemen</label>
                             {!! Form::select('department_id', $department, old('department_id'), ['class' => 'form-control select2']) !!}
@@ -67,20 +64,14 @@
                                 <input type="text" name="end_date" class="form-control datepicker" placeholder="mm/dd/yyyy" required>
                             </div>
                         </div>
-                    </div>
-                </div>
-
-                <div class="row">
-                    <div class="col-sm-12">
-                        <div class="float-right">
-                            <button type="submit" class="btn btn-danger mt-3">Submit</button>
+                        <div class="col-sm-3">
+                            <button type="submit" class="btn btn-danger mt-4">Submit</button>
                         </div>
                     </div>
                 </div>
+
             </form>
         </div>
-
-        <hr>
 
 
         <p>{!! $search !!}</p>
@@ -94,7 +85,7 @@
                     <th>Cost Center</th>
                     <th>Input Oleh</th>
                     <th>Tanggal Input</th>
-                    <th></th>
+                    <th>Aksi</th>
                 </tr>
             </thead>
 
@@ -134,7 +125,7 @@
                         </tr>
                     @endforeach
                 @else
-                    <tr><td colspan="7" class="text-center"> Data tidak ditemukan</td></tr>
+                    <tr><td colspan="8" class="text-center"> Data tidak ditemukan</td></tr>
                 @endif
             </tbody>
         </table>

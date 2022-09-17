@@ -31,7 +31,7 @@
 				<td class="border-0 p-0" style="width:80px" >
 					<img src="{{ asset('storage'.$return_in->companyLogo) }}" alt="Logo"  style="width:70px" >
 				</td>
-				<td class="border-0">
+				<td class="border-0" style="width:50%">
 					<strong>{{ $return_in->company }}</strong><br>
 					Site {{ $return_in->location }} <br>
 					{!! $return_in->locationAddress !!}<br>

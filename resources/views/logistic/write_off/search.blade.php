@@ -37,10 +37,6 @@
                         <hr>
                         <div class="form-group row">
                             <div class="col-sm-3">
-                                <label>Nomor</label>
-                                <input type="text" name="doc_no" class="form-control">
-                            </div>
-                            <div class="col-sm-3">
                                 <label>Kode Barang</label>
                                 <input type="text" name="product_code" class="form-control">
                             </div>
@@ -66,16 +62,11 @@
                                     <input type="text" name="end_date" class="form-control datepicker" placeholder="mm/dd/yyyy" required>
                                 </div>
                             </div>
+                            <div class="col-sm-3">
+                                <button type="submit" class="btn btn-danger mt-4">Submit</button>
+                            </div>
                         </div>
                     </div>
-
-                <div class="row">
-                    <div class="col-sm-12">
-                        <div class="float-right">
-                            <button type="submit" class="btn btn-danger mt-3">Submit</button>
-                        </div>
-                    </div>
-                </div>
             </form>
         </div>
 

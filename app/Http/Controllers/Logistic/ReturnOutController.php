@@ -411,48 +411,6 @@ class ReturnOutController extends Controller
     }
 
 
-    public function publish(Request $request, $id)
-    {
-       
-        $return_out = InventoryReturnOut::findOrFail($id);
-
-        $data = $request->all();
-
-        $increment = DB::table('inventory_return_out')
-            ->whereYear("publish", date('Y'))
-            ->where('status', '!=', 0)
-            ->where('location_id',$request->get('location_id'))
-            ->count();
-        $num = sprintf("%'.05d", $increment + 1) ;
-        $doc_no     = explode('-',$return_out->doc_no);
-        $location   = $doc_no['2'];
-        $company    = $doc_no['1'];
-        $data['doc_no'] = "ROT-".$company."-".$location."-".date('my')."-".$num;
-        $data['status']  = 1;
-        $data['publish'] = date('Y-m-d');
-        $data['updated_by']  = Auth::user()->id;
-        $return_out->update($data);
-
-        
-        $return_out_itemID = $request->get('return_out_itemID');
-
-        $invHistory = [];
-
-        for($i=0;$i < count($return_out_itemID);$i++) {
-            $invHistory[] = [
-                'inventory_id'  => $request->get('inv_id')[$i],
-                'qty_out'       => $request->get('qty_return_out')[$i],
-                'qty_awal'      => $request->get('qty_stock')[$i],
-                'message'       => $return_out->doc_no,
-                'description'   => $request->get('notes')[$i],
-            ];
-        }
-
-        InventoryHistory::insert($invHistory);
-        return redirect()->route('logistic.return_out.show',Hashids::encode($return_out->id))->with(['success' => 'Publish Data Berhasil!']);
-        
-    }
-
 
     public function delete(Request $request)
     {
@@ -494,13 +452,7 @@ class ReturnOutController extends Controller
        
         $data = $request->all();
         $search = "Cari Berdasarkan: ";
-        
-        if($request->input('doc_no')){
-            $search .= "<strong> No. Dokumen: </strong> ".$request->input('doc_no');
-            $doc_no = $request->input('doc_no');
-        }else{
-            $doc_no = "";
-        }
+      
         if($request->input('location_id')){
             $search .= "<strong> Lokasi: </strong>".getDataByID('locations',$request->input('location_id'))->name;
             $location_id = $request->input('location_id');
@@ -521,9 +473,7 @@ class ReturnOutController extends Controller
         ->select('inventory_return_out.*','users.name AS created')
         ->leftJoin('locations', 'locations.id', '=', 'inventory_return_out.location_id')
         ->leftJoin('users', 'users.id', '=', 'inventory_return_out.created_by')
-        ->when(!empty($data['doc_no']), function ($query) use ($data) {
-            return $query->where('inventory_return_out.doc_no',$data['doc_no']);
-        })->when(!empty($data['location_id']), function ($query) use ($data) {
+        ->when(!empty($data['location_id']), function ($query) use ($data) {
             return $query->where('inventory_return_out.location_id',$data['location_id']);
         })->when(!empty($data['start_date']), function ($query) use ($data) {
             if($data['end_date']){
@@ -538,7 +488,6 @@ class ReturnOutController extends Controller
         ->paginate(25);
 
         $data = $query->appends(array(
-            'doc_no'        => $doc_no,
             'location_id'   => $location_id,
             'start_date'    => $start_date,
             'end_date'      => $end_date,

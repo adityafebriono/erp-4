@@ -12,7 +12,6 @@
             <th style="font-weight:bold;background-color:#b2e0f7">QTY</th>
             <th style="font-weight:bold;background-color:#b2e0f7">SATUAN</th>
             <th style="font-weight:bold;background-color:#b2e0f7">PENGGUNAAN</th>
-            <th width="20" style="font-weight:bold;background-color:#b2e0f7">TGL PEMAKAIAN</th>
             <th style="font-weight:bold;background-color:#b2e0f7">HARGA</th>
             <th style="font-weight:bold;background-color:#b2e0f7">CATATAN</th>
         </tr>
@@ -47,7 +46,6 @@
                 <td style="text-align:right">{{ $item->qty }}</td>
                 <td>{{ $item->measure }}</td>
                 <td>{{ $item->usage == 1 ? "Perusahaan" : "Perorangan" }}</td>
-                <td>{{ date('d/m/Y',strtotime( $item->date_of_issue)) }}</td>
                 <td>{{ $item->price }}</td>
                 <td>{{ $item->description }}</td>
             </tr>

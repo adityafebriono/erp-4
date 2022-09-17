@@ -176,7 +176,7 @@ class ConversionController extends Controller
         ->where("locations.id", $request->get('location_id'))->first();
        
         $increment = DB::table('inventory_conversions')
-        ->whereDate("publish",  date('Y'))
+        ->whereYear("publish",  date('Y'))
         ->where('status', '!=', 0)
         ->where('location_id',$request->get('location_id'))
         ->count();
@@ -343,7 +343,7 @@ class ConversionController extends Controller
     
         if ($request->get('status')==1) {
             $increment = DB::table('inventory_conversions')
-            ->whereDate("publish",  date('Y'))
+            ->whereYear("publish",  date('Y'))
             ->where('status', '!=', 0)
             ->where('location_id',$request->get('location_id'))
             ->count();
@@ -513,12 +513,6 @@ class ConversionController extends Controller
         $data = $request->all();
         $search = "Cari Berdasarkan: ";
         
-        if($request->input('doc_no')){
-            $search .= "<strong> No. Konversi: </strong> ".$request->input('doc_no');
-            $doc_no = $request->input('doc_no');
-        }else{
-            $doc_no = "";
-        }
         if($request->input('location_id')){
             $search .= "<strong> Lokasi: </strong>".getDataByID('locations',$request->input('location_id'))->name;
             $location_id = $request->input('location_id');
@@ -539,9 +533,6 @@ class ConversionController extends Controller
         ->select('inventory_conversions.*','users.name AS created')
         ->leftJoin('locations', 'locations.id', '=', 'inventory_conversions.location_id')
         ->leftJoin('users', 'users.id', '=', 'inventory_conversions.created_by')
-        ->when(!empty($data['doc_no']), function ($query) use ($data) {
-            return $query->where('inventory_conversions.doc_no',$data['doc_no']);
-        })
         ->when(!empty($data['location_id']), function ($query) use ($data) {
             return $query->where('inventory_conversions.location_id',$data['location_id']);
         })
@@ -558,7 +549,6 @@ class ConversionController extends Controller
         ->paginate(25);
 
         $data = $query->appends(array(
-            'doc_no'        => $doc_no,
             'location_id'   => $location_id,
             'start_date'    => $start_date,
             'end_date'      => $end_date,

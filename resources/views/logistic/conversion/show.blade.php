@@ -39,7 +39,6 @@
             </div>
 
             <h6 class=" mt-5">Daftar Item </h6>
-            <hr>
 
             <table class="table table-bordered mt-2">
                 <thead>

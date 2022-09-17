@@ -24,24 +24,19 @@
 	<div class="p-30">
 		<table class="table border-0">
 			<tr>
-				<td class="border-0 text-center"> 
+				<td class="border-0" style="width:60%"> 
 					<span class="text-uppercase icon-lg font-weight-bold">{{ $company->name }}</span><br>
-					{{ $company->address }}
+					{!! $company->address !!} <br>
 					Telp. {{ $company->telp }} Fax. {{ $company->fax }}
+				</td>
+				<td class="border-0 text-right"> 
+					<span style="font-weight:bold; font-size: 17px;text-decoration:underline"> ASURANSI CARGO </span> <br>
+					{{ $insurance->doc_no }}
 				</td>
 			</tr>
 			
 		</table>
 
-
-		<table class="table border-0">
-			<tr>
-				<td class="border-0 text-center"> 
-					<span style="font-weight:bold; font-size: 17px;text-decoration:underline"> ASURANSI CARGO </span> <br>
-					{{ $insurance->doc_no }}
-				</td>
-			</tr>
-		</table>
 
 		<table class="table border-0">
 			<tr>
@@ -55,15 +50,16 @@
 							<td class="border-0 p-0">Periode</td>
 							<td class="border-0 p-0">: {{ date('d/m/Y',strtotime($insurance->period)) }} </td>
 						</tr>
-						<tr>
-							<td class="border-0 p-0">Risk Location</td>
-							<td class="border-0 p-0">: {{ $insurance->risk_location }} </td>
-						</tr>
+						
 					</table>
 				</td>
 				<td class="border-0" style="width:33.3%"></td>
 				<td class="border-0" style="width:33.3%"> 
 					<table class="border-0 table">
+						<tr>
+							<td class="border-0 p-0">Risk Location</td>
+							<td class="border-0 p-0">: {{ $insurance->risk_location }} </td>
+						</tr>
 						<tr>
 							<td class="border-0 p-0">Dibuat Oleh</td>
 							<td class="border-0 p-0">: {{ $insurance->created }} [ {{ idDate($insurance->created_at) }} ] </td>

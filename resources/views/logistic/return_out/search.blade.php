@@ -38,10 +38,6 @@
                     <hr>
                     <div class="form-group row">
                         <div class="col-sm-3">
-                            <label>Nomor</label>
-                            <input type="text" name="doc_no" class="form-control">
-                        </div>
-                        <div class="col-sm-3">
                             <label>Lokasi</label>
                             @if(isAdministrator() || isAdministratorCompany() || isAdmin())
                                 {!! Form::select('location_id', $location, old('location_id'), ['class' => 'form-control select2', 'id'=>'location_id']) !!}
@@ -69,7 +65,7 @@
                 <div class="row">
                     <div class="col-sm-12">
                         <div class="float-right">
-                            <button type="submit" class="btn btn-danger mt-3">Submit</button>
+                            <button type="submit" class="btn btn-danger mt-4">Submit</button>
                         </div>
                     </div>
                 </div>
