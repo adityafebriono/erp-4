@@ -20,7 +20,7 @@
             <h6>Input Return Out</h6>
             <hr class='mB-30'>
             <div class="form-group row">
-                <label  class="col-sm-3 text-right">Operator <span class="text-danger">*</span></label>
+                <label  class="col-sm-2">Operator <span class="text-danger">*</span></label>
                 <div class="col-sm-4">
                     {!! Form::text('operator', old('operator'), ['class' => 'form-control', 'required' => '']) !!}
                     <p class="help-block"></p>
@@ -33,14 +33,14 @@
             </div>
 
             <div class="form-group row">
-                <label class="col-sm-3 text-right">Attachment File<br> <kbd class="btn-danger mr-2"><i class="fa fa-file-pdf-o"></i> PDF</kbd></label>
+                <label class="col-sm-2">Attachment File<br> <kbd class="btn-danger mr-2"><i class="fa fa-file-pdf-o"></i> PDF</kbd></label>
                 <div class="col-sm-4">
                     {!! Form::myFile('file', '',['class' => 'form-control']) !!}
                 </div>
             </div>
             
-            <div class="form-group row">
-                <label class="col-sm-3 text-right">Lokasi Warehouse</label>
+            <div class="form-group row mb-5">
+                <label class="col-sm-2">Lokasi Warehouse</label>
                 <div class="col-sm-2">
                     <input type="text" readonly class="form-control" value="{{ $locationName }}">
                     <input type="hidden" name="location_id" id="location_id" value="{{ $locationID }}">
@@ -55,7 +55,6 @@
 
 
             <h6 >Daftar Item </h6>
-            <hr>
 
             <table class="table table-bordered mt-2">
                 <thead>

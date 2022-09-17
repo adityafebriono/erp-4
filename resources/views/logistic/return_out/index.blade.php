@@ -55,7 +55,7 @@
                                     <input type="hidden" name="location_id" id="location_id" value="{{Auth::user()->location_id}}">
                                 @endif
                             </div>
-                            <div class="col-sm-3">
+                            <div class="col-sm-4">
                                 <label>Periode</label>
                                 <div class="input-group w-100">
                                     <input name="start_date" type="text" class="form-control datepicker m-r-n-1" placeholder="mm/dd/yyyy" required>
@@ -97,7 +97,7 @@
                                     <input type="hidden" name="location_id" id="location_id" value="{{Auth::user()->location_id}}">
                                 @endif
                             </div>
-                            <div class="col-sm-3">
+                            <div class="col-sm-4">
                                 <label>Tanggal Input</label>
                                 <div class="input-group w-100">
                                     <input type="text" class="form-control datepicker m-r-n-1" placeholder="mm/dd/yyyy" name="start_date" required>

@@ -27,15 +27,17 @@ class TtbExport implements FromView
         $query = DB::table('inventory_ttb_items')
         ->select(
             'inventory_ttb_items.*',
-            'inventory_ttbs.doc_no','inventory_ttbs.operator','inventory_ttbs.received','departments.name AS department','inventory_ttbs.coa',
-            'inventories.code_rack','inventories.id AS inv_id', 'cost_pengambil.code AS cc_pengambil_code',
-            'cost_pengambil.name AS cc_pengambil_name', 'cost_centre.code AS cc_pemakai_code','cost_centre.name AS cc_pemakai_name',
+            'inventory_ttbs.doc_no',
+            'inventory_ttbs.operator',
+            'inventory_ttbs.received','departments.name AS department','inventory_ttbs.coa',
+            'inventories.code_rack','inventories.id AS inv_id',
+            'cost_centre.code AS coa_code',
+            'cost_centre.name AS coa_name',
             'master_item_products.name AS productName', 'master_item_products.code AS productCode', 'master_item_products.part_number AS productPartNumber','measures.name AS measure'
         )
         ->leftJoin('inventory_ttbs', 'inventory_ttbs.id', '=', 'inventory_ttb_items.inventory_ttb_id')
-        ->leftJoin('cost_centre as cost_pengambil', 'cost_pengambil.code', '=', 'inventory_ttbs.coa')
+        ->leftJoin('cost_centre', 'cost_centre.id', '=', 'inventory_ttbs.coa')
         ->leftJoin('inventories', 'inventories.id', '=', 'inventory_ttb_items.inventory_id')
-        ->leftJoin('cost_centre', 'cost_centre.id', '=', 'inventory_ttb_items.cost_center')
         ->leftJoin('departments', 'departments.id', '=', 'inventory_ttbs.department_id')
         ->leftJoin('master_item_products', 'master_item_products.id', '=', 'inventories.product_id')
         ->leftJoin('measures', 'measures.id', '=', 'master_item_products.measure_id')

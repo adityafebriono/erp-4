@@ -13,7 +13,6 @@
             <th style="font-weight:bold;background-color:#b2e0f7">SATUAN</th>
             <th style="font-weight:bold;background-color:#b2e0f7">PENGGUNAAN</th>
             <th width="20" style="font-weight:bold;background-color:#b2e0f7">TGL PEMAKAIAN</th>
-            <th width="20" style="font-weight:bold;background-color:#b2e0f7">PEMAKAI</th>
             <th style="font-weight:bold;background-color:#b2e0f7">HARGA</th>
             <th style="font-weight:bold;background-color:#b2e0f7">CATATAN</th>
         </tr>
@@ -41,7 +40,7 @@
                 <td>{{ $item->doc_no }}</td>
                 <td>{{ $item->operator }}</td>
                 <td>{{ $item->received }}</td>
-                <td>{{ $item->cc_pengambil_code }}. {{ $item->cc_pengambil_name }}</td>
+                <td>{{ $item->coa_code }}. {{ $item->coa_name }}</td>
 		        <td>{{ $item->productCode }}</td>
                 <td>{{ $item->productName }}</td>
                 <td>{{ $item->productPartNumber }}</td>
@@ -49,7 +48,6 @@
                 <td>{{ $item->measure }}</td>
                 <td>{{ $item->usage == 1 ? "Perusahaan" : "Perorangan" }}</td>
                 <td>{{ date('d/m/Y',strtotime( $item->date_of_issue)) }}</td>
-                <td>{{ $item->cc_pemakai_code }}. {{ $item->cc_pemakai_name }}</td>
                 <td>{{ $item->price }}</td>
                 <td>{{ $item->description }}</td>
             </tr>

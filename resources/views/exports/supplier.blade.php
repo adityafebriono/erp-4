@@ -5,40 +5,56 @@
         <tr>
             <th width="5" style="font-weight:bold">NO</th>
             <th style="font-weight:bold">NAMA SUPPLIER</th>
-            <th style="font-weight:bold">EMAIL</th>
-            <th style="font-weight:bold">TELP</th>
+            <th style="font-weight:bold">NAMA PIC</th>
+            <th style="font-weight:bold">TELP PIC</th>
+            <th style="font-weight:bold">EMAIL PIC</th>
             <th style="font-weight:bold">TERAKHIR DIPERBAHARUI</th>
             <th style="font-weight:bold">STATUS</th>
-            <th style="font-weight:bold">PIC</th>
 	    </tr>
     </thead>
     <tbody>
     @php 
         $no = 1
     @endphp
-    @foreach($item as $val)
+    @foreach($data as $item)
 
-
+        <?php
+            $row      = count($item);
+            $rowspan  = false;
+            if($row > 1){
+                $rowspan  = true;
+            }
+            $first = 1;
+        ?>
+        @foreach($item as $val)
             <tr>
-                <td>{{ $no }}</td>
-                <td>{{ $val[0]->name }}</td>
-		        <td>{{ $val[0]->email }}</td>
-		        <td>{{ $val[0]->telp }}</td>
-                <td>{{ date('d/m/Y',strtotime( $val[0]->updated_at)) }}</td>
-		        <td>{{ $val[0]->status == 1 ? "Aktif" : "Non Aktif" }}</td>
+                @if($first == 1 && $rowspan)
+                    <td rowspan="{{ $row }}" style="vertical-align:top;text-align:center">{{ $no }}</td>
+                    <td rowspan="{{ $row }}" style="vertical-align:top;">{{ $val->name }}</td>
+                @else
+                    @if($rowspan == false )
+                        <td style="vertical-align:top;text-align:center">{{ $no }}</td>
+                        <td>{{ $val->name }}</td>
+                    @endif
+                @endif
+                <td>{{ $val->pic_name }}</td>
+                <td>{{ $val->pic_telp }}</td>
+                <td>{{ $val->pic_email }}</td>
+                @if($first == 1 && $rowspan)
+                    <td rowspan="{{ $row }}" style="vertical-align:top;">{{ $val->status == 1 ? "Aktif" : "Non Aktif" }}</td>
+                    <td rowspan="{{ $row }}" style="vertical-align:top;">{{ date('d/m/Y',strtotime( $val->updated_at)) }}</td>
+                @else
+                    @if($rowspan == false )
+                        <td>{{ $val->status == 1 ? "Aktif" : "Non Aktif" }}</td>
+                        <td>{{ date('d/m/Y',strtotime( $val->updated_at)) }}</td>
 
-                <?php 
-                    for ($i= 0;$i<count($pic[$val[0]->id]);$i++) { 
-                        if(isset($pic[$val[0]->id][$i])) {  ?>
-                            <td>{{ $pic[$val[0]->id][$i]['pic_name'] }}</td>
-                            <td>{{ $pic[$val[0]->id][$i]['pic_telp'] }}</td>
-                            <td>{{ $pic[$val[0]->id][$i]['pic_email'] }}</td>
-                        <?php } else{
-                            echo "<td></td>  <td></td>  <td></td> ";
-                        } ?>
-                <?php } ?>
-                
+                    @endif
+                @endif
             </tr>
+            @php 
+                $first++;
+            @endphp
+        @endforeach
         @php 
             $no++
         @endphp

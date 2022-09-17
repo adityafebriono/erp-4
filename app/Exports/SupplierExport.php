@@ -20,17 +20,18 @@ class SupplierExport implements FromView
     public function view(): View
     {
 
-        $query =  DB::table('suppliers')
+        $query =  DB::table('supplier_contacts')
         ->select('suppliers.*', 
         'supplier_contacts.name AS pic_name',
         'supplier_contacts.telp AS pic_telp',
         'supplier_contacts.email AS pic_email')
-        ->leftJoin('supplier_contacts', 'supplier_contacts.supplier_id', '=', 'suppliers.id')
+        ->leftJoin('suppliers', 'supplier_contacts.supplier_id', '=', 'suppliers.id')
         ->get();
 
-        $result = $pic =  [];
+        $result = [];
         foreach ($query as $element) {
             $pic[$element->id][] = [
+                'name'  =>  $element->name,
                 'pic_name'  =>  $element->pic_name,
                 'pic_telp'  =>  $element->pic_telp,
                 'pic_email' =>  $element->pic_email,
@@ -39,8 +40,7 @@ class SupplierExport implements FromView
         }
 
         return view('exports.supplier', [
-            'item'  => $result ,
-            'pic'   => $pic
+            'data'  => $result ,
         ]);
     
     }

@@ -23,7 +23,7 @@
                 <div class="col-lg-6">
                     <div class="row">
                         <label class="col-sm-4">Location <span class="text-danger">*</span></label>
-                        <div class="col-sm-6">
+                        <div class="col-sm-7">
                             <input type="text" readonly class="form-control" value="{{ $locationName }}">
                             <input type="hidden" name="location_id" id="location_id" value="{{ $locationID }}">
                             @if($errors->has('location_id'))
@@ -36,7 +36,7 @@
 
                     <div class="row mt-2">
                         <label class="col-sm-4">Kategori Produk <span class="text-danger">*</span></label>
-                        <div class="col-sm-6">
+                        <div class="col-sm-7">
                             <input type="hidden" name="category_id" id="category_id" value="{{ $itemID }}">
                             <input type="text" readonly class="form-control" value="{{ $itemName }}">
                             <p class="help-block"></p>
@@ -47,18 +47,10 @@
                             @endif
                         </div>
                     </div>
-                    <div class="row">
-                        <label class="col-sm-4">Document MR <kbd class="btn-danger mr-2"><i class="fa fa-file-pdf-o"></i> PDF</kbd></label>
-                        <div class="col-sm-6">
-                            {!! Form::myFile('mr_file', '',['class' => 'form-control']) !!}
-                        </div>
-                    </div>
-                </div>
 
-                <div class="col-lg-6">
                     <div class="row">
-                        <label class="col-sm-3">Project  <span class="text-danger">*</span></label>
-                        <div class="col-sm-6">
+                        <label class="col-sm-4">Project  <span class="text-danger">*</span></label>
+                        <div class="col-sm-7">
                             {!! Form::select('project_id', $project, old('project_id'), ['class' => 'form-control select2', 'required' => '','id' =>'project']) !!}
                             <p class="help-block"></p>
                             @if($errors->has('project_id'))
@@ -68,9 +60,13 @@
                             @endif
                         </div>
                     </div>
+                </div>
+
+                <div class="col-lg-6">
+                
                     <div class="row">
                         <label  class="col-sm-3">Kapal/Departemen </label>
-                        <div class="col-sm-6">
+                        <div class="col-sm-8">
                             {!! Form::select('department_id', $department, old('department_id'), ['class' => 'form-control select2', 'id' =>'department']) !!}
                             <p class="help-block"></p>
                             @if($errors->has('department_id'))
@@ -80,9 +76,25 @@
                             @endif
                         </div>
                     </div>
+                    <div class="row">
+                        <label  class="col-sm-3">Deskripsi</label>
+                        <div class="col-sm-8">
+                            <textarea type="text" class="form-control" name="description" ></textarea>
+                        </div>
+                    </div>
+
                    
                 </div>
             </div>
+
+            <hr>
+            <div class="row mt-4">
+                <label class="col-sm-3">Scan Document MR  <kbd class="btn-danger mr-2"><i class="fa fa-file-pdf-o"></i> PDF</kbd></label>
+                <div class="col-sm-8">
+                    {!! Form::myFile('mr_file', '') !!}
+                </div>
+            </div>
+            <hr>
 
 
             <h6 class="mt-4" >Daftar Item </h6>
@@ -94,12 +106,15 @@
                 <h6 class="alert-heading">Informasi</h6>
                 - Jika tidak ada Item Product silahkan hubungi bagian Logistik untuk menambahkan Master Item Product <br>
                 - Jika terdapat stock silahkan hubungi bagian Logistik untuk melakukan Delivery Order (DO) <br>
-                - Hanya bisa mengajukan Maksimal 10 Item DPM
+                - Hanya bisa mengajukan Maksimal 25 Item DPM
             </div>
-          
 
+            <div class='border col-1 p-10 pull-left text-center '>
+                Jumlah Item
+                <h4 id="countDPM" class="font-weight-bold mb-0 text-danger"> {{ count($inventory) }} </h4>
+            </div>
             <a class="btn btn-success c-white add_item float-right mb-2 fw-600"><i class="ti-plus"></i> TAMBAH ITEM</a>
-            <table class="table table-bordered mt-2">
+            <table class="table table-bordered mt-2" id="tableDPM">
                 <thead>
                     <th style="width:400px !important">Nama Barang <span class="text-danger">*</span></th>
                     <th>QTY / Satuan<span class="text-danger">*</span></th>
@@ -127,7 +142,7 @@
                             <td>
                                 {!! Form::number('qty[]', old('qty'), ['class' => 'form-control', 'placeholder' => '', 'required' => '','min' => '1','oninput'=>'this.value = Math.abs(this.value)']) !!}
                                 <input name="measure[]"  class="form-control measure mB-5" id="measure" value="{{ $item->unit }}" readonly>
-                                <div class="text-danger ml-2"> Stock: {{ $item->stock_onhand }} | Min:  {{ $item->stock_min }} | Max: {{ $item->stock_max }}</div>
+                                <small class="text-danger ml-2"> Stock: {{ $item->stock_onhand }} | Min:  {{ $item->stock_min }} | Max: {{ $item->stock_max }}</small>
                             </td>
 
                             <td>
@@ -137,7 +152,7 @@
                                 {!! Form::select('flag[]', $flag, null , ['class' => 'form-control select2', 'required' => '']) !!}
                             </td>
                             <td>
-                                {!! Form::text('needed_on_date[]', old('needed_on_date'), ['onchage' => 'checkDate(this.value)','class' => 'form-control datepicker needed_on_date', 'placeholder' => '', 'required' => '']) !!}
+                                {!! Form::text('needed_on_date[]', date("m/d/Y") , ['onchage' => 'checkDate(this.value)','class' => 'form-control datepicker needed_on_date', 'placeholder' => '', 'required' => '']) !!}
                             </td>
                             <td>
                                 <a class="remove_item text-white btn btn-danger btn-md pull-right"><i class="ti-trash"></i></a>
@@ -171,7 +186,7 @@
         var add_sk = $(".add_item");
 
         var count = 0;
-        var max = 9;
+        var max = 25;
         var i = {{ $no }};
 
         $(document).on("click", ".add_item", function(e) {
@@ -207,12 +222,12 @@
                         '</td>' +
                         '<td>' +
                             '<select name="flag[]" class="form-control" required>' +
-                                '<option value="1">Normal</option>'+
-                                '<option value="2">Urgent</option>'+
+                                '<option value="normal">Normal</option>'+
+                                '<option value="urgent">Urgent</option>'+
                             '</select>' +
                         '</td>' +
                         '<td>' +
-                            '<input type="text" name="needed_on_date[]" class="form-control dateItem" required id="datepicker_'+i+'" onchage="checkDate(this.value)" >' +
+                            '<input type="text" name="needed_on_date[]" class="form-control dateItem" required id="datepicker_'+i+'" onchage="checkDate(this.value)" value="{{ date("m/d/Y") }}" >' +
                         '</td>' +
                         '<td>' +
                             '<a class="remove_item text-white btn btn-danger btn-md pull-right"><i class="ti-trash"></i></a>' +
@@ -220,7 +235,10 @@
                         '</td>' +
                     '</tr>'
                 );
-            
+                
+                var countDPM = $('#tableDPM tbody tr').length;
+                $("#countDPM").html(countDPM);
+
                 $.ajax({
                     url: "/get_dpm_js/"+i,
                     type: "GET",
@@ -251,6 +269,8 @@
 
         $(document).on("click", ".remove_item", function() {
             $(this).parents("tr").remove();
+            var countDPM = $('#tableDPM tbody tr').length;
+            $("#countDPM").html(countDPM);
         });
 
         var $item   = $('.item');

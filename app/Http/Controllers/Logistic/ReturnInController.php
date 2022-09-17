@@ -217,7 +217,7 @@ class ReturnInController extends Controller
        
         if ($request->get('status')==1) {
             $increment = DB::table('inventory_return_in')
-            ->whereDate("publish", date('Y'))
+            ->whereYear("publish", date('Y'))
             ->where('status', '!=', 0)
             ->where('location_id',$request->get('locationID'))
             ->count();
@@ -303,7 +303,7 @@ class ReturnInController extends Controller
         $data = $request->all();
 
         $increment = DB::table('inventory_return_in')
-            ->whereDate("publish", date('Y'))
+            ->whereYear("publish", date('Y'))
             ->where('status', '!=', 0)
             ->where('location_id',$request->get('location_id'))
             ->count();
@@ -388,7 +388,7 @@ class ReturnInController extends Controller
     
         if ($request->get('status')==1) {
             $increment = DB::table('inventory_return_in')
-            ->whereDate("publish", date('Y'))
+            ->whereYear("publish", date('Y'))
             ->where('status', '!=', 0)
             ->where('location_id',$request->get('location_id'))
             ->count();

@@ -798,38 +798,18 @@ class PurchaseRequestController extends Controller
                         ->withErrors(['Terdapat Item yang sudah dilakukan Write Off (WO)']);
                     }else{
 
-                        $flag_data = array('Normal','Urgent');
-
-                        $flag = array();
-                        $fno=1;
-                        foreach($flag_data as $val){
-                            $flag[$fno]= $val;
-                            $fno++;
-                        }
+                        $flag = array(
+                            "normal" => "Normal",
+                            "urgent" => "Urgent",
+                        );
 
                         $locationID = $locationID;
                         $locationName = $locationName;
 
-                        if(isAdministrator()){
-                            $department  = DB::table('departments')
-                                        ->selectRaw("CONCAT (departments.name,' - ', companies.alias) as name, departments.id")
-                                        ->leftjoin('companies','companies.id','=','departments.company_id')
-                                        ->get()->pluck('name', 'id')->prepend('Choose something…', '');
-                            $project  = DB::table('projects')
-                                ->selectRaw("CONCAT (projects.name,' - ', companies.alias) as name, projects.id")
-                                ->leftjoin('companies','companies.id','=','projects.company_id')
-                                ->get()->pluck('name', 'id')->prepend('Choose something…', '');
-                        }elseif(isAdministratorCompany()){
-                            $department = DB::table('departments')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
-                            $project   = DB::table('projects')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
-                        }elseif(isAdministratorLocation()){
-                            $department = DB::table('departments')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
-                            $project   = DB::table('projects')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
-                        }else{
-                            $project   = DB::table('projects')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
-                            $department = DB::table('departments')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
-                        }
-
+                        $workarea = Workarea::findOrFail($locationID );
+                        
+                        $project   = DB::table('projects')->where('company_id', $workarea->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+                        $department = DB::table('departments')->where('company_id', $workarea->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
                         $item   = DB::table('master_items')->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
 
                         return view('logistic.dpm.form', compact('department','item','flag','locationID','locationName', 'inventory','project','itemID','itemName'));
