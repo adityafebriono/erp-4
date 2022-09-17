@@ -18,6 +18,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\DB;
 use App\Traits\UploadTrait;
 use Vinkla\Hashids\Facades\Hashids;
+use Illuminate\Support\Str;
 
 class ProfileController extends Controller
 {
@@ -135,7 +136,7 @@ class ProfileController extends Controller
 
             if ($request->has('photo')) {
                 $image = $request->file('photo');
-                $name = str_slug($request->input('name')).'_'.time();
+                $name = Str::slug($request->input('name')).'_'.time();
                 $folder = '/uploads/images/';
                 $filePath = $folder . $name. '.' . $image->getClientOriginalExtension();
                 $this->uploadOne($image, $folder, 'public', $name);

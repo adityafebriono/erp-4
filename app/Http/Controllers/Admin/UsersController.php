@@ -18,6 +18,7 @@ use Yajra\DataTables\Facades\DataTables;
 use Carbon\Carbon;
 use Illuminate\Http\UploadedFile;
 use App\Traits\UploadTrait;
+use Illuminate\Support\Str;
 
 class UsersController extends Controller
 {
@@ -118,7 +119,7 @@ class UsersController extends Controller
 
         if ($request->has('photo')) {
             $image = $request->file('photo');
-            $name = str_slug($request->get('name')).'_'.time();
+            $name = Str::slug($request->get('name')).'_'.time();
             $folder = '/uploads/images/';
             $filePath = $folder . $name. '.' . $image->getClientOriginalExtension();
             $this->uploadOne($image, $folder, 'public', $name);
@@ -239,7 +240,7 @@ class UsersController extends Controller
 
         if ($request->has('photo')) {
             $image = $request->file('photo');
-            $name = str_slug($request->get('name')).'_'.time();
+            $name = Str::slug($request->get('name')).'_'.time();
             $folder = '/uploads/images/';
             $filePath = $folder . $name. '.' . $image->getClientOriginalExtension();
             $this->uploadOne($image, $folder, 'public', $name);

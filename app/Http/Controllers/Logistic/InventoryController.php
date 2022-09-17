@@ -598,10 +598,12 @@ class InventoryController extends Controller
             $sheet->getColumnDimension('H')->setWidth(10);
             $sheet->getColumnDimension('I')->setWidth(10);
 
-            $drawing->setPath('storage'.$company->companyLogo);
-            $drawing->setCoordinates('B2');
-            $drawing->setWorksheet($spreadsheet->getActiveSheet());
-            $drawing->setWidthAndHeight(80, 80);
+            if($company->companyLogo){
+                $drawing->setPath('storage'.$company->companyLogo);
+                $drawing->setCoordinates('B2');
+                $drawing->setWorksheet($spreadsheet->getActiveSheet());
+                $drawing->setWidthAndHeight(80, 80);
+            }
 
             $sheet->setCellValue('C2', strtoupper($company->companyName));
             $sheet->getStyle('C2')->getFont()->setBold(true)->setSize(14);

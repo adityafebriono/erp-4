@@ -15,6 +15,7 @@ use Vinkla\Hashids\Facades\Hashids;
 use Yajra\DataTables\Facades\DataTables;
 use Carbon\Carbon;
 use App\Traits\UploadTrait;
+use Illuminate\Support\Str;
 
 class SettingController extends Controller
 {
@@ -43,14 +44,14 @@ class SettingController extends Controller
         for($i=0;$i < count($operator);$i++) {
                 if($request->get('sign_exist')[$i] == 'new' ){
                     $image = $request->file('sign')[$i];
-                    $name = str_slug($request->input('name')[$i]).'_'.time();
+                    $name = Str::slug($request->input('name')[$i]).'_'.time();
                     $folder = '/uploads/images/';
                     $filePath = $folder . $name. '.' . $image->getClientOriginalExtension();
                     $this->uploadOne($image, $folder, 'public', $name);
                 }else{
                     if (isset($request->file('sign')[$i])) {
                         $image = $request->file('sign')[$i];
-                        $name = str_slug($request->input('name')[$i]).'_'.time();
+                        $name = Str::slug($request->input('name')[$i]).'_'.time();
                         $folder = '/uploads/images/';
                         $filePath = $folder . $name. '.' . $image->getClientOriginalExtension();
                         $this->uploadOne($image, $folder, 'public', $name);

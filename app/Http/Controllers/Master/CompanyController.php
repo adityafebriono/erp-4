@@ -10,6 +10,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\DB;
 use Vinkla\Hashids\Facades\Hashids;
 use App\Traits\UploadTrait;
+use Illuminate\Support\Str;
 
 class CompanyController extends Controller
 {
@@ -54,7 +55,7 @@ class CompanyController extends Controller
 
         if ($request->has('logo')) {
             $image = $request->file('logo');
-            $name = str_slug($request->input('name')).'_'.time();
+            $name = Str::slug($request->input('name')).'_'.time();
             $folder = '/uploads/images/';
             $filePath = $folder . $name. '.' . $image->getClientOriginalExtension();
             $this->uploadOne($image, $folder, 'public', $name);
@@ -63,7 +64,7 @@ class CompanyController extends Controller
 
         if ($request->has('stempel')) {
             $image = $request->file('stempel');
-            $name = str_slug($request->input('name')).'_stempel_'.time();
+            $name = Str::slug($request->input('name')).'_stempel_'.time();
             $folder = '/uploads/images/';
             $filePath = $folder . $name. '.' . $image->getClientOriginalExtension();
             $this->uploadOne($image, $folder, 'public', $name);
@@ -104,7 +105,7 @@ class CompanyController extends Controller
 
         if ($request->has('logo')) {
             $image = $request->file('logo');
-            $name = str_slug($request->input('name')).'_'.time();
+            $name = Str::slug($request->input('name')).'_'.time();
             $folder = '/uploads/images/';
             $filePath = $folder . $name. '.' . $image->getClientOriginalExtension();
             $this->uploadOne($image, $folder, 'public', $name);
@@ -113,7 +114,7 @@ class CompanyController extends Controller
 
         if ($request->has('stempel')) {
             $image = $request->file('stempel');
-            $name = str_slug($request->input('name')).'_stempel_'.time();
+            $name = Str::slug($request->input('name')).'_stempel_'.time();
             $folder = '/uploads/images/';
             $filePath = $folder . $name. '.' . $image->getClientOriginalExtension();
             $this->uploadOne($image, $folder, 'public', $name);
