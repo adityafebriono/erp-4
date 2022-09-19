@@ -144,35 +144,35 @@
             }).on('change', function() {
                 $product.empty();
                 $product.select2({
-                width: 'resolve',
-                placeholder: 'Cari produk dengan mengetik Nama Produk...',
-                minimumInputLength: 2,
-                ajax: {
-                    url: "{{ route('master.get_product') }}/" + $category.val(),
-                    dataType: 'json',
-                    delay: 250,
-                    processResults: function(data) {
-                        return {
-                            results: $.map(data, function(item) {
-                                if(item.part_number === '' || item.part_number == null){
-                                    var part_number = " [" + item.code + " - " + item.brand + "]";
-                                }else{
-                                    var part_number = " [" + item.part_number + "] ["+ item.code + "] [" + item.brand + "]";
-                                }
-                                return {
-                                    id: item.id,
-                                    text: item.name + part_number,
-                                    measure: item.measure,
-                                    code: item.code,
-                                    description: item.description,
-                                    item: item.item_id
-                                }
-                            })
-                        };
-                    },
-                    cache: false
-                }
-            });
+                    width: 'resolve',
+                    placeholder: 'Cari produk dengan mengetik Nama Produk...',
+                    minimumInputLength: 2,
+                    ajax: {
+                        url: "{{ route('master.get_product') }}/" + $category.val(),
+                        dataType: 'json',
+                        delay: 250,
+                        processResults: function(data) {
+                            return {
+                                results: $.map(data, function(item) {
+                                    if(item.part_number === '' || item.part_number == null){
+                                        var part_number = " [" + item.code + " - " + item.brand + "]";
+                                    }else{
+                                        var part_number = " [" + item.part_number + "] ["+ item.code + "] [" + item.brand + "]";
+                                    }
+                                    return {
+                                        id: item.id,
+                                        text: item.name + part_number,
+                                        measure: item.measure,
+                                        code: item.code,
+                                        description: item.description,
+                                        item: item.item_id
+                                    }
+                                })
+                            };
+                        },
+                        cache: false
+                    }
+                });
             });
 
             $product.select2({
@@ -180,7 +180,7 @@
                 placeholder: 'Cari produk dengan mengetik Nama Produk...',
                 minimumInputLength: 2,
                 ajax: {
-                    url: "{{ route('master.get_product') }}/" + $category.val(),
+                    url: "{{ route('master.get_product') }}",
                     dataType: 'json',
                     delay: 250,
                     processResults: function(data) {
