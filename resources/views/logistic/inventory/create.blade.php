@@ -28,9 +28,8 @@
                     <div class="col-sm-6">
                         <small>Nama Produk [Part Number] [Kode] [Tipe]</small>
                         <select name="product_id"  class="form-control select2 product mB-5" id="product_id"></select>
-                        <span class="masteritem"></span><span class="mastercategory"></span>
-                        <p><span class="text-info mb-2" id="filter">Filter</span></p>
-                        <div id="filter-form" style="display:none">
+                        <span class="text-info" id="filter">Filter Kategori</span>
+                        <div id="filter-form" style="display:none;margin-top:-10px">
                             <span class="text-default float-right mb-2" id="filter-hide"><i class="ti-close"></i></span>
                             {!! Form::select('pid', $item, null , ['class' => 'form-control select2 category mB-5', 'id'=>'item_id']) !!}
                         </div>
@@ -126,54 +125,73 @@
     <script>
         $(document).ready(function() {
             
-        var $category  = $('.category');
-        var $product = $(".product");
-        var $type   = $(".type");
-        $type.next(".select2-container").hide();
+            var $category  = $('.category');
+            var $product = $(".product");
 
+            $('#filter').click(function() {
+                $('#filter-form').show();
+            });
 
-        $('#filter').click(function() {
-            $('#filter-form').show();
-        });
+            $('#filter-hide').click(function() {
+                $('#filter-form').hide();
+            });
 
-        $('.currency').inputmask({ 'alias': 'decimal', 'groupSeparator': ',', 'autoGroup': true, 'digits': 2, 'digitsOptional': false, 'placeholder': '0.00'});
+            $('.currency').inputmask({ 'alias': 'decimal', 'groupSeparator': ',', 'autoGroup': true, 'digits': 2, 'digitsOptional': false, 'placeholder': '0.00'});
 
+            $category.select2({
+                placeholder: "Silahkan Pilih Kategori...",
+                allowClear: true
+            }).on('change', function() {
+                $product.empty();
+                $product.select2({
+                    placeholder: 'Cari produk dengan mengetik Nama Produk/Part Number...',
+                    ajax: {
+                        url:"{{ route('master.get_product') }}/" + $category.val(),
+                        dataType: 'json',
+                        delay: 250,
+                        processResults: function (data) {
+                            return {
+                                    results:  $.map(data, function (item) {
+                                        if(item.part_number === '' || item.part_number == null){
+                                            var part_number = "";
+                                    }else{
+                                        var part_number = " [" + item.part_number + "]";
+                                    }
 
-        $category.select2({
-            placeholder: "Silahkan Pilih Kategori...",
-            allowClear: true
-        }).on('change', function() {
-            $('#input_qty').val('');
-            $('#preview_qty').text('');
-            $('.masteritem').html("");
-            $product.empty();
-            $type.next(".select2-container").hide();
+                                    return {
+                                        text: item.name + part_number + " [" + item.code + "]" ,
+                                        id: item.id,
+                                        measure: item.measure,
+                                        code: item.code,
+                                        item: item.item_id
+                                    }
+                                })
+                            };
+                        },
+                        cache: true
+                    }
+                }); 
+            });
+
             $product.select2({
                 placeholder: 'Cari produk dengan mengetik Nama Produk/Part Number...',
+                minimumInputLength: 3,
                 ajax: {
                     url:"{{ route('master.get_product') }}/" + $category.val(),
                     dataType: 'json',
                     delay: 250,
                     processResults: function (data) {
                         return {
-                                results:  $.map(data, function (item) {
-                                    if(item.part_number === '' || item.part_number == null){
-                                        var part_number = "";
+                            results:  $.map(data, function (item) {
+                                if(item.part_number === '' || item.part_number == null){
+                                    var part_number = "";
                                 }else{
                                     var part_number = " [" + item.part_number + "]";
                                 }
 
-                                if(item.type === '' || item.type == null){
-                                        var type = "";
-                                }else{
-                                    var type = " [" + item.type + "]";
-                                }
-
                                 return {
-                                    text: item.name + part_number + " [" + item.code + "]"  + type ,
+                                    text: item.name + part_number + " [" + item.code + "]" ,
                                     id: item.id,
-                                    category: item.category_id,
-                                    type: item.type,
                                     measure: item.measure,
                                     code: item.code,
                                     item: item.item_id
@@ -181,70 +199,9 @@
                             })
                         };
                     },
-                    cache: true
-                }
-            }); 
-        });
-
-        $product.select2({
-            placeholder: 'Cari produk dengan mengetik Nama Produk/Part Number...',
-            minimumInputLength: 3,
-            ajax: {
-                url:"{{ route('master.get_product') }}/" + $category.val(),
-                dataType: 'json',
-                delay: 250,
-                processResults: function (data) {
-                    return {
-                        results:  $.map(data, function (item) {
-                            if(item.part_number === '' || item.part_number == null){
-                                var part_number = "";
-                            }else{
-                                var part_number = " [" + item.part_number + "]";
-                            }
-
-                            if(item.type === '' || item.type == null){
-                                var type = "";
-                            }else{
-                                var type = " [" + item.type + "]";
-                            }
-
-                            return {
-                                text: item.name + part_number + " [" + item.code + "]"  + type ,
-                                id: item.id,
-                                category: item.category_id,
-                                type: item.type,
-                                measure: item.measure,
-                                code: item.code,
-                                item: item.item_id
-                            }
-                        })
-                    };
-                },
-                cache: false
-            }
-        }).on('change', function() {
-            $type.next(".select2-container").hide();
-            $('.masteritem').html("");
-
-            var category = $('.product').select2('data')[0].category;
-            var item = $('.product').select2('data')[0].item;
-            var code = $('.product').select2('data')[0].code;
-            var type = $('.product').select2('data')[0].type;
-           
-            $.ajax({
-                url:"{{ route('master.get_item_detail') }}/"+item,
-                method: "GET",
-                dataType: 'json',
-                success:function(data){
-                    $('.masteritem').append(data.name);
+                    cache: false
                 }
             });
-
-
-        });
-
-            
-
         });
     </script>
 @stop
