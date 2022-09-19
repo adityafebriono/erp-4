@@ -31,13 +31,13 @@
                         <span class="text-info" id="filter">Filter Kategori</span>
                         <div id="filter-form" style="display:none;margin-top:-10px">
                             <span class="text-default float-right mb-2" id="filter-hide"><i class="ti-close"></i></span>
-                            {!! Form::select('pid', $item, null , ['class' => 'form-control select2 category mB-5', 'id'=>'item_id']) !!}
+                            {!! Form::select('category_id', $item, null , ['class' => 'form-control select2 category mB-5', 'id'=>'category_id']) !!}
                         </div>
                     </div>
                 </div>
 
                 <div class="form-group row">
-                    <label class="col-sm-3 col-form-label text-right">Location Warehouse<span class="text-danger">*</span></label>
+                    <label class="col-sm-3 col-form-label text-right">Lokasi Gudang<span class="text-danger">*</span></label>
                     <div class="col-sm-4">
 
                         @if(isAdministrator() || isAdministratorCompany() || isLocationAdministrator() ||  isEmployeeAdministrator() )
@@ -144,56 +144,59 @@
             }).on('change', function() {
                 $product.empty();
                 $product.select2({
-                    placeholder: 'Cari produk dengan mengetik Nama Produk/Part Number...',
-                    ajax: {
-                        url:"{{ route('master.get_product') }}/" + $category.val(),
-                        dataType: 'json',
-                        delay: 250,
-                        processResults: function (data) {
-                            return {
-                                    results:  $.map(data, function (item) {
-                                        if(item.part_number === '' || item.part_number == null){
-                                            var part_number = "";
-                                    }else{
-                                        var part_number = " [" + item.part_number + "]";
-                                    }
-
-                                    return {
-                                        text: item.name + part_number + " [" + item.code + "]" ,
-                                        id: item.id,
-                                        measure: item.measure,
-                                        code: item.code,
-                                        item: item.item_id
-                                    }
-                                })
-                            };
-                        },
-                        cache: true
-                    }
-                }); 
+                width: 'resolve',
+                placeholder: 'Cari produk dengan mengetik Nama Produk...',
+                minimumInputLength: 2,
+                ajax: {
+                    url: "{{ route('master.get_product') }}/" + $category.val(),
+                    dataType: 'json',
+                    delay: 250,
+                    processResults: function(data) {
+                        return {
+                            results: $.map(data, function(item) {
+                                if(item.part_number === '' || item.part_number == null){
+                                    var part_number = " [" + item.code + " - " + item.brand + "]";
+                                }else{
+                                    var part_number = " [" + item.part_number + "] ["+ item.code + "] [" + item.brand + "]";
+                                }
+                                return {
+                                    id: item.id,
+                                    text: item.name + part_number,
+                                    measure: item.measure,
+                                    code: item.code,
+                                    description: item.description,
+                                    item: item.item_id
+                                }
+                            })
+                        };
+                    },
+                    cache: false
+                }
+            });
             });
 
             $product.select2({
-                placeholder: 'Cari produk dengan mengetik Nama Produk/Part Number...',
-                minimumInputLength: 3,
+                width: 'resolve',
+                placeholder: 'Cari produk dengan mengetik Nama Produk...',
+                minimumInputLength: 2,
                 ajax: {
-                    url:"{{ route('master.get_product') }}/" + $category.val(),
+                    url: "{{ route('master.get_product') }}/" + $category.val(),
                     dataType: 'json',
                     delay: 250,
-                    processResults: function (data) {
+                    processResults: function(data) {
                         return {
-                            results:  $.map(data, function (item) {
+                            results: $.map(data, function(item) {
                                 if(item.part_number === '' || item.part_number == null){
-                                    var part_number = "";
+                                    var part_number = " [" + item.code + " - " + item.brand + "]";
                                 }else{
-                                    var part_number = " [" + item.part_number + "]";
+                                    var part_number = " [" + item.part_number + "] ["+ item.code + "] [" + item.brand + "]";
                                 }
-
                                 return {
-                                    text: item.name + part_number + " [" + item.code + "]" ,
                                     id: item.id,
+                                    text: item.name + part_number,
                                     measure: item.measure,
                                     code: item.code,
+                                    description: item.description,
                                     item: item.item_id
                                 }
                             })
