@@ -119,7 +119,7 @@
             allowClear: true,
             minimumInputLength: 3,
             ajax: {
-                url:"/logistic/get_inventory/" + $location.val(),
+                url:"{{ route('logistic.inventory.get_data') }}/" + $location.val(),
                 dataType: 'json',
                 delay: 250,
                 processResults: function (data) {

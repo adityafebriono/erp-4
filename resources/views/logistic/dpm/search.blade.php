@@ -139,7 +139,7 @@
         }).on('change', function() {
             $location.empty();
             $.ajax({
-                url:"/master/get_location/" + $company.val(), // if you say $(this) here it will refer to the ajax call not $('.item')
+                url:"{{ route('master.get_location') }}/" + $company.val(), // if you say $(this) here it will refer to the ajax call not $('.item')
                 type:'GET',
                 success:function(data) {
                     $location.empty();

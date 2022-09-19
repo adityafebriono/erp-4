@@ -492,7 +492,7 @@
         $supplier.select2({
             placeholder: 'Cari Supplier dengan mengetik 3 huruf...',
             ajax: {
-                url:"/purchasing/get_supplier/",
+                url:"{{ route('purchasing.get_supplier') }}",
                 dataType: 'json',
                 delay: 250,
                 processResults: function (data) {
@@ -517,7 +517,7 @@
             var is_payment = $supplier.select2('data')[0].term;
 
             $.ajax({
-                url:"/purchasing/get_supplier_pic/" + $supplier.val(), // if you say $(this) here it will refer to the ajax call not $('.item')
+                url:"{{ route('purchasing.get_supplier_pic') }}" + $supplier.val(), // if you say $(this) here it will refer to the ajax call not $('.item')
                 type:'GET',
                 success:function(data) {
                     $supplier_pic.empty();
@@ -530,7 +530,7 @@
             });
 
             $.ajax({
-                url:"/purchasing/get_payment_term/", // if you say $(this) here it will refer to the ajax call not $('.item')
+                url:"{{ route('purchasing.get_payment_term') }}",
                 type:'GET',
                 success:function(data) {
                     $payment_term.empty();
@@ -554,7 +554,7 @@
 
         $supplier_pic.select2().on('change', function() {
             $.ajax({
-                url:"/purchasing/get_supplier_pic_detail/" + $supplier_pic.val(), // if you say $(this) here it will refer to the ajax call not $('.item')
+                url:"{{ route('purchasing.get_supplier_pic_detail') }}/" + $supplier_pic.val(), // if you say $(this) here it will refer to the ajax call not $('.item')
                 type:'GET',
                 success:function(data) {
                     $("#picTelp").text("Telp: " + data.telp);

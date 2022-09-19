@@ -47,12 +47,10 @@ Route::group(['prefix' => 'master', 'as' => 'master.', 'middleware'=>['auth']], 
     Route::get('expeditions_datatables', ['uses' => 'Master\ExpeditionController@datatables', 'as' => 'expeditions.datatables'] );
  
     Route::get('get_item', ['uses' => 'Master\ItemController@getItem'] );
-    Route::get('get_category/{pid}', ['uses' => 'Master\ItemCategoryController@getCategory'] );
     Route::get('get_product/{pid?}', ['uses' => 'Master\ItemProductController@loadData','as' => 'get_product' ] );
     Route::get('get_product_name/', ['uses' => 'Master\ItemProductController@getProductByName'] );
     Route::get('get_type/{id}', ['uses' => 'Master\ItemProductController@getType'] );
-    Route::get('get_item_detail/{id}', ['uses' => 'Master\ItemController@getItemDetail'] );
-    Route::get('get_category_detail/{id}', ['uses' => 'Master\ItemCategoryController@getCategoryDetail'] );
+    Route::get('get_item_detail/{id?}', ['uses' => 'Master\ItemController@getItemDetail', 'as' => 'get_item_detail'] );
     Route::get('get_measure', ['uses' => 'Master\MasterController@getMeasure'] );
 
     Route::get('get_city', ['uses' => 'Master\MasterController@getCity'] );
@@ -259,11 +257,11 @@ Route::group(['prefix' => 'purchasing', 'as' => 'purchasing.', 'middleware'=>['a
     Route::post('payment_methods_delete', ['uses' => 'Purchasing\PaymentMethodController@delete', 'as' => 'payment_methods.delete']);
     Route::get('payment_methods_datatables', ['uses' => 'Purchasing\PaymentMethodController@datatables', 'as' => 'payment_methods.datatables'] );
 
-    Route::get('get_notes/{id}', ['uses' => 'Purchasing\PoNotesController@getNotesDetail'] );
+    Route::get('get_notes/{id?}', ['uses' => 'Purchasing\PoNotesController@getNotesDetail', 'as' => 'get_notes'] );
     Route::get('get_supplier', ['uses' => 'Purchasing\SupplierController@loadData', 'as' => 'get_supplier'] );
     Route::get('get_payment_term', ['uses' => 'Purchasing\SupplierController@getPaymentTerm','as' => 'get_payment_term'] );
     Route::get('get_supplier_pic/{pid?}', ['uses' => 'Purchasing\SupplierController@getSupplierContact','as' => 'get_supplier_pic'] );
-    Route::get('get_supplier_pic_detail/{id?}', ['uses' => 'Purchasing\SupplierController@getSupplierContactDetail'] );
+    Route::get('get_supplier_pic_detail/{id?}', ['uses' => 'Purchasing\SupplierController@getSupplierContactDetail','as' => 'get_supplier_pic_detail'] );
     Route::get('get_pr/{location}', ['uses' => 'Logistic\PurchaseRequestController@getPR'] );
 
     Route::get('purchase_order_history/{id}', ['uses' =>'Purchasing\PoController@getItems', 'as' => 'po.items'] );

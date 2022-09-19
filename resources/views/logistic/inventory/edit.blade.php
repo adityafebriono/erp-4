@@ -131,24 +131,7 @@
                 }
             });
 
-            var $item = $('.item');
-            var $category = $(".category");
-
-            $item.select2().on('change', function() {
-                $.ajax({
-                    url:"/master/get_category/" + $item.val(), // if you say $(this) here it will refer to the ajax call not $('.item')
-                    type:'GET',
-                    success:function(data) {
-                        $category.empty();
-                        $.each(data, function(value, key) {
-                            $category.append($("<option></option>").attr("value", value).text(key)); // name refers to the objects value when you do you ->lists('name', 'id') in laravel
-                        });
-                        $category.select2(); //reload the list and select the first option
-                    }
-                });
-            });
-
-         $('.currency').inputmask({ 'alias': 'decimal', 'groupSeparator': ',', 'autoGroup': true, 'digits': 2, 'digitsOptional': false, 'placeholder': '0.00'});
+            $('.currency').inputmask({ 'alias': 'decimal', 'groupSeparator': ',', 'autoGroup': true, 'digits': 2, 'digitsOptional': false, 'placeholder': '0.00'});
 
         });
     </script>

@@ -232,7 +232,7 @@
             var type = $('.product').select2('data')[0].type;
            
             $.ajax({
-                url:"/master/get_item_detail/"+item,
+                url:"{{ route('master.get_item_detail') }}/"+item,
                 method: "GET",
                 dataType: 'json',
                 success:function(data){

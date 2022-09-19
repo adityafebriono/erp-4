@@ -415,7 +415,7 @@
 
         $('.po_note').select2().on('change', function() {
             $.ajax({
-                url:"/purchasing/get_notes/" + $(this).val(), // if you say $(this) here it will refer to the ajax call not $('.item')
+                url:"{{ route('purchasing.get_notes') }}/" + $(this).val(), // if you say $(this) here it will refer to the ajax call not $('.item')
                 type:'GET',
                 success:function(data) {
                     $('.notes').empty();
