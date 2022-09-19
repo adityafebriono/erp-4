@@ -61,7 +61,7 @@ Route::group(['prefix' => 'master', 'as' => 'master.', 'middleware'=>['auth']], 
     Route::get('get_village/{pid}', ['uses' => 'Master\MasterController@getVillage'] );
     Route::get('get_villages/{pid}', ['uses' => 'Master\MasterController@getVillages'] );
     Route::get('get_employee/{id?}/', ['uses' => 'Hr\EmployeeController@loadData','as' => 'get_employee'] );
-    Route::get('get_user/{id}', ['uses'  => 'Master\MasterController@loadDataUsers','as' => 'get_user'] );
+    Route::get('get_user/{id?}', ['uses'  => 'Master\MasterController@loadDataUsers','as' => 'get_user'] );
     Route::get('get_user', ['uses'  => 'Master\MasterController@loadAllUsers','as' => 'get_user_all'] );
     Route::get('get_operator/{id?}', ['uses'  => 'Master\MasterController@loadDataOperator','as' => 'get_operator'] );
     Route::get('get_expedition/{id?}', ['uses'  => 'Master\MasterController@loadDataExpedition','as' => 'get_expedition'] );
@@ -106,8 +106,8 @@ Route::group(['prefix' => ADMIN, 'as' => ADMIN . '.', 'middleware'=>['auth']], f
 
 Route::group(['middleware' => ['auth']],  function () {
 
-    Route::get('get_dpm_js/{id}', ['uses' => 'Logistic\PurchaseRequestController@getJs', 'as' => 'dpm.js'] );
-    Route::get('get_spb_js/{id}/{val}/{i}', ['uses' => 'Logistic\SpbController@getJs', 'as' => 'spb.js'] );
+    Route::get('get_dpm_js/{id?}', ['uses' => 'Logistic\PurchaseRequestController@getJs', 'as' => 'dpm.js'] );
+    Route::get('get_spb_js/{id?}/{val?}/{i?}', ['uses' => 'Logistic\SpbController@getJs', 'as' => 'spb.js'] );
 
     //Profile
     Route::get('profile', ['uses'  => 'Admin\ProfileController@index', 'as' => 'profile'] );
@@ -379,8 +379,8 @@ Route::group(['prefix' => 'logistic', 'as' => 'logistic.', 'middleware'=>['auth'
     Route::get('inventory_mutation_summary_month_datatables/{month}/{year}', ['uses' => 'Logistic\InventoryMutationController@datatables_month', 'as' => 'inventory.mutation.summary_month.datatables'] );
     Route::post('inventory_mutation_summary_month_export', ['uses' => 'Logistic\InventoryMutationController@summary_month_export', 'as' => 'inventory.mutation.summary_month.export'] );
 
-    Route::get('get_stock/{product_id}/{product_type}/{location_id}', ['uses' => 'Logistic\InventoryController@getQty'] );
-    Route::get('get_stock_product/{product_id}/{location_id}', ['uses' => 'Logistic\InventoryController@getStock'] );
+    Route::get('get_stock/{product_id?}/{product_type?}/{location_id?}', ['uses' => 'Logistic\InventoryController@getQty', 'as' => 'get_stock'] );
+    Route::get('get_stock_product/{product_id?}/{location_id?}', ['uses' => 'Logistic\InventoryController@getStock', 'as' => 'get_stock_product'] );
     Route::get('get_inventory/{location_id?}', ['uses' => 'Logistic\InventoryController@loadData', 'as' => 'inventory.get_data'] );
 
     Route::get('history/{id}', ['uses' => 'Logistic\InventoryController@history','as' => 'inventory.history']);

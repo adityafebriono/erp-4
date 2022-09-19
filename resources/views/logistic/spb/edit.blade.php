@@ -235,7 +235,7 @@
             placeholder: "Silahkan Ekspedisi..."
         }).on('change', function() {
             $.ajax({
-                url: '/master/get_expedition/'+$('#expedition').val(),
+                url: "{{ route('master.get_expedition')/"+$('#expedition').val(),
                 method: "GET",
                 dataType: 'json',
                 success:function(data){

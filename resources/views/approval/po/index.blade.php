@@ -84,7 +84,7 @@
             if (res.value) {
                 $.ajax({
                     type:'POST',
-                    url:'/approval/po_update_multiple',
+                    url:"{{ route('approval.po.update.multiple') }}",
                     data:{
                         'id':id,
                         '_token': $('meta[name="csrf-token"]').attr('content')
@@ -241,7 +241,7 @@
                     if (res.value) {
                         $.ajax({
                             type:'POST',
-                            url:'/approval/po_update_multiple',
+                            url:"{{ route('approval.po.update.multiple') }}",
                             data:{
                                 'id':id,
                                 '_token': $('meta[name="csrf-token"]').attr('content')

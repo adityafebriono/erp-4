@@ -150,7 +150,7 @@
                 $item.select2({
                         placeholder: "Silahkan pilih...",
                         ajax: {
-                            url: '/master/get_user/',
+                            url: "{{ route('master.get_user') }}" ,
                             dataType: 'json',
                             delay: 250,
                             processResults: function (data) {

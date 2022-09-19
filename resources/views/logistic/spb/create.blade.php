@@ -239,7 +239,7 @@
                 );
 
                 $.ajax({
-                    url: "/get_spb_js/"+id+"/"+val+"/"+i,
+                    url: "{{ route('spb.js') }}/"+id+"/"+val+"/"+i,
                     type: "GET",
                     success: function(data){
                         $('#js_'+id+i).html(data);
@@ -307,7 +307,7 @@
             placeholder: "Pilih Ekspedisi.."
         }).on('change', function() {
             $.ajax({
-                url: '/master/get_expedition/'+$('#expedition').val(),
+                url: "{{ route('master.get_expedition') }}/"+$('#expedition').val(),
                 method: "GET",
                 dataType: 'json',
                 success:function(data){

@@ -240,7 +240,7 @@
                 $("#countDPM").html(countDPM);
 
                 $.ajax({
-                    url: "/get_dpm_js/"+i,
+                    url: "{{ route('dpm.js') }}/"+i,
                     type: "GET",
                     success: function(data){
                         $('#js_'+i).html(data);

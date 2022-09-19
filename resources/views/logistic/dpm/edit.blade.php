@@ -264,7 +264,7 @@
                     $("#countDPM").html(countDPM);
                     
                     $.ajax({
-                        url: "/get_dpm_js/"+i,
+                        url: "{{ route('dpm.js') }}/"+i,
                         type: "GET",
                         success: function(data){
                             $('#js_'+i).html(data);
@@ -455,7 +455,6 @@
                     $product.select2({
                         placeholder: 'Cari produk dengan mengetik Nama Produk...',
                         minimumInputLength: 2,
-                        allowClear: true,
                         ajax: {
                             url:"{{ route('master.get_product') }}/" + $item.val(),
                             dataType: 'json',
@@ -481,8 +480,6 @@
                             cache: true
                         }
                     }).on('change', function() {
-                        $type.next(".select2-container").hide();
-                        $type.empty();
                         $('#inputs_qty_{{$no}}').val('');
                         $('#previews_qty_{{$no}}').text('');
                         $('#measure_{{$no}}').show();
@@ -495,7 +492,7 @@
                         $('#measure_{{$no}}').val(measure);
 
                         $.ajax({
-                            url:"route('master.get_item_detail')/"+item,
+                            url:"{{ route('master.get_item_detail') }}/"+item,
                             method: "GET",
                             dataType: 'json',
                             success:function(data){
@@ -510,7 +507,7 @@
                         var location_id     = $('#location_id').val();
 
                         $.ajax({
-                            url: "/logistic/get_stock/" + product_id + "/" + location_id,
+                            url: "{{ route('logistic.get_stock') }}/" + product_id + "/" + location_id,
                             type: 'GET',
                             cache: false,
                             success: function(data){  

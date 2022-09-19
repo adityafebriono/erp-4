@@ -81,7 +81,7 @@ $(document).ready(function() {
                 updated_at, checkUpdated, infoStock, warningStock = "";
 
         $.ajax({
-                url: "/logistic/get_stock_product/" + product_id + "/" + location_id,
+                url: "{{ route('logistic.get_stock_product') }}/" + product_id + "/" + location_id,
                 type: 'GET',
                 cache: false,
                 success: function (data) {
