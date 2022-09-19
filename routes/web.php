@@ -48,7 +48,7 @@ Route::group(['prefix' => 'master', 'as' => 'master.', 'middleware'=>['auth']], 
  
     Route::get('get_item', ['uses' => 'Master\ItemController@getItem'] );
     Route::get('get_category/{pid}', ['uses' => 'Master\ItemCategoryController@getCategory'] );
-    Route::get('get_product/{pid?}', ['uses' => 'Master\ItemProductController@loadData'] );
+    Route::get('get_product/{pid?}', ['uses' => 'Master\ItemProductController@loadData','as' => 'get_product' ] );
     Route::get('get_product_name/', ['uses' => 'Master\ItemProductController@getProductByName'] );
     Route::get('get_type/{id}', ['uses' => 'Master\ItemProductController@getType'] );
     Route::get('get_item_detail/{id}', ['uses' => 'Master\ItemController@getItemDetail'] );

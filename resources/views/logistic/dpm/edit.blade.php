@@ -457,7 +457,7 @@
                         minimumInputLength: 2,
                         allowClear: true,
                         ajax: {
-                            url:"/master/get_product/" + $item.val(),
+                            url:"{{ route('master.get_product') }}/" + $item.val(),
                             dataType: 'json',
                             delay: 250,
                             processResults: function (data) {

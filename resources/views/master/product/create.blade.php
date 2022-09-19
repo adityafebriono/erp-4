@@ -180,7 +180,7 @@
                 var productName  = $('#productName').val();
 
                 $.ajax({
-                    url: "/master/get_product_name?q=" + productName, 
+                    url: "{{ route('master.get_product') }}_name?q=" + productName, 
                     type: 'GET',
                     cache: false,
                     success: function(data){ 

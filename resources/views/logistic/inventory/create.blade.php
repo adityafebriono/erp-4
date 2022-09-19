@@ -23,8 +23,6 @@
             <hr class="mB-30">
                 {!! Form::open(['method' => 'POST', 'route' => ['logistic.inventory.store'], 'files' => true]) !!}
                 
-   
-
                 <div class="form-group row">
                     <label class="col-sm-3 col-form-label text-right">Nama Produk<span class="text-danger">*</span></label>
                     <div class="col-sm-6">
@@ -153,7 +151,7 @@
             $product.select2({
                 placeholder: 'Cari produk dengan mengetik Nama Produk/Part Number...',
                 ajax: {
-                    url:"/master/get_product/" + $category.val(),
+                    url:"{{ route('master.get_product') }}/" + $category.val(),
                     dataType: 'json',
                     delay: 250,
                     processResults: function (data) {
@@ -192,7 +190,7 @@
             placeholder: 'Cari produk dengan mengetik Nama Produk/Part Number...',
             minimumInputLength: 3,
             ajax: {
-                url:"/master/get_product/" + $category.val(),
+                url:"{{ route('master.get_product') }}/" + $category.val(),
                 dataType: 'json',
                 delay: 250,
                 processResults: function (data) {
