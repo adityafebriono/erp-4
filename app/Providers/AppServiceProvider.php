@@ -21,10 +21,10 @@ class AppServiceProvider extends ServiceProvider
         }
         require_once base_path('resources/macros/form.php');
         
-        if (env('APP_ENV') !== 'local') {
+        if (config('app.env') !== 'local') {
             $this->app['request']->server->set('HTTPS', true);
         }
-
+       
         config(['app.locale' => 'id']);
         Carbon::setLocale('id');
         date_default_timezone_set('Asia/Jakarta');
