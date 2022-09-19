@@ -212,7 +212,7 @@
             placeholder: "Silahkan pilih...",
         }).on('change', function() {
             $.ajax({
-                url: '/master/get_operator/'+$('#checker').val(),
+                url: "{{ route('master.get_operator') }}/"+$('#checker').val(),
                 method: "GET",
                 dataType: 'json',
                 success:function(data){
@@ -227,7 +227,7 @@
             placeholder: "Silahkan pilih..."
         }).on('change', function() {
             $.ajax({
-                url: '/master/get_operator/'+$('#operator').val(),
+                url: "{{ route('master.get_operator') }}/"+$('#operator').val(),
                 method: "GET",
                 dataType: 'json',
                 success:function(data){
