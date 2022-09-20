@@ -31,6 +31,8 @@ use Rap2hpoutre\FastExcel\FastExcel;
 use Auth;
 use PDF;
 use Imagick;
+use File;
+
 class PrController extends Controller
 {
 
@@ -285,12 +287,14 @@ class PrController extends Controller
             $pdf->setPaper('A4', 'landscape');
             return $pdf->download($pr->doc_no.'.pdf');
         }else{
-            $imagick = new Imagick();
-            $imagick->readImage(asset('storage'.$pr->mr_file));
-            $num_page = $imagick->getnumberimages();
-            $saveImagePath = storage_path('app/public/mr_file/'.$pr->doc_no.'.jpg');
-            $imagick->writeImages($saveImagePath, true);
-
+            $num_page = 0;
+            if(File::exists(public_path('storage'.$pr->mr_file))){
+                $imagick = new Imagick();
+                $imagick->readImage(asset('storage'.$pr->mr_file));
+                $num_page = $imagick->getnumberimages();
+                $saveImagePath = storage_path('app/public/mr_file/'.$pr->doc_no.'.jpg');
+                $imagick->writeImages($saveImagePath, true);
+            }
             return view('purchase.pr.print', compact('pr', 'pr_items','num_page'));
         }
     }

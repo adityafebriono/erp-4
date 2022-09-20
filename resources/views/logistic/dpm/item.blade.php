@@ -60,7 +60,7 @@
             <div class="form-group row mt-5">
                 <label  class="col-sm-3">Lampirkan Dokumen MR jika ada dengan format <kbd class="btn-danger mr-2"><i class="fa fa-file-pdf-o"></i> PDF</kbd></label>
                 <div class="col-sm-4">
-                    {!! Form::myFile('mr_file', '',['class' => 'form-control']) !!}
+                    {!! Form::myFile('mr_file', '',['class' => 'form-control', 'id' => 'mr_file']) !!}
                 </div>
             </div>
             <div class="form-group row">
@@ -116,6 +116,20 @@
 <script  type='text/javascript'>
 
 	$(document).ready(function() {
+
+        $('input[type=file]').change(function () {
+            var val = $(this).val().toLowerCase(),
+                regex = new RegExp("(.*?)\.(pdf)$");
+
+            if (!(regex.test(val))) {
+                $(this).val('');
+                Swal.fire(
+                    'Informasi',
+                    'Mohon upload MR File dengan format PDF',
+                    'warning'
+                );
+            }
+        });
 
         // ADD ITEM
         var wrapper = $(".item_form");
