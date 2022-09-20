@@ -224,6 +224,38 @@
     }
     
     $(document).ready(function() {
+
+
+        $('#modalBlock').on('show.bs.modal', function (event) {
+            var button = $(event.relatedTarget);
+            var id = button.data('id');
+            $('#blockForm').attr("action", "{{ route('purchasing.pr.close') }}");
+            $('#pr_id').attr("value",id);
+        });
+
+        $('#modalAssigned').on('show.bs.modal', function (event) {
+            var button = $(event.relatedTarget);
+            var id = button.data('id');
+            $('#assignForm').attr("action", "{{ route('purchasing.pr.assign') }}");
+            $('#prID').attr("value",id);
+        });
+
+        $('#tag-form-submit').on('click', function(e) {
+            e.preventDefault();
+            $.ajax({
+                type: "POST",
+                url: "{{ route('purchasing.pr.assign') }}",
+                data: $('form.tagForm').serialize(),
+                success: function(response) {
+                    alert(response['response']);
+                },
+                error: function() {
+                    alert('Error');
+                }
+            });
+            return false;
+        });
+
         var rows_selected = [];
 
         var table =  $('#dataTables').DataTable({
@@ -327,19 +359,6 @@
             });
         });
 
-        $('#modalBlock').on('show.bs.modal', function (event) {
-            var button = $(event.relatedTarget);
-            var id = button.data('id');
-            $('#blockForm').attr("action", "{{ route('purchasing.pr.close') }}");
-            $('#pr_id').attr("value",id);
-        });
-
-        $('#modalAssigned').on('show.bs.modal', function (event) {
-            var button = $(event.relatedTarget);
-            var id = button.data('id');
-            $('#assignForm').attr("action", "{{ route('purchasing.pr.assign') }}");
-            $('#prID').attr("value",id);
-        });
 
         $(document).on("click", "#btnPrint", function(e) {
             var form = this;

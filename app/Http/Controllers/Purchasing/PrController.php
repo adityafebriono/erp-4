@@ -285,7 +285,13 @@ class PrController extends Controller
             $pdf->setPaper('A4', 'landscape');
             return $pdf->download($pr->doc_no.'.pdf');
         }else{
-            return view('purchase.pr.print', compact('pr', 'pr_items'));
+            $imagick = new Imagick();
+            $imagick->readImage(asset('storage'.$pr->mr_file));
+    
+            $saveImagePath = public_path($pr->doc_no.'.jpg');
+            $imagick->writeImages($saveImagePath, true);
+
+            return view('purchase.pr.print', compact('pr', 'pr_items','saveImagePath'));
         }
     }
 

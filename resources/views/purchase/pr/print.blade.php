@@ -163,7 +163,7 @@
 	</div>
 	
 	<script type="text/javascript">
-		function printPDF(pdfUrl) 
+		function printPDF() 
 		{
 			var w = window.open('{{ asset('storage'.$pr->mr_file) }}');
 			w.print();
