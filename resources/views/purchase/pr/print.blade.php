@@ -156,19 +156,19 @@
 		</div>
 
 	</div>
-	<div class="purchase_page">
 		@if ($pr->mr_file)
-			<div onload="printPDF()"> </div>
+	        @if($num_page == 1)
+				<div class="purchase_page">
+					<img src="{{ asset('storage/mr_file/'.$pr->doc_no.'.jpg') }}" style="width:90%;height:auto"> 
+				</div>
+			@else
+				@for ($i = 0; $i < $num_page; $i++)
+					<div class="purchase_page">
+						<img src="{{ asset('storage/mr_file/'.$pr->doc_no.'-'.$i.'.jpg') }}" style="width:90%;height:auto">
+					</div>
+				@endfor
+			@endif
 		@endif
-	</div>
-	
-	<script type="text/javascript">
-		function printPDF() 
-		{
-			var w = window.open('{{ asset('storage'.$pr->mr_file) }}');
-			w.print();
-		}
-	</script>
 
 </body>
 
