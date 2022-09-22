@@ -288,7 +288,7 @@ class PrController extends Controller
             return $pdf->download($pr->doc_no.'.pdf');
         }else{
             $num_page = 0;
-            if(File::exists(public_path('storage'.$pr->mr_file)) || $pr->mr_file ==null){
+            if(File::exists(public_path('storage'.$pr->mr_file)) && $pr->mr_file !=null){
                 $imagick = new Imagick();
                 $imagick->readImage(asset('storage'.$pr->mr_file));
                 $num_page = $imagick->getnumberimages();
