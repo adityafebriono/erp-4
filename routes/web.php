@@ -62,7 +62,6 @@ Route::group(['prefix' => 'master', 'as' => 'master.', 'middleware'=>['auth']], 
     Route::get('get_villages/{pid}', ['uses' => 'Master\MasterController@getVillages'] );
     Route::get('get_employee/{id?}/', ['uses' => 'Hr\EmployeeController@loadData','as' => 'get_employee'] );
     Route::get('get_user/{id?}', ['uses'  => 'Master\MasterController@loadDataUsers','as' => 'get_user'] );
-    Route::get('get_user', ['uses'  => 'Master\MasterController@loadAllUsers','as' => 'get_user_all'] );
     Route::get('get_operator/{id?}', ['uses'  => 'Master\MasterController@loadDataOperator','as' => 'get_operator'] );
     Route::get('get_expedition/{id?}', ['uses'  => 'Master\MasterController@loadDataExpedition','as' => 'get_expedition'] );
     Route::get('get_user_purchasing', ['uses'  => 'Master\MasterController@loadUsersPurchasing','as' => 'get_user_purchasing'] );

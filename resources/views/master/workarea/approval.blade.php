@@ -23,7 +23,7 @@
                 <hr class="mB-30">    
                 {!! Form::open(['method' => 'POST', 'route' => ['workarea.approval.store'] ]) !!}
                     {!! Form::hidden('location_id', $workarea->id) !!}
-                    {!! Form::hidden('company_id', $workarea->company_id) !!}
+                    {!! Form::hidden('company_id', $workarea->company_id,['id' => 'company_id']) !!}
 
                     <div class="form-group row">
                         <label class="col-sm-3 col-form-label text-right">Company Name </label>
@@ -118,7 +118,7 @@
             $('#user_'+i).select2({
                 placeholder: 'Cari Pegawai...',
                 ajax: {
-                    url: '{{ route("master.get_user_all") }}',
+                    url: '{{ route("master.get_user") }}',
                     dataType: 'json',
                     delay: 250,
                     processResults: function (data) {
@@ -156,7 +156,7 @@
                 $item.select2({
                         placeholder: "Silahkan pilih...",
                         ajax: {
-                            url: "{{ route('master.get_user') }}" ,
+                            url: "{{ route('master.get_user') }}",
                             dataType: 'json',
                             delay: 250,
                             processResults: function (data) {

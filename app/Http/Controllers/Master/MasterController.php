@@ -81,13 +81,15 @@ class MasterController extends Controller
 
 
 
-    public function loadDataUsers($id,Request $request)
+    public function loadDataUsers(Request $request, $id = null)
     {
         if ($request->has('q')) {
             $query = DB::table('users')
             ->select('users.name','users.id')
             ->where('users.name', 'ilike','%'.$request->q.'%')
-            ->where('company_id', $id)
+            ->when(!empty($id), function ($query) use ($id) {
+                $q->where('company_id', $id);
+            })
             ->get();
 
             $result = array();
@@ -99,31 +101,14 @@ class MasterController extends Controller
     }
 
 
-    public function loadAllUsers(Request $request)
+    public function searchUsers(Request $request,$id = null)
     {
         if ($request->has('q')) {
             $query = DB::table('users')
-            ->select('users.name','users.id')
-            ->where('users.name', 'ilike','%'.$request->q.'%')
-            ->get();
-
-            $result = array();
-            foreach ($query as $val) {
-                $result[] = array('id' => $val->id, 'name' =>$val->name);
-            }
-            return response()->json($result);
-        }
-    }
-
-    public function searchUsers($id,Request $request)
-    {
-        if ($request->has('q')) {
-            $query = DB::table('users')
-            ->select('users.name','users.id')
-            ->where('users.name', 'ilike','%'.$request->q.'%')
-            ->where(function($q) use ($id) {
-                $q->where('company_id', $id)
-                    ->orWhereNull('company_id');
+            ->select('name','users.id')
+            ->where('name', 'ilike','%'.$request->q.'%')
+            ->when(!empty($id), function ($query) use ($id) {
+                $q->where('company_id', $id);
             })
             ->get();
             $result = array();
@@ -134,15 +119,14 @@ class MasterController extends Controller
         }
     }
 
-    public function searchEmployees($id,Request $request)
+    public function searchEmployees(Request $request,$id=null)
     {
         if ($request->has('q')) {
             $query = DB::table('employees')
             ->select('employees.name','employees.user_id')
             ->where('employees.name', 'ilike','%'.$request->q.'%')
-            ->where(function($q) use ($id) {
-                $q->where('company_id', $id)
-                    ->orWhereNull('company_id');
+            ->when(!empty($id), function ($query) use ($id) {
+                $q->where('company_id', $id);
             })
             ->get();
             $result = array();
@@ -153,15 +137,14 @@ class MasterController extends Controller
         }
     }
 
-    public function searchDepartments($id,Request $request)
+    public function searchDepartments(Request $request, $id =null)
     {
         if ($request->has('q')) {
             $query = DB::table('departments')
             ->select('departments.name','departments.id')
             ->where('departments.name', 'ilike','%'.$request->q.'%')
-            ->where(function($q) use ($id) {
-                $q->where('company_id', $id)
-                    ->orWhereNull('company_id');
+            ->when(!empty($id), function ($query) use ($id) {
+                $q->where('company_id', $id);
             })
             ->get();
             $result = array();
