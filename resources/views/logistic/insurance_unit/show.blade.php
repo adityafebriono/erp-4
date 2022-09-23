@@ -61,7 +61,7 @@
 					<th class="text-center">Supplier</th>
 					<th class="text-center">Harga</th>
 					<th class="text-center">Diskon</th>
-					<th class="text-center">PPN (10%)</th>
+					<th class="text-center">PPN (11%)</th>
 					<th class="text-center">Total</th>
 				</tr>
 			</thead>
@@ -74,7 +74,7 @@
 						@php
 							$total= $item->price * $item->qtyKoli - (($item->price * $item->qtyKoli) *  $item->discount /100);
 							if($item->ppn == 1){
-								$subtotal = $total + ( $total * 10/100);
+								$subtotal = $total + ( $total * 11/100);
 							}else{
 								$subtotal = $total;
                				}
@@ -151,13 +151,6 @@
 				<button class='btn btn-danger mr-1 text-uppercase fsz-sm fw-600' title='Hapus'>Hapus Draft</button>
 			</form>
 
-			{!! Form::model($insurance, [
-						'action' => ['Logistic\InsuranceUnitController@publish', $insurance->id],
-						'method' => 'POST', 
-					])
-				!!}
-				<input class="btn btn-success text-uppercase fsz-sm fw-600"  type="submit" name="publish" id="btn-submit" value="Publish">
-			{!! Form::close() !!}
 		</div>
 
 		@endif

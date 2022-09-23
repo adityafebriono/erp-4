@@ -39,7 +39,7 @@
             <?php 
                 $total= $item->price * $item->qtyKoli - (($item->price * $item->qtyKoli) *  $item->discount /100);
                 if($item->ppn == 1){
-                    $subtotal = $total + ( $total * 10/100);
+                    $subtotal = $total + ( $total * 11/100);
                 }else{
                     $subtotal = $total;
                 }

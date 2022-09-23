@@ -473,7 +473,6 @@ Route::group(['prefix' => 'logistic', 'as' => 'logistic.', 'middleware'=>['auth'
     Route::get('insurance_cargo_print/{id}/{type}', ['uses' => 'Logistic\InsuranceCargoController@print', 'as' => 'insurance_cargo.print'] );
     Route::post('insurance_cargo_export', ['uses' => 'Logistic\InsuranceCargoController@export', 'as' => 'insurance_cargo.export'] );
     Route::get('insurance_cargo_list_datatables', ['uses' => 'Logistic\InsuranceCargoController@listDatatables', 'as' => 'insurance_cargo.list.datatables'] );
-    Route::post('insurance_cargo_publish/{id}', ['uses' => 'Logistic\InsuranceCargoController@publish', 'as' => 'insurance_cargo.publish'] );
 
     Route::resource('insurance_unit', 'Logistic\InsuranceUnitController', ['parameters' => ['create' => 'id']]);
     Route::get('insurance_unit_datatables', ['uses' => 'Logistic\InsuranceUnitController@datatables', 'as' => 'insurance_unit.datatables'] );
@@ -482,7 +481,6 @@ Route::group(['prefix' => 'logistic', 'as' => 'logistic.', 'middleware'=>['auth'
     Route::get('insurance_unit_print/{id}/{type}', ['uses' => 'Logistic\InsuranceUnitController@print', 'as' => 'insurance_unit.print'] );
     Route::post('insurance_unit_export', ['uses' => 'Logistic\InsuranceUnitController@export', 'as' => 'insurance_unit.export'] );
     Route::get('insurance_unit_list_datatables', ['uses' => 'Logistic\InsuranceUnitController@listDatatables', 'as' => 'insurance_unit.list.datatables'] );
-    Route::post('insurance_unit_publish/{id}', ['uses' => 'Logistic\InsuranceUnitController@publish', 'as' => 'insurance_unit.publish'] );
 
     Route::get('dpm_add', ['uses' => 'Logistic\PurchaseRequestController@form','as' => 'dpm.create']);
     Route::get('stock_opname', ['uses' => 'Logistic\StockOpnameController@index', 'as' => 'stock_opname'] );

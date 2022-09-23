@@ -309,32 +309,6 @@ class InsuranceCargoController extends Controller
         
     }
 
-    public function publish(Request $request, $id)
-    {
-        if (! Gate::allows('bpb')) {
-            return abort(401);
-        }
-
-        $insurance = InsuranceCargo::findOrFail($id);
-        $doc_no = explode('-',$insurance->doc_no);
-        $company = $doc_no['2'];
-
-        $increment = DB::table('insurance_cargos')
-            ->whereDate("created_at", Carbon::today()->toDateString())
-            ->where('status','!=', 0)
-            ->get();
-
-        $num = sprintf("%'.03d", count($increment) + 1) ;
-        $doc_no = "INS-CARGO-".$company."-".date('dmy')."-".$num;
-
-        $data['doc_no']    = $doc_no;
-        $data['status']    = 1;
-        $data['updated_by']= Auth::user()->id;
-        $data['publish']   = date('Y-m-d');
-
-        $insurance->update($data);
-        return redirect()->route('logistic.insurance_cargo.show', Hashids::encode($id))->with(['success' => 'Publish Data Berhasil!']);
-    }
 
     public function delete(Request $request)
     {
@@ -520,7 +494,7 @@ class InsuranceCargoController extends Controller
                 
                 $total= $items->price * $items->qtyKoli - (($items->price * $items->qtyKoli) *  $items->discount /100);
                 if($items->ppn == 1){
-                    $subtotal = $total + ( $total * 10/100);
+                    $subtotal = $total + ( $total * 11/100);
                 }else{
                     $subtotal = $total;
                 }
