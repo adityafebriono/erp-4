@@ -70,7 +70,7 @@ class MonitoringItemController extends Controller
                 'purchase_items.*',
                 'purchases.doc_no AS no_dpm',
                 'purchases.created_at AS created',
-                'purchases.status',
+                'purchases.status AS statusDPM',
                 'master_item_products.name AS product',
                 'departments.name AS department'
             )
@@ -85,7 +85,7 @@ class MonitoringItemController extends Controller
                 'purchase_items.*',
                 'purchases.doc_no AS no_dpm',
                 'purchases.created_at AS created',
-                'purchases.status',
+                'purchases.status AS statusDPM',
                 'master_item_products.name AS product',
                 'departments.name AS department'
             )
@@ -95,29 +95,13 @@ class MonitoringItemController extends Controller
             ->where('departments.company_id', Auth::user()->company_id)
             ->where('purchases.status', '!=' ,0);
 
-        } elseif(isAdministratorLocation()){
-            $result = DB::table('purchase_items')
-            ->select(
-                'purchase_items.*',
-                'purchases.doc_no AS no_dpm',
-                'purchases.created_at AS created',
-                'purchases.status',
-                'master_item_products.name AS product',
-                'departments.name AS department'
-            )
-            ->leftJoin('master_item_products', 'master_item_products.id', '=', 'purchase_items.product_id')
-            ->leftJoin('purchases', 'purchases.id', '=', 'purchase_items.purchase_id')
-            ->leftJoin('departments', 'departments.id', '=', 'purchases.department_id')
-            ->where('purchases.location_id', Auth::user()->location_id)
-            ->where('purchases.status', '!=' ,0);
-
         } else{
             $result = DB::table('purchase_items')
             ->select(
                 'purchase_items.*',
                 'purchases.doc_no AS no_dpm',
                 'purchases.created_at AS created',
-                'purchases.status',
+                'purchases.status AS statusDPM',
                 'master_item_products.name AS product',
                 'departments.name AS department'
             )
@@ -138,7 +122,7 @@ class MonitoringItemController extends Controller
             return $result->created_at ? with(new Carbon($result->created_at))->format('d/m/Y H:i:s') : '';
         })
         ->addColumn('status', function ($result) {
-            return getStatusItemDPM($result->status, $result->pr_status, $result->po_status, $result->qty_parsial);
+            return getStatusItemDPM($result->status, $result->pr_status, $result->po_status, $result->qty_parsial, $result->statusDPM);
         })
         ->rawColumns(['action', 'status'])
         ->make(true);

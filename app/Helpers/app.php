@@ -48,13 +48,22 @@ function getStatusDPM($status, $raw = null, $hold = null)
 }
 
 
-function getStatusItemDPM($status, $statusPR = null, $statusPO = null, $parsial = null, $raw = null)
+function getStatusItemDPM($status, $statusPR = null, $statusPO = null, $parsial = null, $statusDPM = null, $raw = null)
 {
 	if ($status == 1) {
-		if ($raw == null) {
-			return "<span class='badge badge-info'>On Progress Approval</span>";
-		} else {
-			return "On Progress";
+		if ($statusDPM == 3 ) {
+			if ($raw == null) {
+				return "<span class='badge badge-warning'>Hold</span>";
+			} else {
+				return "Hold";
+			}
+		}
+		else {
+			if ($raw == null) {
+				return "<span class='badge badge-info'>On Progress Approval</span>";
+			} else {
+				return "On Progress";
+			}
 		}
 	} else if ($status == 2) {
 		if ($raw == null) {
