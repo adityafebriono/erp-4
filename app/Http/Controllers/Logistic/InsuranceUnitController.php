@@ -330,17 +330,20 @@ class InsuranceUnitController extends Controller
         }
         $insurance  = InsuranceUnit::findOrFail($request->id);
 
-        $spb = explode(',',$insurance->spb_id);
+        $insurance_item = InsuranceUnitItem::where('insurance_unit_id', $insurance->id)
+        ->get();
 
-        for($i=0;$i < count($spb);$i++) {
-            $ids[]    = $spb[$i];
-            $cases[]  = "WHEN id = {$spb[$i]} THEN 0";
+        foreach($insurance_item as $item){
+            $ids[]    = $item->spb_item_id;
+            $cases[]  = "WHEN id = {$item->spb_item_id} THEN 0";
         }
+
         $ids        = implode(',', $ids);
         $cases      = implode(' ', $cases);
 
-        \DB::update("UPDATE spb SET insurance_unit = CASE {$cases} END WHERE id in ({$ids})");
+        \DB::update("UPDATE spb_kolis SET status_insurance_unit = CASE {$cases} END WHERE id in ({$ids})");
         $insurance->delete();
+
         return redirect()->route('logistic.insurance_unit.index')->with(['success' => 'Delete Data Berhasil!']);
 
     }
