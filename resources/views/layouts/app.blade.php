@@ -11,7 +11,7 @@
     <title>{{ config('app.name', 'Laravel') }}</title>
 
     <!-- Styles -->
-    <link rel="icon" href="{!! asset('images/cmos_icon.png') !!}"/>
+    <link rel="icon" href="{!! asset('images/favicon.ico') !!}"/>
     <link href="{{ asset('/css/app.css') }}" rel="stylesheet">
     <link href="{{ asset('/css/custom.css') }}" rel="stylesheet">
   </head>
