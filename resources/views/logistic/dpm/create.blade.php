@@ -30,11 +30,6 @@
             <div class="row mt-5">
                 <div class="col-lg-6">
                     <div class="row">
-                        <label class="col-sm-3">Tipe DPM  <span class="text-danger">*</span></label>
-                        <div class="col-sm-7">
-                        </div>
-                    </div>
-                    <div class="row">
                         <label class="col-sm-3">Location  <span class="text-danger">*</span></label>
                         <div class="col-sm-7">
                             @if(isAdministrator() || isAdministratorCompany() || isEmployeeAdministrator()  || isAdmin() )
