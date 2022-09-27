@@ -587,7 +587,7 @@ class SpbController extends Controller
         $doc_no     = explode('-',$spb->doc_no);
         $location   = $doc_no['2'];
         $company    = $doc_no['1'];
-        $no_spb = "SPB-".$company."-".$location."-".date('dmy')."-".$num;
+        $no_spb = "SPB-".$company."-".$location."-".date('my')."-".$num;
         $data['doc_no']    = $no_spb;
         $data['status']    = 1;
         $data['publish']   = date('Y-m-d');
