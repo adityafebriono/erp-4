@@ -242,7 +242,7 @@ class SpbController extends Controller
             return view('logistic.spb.create', compact('lpb','ekspedisi','lpb_id','type','operator'));
         }
         else{
-            return redirect()->back()->withErrors(['error' => 'Perusahaan yang dipilih berbeda']);
+            return redirect()->back()->withErrors(['error' => 'Perusahaan atau Lokasi Site yang dipilih berbeda']);
         }
     }
 
