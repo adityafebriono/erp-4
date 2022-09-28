@@ -229,7 +229,7 @@ class SpbController extends Controller
             $locationCode []= $item->locationID;
         }
 
-        if(count(array_unique( $companyCode )) === 1 || count(array_unique( $locationCode )) === 1){
+        if(count(array_unique( $companyCode )) === 1 && count(array_unique( $locationCode )) === 1){
             $lpb_id = implode(',',$request->lpb_id);
             $ekspedisi  = DB::table('expeditions')->pluck('name','id')->prepend('Pilih Ekspedisi', '');
             $operator   = DB::table('spb_operators')->pluck('name','id')->prepend('Choose something…', '');
