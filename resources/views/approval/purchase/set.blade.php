@@ -49,17 +49,28 @@
                     <div class="row">
                         <div class="col-sm-6">
                             <div class="row">
+                                <label class="col-sm-3">Tipe DPM</label>
+                                <div class="col-sm-8">: {{ strtoupper($pr->type) }}</div>
+                            </div>
+                            <div class="row">
                                 <label class="col-sm-3">Kapal/Departemen </label>
                                 <div class="col-sm-8">: {{ ($pr->department) ? $pr->department->name : '' }}</div>
                             </div>
-                        </div>
-                        <div class="col-sm-6">
                             <div class="row">
                                 <label class="col-sm-3">Project </label>
                                 <div class="col-sm-8">: {{ ($pr->project) ? $pr->project->name : '' }}</div>
                             </div>
                         </div>
+
                         <div class="col-sm-6">
+                            <div class="row">
+                                <label class="col-sm-3">Kategori</label>
+                                <div class="col-sm-8">: {{ ($pr->category) ? $pr->category->name : '' }}</div>
+                            </div>
+                            <div class="row">
+                                <label class="col-sm-3">Deskripsi</label>
+                                <div class="col-sm-8">: {{ ($pr->description) ? $pr->description : '-' }}</div>
+                            </div>
                             <div class="row">
                                 <label class="col-sm-3">Dibuat Oleh</label>
                                 <div class="col-sm-8">: {{ ($pr->creator) ? $pr->creator->name : '' }}</div>

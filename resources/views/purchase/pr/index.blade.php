@@ -130,6 +130,7 @@
                     <th style="width:220px">No. DPM</th>
                     <th>Kategori</th>
                     <th>Kapal/Departemen</th>
+                    <th>Tipe DPM</th>
                     <th>Purchaser</th>
                     <th>Tgl Input</th>
                     <th>Status</th>
@@ -279,6 +280,7 @@
                 {data: 'dpm_no', name: 'dpm_no'},
                 {data: 'category', name: 'master_items.name'},
                 {data: 'department', name: 'departments.name'},
+                {data: 'type', name: 'purchases.type'},
                 {data: 'purchaser', name: 'users.name'},
                 {data: 'created_at', name: 'created_at', searchable: false},
                 {data: 'status', name: 'status', searchable: false},

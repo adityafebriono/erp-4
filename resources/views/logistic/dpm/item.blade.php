@@ -19,6 +19,7 @@
     <input type="hidden" name="category_id" value="{{ $category_id }}" id="category_id">
     <input type="hidden" name="department_id" value="{{ $department_id }}" id="department_id">
     <input type="hidden" name="project_id" value="{{ $project_id }}" id="project_id">
+    <input type="hidden" name="type" value="{{ $type }}" id="type">
 
         <div class="bgc-white p-30 bd">
             <h6>Pengajuan DPM</h6>
@@ -27,6 +28,12 @@
 
             <div class="row">
                 <div class="col-lg-6">
+                    <div class="row">
+                        <label  class="col-sm-4">Tipe</label>
+                        <div class="col-sm-8">
+                            : {{ strtoupper($type) }}
+                        </div>
+                    </div>
                     <div class="row">
                         <label  class="col-sm-4">Lokasi Gudang</label>
                         <div class="col-sm-8">

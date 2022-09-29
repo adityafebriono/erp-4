@@ -153,11 +153,6 @@ class PurchaseRequestController extends Controller
             return abort(401);
         }
 
-        $flag = array(
-            "normal" => "Normal",
-            "urgent" => "Urgent",
-        );
-       
         if(isAdministrator() || isAdmin() ){
             $location    = DB::table('locations')
                 ->selectRaw("CONCAT (locations.name,' - ', companies.alias) as name, locations.id")
@@ -180,7 +175,7 @@ class PurchaseRequestController extends Controller
 
         $category = MasterItem::whereNull('deleted_at')->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
 
-        return view('logistic.dpm.create', compact('department','flag','location','category','project'));
+        return view('logistic.dpm.create', compact('department','location','category','project'));
     }
 
     public function create_item(Request $request)
@@ -196,13 +191,14 @@ class PurchaseRequestController extends Controller
         $department_id  = $request->get('department_id');
         $project_id     = $request->get('project_id');
         $category_id    = $request->get('category_id');
+        $type    = $request->get('type');
 
         $company_location = DB::table('locations')->where('id', $location_id)->first()->company_id;
         $company_department = DB::table('departments')->where('id', $department_id)->first()->company_id;
         $company_project   = DB::table('projects')->where('id', $project_id)->first()->company_id;
 
         if(($company_location ==  $company_department) && ( $company_department== $company_project)){
-            return view('logistic.dpm.item', compact('flag','location_id','department_id','category_id','project_id'));
+            return view('logistic.dpm.item', compact('flag','location_id','department_id','category_id','project_id','type'));
         }else{
             return redirect()->back()->withInput()->withErrors(['error' => 'Perusahaan yang dipilih tidak sama']);
 
@@ -270,9 +266,10 @@ class PurchaseRequestController extends Controller
             $data['project_id'] = $request->get('project_id');
             $data['category_id'] = $request->get('category_id');
             $data['description'] = $request->get('description');
-            $data['uuid']           = Str::uuid();
-            $data['doc_no']         = $no_dpm;
-            $data['created_by']     = Auth::user()->id;
+            $data['uuid']  = Str::uuid();
+            $data['doc_no'] = $no_dpm;
+            $data['created_by'] = Auth::user()->id;
+            $data['type'] = $request->get('type');
 
             DB::beginTransaction();
 
@@ -371,6 +368,12 @@ class PurchaseRequestController extends Controller
 
         $id = Hashids::decode($id);
 
+        $type = array(
+            "im" => "IM",
+            "petty_cash" => "Petty Cash",
+            "po" => "PO",
+        );
+       
    
         $flag = array(
             "normal" => "Normal",
@@ -402,7 +405,7 @@ class PurchaseRequestController extends Controller
         $pr = PurchaseRequest::getByID($id['0']);
         $pr_items   = PurchaseRequest::getProductItem($id['0']);
         $pr_history = PurchaseRequestHistory::where('purchase_id',$pr->id)->where('jenis','hold')->latest()->first();
-        return view('logistic.dpm.edit', compact('pr','pr_items','department','category','flag','project','pr_history'));
+        return view('logistic.dpm.edit', compact('pr','pr_items','department','category','flag','project','pr_history','type'));
     }
 
     /**
@@ -453,6 +456,7 @@ class PurchaseRequestController extends Controller
             }
 
             $data['updated_by'] = Auth::user()->id;
+            $data['type'] = $request->get('type');
             $data['location_id'] = $request->get('location_id');
             $data['department_id'] = $request->get('department_id');
             $data['project_id'] = $request->get('project_id');

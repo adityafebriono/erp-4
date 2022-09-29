@@ -51,7 +51,12 @@ class DashboardController extends Controller
                 $countPR  = DB::table('purchase_requisitions')->where('assigned_id', Auth::user()->id)->count();
                 $countPO  = DB::table('po')->where('created_by', Auth::user()->id)->whereIn('status',[1,2,3,4,5])->count();
                 $pr = PurchaseRequisition::
-                selectRaw('purchase_requisitions.*, departments.name AS department, master_items.name AS category')
+                selectRaw('purchase_requisitions.*, 
+                departments.name AS department, 
+                purchases.type,
+                master_items.name AS category'
+                )
+                ->leftJoin('purchases', 'purchases.id', '=', 'purchase_requisitions.purchase_id')
                 ->leftJoin('departments', 'departments.id', '=', 'purchase_requisitions.department_id')
                 ->leftJoin('master_items', 'master_items.id', '=', 'purchase_requisitions.category_id')
                 ->whereHas('PurchaseRequestItem', function($q){

@@ -50,14 +50,20 @@
                     </div>
 
                     <div class="mt-3 form-group row">
-                        <label class="col-sm-3">Project</label>
+                        <label class="col-sm-3">Tipe DPM</label>
                         <div class="col-sm-8">
-                            {!! Form::select('project_id', $project, old('project_id'), ['class' => 'form-control select2', 'required' => '','id' =>'project']) !!}
+                            {!! Form::select('type', $type, old('type'), ['class' => 'form-control select2', 'required' => '']) !!}
                         </div>
                     </div>
                 </div>
 
                 <div class="col-sm-6">
+                    <div class="mt-3 form-group row">
+                        <label class="col-sm-3">Project</label>
+                        <div class="col-sm-8">
+                            {!! Form::select('project_id', $project, old('project_id'), ['class' => 'form-control select2', 'required' => '','id' =>'project']) !!}
+                        </div>
+                    </div>
                     <div class="mt-3 form-group row">
                         <label class="col-sm-3">Nama Kapal/Department</label>
                         <div class="col-sm-8">

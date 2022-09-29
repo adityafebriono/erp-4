@@ -21,7 +21,7 @@ class PurchaseRequest extends Model
     *
     * @var array
     */
-   protected $fillable = ['doc_no','status', 'uuid','mr_file','location_id','department_id','created_by','created_at','category_id','publish','project_id','description'];
+   protected $fillable = ['doc_no','status', 'uuid','mr_file','location_id','department_id','created_by','created_at','category_id','publish','project_id','description','type'];
 
 
    public function scopeSearch($query, $s)
@@ -92,6 +92,10 @@ class PurchaseRequest extends Model
       return $this->belongsTo('App\Models\Department','department_id');
    }
 
+   public function category(){
+      return $this->belongsTo('App\Models\MasterItem','category_id');
+   }
+   
    public function project(){
       return $this->belongsTo('App\Models\Project','project_id');
    }

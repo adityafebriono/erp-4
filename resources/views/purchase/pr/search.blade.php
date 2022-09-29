@@ -129,6 +129,7 @@
                         <th>No. DPM</th>
                         <th>Kapal/Departemen</th>
                         <th>Kategori</th>
+                        <th>Purchaser</th>
                         <th>Status</th>
                         <th>Tgl Buat</th>
                         <th>Aksi</th>
@@ -146,6 +147,7 @@
                             <td>{{ $item->dpm_no }}</td>
                             <td>{{ $item->department }}</td>
                             <td>{{ $item->category }}</td>
+                            <td>{{ $item->purchaser }}</td>
                             <td>{!! getStatusPR($item->status) !!}</td>
                             <td>{{ Carbon\Carbon::parse($item->created_at)->formatLocalized('%d %B %Y') }}</td>
                             <td>

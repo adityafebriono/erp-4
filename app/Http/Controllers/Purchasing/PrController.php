@@ -65,9 +65,11 @@ class PrController extends Controller
         if(Auth::user()->data_access==1){
             $result = PurchaseRequisition::
             selectRaw('purchase_requisitions.*,
+            purchases.type,
             departments.name AS department, 
             master_items.name AS category, 
             users.name AS purchaser')
+            ->leftJoin('purchases', 'purchases.id', '=', 'purchase_requisitions.purchase_id')
             ->leftJoin('departments', 'departments.id', '=', 'purchase_requisitions.department_id')
             ->leftJoin('master_items', 'master_items.id', '=', 'purchase_requisitions.category_id')
             ->leftJoin('users', 'users.id', '=', 'purchase_requisitions.assigned_id')
@@ -81,9 +83,11 @@ class PrController extends Controller
         }else{
             $result = PurchaseRequisition::
             selectRaw('purchase_requisitions.*,
+            purchases.type,
             departments.name AS department, 
             master_items.name AS category, 
             users.name AS purchaser')
+            ->leftJoin('purchases', 'purchases.id', '=', 'purchase_requisitions.purchase_id')
             ->leftJoin('departments', 'departments.id', '=', 'purchase_requisitions.department_id')
             ->leftJoin('master_items', 'master_items.id', '=', 'purchase_requisitions.category_id')
             ->leftJoin('users', 'users.id', '=', 'purchase_requisitions.assigned_id')
@@ -110,15 +114,14 @@ class PrController extends Controller
         })
         ->addColumn('action', function ($result) {
             $action = "<a href='".route('purchasing.pr.show', Hashids::encode($result->id))."' title='Detail PR' data-toggle='tooltip' class='btn btn-outline'><span class='ti-eye icon-lg'></span> </a>";
-            if(Auth::user()->data_access==1) {
-                $action .= "<a data-id='$result->id' data-toggle='modal' data-target='#modalAssigned' title='Assigned Purchaser' class='btn btn-outline'><span class='ti-user icon-lg'></span> </a>";
+           
+            if(Auth::user()->data_access==1) $action .= "<a data-id='$result->id' data-toggle='modal' data-target='#modalAssigned' title='Assigned Purchaser' class='btn btn-outline'><span class='ti-user icon-lg'></span> </a>";
+            if(Auth::user()->data_access==2) $action .= "<a href='".route('purchasing.dph', ['id' => Hashids::encode($result->id)])."' title='DPH' data-toggle='tooltip' class='btn btn-outline'><span class='ti-money icon-lg'></span> </a>";
+           
+            if($result->type=='po' ) {
+                $action .= "<a data-id='$result->id' data-toggle='modal' data-target='#modalBlock' title='Tutup PR' class='btn btn-outline'><span class='ti-power-off text-danger icon-lg'></span> </a>";
+                if(in_array($result->status, array('1','2'))) $action .= " <a href='".route('purchasing.po.create', ['id' => Hashids::encode($result->id)])."' title='Pembuatan PO' data-toggle='tooltip' class='btn btn-outline'><span class='ti-file icon-lg'></span> </a>";
             }
-            if(Auth::user()->data_access==2) {
-                $action .= "<a href='".route('purchasing.dph', ['id' => Hashids::encode($result->id)])."' title='DPH' data-toggle='tooltip' class='btn btn-outline'><span class='ti-money icon-lg'></span> </a>";
-            }
-            $action .= "
-            <a href='".route('purchasing.po.create', ['id' => Hashids::encode($result->id)])."' title='Pembuatan PO' data-toggle='tooltip' class='btn btn-outline'><span class='ti-file icon-lg'></span> </a>
-            <a data-id='$result->id' data-toggle='modal' data-target='#modalBlock' title='Tutup PR' class='btn btn-outline'><span class='ti-power-off text-danger icon-lg'></span> </a>";
             
             return "<div class='btn-group'>
                         ". $action ."
@@ -126,6 +129,9 @@ class PrController extends Controller
         })
         ->editColumn('status', function ($result) {
             return getStatusPR($result->status);
+        })
+        ->editColumn('type', function ($result) {
+            return ($result->type) ? strtoupper($result->type) : '-';
         })
         ->editColumn('created_at', function ($result) {
             return $result->created_at ? with(new Carbon($result->created_at))->format('d/m/Y') : '';
@@ -225,9 +231,14 @@ class PrController extends Controller
 
 
         $query = DB::table('purchase_requisitions')
-        ->select('purchase_requisitions.*','departments.name AS department','master_items.name AS category')
+        ->select(
+        'purchase_requisitions.*',
+        'departments.name AS department',
+        'master_items.name AS category',
+        'users.name AS purchaser')
         ->leftJoin('departments', 'departments.id', '=', 'purchase_requisitions.department_id')
         ->leftJoin('master_items', 'master_items.id', '=', 'purchase_requisitions.category_id')
+        ->leftJoin('users', 'users.id', '=', 'purchase_requisitions.assigned_id')
         ->when(!empty($data['pr_no']), function ($query) use ($data) {
             return $query->where('purchase_requisitions.doc_no','ilike','%'.$data['pr_no'].'%');
         })
@@ -349,8 +360,8 @@ class PrController extends Controller
     {
        
         $pr   = PurchaseRequisition::findOrFail($request->get('pr_id'));
-        $data['status'] = 1;
         $data['assigned_id'] = $request->get('user_id');
+        $data['status'] = 1;
         $pr->update($data);
         
     
@@ -362,6 +373,18 @@ class PrController extends Controller
         $notifications = Notification::create($dataNotification);
 
         return redirect()->route('purchasing.pr')->with(['success' =>'Assigned PR Berhasil!']);
+
+    }
+
+
+    public function done(Request $request)
+    {
+       
+        $pr   = PurchaseRequisition::findOrFail($request->get('pr_id'));
+        $data['status'] = 4;
+        $pr->update($data);
+        PurchaseRequestItem::where('purchase_id', $pr->purchase_id)->update(['po_status' => 1]);
+        return redirect()->route('purchasing.pr')->with(['success' =>'PR Berhasil di Set Selesai!']);
 
     }
 

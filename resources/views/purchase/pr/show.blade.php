@@ -21,8 +21,19 @@
 				<div class="btn-group">
 					<?php
 						if($pr->status != 5 && $pr->status != 4 && (getPRWithLPBisPublish($pr->doc_no)->lpb_status == NULL || getPRWithLPBisPublish($pr->doc_no)->lpb_status != 1)){
-							echo "<a href='".route('purchasing.po.create', ['id' => Hashids::encode($pr->id)])."' title='Pembuatan PO' data-toggle='tooltip' class='btn btn-sm btn-success mr-2 text-uppercase fsz-sm fw-600'><span class='ti-file icon-lg'></span> BUAT PO</a>
-							<a href='#' data-id='".$pr->id."' data-toggle='modal' data-target='#modalBlock' title='Tutup PR' class='btn btn-danger'><span class='ti-power-off icon-lg'></span> TUTUP PR</a>";
+							if($pr->type =='po'){
+								echo "<a href='".route('purchasing.po.create', ['id' => Hashids::encode($pr->id)])."' title='Pembuatan PO' data-toggle='tooltip' class='btn btn-sm btn-success mr-2 text-uppercase fsz-sm fw-600'><span class='ti-file icon-lg'></span> BUAT PO</a>
+								<a href='#' data-id='".$pr->id."' data-toggle='modal' data-target='#modalBlock' title='Tutup PR' class='btn btn-danger'><span class='ti-power-off icon-lg'></span> TUTUP PR</a>";
+							}
+							else {
+
+								echo "<form method='POST' action='".route('purchasing.pr.done')."'>".
+									csrf_field()
+									."<input type='hidden' name='pr_id' value='".$pr->id."'>
+									<button type='submit' class='btn btn-danger' id='btn-done'><i class='ti-check'></i> SET SELESAI</button>
+
+								</form>";
+							}
 						}
 					?>
 				</div>
@@ -54,6 +65,10 @@
 			  	<h6 class="text-center font-weight-bold mB-30" style="text-decoration:underline">{{ $pr->doc_no }}</h6>
 				<div class="row mt-5">
 					<div class="col-sm-6">
+						<div class="row">
+							<label class="col-sm-3">Tipe DPM </label>
+							<div class="col-sm-8">: {{ strtoupper($pr->type) }}</div>
+						</div>
 						<div class="row">
 							<label class="col-sm-3">No. DPM </label>
 							<div class="col-sm-8">: {{ $pr->dpm_no }}</div>
@@ -88,6 +103,12 @@
 							<label class="col-sm-3">Status</label>
 							<div class="col-sm-8">: {!! getStatusPR($pr->status) !!}</div>
 						</div>
+						@if($pr->assigned_id)
+							<div class="row">
+								<label class="col-sm-3">Purchaser</label>
+								<div class="col-sm-8">: {{ getDataByID('users',$pr->assigned_id)->name }}</div>
+							</div>
+						@endif
 					</div>
 				</div>
 
@@ -221,7 +242,7 @@
 				<div class="modal-footer">
 					<input type="hidden" name="pr_id" id="pr_id">
 					<button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
-					<button type="submit" class="btn btn-danger">Submit</button>
+					<button type="submit" class="btn btn-danger" id="btn-close">Submit</button>
 				</div>
 			</form>
 		</div>
@@ -252,12 +273,33 @@
 		$('#pr_id').attr("value",id);
 	});
 
-	$(document).on('click', "form.tutup button", function(e) {
+	$(document).on('click', "#btn-close", function(e) {
 		var _this = $(this);
 		e.preventDefault();
 		Swal.fire({
 			title: 'Konfirmasi', // Opération Dangereuse
 			text: 'Apakah anda yakin untuk menutup PR ini?', // Êtes-vous sûr de continuer ?
+			type: 'error',
+			showCancelButton: true,
+			confirmButtonColor: 'null',
+			cancelButtonColor: 'null',
+			confirmButtonClass: 'btn btn-danger',
+			cancelButtonClass: 'btn btn-primary',
+			confirmButtonText: 'Ya, tutup!', // Oui, sûr
+			cancelButtonText: 'Batal', // Annuler
+		}).then(res => {
+			if (res.value) {
+				_this.closest("form").submit();
+			}
+		});
+	});
+
+	$(document).on('click', "#btn-done", function(e) {
+		var _this = $(this);
+		e.preventDefault();
+		Swal.fire({
+			title: 'Konfirmasi', // Opération Dangereuse
+			text: 'Apakah anda yakin untuk menyelesaikan PR ini ?', // Êtes-vous sûr de continuer ?
 			type: 'error',
 			showCancelButton: true,
 			confirmButtonColor: 'null',

@@ -29,6 +29,16 @@
 
             <div class="row mt-5">
                 <div class="col-lg-6">
+                    <div class="row mb-3">
+                        <label class="col-sm-3">Tipe Unit<span class="text-danger">*</span></label>
+                        <div class="col-sm-7">
+                            <select name="type" class="form-control select2">
+                                <option value="po">PO</option>
+                                <option value="im">IM</option>
+                                <option value="petty_cash">Petty Cash</option>
+                            </select>
+                        </div>
+                    </div>
                     <div class="row">
                         <label class="col-sm-3">Location  <span class="text-danger">*</span></label>
                         <div class="col-sm-7">

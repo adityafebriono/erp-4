@@ -61,9 +61,13 @@
 						</div>
 					</div>
 					<div class="col-sm-6">
-					<div class="row">
+						<div class="row">
+							<label class="col-sm-3">Tipe DPM</label>
+							<div class="col-sm-8">: {{ strtoupper($pr->type) }}</div>
+						</div>
+						<div class="row">
 							<label class="col-sm-3">Deskripsi</label>
-							<div class="col-sm-8">: {{ $pr->description }}</div>
+							<div class="col-sm-8">: {{ ($pr->description) ? $pr->description : '-' }}</div>
 						</div>
 						<div class="row">
 							<label class="col-sm-3">Dibuat Oleh</label>

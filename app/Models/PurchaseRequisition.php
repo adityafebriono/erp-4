@@ -48,6 +48,7 @@ class PurchaseRequisition extends Model
         ->select('purchase_requisitions.*',
         'purchases.mr_file',
         'purchases.doc_no AS no_dpm',
+        'purchases.type',
         'purchases.description AS description',
         'users.name AS created',
         'departments.name AS department',
