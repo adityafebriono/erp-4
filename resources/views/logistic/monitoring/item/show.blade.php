@@ -1,13 +1,13 @@
 @extends('admin.default')
 
 @section('page-header')
-	Monitoring DPM
+	Monitoring Item DPM
 @stop
 
 @section('breadcrumbs')
     <ol class="breadcrumb">
         <li class="breadcrumb-item"><a href="{{ route(ADMIN . '.dashboard') }}">Home</a></li>
-        <li class="breadcrumb-item"><a href="{{ route('logistic.monitoring.dpm') }}"> Monitoring DPM</a></li>
+        <li class="breadcrumb-item"><a href="{{ route('logistic.monitoring.dpm') }}"> Monitoring Item DPM</a></li>
         <li class="breadcrumb-item active" aria-current="page">Detail</li>
     </ol>
 @endsection

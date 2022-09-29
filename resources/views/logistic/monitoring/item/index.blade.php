@@ -28,14 +28,6 @@
                 <hr>
                 <div class="form-group row">
                     <div class="col-sm-3">
-                        <label>Nama Barang</label>
-                        <input type="text" name="product_name" class="form-control">
-                    </div>
-                    <div class="col-sm-3">
-                        <label>No. DPM</label>
-                        <input type="text" name="doc_no" class="form-control">
-                    </div>
-                    <div class="col-sm-3">
                         <label>Lokasi</label>
                         @if(isAdministrator() || isAdministratorCompany() || isAdmin() || isPurchasing() )
                             {!! Form::select('location_id', $location, old('location_id'), ['class' => 'form-control select2','id'=>'location_id']) !!}
@@ -57,16 +49,13 @@
                             <input type="text" name="end_date"  class="form-control datepicker" placeholder="mm/dd/yyyy" id="inlineDate"  value="{{ date('m/d/Y') }}">
                         </div>
                     </div>
-                </div>
-            </div>
-
-            <div class="row">
-                <div class="col-sm-12">
-                    <div class="float-right">
-                        <button type="submit" class="btn btn-danger mt-3">Cari</button>
+                    <div class="col-sm-3">
+                        <button type="submit" class="btn btn-danger mt-4">Cari</button>
                     </div>
                 </div>
+
             </div>
+
         </form>
      </div>
 
@@ -75,11 +64,12 @@
         <thead>
             <tr>
                 <th>Nama Barang</th>
+                <th>Part Number</th>
                 <th>No. DPM</th>
                 <th>Kapal/Departemen</th>
                 <th>Status</th>
                 <th>Tgl Input</th>
-                <th></th>
+                <th>Aksi</th>
             </tr>
         </thead>
     
@@ -102,6 +92,7 @@
             "pageLength": 50,
             columns: [
                 {data: 'product', name: 'master_item_products.name'},
+                {data: 'part_number', name: 'master_item_products.part_number'},
                 {data: 'no_dpm', name: 'purchases.doc_no'},
                 {data: 'department', name: 'departments.name'},
                 {data: 'status', name: 'status', searchable: false},
