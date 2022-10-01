@@ -69,6 +69,7 @@ class MonitoringItemController extends Controller
             ->select(
                 'purchase_items.*',
                 'purchases.doc_no AS no_dpm',
+                'purchases.type',
                 'master_item_products.part_number',
                 'purchases.created_at AS created',
                 'purchases.status AS statusDPM',
@@ -85,6 +86,7 @@ class MonitoringItemController extends Controller
             ->select(
                 'purchase_items.*',
                 'purchases.doc_no AS no_dpm',
+                'purchases.type',
                 'master_item_products.part_number',
                 'purchases.created_at AS created',
                 'purchases.status AS statusDPM',
@@ -102,6 +104,7 @@ class MonitoringItemController extends Controller
             ->select(
                 'purchase_items.*',
                 'purchases.doc_no AS no_dpm',
+                'purchases.type',
                 'master_item_products.part_number',
                 'purchases.created_at AS created',
                 'purchases.status AS statusDPM',
@@ -125,7 +128,7 @@ class MonitoringItemController extends Controller
             return $result->created_at ? with(new Carbon($result->created_at))->format('d/m/Y H:i:s') : '';
         })
         ->addColumn('status', function ($result) {
-            return getStatusItemDPM($result->status, $result->pr_status, $result->po_status, $result->qty_parsial, $result->statusDPM);
+            return getStatusItemDPM($result->status, $result->pr_status, $result->po_status, $result->qty_parsial, $result->statusDPM, $result->type);
         })
         ->rawColumns(['action', 'status'])
         ->make(true);

@@ -99,7 +99,7 @@
                 {data: 'created', name: 'purchases.created_at'},
                 {data: 'action', name: 'action', orderable: false, searchable: false}
             ],
-            "order": [[ 4, "desc" ]]
+            "order": [[ 5, "desc" ]]
         });
     });
 </script>

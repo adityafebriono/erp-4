@@ -48,7 +48,7 @@ function getStatusDPM($status, $raw = null, $hold = null)
 }
 
 
-function getStatusItemDPM($status, $statusPR = null, $statusPO = null, $parsial = null, $statusDPM = null, $raw = null)
+function getStatusItemDPM($status, $statusPR = null, $statusPO = null, $parsial = null, $statusDPM = null, $typeDPM =null, $raw = null)
 {
 	if ($status == 1) {
 		if ($statusDPM == 3 ) {
@@ -87,9 +87,9 @@ function getStatusItemDPM($status, $statusPR = null, $statusPO = null, $parsial 
 		}
 		if ($statusPR == 1 && $statusPO == 1) {
 			if ($raw == null) {
-				return "<span class='badge badge-primary'>PO Issued</span>";
+				return "<span class='badge badge-primary'>".strtoupper($typeDPM)." Issued</span>";
 			} else {
-				return "PO Issued";
+				return strtoupper($typeDPM)." Issued";
 			}
 		}
 		if ($statusPR == 1 && $statusPO == 2) {

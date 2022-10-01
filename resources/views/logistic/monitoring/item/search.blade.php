@@ -14,9 +14,6 @@
 
 @section('content')
 
-    
-
-
     <div class="bgc-white bd bdrs-3 p-20 mB-20">
     <div class="mB-20">
         <a href="#" class="btn btn-success" data-toggle="collapse" data-target="#filter">
@@ -82,7 +79,7 @@
                         <td>{{ $item->part_number }}</td>
                         <td>{{ $item->no_dpm }}</td>
                         <td>{{ $item->department }}</td>
-                        <td>{!! getStatusItemDPM($item->status, $item->pr_status, $item->po_status, $item->qty_parsial, $item->statusDPM); !!}</td>
+                        <td>{!! getStatusItemDPM($item->status, $item->pr_status, $item->po_status, $item->qty_parsial, $item->statusDPM, $item->type); !!}</td>
                         <td>{{ date('d/m/Y',strtotime( $item->created)) }}</td>
                         <td>
                             <a href="{{ route('logistic.monitoring.dpm.detail', ['id' => Hashids::encode($item->purchase_id)]) }}" title="{{ trans('app.show_title') }}" data-toggle='tooltip' class='btn btn-outline'><span class='ti-eye icon-lg'></span> </a>

@@ -7,7 +7,7 @@
 @section('breadcrumbs')
     <ol class="breadcrumb">
         <li class="breadcrumb-item"><a href="{{ route(ADMIN . '.dashboard') }}">Home</a></li>
-        <li class="breadcrumb-item"><a href="{{ route('logistic.monitoring.dpm') }}"> Monitoring Item DPM</a></li>
+        <li class="breadcrumb-item"><a href="{{ route('logistic.monitoring.item') }}"> Monitoring Item DPM</a></li>
         <li class="breadcrumb-item active" aria-current="page">Detail</li>
     </ol>
 @endsection
@@ -56,6 +56,10 @@
 			<?php } ?>
 		</div>
 		<div class="col-sm-6">
+			<div class="row">
+				<label class="col-sm-3">Tipe DPM</label>
+				<div class="col-sm-8">: {{ strtoupper($dpm->type) }}</div>
+			</div>
 			<div class="row">
 				<label class="col-sm-3">Dibuat Oleh</label>
 				<div class="col-sm-8">: {{ $dpm->created }}</div>

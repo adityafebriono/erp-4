@@ -17,33 +17,12 @@
 <div class="mB-40">
 	<div class="bgc-white p-30 bd">
 		<div class="row mb-1 justify-content-end">
-			<div class="col-sm-6">
-				<div class="btn-group">
-					<?php
-						if($pr->status != 5 && $pr->status != 4 && (getPRWithLPBisPublish($pr->doc_no)->lpb_status == NULL || getPRWithLPBisPublish($pr->doc_no)->lpb_status != 1)){
-							if($pr->type =='po'){
-								echo "<a href='".route('purchasing.po.create', ['id' => Hashids::encode($pr->id)])."' title='Pembuatan PO' data-toggle='tooltip' class='btn btn-sm btn-success mr-2 text-uppercase fsz-sm fw-600'><span class='ti-file icon-lg'></span> BUAT PO</a>
-								<a href='#' data-id='".$pr->id."' data-toggle='modal' data-target='#modalBlock' title='Tutup PR' class='btn btn-danger'><span class='ti-power-off icon-lg'></span> TUTUP PR</a>";
-							}
-							else {
-
-								echo "<form method='POST' action='".route('purchasing.pr.done')."'>".
-									csrf_field()
-									."<input type='hidden' name='pr_id' value='".$pr->id."'>
-									<button type='submit' class='btn btn-danger' id='btn-done'><i class='ti-check'></i> SET SELESAI</button>
-
-								</form>";
-							}
-						}
-					?>
-				</div>
-			</div>
-			<div class="col-sm-6">
+			<div class="col-sm-12">
 				<a class="btn btn-outline float-right" href="#" title="Print Data" onclick='printExternal("/purchasing/pr_print/{{ Hashids::encode($pr->id) }}/print")'><i class="ti-printer icon-lg"></i></a>
 			</div>
 		</div>
 
-		<div class="d-block mT-30">
+		<div class="d-block">
 			<ul class="nav nav-tabs" role="tablist">
 				<li class="nav-item">
 					<a class="nav-link active" data-toggle="tab" href="#tab1" role="tab">Purchase Requisition (PR)</a>
@@ -176,6 +155,25 @@
 						@endif
 					</tbody>
 				</table>
+				<hr>
+				<div class="btn-group">
+					<?php
+						if($pr->status != 5 && $pr->status != 4 && (getPRWithLPBisPublish($pr->doc_no)->lpb_status == NULL || getPRWithLPBisPublish($pr->doc_no)->lpb_status != 1)){
+							if($pr->type =='po'){
+								echo "<a href='".route('purchasing.po.create', ['id' => Hashids::encode($pr->id)])."' title='Pembuatan PO' data-toggle='tooltip' class='btn btn-sm btn-success mr-2 text-uppercase fsz-sm fw-600'><span class='ti-file icon-lg'></span> BUAT PO</a>
+								<a href='#' data-id='".$pr->id."' data-toggle='modal' data-target='#modalBlock' title='Tutup PR' class='btn btn-danger'><span class='ti-power-off icon-lg'></span> TUTUP PR</a>";
+							}
+							else {
+								echo "<form method='POST' action='".route('purchasing.pr.done')."'>".
+									csrf_field()
+									."<input type='hidden' name='pr_id' value='".$pr->id."'>
+									<button type='submit' class='btn btn-danger' id='btn-done'><i class='ti-check'></i> SET SELESAI</button>
+
+								</form>";
+							}
+						}
+					?>
+				</div>
 			</div>
 			<div class="tab-pane" id="tab2" role="tabpanel" aria-labelledby="tab2">
 				<div class="row">
