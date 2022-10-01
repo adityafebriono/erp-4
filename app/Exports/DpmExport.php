@@ -35,7 +35,7 @@ class DpmExport implements FromView
 
             'po_items.id AS po_item_id','po.doc_no AS po_no','po_items.price AS po_price', 'po_items.discount AS po_discount', 'po.ppn AS po_ppn', 'po_items.qty AS po_qty', 'po_items.qty_parsial AS po_qty_parsial','po_items.lpb_status AS po_lpb_status', 'po.publish AS po_publish','po.delivery_date AS po_delivery_date',
 
-            'suppliers.name AS po_supplier', 'purchaser.name AS po_purchaser',
+            'suppliers.name AS po_supplier', 'purchaser.name AS purchaser',
 
             'lpb.doc_no AS lpb_no', 'lpb.publish AS lpb_publish', 'lpb_items.qty AS lpb_qty', 'lpb.spb_status AS spb_status',
             'spb.doc_no AS spb_no', 'spb.publish AS spb_publish', 'spb_kolis.qty AS spb_qty', 'spb.status AS bpb_status', 'spb_kolis.pr_item_id AS spb_pr_item', 'spb_kolis.id AS spb_kolis_id', 'spb_kolis.spb_item_id AS spb_item_id',
@@ -45,9 +45,9 @@ class DpmExport implements FromView
         ->leftJoin('po_items', 'po_items.pr_item_id', '=', 'purchase_items.id')
         ->leftJoin('po', 'po_items.po_id', '=', 'po.id')
         ->leftJoin('suppliers', 'suppliers.id', '=', 'po.supplier_id')
-        ->leftJoin('users as purchaser', 'purchaser.id', '=', 'po.created_by')
         ->leftJoin('purchases', 'purchases.id', '=', 'purchase_items.purchase_id')
 	    ->leftJoin('purchase_requisitions','purchase_requisitions.id', '=' ,'purchase_items.pr_id')
+        ->leftJoin('users as purchaser', 'purchaser.id', '=', 'purchase_requisitions.assigned_id')
         ->leftJoin('locations', 'locations.id', '=', 'purchases.location_id')
         ->leftJoin('master_item_products', 'master_item_products.id', '=', 'purchase_items.product_id')
         ->leftJoin('master_item_brands', 'master_item_products.brand_id', '=', 'master_item_brands.id')
@@ -93,15 +93,11 @@ class DpmExport implements FromView
 
             $po[$element->dpm_no][$element->id][] = [
                 'po_no'         =>  $element->po_no,
-                'po_publish'    =>  $element->po_publish,
                 'po_delivery_date' => $element->po_delivery_date,
                 'po_qty'        =>  $element->po_qty,
                 'po_qty_parsial'=>  $element->po_qty_parsial,
                 'po_ppn'        =>  $element->po_ppn,
                 'po_supplier'   =>  $element->po_supplier,
-                'po_price'      =>  $element->po_price,
-                'po_discount'   =>  $element->po_discount,
-                'po_purchaser'  =>  $element->po_purchaser
             ];
 
             $lpb[$element->dpm_no][$element->id][$element->po_no][] = [

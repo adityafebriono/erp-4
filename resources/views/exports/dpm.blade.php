@@ -5,10 +5,10 @@
         <tr>
             <th width="5" style="font-weight:bold">NO</th>
             <th width="25" style="font-weight:bold">NOMOR DPM</th>
-            <th style="font-weight:bold">TGL INPUT DPM</th>
             <th style="font-weight:bold">TGL PUBLISH DPM</th>
             <th style="font-weight:bold">NO PR</th>
 	        <th style="font-weight:bold">TGL PR</th>
+            <th style="font-weight:bold">PURCHASER</th>
     	    <th width="15" style="font-weight:bold">KODE BARANG</th>
             <th width="40" style="font-weight:bold">NAMA BARANG</th>
             <th width="15" style="font-weight:bold">PART NUMBER</th>
@@ -28,14 +28,9 @@
             <th width="25" style="font-weight:bold">LOKASI</th>
             <?php for ($i= 0;$i<4;$i++) { ?>
                 <th style="font-weight:bold">PO {{ $i+1 }}</th>
-                <th style="font-weight:bold">TGL PUBLISH PO {{ $i+1 }}</th>
                 <th style="font-weight:bold">TGL PENGIRIMAN {{ $i+1 }}</th>
                 <th style="font-weight:bold">QTY PO {{ $i+1 }}</th>
-                <th style="font-weight:bold">HARGA PO {{ $i+1 }}</th>
-                <th style="font-weight:bold">DISCOUNT (%) PO {{ $i+1 }}</th>
-                <th style="font-weight:bold">DISCOUNT (Rp) PO {{ $i+1 }}</th>
                 <th style="font-weight:bold">TIPE PO {{ $i+1 }}</th>
-                <th style="font-weight:bold">PURCHASER PO {{ $i+1 }}</th>
                 <th style="font-weight:bold">SUPPLIER PO {{ $i+1 }}</th>
             <?php } ?>
 
@@ -106,10 +101,10 @@
                      @endif
                 @endif
                 <td>{{ $item[0]->dpm_no }}</td>
-                <td>{{ date('d/m/Y',strtotime( $item[0]->dpm_created)) }}</td>
                 <td>{{ $item[0]->dpm_publish == NULL ? " " : date('d/m/Y',strtotime( $item[0]->dpm_publish)) }}</td>
                 <td>{{ $item[0]->pr_no }}</td>
                 <td>{{ $item[0]->pr_publish == NULL ? " " : date('d/m/Y',strtotime( $item[0]->pr_publish)) }}</td>
+                <td>{{ $item[0]->purchaser }}</td>
                 <td>{{ $item[0]->productCode }}</td>
                 <td>{{ $item[0]->productName }}</td>
                 <td>{{ $item[0]->productPartNumber }}</td>
@@ -129,40 +124,22 @@
 		        <td>{{ $item[0]->location }}</td>
 
                 <?php array_unique(array_column($po[$item[0]->dpm_no][$item[0]->id], 'po_no')); ?>
-
-
                 <?php
                     $qty_po_full = 0;
                     for ($i= 0;$i<4;$i++) {
                         if(isset($po[$item[0]->dpm_no][$item[0]->id][$i]) &&  $po[$item[0]->dpm_no][$item[0]->id][$i]['po_no'] !='') {  ?>
-
                             <td>{{ $po[$item[0]->dpm_no][$item[0]->id][$i]['po_no'] }}</td>
-                            <td>{{ $po[$item[0]->dpm_no][$item[0]->id][$i]['po_publish'] == NULL ? " " : date('d/m/Y',strtotime( $po[$item[0]->dpm_no][$item[0]->id][$i]['po_publish'])) }}</td>
 			                <td>{{ $po[$item[0]->dpm_no][$item[0]->id][$i]['po_delivery_date'] == NULL ? " " : date('d/m/Y',strtotime( $po[$item[0]->dpm_no][$item[0]->id][$i]['po_delivery_date'])) }}</td>
                             <td>{{ $po[$item[0]->dpm_no][$item[0]->id][$i]['po_qty'] }}</td>
-                            <td style="text-align:right">{{ number_format($po[$item[0]->dpm_no][$item[0]->id][$i]['po_price'],2,',','.') }}</td>
-                            <td>{{ $po[$item[0]->dpm_no][$item[0]->id][$i]['po_discount'] }}</td>
-                            <td style="text-align:right">
-                                @if($po[$item[0]->dpm_no][$item[0]->id][$i]['po_discount'] != 0)
-                                    @php
-                                        $price =  $po[$item[0]->dpm_no][$item[0]->id][$i]['po_price'] - (($po[$item[0]->dpm_no][$item[0]->id][$i]['po_price'] * $po[$item[0]->dpm_no][$item[0]->id][$i]['po_discount']) / 100);
-                                    @endphp
-                                    {{ format_number($price,2,',','.') }}
-                                @else
-                                    0
-                                @endif
-                            </td>
                             <td>{{ $po[$item[0]->dpm_no][$item[0]->id][$i]['po_ppn'] == 10 ? "PPN" : "NON PPN" }}</td>
-                            <td>{{ $po[$item[0]->dpm_no][$item[0]->id][$i]['po_purchaser'] }}</td>
                             <td>{{ $po[$item[0]->dpm_no][$item[0]->id][$i]['po_supplier'] }}</td>
                         <?php
                            $qty_po_full += $po[$item[0]->dpm_no][$item[0]->id][$i]['po_qty'];
                         }
                         else{
-                            echo "<td></td>  <td></td>  <td></td> <td></td>  <td></td> <td></td>  <td></td>  <td></td>  <td></td>  <td></td>";
+                            echo "<td></td> <td></td> <td></td> <td></td> <td></td>";
                     } ?>
                 <?php } ?>
-
 
                 <?php
                     $qty_lpb_full = 0;
