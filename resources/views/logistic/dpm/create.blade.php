@@ -24,7 +24,8 @@
                     <span aria-hidden="true">&times;</span>
                 </button>
                 <h6 class="alert-heading">Informasi</h6>
-                - Pilih Lokasi, Nama Kapal, Kategori Produk terlebih dahulu
+                - Pilih Lokasi, Nama Kapal, Kategori Produk terlebih dahulu <br>
+                - Untuk tipe IM/PETTY CASH hanya berhenti di PR tidak dilakukan PO-Inventory Control
             </div>
 
             <div class="row mt-5">
