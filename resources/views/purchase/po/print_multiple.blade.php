@@ -186,7 +186,7 @@
 							</tr>
 							<tr>
 								<td class="border-0">Nama Departmen/Kapal</td>
-								<td class="border-0">: {{ ($po->purchaseRequisition) ? ($po->purchaseRequisition->category) ? $po->purchaseRequisition->category->name : '' : '' }}</td>
+								<td class="border-0">: {{ ($po->purchaseRequisition) ? ($po->purchaseRequisition->department) ? $po->purchaseRequisition->department->name : '' : '' }}</td>
 							</tr>
 							@if ($po->delivery_date != NULL)
 							<tr>
