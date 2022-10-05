@@ -54,9 +54,9 @@
                             @endif
                             <p class="help-block"></p>
                             @if($errors->has('location_id'))
-                                    <p class="help-block">
-                                        {{ $errors->first('location_id') }}
-                                    </p>
+                                <p class="help-block">
+                                    {{ $errors->first('location_id') }}
+                                </p>
                             @endif
                         </div>
                     </div>

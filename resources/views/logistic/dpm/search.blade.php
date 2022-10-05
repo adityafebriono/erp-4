@@ -88,6 +88,7 @@
                 <tr>
                     <th>No. DPM</th>
                     <th>Kapal/Departemen</th>
+                    <th>Project</th>
                     <th>Dibuat Oleh</th>
                     <th>Tgl Input</th>
                     <th>Aksi</th>
@@ -100,6 +101,7 @@
                         <tr >
                             <td>{{ $item->doc_no }}</td>
                             <td>{{ $item->department }}</td>
+                            <td>{{ $item->project }}</td>
                             <td>{{ $item->created }}</td>
                             <td>{{ date('d/m/Y',strtotime( $item->created_at)) }}</td>
                             <td>

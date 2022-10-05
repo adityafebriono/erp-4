@@ -43,7 +43,7 @@
                             @if(isAdministrator() || isAdmin())
                                 <select class="form-control select2 location" name="location_id" id="location"></select>
                             @elseif(isAdministratorCompany() || isLocationAdministrator() ||  isEmployeeAdministrator() )
-                                {!! Form::select('location_id', $location, old('location_id'), ['class' => 'form-control location']) !!}
+                                {!! Form::select('location_id', $location, old('location_id'), ['class' => 'form-control location select2']) !!}
                             @else
                                 <input type="text" readonly class="form-control" value="{{ getDataByID('locations',Auth::user()->location_id )->name }}">
                                 <input type="hidden" name="location_id" id="location_id" value="{{ Auth::user()->location_id }}">
@@ -87,6 +87,7 @@
                     <tr>
                         <th>No. DPM</th>
                         <th>Kapal/Departemen</th>
+                        <th>Project</th>
                         <th>Dibuat Oleh</th>
                         <th>Tgl Input</th>
                         <th></th>
@@ -111,6 +112,7 @@
             columns: [
                 {data: 'doc_no', name: 'doc_no'},
                 {data: 'department', name: 'departments.name'},
+                {data: 'project', name: 'projects.name'},
                 {data: 'created', name: 'created', searchable: false},
                 {data: 'updated_at', name: 'updated_at', searchable: false},
                 {data: 'action', name: 'action', orderable: false, searchable: false}

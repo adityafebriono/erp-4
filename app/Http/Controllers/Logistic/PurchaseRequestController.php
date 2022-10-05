@@ -78,32 +78,27 @@ class PurchaseRequestController extends Controller
 
         if(isAdministrator() || isAdmin() ){
             $result = DB::table('purchases')
-            ->select('purchases.*','users.name AS created','departments.name AS department')
+            ->select('purchases.*','users.name AS created','departments.name AS department','projects.name AS project')
             ->leftJoin('departments', 'departments.id', '=', 'purchases.department_id')
+            ->leftJoin('projects', 'projects.id', '=', 'purchases.project_id')
             ->leftJoin('users', 'users.id', '=', 'purchases.created_by')
             ->where('purchases.status', '!=', 4)
             ->orderBy('purchases.updated_at', 'DESC');
         }elseif(isAdministratorCompany() ){
             $result = DB::table('purchases')
-            ->select('purchases.*','users.name AS created','departments.name AS department')
+            ->select('purchases.*','users.name AS created','departments.name AS department','projects.name AS project')
             ->leftJoin('locations', 'locations.id', '=', 'purchases.location_id')
+            ->leftJoin('projects', 'projects.id', '=', 'purchases.project_id')
             ->leftJoin('departments', 'departments.id', '=', 'purchases.department_id')
             ->leftJoin('companies', 'companies.id', '=', 'locations.company_id')
             ->leftJoin('users', 'users.id', '=', 'purchases.created_by')
             ->where('companies.id', Auth::user()->company_id)
             ->whereIn('purchases.status', ['0','3'])
             ->orderBy('purchases.updated_at', 'DESC');
-        }elseif(isAdministratorLocation()){
-            $result = DB::table('purchases')
-            ->select('purchases.*','users.name AS created','departments.name AS department')
-            ->leftJoin('departments', 'departments.id', '=', 'purchases.department_id')
-            ->leftJoin('users', 'users.id', '=', 'purchases.created_by')
-            ->where('purchases.location_id', Auth::user()->location_id)
-            ->whereIn('purchases.status', ['0','3'])
-            ->orderBy('purchases.updated_at', 'DESC');
         }else{
             $result = DB::table('purchases')
-            ->select('purchases.*','users.name AS created','departments.name AS department')
+            ->select('purchases.*','users.name AS created','departments.name AS department','projects.name AS project')
+            ->leftJoin('projects', 'projects.id', '=', 'purchases.project_id')
             ->leftJoin('departments', 'departments.id', '=', 'purchases.department_id')
             ->leftJoin('users', 'users.id', '=', 'purchases.created_by')
             ->where('purchases.location_id', Auth::user()->location_id)
@@ -167,6 +162,11 @@ class PurchaseRequestController extends Controller
             ->leftjoin('companies','companies.id','=','projects.company_id')
             ->get()->pluck('name', 'id')->prepend('Choose something…', '');
                     
+        }
+        elseif(isAdministratorCompany()){
+            $location   = DB::table('locations')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+            $department = DB::table('departments')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+            $project   = DB::table('projects')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
         }else{
             $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
             $department = DB::table('departments')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
@@ -201,7 +201,6 @@ class PurchaseRequestController extends Controller
             return view('logistic.dpm.item', compact('flag','location_id','department_id','category_id','project_id','type'));
         }else{
             return redirect()->back()->withInput()->withErrors(['error' => 'Perusahaan yang dipilih tidak sama']);
-
         }
 
     }
@@ -620,7 +619,8 @@ class PurchaseRequestController extends Controller
         }
 
         $query = DB::table('purchases')
-        ->select('purchases.*','users.name AS created','departments.name AS department')
+        ->select('purchases.*','users.name AS created','departments.name AS department','projects.name AS project')
+        ->leftJoin('projects', 'projects.id', '=', 'purchases.project_id')
         ->leftJoin('departments', 'departments.id', '=', 'purchases.department_id')
         ->leftJoin('locations', 'locations.id', '=', 'purchases.location_id')
         ->leftJoin('users', 'users.id', '=', 'purchases.created_by')
