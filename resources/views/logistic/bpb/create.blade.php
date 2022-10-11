@@ -82,7 +82,7 @@
                                     <input name="spb_item_id[]" type="hidden" value="{{ $data->idKoli }}">
                                     <input name="pr_item_id[]" type="hidden" value="{{ $data->pr_item_id }}">
                                     <input name="no_po[]" type="hidden" value="{{ $data->noPO }}">
-                                    <input name="price[]" type="hidden" value="{{ $data->price }}">
+                                    <input name="price[]" type="hidden" value="{{ ($data->price_after_discount!='0') ? $data->price_after_discount : $data->price }}">
                                     <input name="discount[]" type="hidden" value="{{ $data->price_discount }}">
 							        <td class="text-center">{{ $no }}</td>
                                     <td class="text-center"><input type="checkbox" name="iscreateBPB[]" class="checkSingle form-control magic-checkbox"  value="{{ $data->idKoli }}" id="checkbox_{{ $data->idKoli }}"><label for="checkbox_{{ $data->idKoli }}"></label></td>

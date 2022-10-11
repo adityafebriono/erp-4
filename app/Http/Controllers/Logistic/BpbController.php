@@ -259,12 +259,7 @@ class BpbController extends Controller
 
                             InventoryHistory::insert($invHistory);
 
-                            if ($inv->stock_onhand == 0 ){
-                                $data['price'] = $price_item;
-                            }else{
-                                $data['price'] = ( $price_item + $inv->price) / 2;
-                            }
-
+                            $data['price'] = $price_item;
                             $data['in']           = $inv->in + $request->get('qty_bpb')[$i];
                             $stock_onhand         = $inv->stock_onhand + $request->get('qty_bpb')[$i];
                             $data['stock_onhand'] = $stock_onhand;

@@ -86,7 +86,7 @@
                     </div>
                     <div class="col-sm-4">
                         {!! Form::text('send_expense', 0, ['class' => 'form-control currency text-right mb-2', 'placeholder' => 'Biaya']) !!}
-                        <input type="checkbox" name="send_expense_ppn" id="send_expense_ppn" class="magic-checkbox mt-2" value="0"> <label for="send_expense_ppn">PPN</label>
+                        <input type="checkbox" name="send_expense_ppn" id="send_expense_ppn" class="switch switch-info mt-2" value="0"> <label for="send_expense_ppn">PPN</label>
                     </div>
                 </div>
 
@@ -124,6 +124,13 @@
                     </div>
                     <div class="col-sm-4">
                         {!! Form::select('discount_type', $discount_type, old('discount_type'), ['class' => 'form-control select2','id' => 'discountType']) !!}
+                    </div>
+                </div>
+
+                <div class="form-group row">
+                    <label class="col-sm-3 col-form-label text-right"></label>
+                    <div class="col-sm-8">
+                        <input type="checkbox" name="discount_item" id="discount_item" class="switch switch-info" value="0"> <label for="discount_item">Diskon Untuk Semua Item</label>
                     </div>
                 </div>
 
@@ -332,8 +339,18 @@
                 calculateSum();
             });
 
-            
         <?php } ?>
+
+        if($('#discount_item').val()=='1'){
+            $('#discount_item').attr('checked','checked').iCheck('update');
+        }
+        $('#discount_item').on('ifChecked', function(){
+            $("#discount_item" ).attr('value', '1');
+        });
+        $('#discount_item').on('ifUnchecked', function(){
+            $("#discount_item" ).attr('value', '0');
+        });
+
 
         $("#is_item_ppn").change(function(){
                 
@@ -378,6 +395,20 @@
 
         $("#discountPO").keyup(function(){
             calculateSum();
+        });
+
+        $("#discountPO").change(function(){
+            if($('#discountType').val()=='1'){
+                var discountPO = $("#discountPO").val().replace(/\,/g,'');
+                if(discountPO > 100){
+                        Swal.fire(
+                        'Informasi',
+                        'Maksimal Discount adalah 100%',
+                        'warning'
+                    );   
+                    $("#discountPO").val(0);
+                }
+            }
         });
 
         $(".due_date_payment").datepicker().on('change', function() {

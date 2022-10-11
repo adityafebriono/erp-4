@@ -20,7 +20,7 @@ class PurchaseOrderItem extends Model
     *
     * @var array
     */
-   protected $fillable = ['po_id', 'product_id','price','discount','notes','isReady','qty','last_updated','specification'];
+   protected $fillable = ['po_id', 'product_id','price','price_discount','discount','notes','isReady','qty','last_updated','specification'];
    
    public function product(){
       return $this->belongsTo('App\Models\MasterItemProduct','product_id');

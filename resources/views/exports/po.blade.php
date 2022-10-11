@@ -14,6 +14,7 @@
             <th style="font-weight:bold">QTY</th>
             <th style="font-weight:bold">SATUAN</th>
             <th style="font-weight:bold">HARGA</th>
+            <th style="font-weight:bold">HARGA SETELAH DISKON</th>
             <th style="font-weight:bold">DISKON</th>
             <th style="font-weight:bold">TOTAL</th>
             <th style="font-weight:bold">TGL PENGIRIMAN</th>
@@ -59,6 +60,7 @@
                 <td style="text-align:right">{{ $item->qty }}</td>
                 <td>{{ $item->measure }}</td>
                 <td>{{ $item->price }}</td>
+                <td>{{ $item->price_discount }}</td>
                 <td>{{ $item->discount }}</td>
                 <td>
                     <?php 

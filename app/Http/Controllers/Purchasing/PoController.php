@@ -255,6 +255,7 @@ class PoController extends Controller
         $discount_amount = floatval(str_replace(",", "", $request->get('discount_amount')));
         $data['discount_amount']    = $discount_amount;
         $data['discount_type']      = $request->get('discount_type');
+        $data['discount_item']      = $request->get('discount_item');
 
         $payment_amount     = 0;
         $product            = $request->get('product_id');
@@ -309,6 +310,11 @@ class PoController extends Controller
         $data['down_payment']    = floatval(($data['payment_amount'] * $dp->dp_percentage)/100) ;
         $data['created_by']      = Auth::user()->id;
 
+        if ($request->get('discount_item')=='1') {
+            $discountTotal = floatval(str_replace(",", "", $request->get('discount_amount')));
+            $discount_item = $discountTotal/count( $request->get('iscreatePO'));
+        }
+
         DB::beginTransaction();
 
         try {
@@ -334,6 +340,13 @@ class PoController extends Controller
                         $item_price  = str_replace(",", "", $request->get('price')[$i]);
                     }
 
+                    if ($request->get('discount_type')==1) {
+                        $price = str_replace(",", "", $request->get('price')[$i]);
+                        $price_after_discount  = $price - ($price * ($discount_item/100));
+                    }else{
+                        $price_after_discount = str_replace(",", "", $request->get('price')[$i])-$discount_item;
+                    }
+
                     $dataPO[] = [
                         'po_id'         => $po->id,
                         'pr_item_id'    => $request->get('pr_item_id')[$i],
@@ -343,7 +356,9 @@ class PoController extends Controller
                         'specification' => $request->get('specification')[$i],
                         'discount'      => $request->get('diskon_item')[$i],
                         'price'         => $item_price,
+                        'price_discount'  => $price_after_discount
                     ];
+
                     $ids[]    = $request->get('pr_item_id')[$i];
 
                     if ($request->get('qty')[$i] == $request->get('qty_pr')[$i] || $request->get('qty_pr')[$i] < $request->get('qty')[$i]) {
@@ -588,7 +603,7 @@ class PoController extends Controller
             $discount_amount = floatval( str_replace(",", "", $request->get('discount_amount')));
             $data['discount_amount']      = $discount_amount;
             $data['discount_type']        = $request->get('discount_type');
-
+            $data['discount_item']        = $request->get('discount_item');
 
             $payment_amount     = 0;
             $product            = $request->get('product_id');
@@ -644,6 +659,7 @@ class PoController extends Controller
 
             $data['payment_amount']  =  $netto + $ppn + $pph + $send_expense;
 
+            // print_r($data).exit();
             $po->update($data);
 
 
@@ -655,9 +671,14 @@ class PoController extends Controller
             $ids = [];
 
             $po_ids = $po_qty = $po_specification = $po_price =$po_diskon = [];
-
-
             $product = $request->get('product_id');
+
+            $discount_item = 0;
+            if ($request->get('discount_item')=='1') {
+                $discountTotal = floatval(str_replace(",", "", $request->get('discount_amount')));
+                $discount_item = $discountTotal/count($product);
+            }
+
 
             for($i=0;$i < count($product);$i++) {
                 if ($request->get('is_item_ppn')==1) {
@@ -666,6 +687,13 @@ class PoController extends Controller
                 } else {
                     $item_price  = str_replace(",", "", $request->get('price')[$i]);
                 }
+                
+                if ($request->get('discount_type')==1) {
+                    $price = str_replace(",", "", $request->get('price')[$i]);
+                    $price_after_discount  = $price - ($price * ($discount_item/100));
+                }else{
+                    $price_after_discount = str_replace(",", "", $request->get('price')[$i])-$discount_item;
+                }
 
                 $diskon_item  = ($request->get('diskon_item')[$i]) ? $request->get('diskon_item')[$i] : 0;
 
@@ -673,6 +701,7 @@ class PoController extends Controller
                 $po_qty[]               = "WHEN id = {$request->get('po_item_id')[$i]} THEN ".$request->get('qty_po')[$i];
                 $po_specification[]     = "WHEN id = {$request->get('po_item_id')[$i]} THEN '".$request->get('specification')[$i]."'";
                 $po_price[]             = "WHEN id = {$request->get('po_item_id')[$i]} THEN ". str_replace(",", "", $item_price);
+                $po_price_discount[]    = "WHEN id = {$request->get('po_item_id')[$i]} THEN ".$price_after_discount;
                 $po_diskon[]            = "WHEN id = {$request->get('po_item_id')[$i]} THEN ".$diskon_item;
 
                 $ids[]    = $request->get('pr_item_id')[$i];
@@ -694,9 +723,10 @@ class PoController extends Controller
             $po_qty             = implode(' ', $po_qty);
             $po_specification   = implode(' ', $po_specification);
             $po_price           = implode(' ', $po_price);
+            $po_price_discount  = implode(' ', $po_price_discount);
             $po_diskon          = implode(' ', $po_diskon);
 
-            \DB::update("UPDATE po_items SET qty  = CASE {$po_qty} END, discount = CASE {$po_diskon} END, specification = CASE {$po_specification} END,  price = CASE {$po_price} END WHERE id in ({$po_ids})");
+            \DB::update("UPDATE po_items SET qty  = CASE {$po_qty} END, discount = CASE {$po_diskon} END, specification = CASE {$po_specification} END,  price = CASE {$po_price} END, price_discount = CASE {$po_price_discount} END WHERE id in ({$po_ids})");
 
             $ids        = implode(',', $ids);
             $cases      = implode(' ', $cases);
@@ -714,7 +744,6 @@ class PoController extends Controller
                 }
                 $pr->update($dataPR);
             }
-
 
             $dataHistory['po_id']   = $po->id;
             $dataHistory['user_id'] = Auth::user()->id;
@@ -1094,7 +1123,7 @@ class PoController extends Controller
         if ($request->get('statusExport')==0) {
 
             $date = date('d-m-Y', strtotime($request->get('start_date')));
-            return Excel::download(new PoExport($request->get('doc_no'),$request->get('category_id'), $request->get('supplier_id'), $request->get('start_date'), $request->get('end_date')), 'Report-PR-'.$date.'.xlsx');
+            return Excel::download(new PoExport($request->get('category_id'), $request->get('supplier_id'), $request->get('start_date'), $request->get('end_date')), 'Report-PO-'.$date.'.xlsx');
         } else{
 
             $query = DB::table('po')

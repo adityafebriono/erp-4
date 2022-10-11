@@ -38,6 +38,7 @@ class PurchaseOrder extends Model
    'delivery_date',
    'send_expense','send_expense_ppn',
    'discount_type',
+   'discount_item',
    'approved_by',
    'approved','po_note',
    'ppn','pph','dp_percentage',

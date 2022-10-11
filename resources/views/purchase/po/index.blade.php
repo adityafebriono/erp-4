@@ -57,11 +57,11 @@
                         <div class="col-sm-3">
                             <label>Periode</label>
                             <div class="input-group w-100">
-                                <input type="text" name="start_date" class="form-control datepicker m-r-n-1" placeholder="mm/dd/yyyy" >
+                                <input type="text" name="start_date" class="form-control datepicker m-r-n-1" placeholder="mm/dd/yyyy"  value="{{ date('m/d/Y')}}">
                                 <div class="input-group-prepend">
                                     <div class="input-group-text">ke</div>
                                 </div>
-                                <input type="text" name="end_date"  class="form-control datepicker" placeholder="mm/dd/yyyy" >
+                                <input type="text" name="end_date"  class="form-control datepicker" placeholder="mm/dd/yyyy"  value="{{ date('m/d/Y')}}">
                             </div>
                         </div>
                     </div>
@@ -94,11 +94,11 @@
                         <div class="col-sm-4">
                             <label>Periode</label>
                             <div class="input-group w-100">
-                                <input type="text" name="start_date" class="form-control datepicker m-r-n-1" placeholder="mm/dd/yyyy"  required>
+                                <input type="text" name="start_date" class="form-control datepicker m-r-n-1" placeholder="mm/dd/yyyy"  required value="{{ date('m/d/Y')}}">
                                 <div class="input-group-prepend">
                                     <div class="input-group-text">ke</div>
                                 </div>
-                                <input type="text" name="end_date"  class="form-control datepicker" placeholder="mm/dd/yyyy"  required>
+                                <input type="text" name="end_date"  class="form-control datepicker" placeholder="mm/dd/yyyy"  required  value="{{ date('m/d/Y')}}">
                             </div>
                         </div>
                     </div>

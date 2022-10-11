@@ -13,9 +13,8 @@ class PoExport implements FromView
 {
 
 
-    public function __construct($doc_no = null, $category_id = null, $supplier_id = null,$start_date = null,$end_date = null)
+    public function __construct($category_id = null, $supplier_id = null,$start_date = null,$end_date = null)
     {
-        $this->doc_no          = $doc_no;
         $this->category_id     = $category_id;
         $this->supplier_id     = $supplier_id;
         $this->start_date      = $start_date;
@@ -37,9 +36,7 @@ class PoExport implements FromView
             ->leftJoin('purchase_items', 'purchase_items.id', '=', 'po_items.pr_item_id')
             ->leftJoin('purchase_requisitions', 'purchase_requisitions.id', '=', 'po.purchase_id')
             ->leftJoin('suppliers', 'suppliers.id', '=', 'po.supplier_id')
-            ->when(!empty($this->doc_no), function ($query) {
-                return $query->where('po.doc_no',$this->doc_no);
-            })->when(!empty($this->category_id), function ($query) {
+            ->when(!empty($this->category_id), function ($query) {
                 return $query->where('purchase_requisitions.category_id',$this->category_id);
             })->when(!empty($this->supplier_id), function ($query) {
                 return $query->where('po.supplier_id',$this->supplier_id);
@@ -52,7 +49,7 @@ class PoExport implements FromView
                     return $query->where('po.created_at', $this->start_date);
                 }
             })
-            ->whereIn('po.status',[2,4,5])
+            ->whereIn('po.status',[1,2,4,5])
 	    ->orderBy('po.doc_no','ASC')
             ->orderBy('po.created_at','ASC')
             ->get();

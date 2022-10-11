@@ -105,7 +105,7 @@
                         </div>
                         <div class="col-sm-4">
                             {!! Form::text('send_expense', old('send_expense'), ['class' => 'form-control text-right currency mb-2', 'placeholder' => '']) !!}
-                            <input type="checkbox" name="send_expense_ppn" id="send_expense_ppn" class="magic-checkbox" value="{{ $po->send_expense_ppn }}"> <label for="send_expense_ppn">PPN</label>
+                            <input type="checkbox" name="send_expense_ppn" id="send_expense_ppn" class="switch switch-info" value="{{ $po->send_expense_ppn }}"> PPN
                         </div>
                     </div>
 
@@ -135,6 +135,13 @@
                         </div>
                         <div class="col-sm-4">
                             {!! Form::select('discount_type', $discount_type, old('discount_type'), ['class' => 'form-control select2','id' => 'discountType']) !!}
+                        </div>
+                    </div>
+
+                    <div class="form-group row mt-4">
+                        <label class="col-sm-3 col-form-label text-right"></label>
+                        <div class="col-sm-8">
+                            <input type="checkbox" name="discount_item" id="discount_item" class="switch switch-info" value="{{ $po->discount_item }}"> Diskon Untuk Semua Item
                         </div>
                     </div>
 
@@ -365,7 +372,7 @@
             }
         });
 
-         $('#ppn').change(function(){
+        $('#ppn').change(function(){
             if (this.checked) {
                 if ($("#is_item_ppn").prop('checked')) {
                     Swal.fire(
@@ -434,6 +441,17 @@
             }
         }
 
+        if($('#discount_item').val()=='1'){
+            $('#discount_item').attr('checked','checked').iCheck('update');
+        }
+        $('#discount_item').on('ifChecked', function(){
+            $("#discount_item" ).attr('value', '1');
+        });
+        $('#discount_item').on('ifUnchecked', function(){
+            $("#discount_item" ).attr('value', '0');
+        });
+
+
         $(".due_date_payment").datepicker().on('change', function() {
             checkDate($(this).datepicker('getDate'));
             $(this).valid();
@@ -445,6 +463,20 @@
 
         $("#discountPO").keyup(function(){
             calculateSum();
+        });
+
+        $("#discountPO").change(function(){
+            if($('#discountType').val()=='1'){
+                var discountPO = $("#discountPO").val().replace(/\,/g,'');
+                if(discountPO > 100){
+                        Swal.fire(
+                        'Informasi',
+                        'Maksimal Discount adalah 100%',
+                        'warning'
+                    );   
+                    $("#discountPO").val(0);
+                }
+            }
         });
 
         $('.modalMd').off('click').on('click', function () {
@@ -472,8 +504,8 @@
         }
         $('#send_expense_ppn').on('ifChecked', function(){
             $("#send_expense_ppn" ).attr('value', '1');
-
         });
+        
         $('#send_expense_ppn').on('ifUnchecked', function(){
             $("#send_expense_ppn" ).attr('value', '0');
         });
