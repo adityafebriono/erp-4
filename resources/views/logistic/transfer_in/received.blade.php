@@ -107,6 +107,7 @@
                                 <input type="hidden" value="{{ $item->inventory_id }}" name="inv_id[]">
                                 <input type="hidden" value="{{ $item->product_id }}" name="product_id[]">
                                 <input type="hidden" value="{{ $item->price }}" name="product_price[]">
+                                <input type="hidden" value="{{ $item->price_after_discount }}" name="product_price_after_discount[]">
 
                                 <tr class="product_1">
                                     <td class="text-center"><input type="checkbox" name="iscreate[]" class="checkSingle form-control magic-checkbox"  value="{{ $item->id }}" id="checkbox_{{ $item->id }}"><label for="checkbox_{{ $item->id }}"></label></td>

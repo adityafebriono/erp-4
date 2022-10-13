@@ -20,31 +20,25 @@
         <div class="bgc-white p-30 bd">
 
             <div class="row">
-                <div class="col-md-6">
-                </div>
-                <div class="col-md-6">
-                    <a  href="#" data-toggle="collapse" data-target="#export" class="btn btn-outline border float-right">
-                        <i class="fa fa-file-excel-o text-success icon-lg"></i> Export Data
-                    </a>
-                    <a href="#" class="btn btn-outline border float-right mr-2" data-toggle="collapse" data-target="#filter">
-                        <i class="ti-search"></i> Pencarian
+                <div class="col">
+                    <a href="#" data-toggle="collapse" data-target="#filter" class="btn btn-outline border float-right">
+                        FILTER | EXPORT DATA
                     </a>
                 </div>
             </div>
-
+            
             <hr class="mB-30">
-
             <div class="collapse mB-20" id="filter" aria-expanded="false">
-                <form class="form-horizontal" action="{{ route('logistic.return_out.search')}}" method='GET'>
+                <form class="form-horizontal" id="form" method='GET'>
                     {{ csrf_field() }}
                     <div class="bgc-white bd bdrs-3 p-20">
-                        <h6>Form Pencarian </h6>
+                        <h6>Form Filter | Export Data </h6>
                         <hr>
                         <div class="form-group row">
                             <div class="col-sm-3">
                                 <label>Lokasi</label>
                                 @if(isAdministrator() || isAdministratorCompany() || isAdmin())
-                                    {!! Form::select('location_id', $location, old('location_id'), ['class' => 'form-control select2', 'id'=>'location_id']) !!}
+                                    {!! Form::select('location_id', $location, old('location_id'), ['class' => 'form-control select2']) !!}
                                 @elseif(isAdministratorLocation())
                                     <input type="text" readonly class="form-control" value="{{ getDataByID('locations',Auth::user()->location_id )->name }}">
                                     <input type="hidden" name="location_id" id="location_id" value="{{ Auth::user()->location_id }}">
@@ -56,58 +50,21 @@
                             <div class="col-sm-4">
                                 <label>Periode</label>
                                 <div class="input-group w-100">
-                                    <input name="start_date" type="text" class="form-control datepicker m-r-n-1" placeholder="mm/dd/yyyy" required>
+                                    <input name="start_date" type="text" class="form-control datepicker m-r-n-1" placeholder="mm/dd/yyyy" value="{{ date('m/d/Y') }}">
                                     <div class="input-group-prepend">
                                         <div class="input-group-text">ke</div>
                                     </div>
-                                    <input type="text" name="end_date" class="form-control datepicker" placeholder="mm/dd/yyyy" required>
+                                    <input type="text" name="end_date" class="form-control datepicker" placeholder="mm/dd/yyyy" value="{{ date('m/d/Y') }}">
                                 </div>
                             </div>
                             <div class="col-sm-3">
-                                <button type="submit" class="btn btn-danger mt-4">Submit</button>
+                                <button type="submit" class="btn btn-info mt-4" id="btn-filter">FILTER</button>
+                                <button type="submit" class="btn btn-success mt-4" id="btn-export">EXPORT</button>
                             </div>
                         </div>
                     </div>
-
                 </form>
             </div>  
-
-            <div class="collapse mB-20" id="export" aria-expanded="false">
-                <form class="form-horizontal" action="{{ route('logistic.return_out.export')}}" method='POST'>
-                    {{ csrf_field() }}
-                    <div class="bgc-white bd bdrs-3 p-20">
-                        <h6>Export Data</h6>
-                        <hr>
-                        <div class="row">
-                            <div class="col-sm-3">
-                                <label>Lokasi</label>
-                                @if(isAdministrator() || isAdministratorCompany())
-                                    {!! Form::select('location_id', $location, old('location_id'), ['class' => 'form-control select2', 'id'=>'location_id']) !!}
-                                @elseif(isAdministratorLocation())
-                                    <input type="text" readonly class="form-control" value="{{ getDataByID('locations',Auth::user()->location_id )->name }}">
-                                    <input type="hidden" name="location_id" id="location_id" value="{{ Auth::user()->location_id }}">
-                                @else
-                                    <input type="text" readonly class="form-control" value="{{ getDataByID('locations',Auth::user()->location_id)->name }}">
-                                    <input type="hidden" name="location_id" id="location_id" value="{{Auth::user()->location_id}}">
-                                @endif
-                            </div>
-                            <div class="col-sm-4">
-                                <label>Tanggal Input</label>
-                                <div class="input-group w-100">
-                                    <input type="text" class="form-control datepicker m-r-n-1" placeholder="mm/dd/yyyy" name="start_date" required>
-                                    <div class="input-group-prepend">
-                                        <div class="input-group-text">ke</div>
-                                    </div>
-                                    <input type="text" class="form-control datepicker" placeholder="mm/dd/yyyy" name="end_date" required>
-                                </div>
-                            </div>
-                            <div class="col-sm-3">
-                                <button type="submit" class="btn btn-danger mt-4">Export</button>
-                            </div>
-                        </div>
-                    </div>
-                </form>
-            </div>   
 
 
             <div class="alert alert-info">Pembuatan Return Out dilakukan di Menu Inventory</div>
@@ -145,6 +102,21 @@
                     {data: 'action', name: 'action',orderable:false, searchable: false},
                 ],
                 "order": [[ 3, "desc" ]]
+            });
+
+            $('#btn-filter').click( function() {
+                $('form#form').attr('action',"{{ route('logistic.return_out.search') }}");
+                if($('form#form').valid()){
+                    $('form#form').submit();
+                }
+            });
+
+            $('#btn-export').click( function(e) {
+                e.preventDefault();
+                $('form#form').attr('action',"{{ route('logistic.return_out.export') }}");
+                if($('form#form').valid()){
+                    $('form#form').submit();
+                }
             });
 
         });

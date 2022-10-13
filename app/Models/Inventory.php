@@ -44,6 +44,7 @@ class Inventory extends Model
         'stock_status',
         'kind',
         'price',
+        'price_after_discount',
         'is_local',
         'status',
         'notes'

@@ -12,9 +12,9 @@ class TtbExport implements FromView
 {
 
 
-    public function __construct($item_id = null,  $location_id = null, $start_date = null,$end_date = null)
+    public function __construct($department_id = null, $location_id = null, $start_date = null,$end_date = null)
     {
-        $this->item_id         = $item_id;
+        $this->department_id   = $department_id;
         $this->location_id     = $location_id;
         $this->start_date      = $start_date;
         $this->end_date        = $end_date;
@@ -28,6 +28,7 @@ class TtbExport implements FromView
         ->select(
             'inventory_ttb_items.*',
             'inventory_ttbs.doc_no',
+            'inventory_ttbs.created_at',
             'inventory_ttbs.operator',
             'inventory_ttbs.received','departments.name AS department','inventory_ttbs.coa',
             'inventories.code_rack','inventories.id AS inv_id',
@@ -41,11 +42,13 @@ class TtbExport implements FromView
         ->leftJoin('departments', 'departments.id', '=', 'inventory_ttbs.department_id')
         ->leftJoin('master_item_products', 'master_item_products.id', '=', 'inventories.product_id')
         ->leftJoin('measures', 'measures.id', '=', 'master_item_products.measure_id')
-        ->when(!empty($this->item_id), function ($query) {
-            return $query->where('master_item_products.item_id',$this->item_id);
-        })->when(!empty($this->location_id), function ($query) {
+        ->when(!empty($this->department_id), function ($query) {
+            return $query->where('inventory_ttbs.department_id',$this->department_id);
+        })
+        ->when(!empty($this->location_id), function ($query) {
             return $query->where('inventory_ttbs.location_id',$this->location_id);
-        })->when(!empty($this->start_date), function ($query) {
+        })
+        ->when(!empty($this->start_date), function ($query) {
             if($this->end_date){
                 $start = date("Y-m-d",strtotime($this->start_date));
                 $end   = date("Y-m-d",strtotime($this->end_date."+1 day"));

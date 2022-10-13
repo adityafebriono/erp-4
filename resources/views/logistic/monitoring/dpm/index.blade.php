@@ -14,12 +14,14 @@
 @section('content')
 <div class="bgc-white bd bdrs-3 p-20 mB-20">
 
-    <div class="mB-20">
-        <a href="#" class="btn btn-success" data-toggle="collapse" data-target="#filter">
-            <i class="ti-search"></i> Pencarian
-        </a>
+    <div class="mB-20 row">
+            <div class="col-lg-12">
+            <a href="#" class="btn btn-success float-right" data-toggle="collapse" data-target="#filter">
+                <i class="ti-search"></i> Pencarian
+            </a>
+        </div>
     </div>
-
+    <hr>
     <div class="collapse mB-20" id="filter" aria-expanded="false">
         <form class="form-horizontal" action="{{ route('logistic.monitoring.dpm.search') }}" method='GET'>
             {{ csrf_field() }}
@@ -60,11 +62,11 @@
                     <div class="col-sm-4">
                         <label>Periode</label>
                         <div class="input-group w-100">
-                            <input type="text" name="start_date" class="form-control datepicker m-r-n-1" placeholder="mm/dd/yyyy" id="inlineDate" value="">
+                            <input type="text" name="start_date" class="form-control datepicker m-r-n-1" placeholder="mm/dd/yyyy" id="inlineDate"  value="{{ date('m/d/Y') }}">
                             <div class="input-group-prepend">
                                 <div class="input-group-text">ke</div>
                             </div>
-                            <input type="text" name="end_date"  class="form-control datepicker" placeholder="mm/dd/yyyy" id="inlineDate"  value="">
+                            <input type="text" name="end_date"  class="form-control datepicker" placeholder="mm/dd/yyyy" id="inlineDate"   value="{{ date('m/d/Y') }}">
                         </div>
                     </div>
                 </div>
@@ -80,7 +82,7 @@
         </form>
      </div>
 
-    <div class="alert alert-info">Monitoring DPM digunakan untuk memonitoring DPM yang sudah terbit Nomor PR/PO maupun yang sedang On progress approvalnya</div>
+     <div class="alert alert-info">Monitoring DPM digunakan untuk memonitoring DPM yang sudah terbit Nomor PR/PO maupun yang sedang On progress approvalnya</div>
     <table id="dataTables" class="table table-striped table-bordered" cellspacing="0" width="100%">
         <thead>
             <tr>

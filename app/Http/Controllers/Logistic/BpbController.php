@@ -242,10 +242,12 @@ class BpbController extends Controller
                                 ->first();
 
                         $price_item = $request->get('price')[$i] - ($request->get('price')[$i] * $request->get('discount')[$i]/100);
+                        $price_after_discount = $request->get('price_after_discount')[$i];
 
                         $notes = array(
                             'po'    => $request->get('no_po')[$i],
                             'price' => $price_item,
+                            'price_after_discount' => $price_after_discount,
                         );
 
                         if($inv){
@@ -260,6 +262,7 @@ class BpbController extends Controller
                             InventoryHistory::insert($invHistory);
 
                             $data['price'] = $price_item;
+                            $data['price_after_discount'] = $price_after_discount;
                             $data['in']           = $inv->in + $request->get('qty_bpb')[$i];
                             $stock_onhand         = $inv->stock_onhand + $request->get('qty_bpb')[$i];
                             $data['stock_onhand'] = $stock_onhand;
@@ -275,7 +278,8 @@ class BpbController extends Controller
                                 'in'            => $request->get('qty_bpb')[$i],
                                 'stock_status'  => 'Over Stock',
                                 'uuid'          => Str::uuid(),
-                                'price'         => $request->get('price')[$i]
+                                'price'         => $request->get('price')[$i],
+                                'price_after_discount'         => $request->get('price_after_discount')[$i]
                             ];
                             $inv = Inventory::create($dataInv);
 
@@ -729,7 +733,7 @@ class BpbController extends Controller
             $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
         }
 
-        return view('logistic.bpb.search', compact('po','location', 'search'));
+        return view('logistic.bpb.search', compact('po','location', 'search','start_date','end_date','location_id'));
     }
 
 

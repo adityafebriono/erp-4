@@ -11,6 +11,7 @@
             <th style="font-weight:bold">QTY RETUR</th>
             <th style="font-weight:bold">SATUAN</th>
             <th style="font-weight:bold">KETERANGAN</th>
+            <th style="font-weight:bold">TGL INPUT</th>
         </tr>
     </thead>
     <tbody>
@@ -40,13 +41,14 @@
                         <td style="vertical-align:top;">{{ $item->operator }}</td>
                      @endif
                 @endif
-		<td>{{ $item->productCode }}</td>
+		        <td>{{ $item->productCode }}</td>
                 <td>{{ $item->productName }}</td>
                 <td>{{ $item->productPartNumber }}</td>
                 <td>{{ $item->code_rack }}</td>
                 <td style="text-align:right">{{ $item->qty }}</td>
                 <td>{{ $item->measure }}</td>
                 <td>{{ $item->notes }}</td>
+            	<td>{{ date('d/m/Y',strtotime( $item->created_at)) }}</td>
             </tr>
             @php 
                 $first++;

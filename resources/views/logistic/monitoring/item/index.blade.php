@@ -14,11 +14,14 @@
 @section('content')
 <div class="bgc-white bd bdrs-3 p-20 mB-20">
 
-    <div class="mB-20">
-        <a href="#" class="btn btn-success" data-toggle="collapse" data-target="#filter">
-            <i class="ti-search"></i> Pencarian
-        </a>
+    <div class="mB-20 row">
+        <div class="col-lg-12">
+            <a href="#" class="btn btn-success float-right" data-toggle="collapse" data-target="#filter">
+                <i class="ti-search"></i> Pencarian
+            </a>
+        </div>
     </div>
+    <hr>
 
     <div class="collapse mB-20" id="filter" aria-expanded="false">
         <form class="form-horizontal" action="{{ route('logistic.monitoring.item.search') }}" method='GET'>

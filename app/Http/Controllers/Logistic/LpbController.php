@@ -518,7 +518,7 @@ class LpbController extends Controller
             $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
         }
 
-        return view('logistic.lpb.search', compact('po','location', 'search'));
+        return view('logistic.lpb.search', compact('po','location', 'search','start_date','end_date','location_id'));
     }
 
 

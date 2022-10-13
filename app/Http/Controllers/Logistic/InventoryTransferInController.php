@@ -215,7 +215,8 @@ class InventoryTransferInController extends Controller
                             'in'            => $request->get('qty')[$i],
                             'stock_status'  => 'Over Stock',
                             'uuid'          => Str::uuid(),
-                            'price'         => $request->get('product_price')[$i]
+                            'price'         => $request->get('product_price')[$i],
+                            'price_after_discount'         => $request->get('product_price_after_discount')[$i]
                         ];
 
                         $inv = Inventory::create($dataInv);

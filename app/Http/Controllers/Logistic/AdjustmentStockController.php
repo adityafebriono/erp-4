@@ -200,7 +200,8 @@ class AdjustmentStockController extends Controller
         $data = $request->all();
 
         $query = DB::table('inventory_adjustments')
-        ->select('inventory_adjustments.*','users.name AS created',
+        ->select('inventory_adjustments.*'
+        ,'users.name AS created',
         'inventories.code_rack',
         'locations.name AS warehouse','master_item_products.name AS productName', 'master_item_products.code AS productCode', 'master_item_products.part_number AS productPartNumber',
         DB::raw('ROW_NUMBER () OVER (ORDER BY inventory_adjustments.id) as number'))
@@ -242,6 +243,7 @@ class AdjustmentStockController extends Controller
                     'QTY Adjustment'=> $inv->qty_fisik,
                     'Alasan'        => $inv->reason,
                     'Input Oleh'    => $inv->created,
+                    'Tgl Input'     => date('d/m/Y',strtotime( $inv->created_at)),
                 ];
             });
         }

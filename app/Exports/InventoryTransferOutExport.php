@@ -26,6 +26,7 @@ class InventoryTransferOutExport implements FromView
         ->select(
             'inventory_transfer_out_items.*',
             'inventory_transfer_out.doc_no',
+            'inventory_transfer_out.created_at',
             'inventory_transfer_out.operator',
             'inventories.code_rack',
             'inventories.id AS inv_id', 

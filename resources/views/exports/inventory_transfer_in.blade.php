@@ -1,15 +1,16 @@
 <table width="100%" style="border:1px solid #000">
     <thead>
         <tr>
-            <th width="5" style="font-weight:bold;background-color:#b2e0f7">NO</th>
-            <th width="25" style="font-weight:bold;background-color:#b2e0f7">NOMOR</th>
-            <th width="25" style="font-weight:bold;background-color:#b2e0f7">PENERIMA</th>
-	        <th width="15" style="font-weight:bold;background-color:#b2e0f7">KODE BARANG</th>
-            <th width="40" style="font-weight:bold;background-color:#b2e0f7">NAMA BARANG</th>
-            <th width="15" style="font-weight:bold;background-color:#b2e0f7">PART NUMBER</th>
-            <th style="font-weight:bold;background-color:#b2e0f7">QTY</th>
-            <th style="font-weight:bold;background-color:#b2e0f7">SATUAN</th>
-            <th style="font-weight:bold;background-color:#b2e0f7">CATATAN</th>
+            <th width="5" style="font-weight:bold">NO</th>
+            <th width="25" style="font-weight:bold">NOMOR</th>
+            <th width="25" style="font-weight:bold">PENERIMA</th>
+	        <th width="15" style="font-weight:bold">KODE BARANG</th>
+            <th width="40" style="font-weight:bold">NAMA BARANG</th>
+            <th width="15" style="font-weight:bold">PART NUMBER</th>
+            <th style="font-weight:bold">QTY</th>
+            <th style="font-weight:bold">SATUAN</th>
+            <th style="font-weight:bold">CATATAN</th>
+            <th style="font-weight:bold">TGL INPUT</th>
         </tr>
     </thead>
     <tbody>
@@ -40,6 +41,7 @@
                 <td style="text-align:right">{{ $item->qty }}</td>
                 <td>{{ $item->measure }}</td>
                 <td>{{ $item->notes }}</td>
+            	<td>{{ date('d/m/Y',strtotime( $item->created_at)) }}</td>
             </tr>
             @php 
                 $first++;

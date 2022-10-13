@@ -27,6 +27,7 @@ class InventoryTransferInExport implements FromView
             'inventory_transfer_in_items.*',
             'inventory_transfer_in.doc_no',
             'inventory_transfer_in.received',
+            'inventory_transfer_in.created_at',
             'inventories.code_rack',
             'inventories.id AS inv_id', 
             'master_item_products.name AS productName',

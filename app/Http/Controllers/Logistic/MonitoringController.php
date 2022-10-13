@@ -278,7 +278,7 @@ class MonitoringController extends Controller
             $department = DB::table('departments')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
         }
 
-        return view('logistic.monitoring.dpm.search', compact('pr','location', 'search'));
+        return view('logistic.monitoring.dpm.search', compact('pr','location', 'search','start_date','end_date'));
     }
 
 

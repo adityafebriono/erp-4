@@ -22,23 +22,20 @@
             <div class="row">
                 <div class="col">
                     <a href="#" data-toggle="collapse" data-target="#export" class="btn btn-outline border float-right">
-                        <i class="fa fa-file-excel-o text-success icon-lg"></i> Export Data
-                    </a>
-                    <a href="#" class="btn btn-outline border float-right mr-2" data-toggle="collapse" data-target="#filter">
-                        <i class="ti-search"></i> Pencarian
+                         FILTER | EXPORT DATA
                     </a>
                 </div>
             </div>
 
             <hr class="mB-30">
 
-            <div class="collapse mB-20" id="filter" aria-expanded="false">
-                <form class="form-horizontal" action="{{ route('logistic.ttb.search')}}" method='GET'>
+            <div class="collapse mB-20" id="export" aria-expanded="false">
+                <form class="form-horizontal" id="form">
                     {{ csrf_field() }}
                     <div class="bgc-white bd bdrs-3 p-20">
-                        <h6>Form Pencarian </h6>
+                        <h6>Filter | Export Data</h6>
                         <hr>
-                        <div class="form-group row">
+                        <div class="row">
                             <div class="col-sm-3">
                                 <label>Kapal/Departemen</label>
                                 {!! Form::select('department_id', $department, old('department_id'), ['class' => 'form-control select2']) !!}
@@ -56,58 +53,18 @@
                                 @endif
                             </div>
                             <div class="col-sm-3">
-                                <label>Periode</label>
-                                <div class="input-group w-100">
-                                    <input name="start_date" type="text" class="form-control datepicker m-r-n-1" placeholder="mm/dd/yyyy" required>
-                                    <div class="input-group-prepend">
-                                        <div class="input-group-text">ke</div>
-                                    </div>
-                                    <input type="text" name="end_date" class="form-control datepicker" placeholder="mm/dd/yyyy" required>
-                                </div>
-                            </div>
-                            <div class="col-sm-3">
-                                <button type="submit" class="btn btn-danger mt-4">Submit</button>
-                            </div>
-                        </div>
-                    </div>
-                </form>
-            </div>  
-
-            <div class="collapse mB-20" id="export" aria-expanded="false">
-                <form class="form-horizontal" action="{{ route('logistic.ttb.export')}}" method='POST'>
-                    {{ csrf_field() }}
-                    <div class="bgc-white bd bdrs-3 p-20">
-                        <h6>Export Data</h6>
-                        <hr>
-                        <div class="row">
-                            <div class="col-sm-3">
-                                <label>Kategori Item</label>
-                                {!! Form::select('item_id', $item, old('item_id'), ['class' => 'form-control select2 item']) !!}
-                            </div>
-                            <div class="col-sm-3">
-                                <label>Lokasi</label>
-                                @if(isAdministrator() || isAdministratorCompany() || isAdmin())
-                                    {!! Form::select('location_id', $location, old('location_id'), ['class' => 'form-control select2', 'id'=>'location_id']) !!}
-                                @elseif(isAdministratorLocation())
-                                    <input type="text" readonly class="form-control" value="{{ getDataByID('locations',Auth::user()->location_id )->name }}">
-                                    <input type="hidden" name="location_id" id="location_id" value="{{ Auth::user()->location_id }}">
-                                @else
-                                    <input type="text" readonly class="form-control" value="{{ getDataByID('locations',Auth::user()->location_id)->name }}">
-                                    <input type="hidden" name="location_id" id="location_id" value="{{Auth::user()->location_id}}">
-                                @endif
-                            </div>
-                            <div class="col-sm-3">
                                 <label>Tanggal Input</label>
                                 <div class="input-group w-100">
-                                    <input type="text" class="form-control datepicker m-r-n-1" placeholder="mm/dd/yyyy" name="start_date" required>
+                                    <input type="text" class="form-control datepicker m-r-n-1" placeholder="mm/dd/yyyy" name="start_date" required value="{{ date('m/d/Y') }}">
                                     <div class="input-group-prepend">
                                         <div class="input-group-text">ke</div>
                                     </div>
-                                    <input type="text" class="form-control datepicker" placeholder="mm/dd/yyyy" name="end_date" required>
+                                    <input type="text" class="form-control datepicker" placeholder="mm/dd/yyyy" name="end_date" required value="{{ date('m/d/Y') }}">
                                 </div>
                             </div>
                             <div class="col-sm-3">
-                                <button type="submit" class="btn btn-danger mt-4">Export</button>
+                                <button type="submit" class="btn btn-info mt-4" id="btn-filter">FILTER</button>
+                                <button type="submit" class="btn btn-success mt-4" id="btn-export">EXPORT</button>
                             </div>
                         </div>
                     </div>
@@ -155,7 +112,25 @@
                 "order": [[ 6, "desc" ]]
             });
 
+
+            $('#btn-filter').click( function() {
+                $('form#form').attr('action',"{{ route('logistic.ttb.search') }}");
+                if($('form#form').valid()){
+                    $('form#form').submit();
+                }
+            });
+
+            $('#btn-export').click( function(e) {
+                e.preventDefault();
+                $('form#form').attr('action',"{{ route('logistic.ttb.export') }}");
+                if($('form#form').valid()){
+                    $('form#form').submit();
+                }
+            });
+
         });
+
+
 
         function printExternal(url) {
 			var printWindow = window.open(url, 'Print', 'left=200, top=200, width=950, height=800, toolbar=0, resizable=0');

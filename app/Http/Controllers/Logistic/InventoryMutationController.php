@@ -240,7 +240,7 @@ class InventoryMutationController extends Controller
                 $notes = json_decode($val->notes, true);
 
                 if($notes){
-                    $po = $notes['po'];
+                    $po = $notes['po']." \n Harga: ".$notes['price'];
                 }else{
                     $po = '';
                 }

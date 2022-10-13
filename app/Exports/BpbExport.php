@@ -29,6 +29,7 @@ class BpbExport implements FromView
         ->select('bpb_items.*',
         'spb_kolis.qty AS itemSPB',
         'bpb.doc_no AS doc_no',
+        'bpb.created_at',
         'po.doc_no AS noPO',
         'purchase_requisitions.doc_no AS noPR',
         'purchase_requisitions.dpm_no AS noDPM',

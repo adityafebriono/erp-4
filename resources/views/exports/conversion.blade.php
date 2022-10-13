@@ -10,13 +10,13 @@
             <th width="15" style="font-weight:bold">PART NUMBER AWAL</th>
             <th style="font-weight:bold">QTY AWAL</th>
             <th style="font-weight:bold">SATUAN AWAL</th>
-
             <th style="font-weight:bold">NOMOR RAK KONVERSI</th>
 	        <th width="15" style="font-weight:bold">KODE BARANG KONVERSI</th>
             <th width="40" style="font-weight:bold">NAMA BARANG KONVERSI</th>
             <th width="15" style="font-weight:bold">PART NUMBER KONVERSI</th>
             <th style="font-weight:bold">QTY KONVERSI</th>
             <th style="font-weight:bold">SATUAN KONVERSI</th>
+            <th style="font-weight:bold">TGL INPUT</th>
         </tr>
     </thead>
     <tbody>
@@ -58,6 +58,7 @@
                 <td>{{ $item->productpartnumber2 }}</td>
                 <td style="text-align:right">{{ $item->qty_conversion }}</td>
                 <td>{{ $item->productunit2 }}</td>
+            	<td>{{ date('d/m/Y',strtotime( $item->created_at)) }}</td>
             </tr>
             @php 
                 $first++;

@@ -15,12 +15,19 @@
 @section('content')
     <div class="bgc-white bd bdrs-3 p-20 mB-20">    
 
-        <div class="mB-20">
-            <a href="#" class="btn btn-success" data-toggle="collapse" data-target="#filter">
-                <i class="ti-search"></i> Pencarian
-            </a>
+        <div class="mB-20 row">
+            <div class="col-sm-6 ">
+                <a href="{{ route('logistic.monitoring.dpm') }}" class="" >
+                    <i class="ti-arrow-left"></i> Kembali
+                </a>
+            </div>
+            <div class="col-lg-6">
+                <a href="#" class="btn btn-success float-right" data-toggle="collapse" data-target="#filter">
+                    <i class="ti-search"></i> Pencarian
+                </a>
+            </div>
         </div>
-
+        <hr>
 
         <div class="collapse mB-20" id="filter" aria-expanded="false">
             <form class="form-horizontal" action="{{ route('logistic.monitoring.dpm.search') }}" method='GET'>
@@ -62,11 +69,11 @@
                         <div class="col-sm-4">
                             <label>Periode</label>
                             <div class="input-group w-100">
-                                <input type="text" name="start_date" class="form-control datepicker m-r-n-1" placeholder="mm/dd/yyyy" id="inlineDate" value="">
+                                <input type="text" name="start_date"  class="form-control datepicker m-r-n-1" placeholder="mm/dd/yyyy" id="inlineDate" value="{{ $start_date }}">
                                 <div class="input-group-prepend">
                                     <div class="input-group-text">ke</div>
                                 </div>
-                                <input type="text" name="end_date"  class="form-control datepicker" placeholder="mm/dd/yyyy" id="inlineDate"  value="">
+                                <input type="text" name="end_date"  class="form-control datepicker" placeholder="mm/dd/yyyy" id="inlineDate"  value="{{ $end_date }}">
                             </div>
                         </div>
                     </div>

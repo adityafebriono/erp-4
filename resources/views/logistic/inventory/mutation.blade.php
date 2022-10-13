@@ -26,20 +26,16 @@
                         </a>
                     </div>
                     <div class="col-sm-6">
-                        <a  href="#" data-toggle="collapse" data-target="#export" class="btn btn-outline border float-right text-uppercase fsz-sm fw-600">
-                            <i class="fa fa-file-excel-o text-success icon-lg"></i> Export Data
+                        <a  href="#" data-toggle="collapse" data-target="#filter" class="btn btn-outline border float-right text-uppercase fsz-sm fw-600">
+                             FILTER | Export Data
                         </a>
-                        <a  href="#" data-toggle="collapse" data-target="#filter" class="btn btn-outline border float-right mr-2 text-uppercase fsz-sm fw-600">
-                            <i class="fa fa-filter text-danger icon-lg"></i> Filter Data
-                        </a>
-                       
                     </div>
                 </div>
             </div>
             <hr>
 
             <div class="collapse mB-20" id="filter" aria-expanded="false">
-                <form class="form-horizontal" action="{{ route('logistic.inventory.mutation')}}" method='GET'>
+                <form class="form-horizontal" id="form" method='GET'>
                     {{ csrf_field() }}
                     <div class="bgc-white bd bdrs-3 p-20">
                         <h6>Filter Data</h6>
@@ -55,70 +51,33 @@
                             @else
                                 <input type="hidden" name="location_id" value="{{Auth::user()->location_id}}">
                             @endif
-                        <div class="col-sm-3">
-                            <label>Periode </label>
-                            <div class="input-group w-100">
-                                <input type="text" name="start_date"  class="form-control datepicker m-r-n-1" placeholder="mm/dd/yyyy" required value="{{ $start_date }}">
-                                <div class="input-group-prepend">
-                                    <div class="input-group-text">ke</div>
-                                </div>
-                                <input type="text" name="end_date"  class="form-control datepicker" placeholder="mm/dd/yyyy" required value="{{ $end_date }}">
-                            </div>
-                        </div>
-                        <div class="col-sm-3">
-                            <label>Kategori</label>
-                            {!! Form::select('item_id', $master_item, old('item_id'), ['class' => 'form-control select2 item']) !!}
-                        </div>
-                        <div class="col-sm-2 mt-4">
-                            <button type="submit" class="btn btn-danger">FILTER</button>
-                            <a  href="{{ route('logistic.inventory.mutation') }}" class="btn text-uppercase fsz-sm fw-600">
-                                RESET
-                            </a>
-                        </div>
-                    </div>
-                    </div>
-                </form>
-            </div> 
-
-            <div class="collapse mB-20" id="export" aria-expanded="false">
-                <form class="form-horizontal" action="{{ route('logistic.inventory.mutation.export')}}" method='POST'>
-                    {{ csrf_field() }}
-                    <div class="bgc-white bd bdrs-3 p-20">
-                        <h6>Export Data</h6>
-                        <hr>
-                        <div class="row">
-                            @if(isAdministrator() || isAdministratorCompany())
-                                <div class="col-sm-3">
-                                    <label>Lokasi </label>
-                                    {!! Form::select('location_id', $location, old('location_id'), ['class' => 'form-control select2', 'required ' => 'required', 'id'=>'location_id']) !!}
-                                </div>
-                            @elseif(isAdministratorLocation())
-                                <input type="hidden" name="location_id" value="{{ Auth::user()->location_id }}">
-                            @else
-                                <input type="hidden" name="location_id" value="{{ Auth::user()->location_id }}">
-                            @endif
-                            <div class="col-sm-3">
-                                <label>Periode </label>
-                                <div class="input-group w-100">
-                                    <input type="text" name="start_date" class="form-control datepicker m-r-n-1" placeholder="mm/dd/yyyy" required>
-                                    <div class="input-group-prepend">
-                                        <div class="input-group-text">ke</div>
-                                    </div>
-                                    <input type="text" name="end_date"  class="form-control datepicker" placeholder="mm/dd/yyyy" required>
-                                </div>
-                            </div>
                             <div class="col-sm-3">
                                 <label>Kategori</label>
                                 {!! Form::select('item_id', $master_item, old('item_id'), ['class' => 'form-control select2 item']) !!}
                             </div>
-                            <div class="col-sm-2 mt-4">
-                                <button type="submit" class="btn btn-danger ">Export</button>
+                            <div class="col-sm-4">
+                                <label>Periode </label>
+                                <div class="input-group w-100">
+                                    <input type="text" name="start_date"  class="form-control datepicker m-r-n-1" placeholder="mm/dd/yyyy" required value="{{ $start_date }}">
+                                    <div class="input-group-prepend">
+                                        <div class="input-group-text">ke</div>
+                                    </div>
+                                    <input type="text" name="end_date"  class="form-control datepicker" placeholder="mm/dd/yyyy" required value="{{ $end_date }}">
+                                </div>
+                            </div>
+                        
+                            <div class="col-sm-3 mt-4">
+                                <button type="submit" class="btn btn-info" id="btn-filter">FILTER</button>
+                                <button type="submit" class="btn btn-success" id="btn-export">EXPORT</button>
+                                <a  href="{{ route('logistic.inventory.mutation') }}" class="btn text-uppercase fsz-sm fw-600">
+                                    RESET
+                                </a>
                             </div>
                         </div>
                     </div>
-                  
                 </form>
             </div> 
+
 
             <div class="text-center">
                 <h5>PERGERAKAN STOCK HARIAN</h5>
@@ -208,5 +167,26 @@
 @endsection
 
 @section('js')
+    <script>
+        $(document).ready(function() {
+      
 
+            $('#btn-filter').click( function() {
+                $('form#form').attr('action',"{{ route('logistic.inventory.mutation') }}");
+                if($('form#form').valid()){
+                    $('form#form').submit();
+                }
+            });
+
+            $('#btn-export').click( function(e) {
+                e.preventDefault();
+                $('form#form').attr('action',"{{ route('logistic.inventory.mutation.export') }}");
+                if($('form#form').valid()){
+                    $('form#form').submit();
+                }
+            });
+
+        });
+
+    </script>
 @stop

@@ -639,7 +639,7 @@ class TtbController extends Controller
             $department = DB::table('departments')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
         }
 
-        return view('logistic.ttb.search', compact('data','location','department','search'));
+        return view('logistic.ttb.search', compact('data','location','department','search','start_date','end_date'));
     }
 
     
@@ -647,7 +647,7 @@ class TtbController extends Controller
     public function export(Request $request)
     {
         $date = date('Y-m-d');
-        return Excel::download(new TtbExport($request->get('item_id'),  $request->get('location_id'), $request->get('start_date'), $request->get('end_date')), 'Report-TTB-'.$date.'.xlsx');
+        return Excel::download(new TtbExport($request->get('department_id'), $request->get('location_id'), $request->get('start_date'), $request->get('end_date')), 'Report-TTB-'.$date.'.xlsx');
     }
 
 }

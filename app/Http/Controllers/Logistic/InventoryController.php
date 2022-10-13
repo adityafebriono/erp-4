@@ -507,6 +507,7 @@ class InventoryController extends Controller
                     'Min'                                   => $inv->stock_min,
                     'Max'                                   => $inv->stock_max,
                     'Harga Satuan'                          => currencyRupiahFormat($inv->price),
+                    'Harga Satuan Setelah Diskon'           => currencyRupiahFormat($inv->price_after_discount),
                     'Status'                                => statusInventory($inv->stock_status,'raw'),
                     'Lokasi'                                => $inv->location,
                     'No BPB Terakhir'        => $inv->inventory_history_doc_no,

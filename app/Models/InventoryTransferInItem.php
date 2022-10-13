@@ -53,6 +53,7 @@ class InventoryTransferInItem extends Model
         SELECT 
         inventories.product_id AS product_id, 
         inventories.price AS price, 
+        inventories.price_after_discount AS price_after_discount, 
         master_item_products.code AS productcode, 
         master_item_products.name AS productname, 
         inventory_transfer_out_items.inventory_id AS inventory_id, 

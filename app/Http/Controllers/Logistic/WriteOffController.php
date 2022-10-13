@@ -201,6 +201,7 @@ class WriteOffController extends Controller
                     'Warehouse'     => $inv->warehouse,
                     'Alasan'        => $inv->reason,
                     'Input Oleh'    => $inv->created,
+                    'Tgl Input'     => date('d/m/Y',strtotime( $inv->created_at)),
                 ];
             });
         }

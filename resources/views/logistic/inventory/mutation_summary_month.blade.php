@@ -86,7 +86,7 @@
                                 <label>Bulan</label>
                                 <input type="text" name="month" class="form-control monthpicker" value="<?php echo $month;?>">
                             </div>
-                            <div class="col-sm-3">
+                            <div class="col-sm-2">
                                 <label>Tahun</label>
                                 <input type="text" name="year" class="form-control yearpicker" value="<?php echo $year;?>">
                             </div>

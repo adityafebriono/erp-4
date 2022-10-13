@@ -56,6 +56,7 @@ class InventoryTransferOutItem extends Model
         inventories.code_rack AS code_rack, 
         inventories.product_id AS product_id, 
         inventories.price AS price, 
+        inventories.price_after_discount AS price_after_discount, 
         master_item_products.code AS productcode, 
         master_item_products.name AS productname, 
         inventories.stock_onhand AS stock_onhand, 

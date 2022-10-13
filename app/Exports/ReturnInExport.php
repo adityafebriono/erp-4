@@ -27,7 +27,9 @@ class ReturnInExport implements FromView
         $query = DB::table('inventory_return_in_items')
         ->select(
             'inventory_return_in_items.*',
-            'inventory_return_in.doc_no','inventory_return_in.operator',
+            'inventory_return_in.doc_no',
+            'inventory_return_in.created_at',
+            'inventory_return_in.operator',
             'inventories.code_rack','inventories.id AS inv_id',
             'master_item_products.name AS productName', 'master_item_products.code AS productCode', 'master_item_products.part_number AS productPartNumber','measures.name AS measure'
         )

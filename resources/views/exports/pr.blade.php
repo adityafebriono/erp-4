@@ -9,6 +9,7 @@
             <th width="25" style="font-weight:bold">SPESIFIKASI/CATATAN</th>
             <th style="font-weight:bold">QTY</th>
             <th style="font-weight:bold">SATUAN</th>
+            <th style="font-weight:bold">TGL INPUT</th>
         </tr>
     </thead>
     <tbody>
@@ -42,6 +43,7 @@
                 <td>{{ $item->notes }}</td>
                 <td style="text-align:right">{{ $item->qty }}</td>
                 <td>{{ $item->measure }}</td>
+            	<td>{{ date('d/m/Y',strtotime( $item->created_at)) }}</td>
             </tr>
             @php 
                 $first++;

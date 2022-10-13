@@ -806,6 +806,7 @@ class SpbController extends Controller
         ->paginate(25);
 
         $spb = $query->appends(array(
+            'location_id'   => $location_id,
             'type'          => $type,
             'start_date'    => $start_date,
             'end_date'      => $end_date,
@@ -824,7 +825,7 @@ class SpbController extends Controller
             $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
         }
 
-        return view('logistic.spb.search', compact('spb','location', 'search'));
+        return view('logistic.spb.search', compact('spb','location', 'search','start_date','end_date','location_id'));
     }
 
 
@@ -858,7 +859,9 @@ class SpbController extends Controller
         $data = $request->all();
 
         $query = DB::table('spb_kolis')
-	    ->select('spb_kolis.id AS idKoli', 'spb_kolis.no AS noKoli', 'spb_kolis.qty AS qtyKoli', 'spb_kolis.annotation',
+	    ->select('spb_kolis.id AS idKoli', 
+        'spb_kolis.no AS noKoli', 
+        'spb_kolis.qty AS qtyKoli', 'spb_kolis.annotation',
         'suppliers.name AS supplier',
         'po.doc_no AS noPO',
         'purchase_requisitions.dpm_no AS noDPM',

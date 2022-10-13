@@ -333,7 +333,7 @@ Route::group(['prefix' => 'logistic', 'as' => 'logistic.', 'middleware'=>['auth'
     Route::post('lpb_delete', ['uses' => 'Logistic\LpbController@delete', 'as' => 'lpb.delete']);
     Route::get('lpb_print/{id}/{type}', ['uses' => 'Logistic\LpbController@print', 'as' => 'lpb.print'] );
     Route::get('lpb_detail/{id}', ['uses' => 'Logistic\LpbController@detail', 'as' => 'lpb.detail'] );
-    Route::post('lpb_export/', ['uses' => 'Logistic\LpbController@export', 'as' => 'lpb.export'] );
+    Route::get('lpb_export/', ['uses' => 'Logistic\LpbController@export', 'as' => 'lpb.export'] );
 
     Route::resource('spb', 'Logistic\SpbController', ['parameters' => ['create' => 'id']]);
     Route::get('spb_datatables', ['uses' => 'Logistic\SpbController@datatables', 'as' => 'spb.datatables'] );
@@ -344,7 +344,7 @@ Route::group(['prefix' => 'logistic', 'as' => 'logistic.', 'middleware'=>['auth'
     Route::get('spb_print/{id}/{type}', ['uses' => 'Logistic\SpbController@print', 'as' => 'spb.print'] );
     Route::get('spb_revision/{id}', ['uses' => 'Logistic\SpbController@revision', 'as' => 'spb.revision'] );
     Route::post('spb_revision_store/{id}', ['uses' => 'Logistic\SpbController@revision_update', 'as' => 'spb.revision.update'] );
-    Route::post('spb_export/', ['uses' => 'Logistic\SpbController@export', 'as' => 'spb.export'] );
+    Route::get('spb_export/', ['uses' => 'Logistic\SpbController@export', 'as' => 'spb.export'] );
     Route::post('spb_publish/{id}', ['uses' => 'Logistic\SpbController@publish', 'as' => 'spb.publish'] );
     Route::get('spb_popup/{id}', ['uses' => 'Logistic\SpbController@popup', 'as' => 'spb.popup'] );
     Route::get('spb_items', ['uses' => 'Logistic\SpbController@remove', 'as' => 'spb.item'] );
@@ -357,7 +357,7 @@ Route::group(['prefix' => 'logistic', 'as' => 'logistic.', 'middleware'=>['auth'
     Route::get('bpb_search', ['uses' => 'Logistic\BpbController@search', 'as' => 'bpb.search'] );
     Route::post('bpb_delete', ['uses' => 'Logistic\BpbController@delete', 'as' => 'bpb.delete']);
     Route::get('bpb_print/{id}/{type}', ['uses' => 'Logistic\BpbController@print', 'as' => 'bpb.print'] );
-    Route::post('bpb_export/', ['uses' => 'Logistic\BpbController@export', 'as' => 'bpb.export'] );
+    Route::get('bpb_export/', ['uses' => 'Logistic\BpbController@export', 'as' => 'bpb.export'] );
     Route::post('bpb_publish/{id}', ['uses' => 'Logistic\BpbController@publish', 'as' => 'bpb.publish'] );
 
     Route::resource('inventory', 'Logistic\InventoryController');
@@ -373,7 +373,7 @@ Route::group(['prefix' => 'logistic', 'as' => 'logistic.', 'middleware'=>['auth'
     Route::match(['get', 'post'], 'inventory_import', ['uses' => 'Logistic\InventoryController@import', 'as' => 'inventory.import']);
 
     Route::get('inventory_mutation', ['uses' => 'Logistic\InventoryMutationController@index', 'as' => 'inventory.mutation'] );
-    Route::post('inventory_mutation_export', ['uses' => 'Logistic\InventoryMutationController@export', 'as' => 'inventory.mutation.export'] );
+    Route::get('inventory_mutation_export', ['uses' => 'Logistic\InventoryMutationController@export', 'as' => 'inventory.mutation.export'] );
 
     Route::get('inventory_mutation_summary_month', ['uses' => 'Logistic\InventoryMutationController@summary_month', 'as' => 'inventory.mutation.summary_month'] );
     Route::get('inventory_mutation_summary_month_datatables/{month}/{year}', ['uses' => 'Logistic\InventoryMutationController@datatables_month', 'as' => 'inventory.mutation.summary_month.datatables'] );
@@ -396,7 +396,7 @@ Route::group(['prefix' => 'logistic', 'as' => 'logistic.', 'middleware'=>['auth'
     Route::resource('adjustment_stock', 'Logistic\AdjustmentStockController')->except(['show']);
     Route::get('adjustment_stock_datatables', ['uses' => 'Logistic\AdjustmentStockController@datatables', 'as' => 'adjustment_stock.datatables'] );
     Route::get('adjustment_stock_search', ['uses' => 'Logistic\AdjustmentStockController@search', 'as' => 'adjustment_stock.search'] );
-    Route::post('adjustment_stock_export', ['uses' => 'Logistic\AdjustmentStockController@export', 'as' => 'adjustment_stock.export'] );
+    Route::get('adjustment_stock_export', ['uses' => 'Logistic\AdjustmentStockController@export', 'as' => 'adjustment_stock.export'] );
 
     Route::get('writeoff/{id}', ['uses' => 'Logistic\InventoryController@writeoff','as' => 'inventory.writeoff']);
     Route::post('writeoff_store', ['uses' => 'Logistic\InventoryController@storeWriteoff','as' => 'inventory.writeoff.store']);
@@ -405,12 +405,12 @@ Route::group(['prefix' => 'logistic', 'as' => 'logistic.', 'middleware'=>['auth'
     Route::resource('write_off', 'Logistic\WriteOffController')->except(['show']);
     Route::get('write_off_datatables', ['uses' => 'Logistic\WriteOffController@datatables', 'as' => 'write_off.datatables'] );
     Route::get('write_off_search', ['uses' => 'Logistic\WriteOffController@search', 'as' => 'write_off.search'] );
-    Route::post('write_off_export', ['uses' => 'Logistic\WriteOffController@export', 'as' => 'write_off.export'] );
+    Route::get('write_off_export', ['uses' => 'Logistic\WriteOffController@export', 'as' => 'write_off.export'] );
 
     Route::resource('ttb','Logistic\TtbController');
     Route::get('ttb_datatables', ['uses' => 'Logistic\TtbController@datatables', 'as' => 'ttb.datatables'] );
     Route::get('ttb_search', ['uses' => 'Logistic\TtbController@search', 'as' => 'ttb.search'] );
-    Route::post('ttb_export', ['uses' => 'Logistic\TtbController@export', 'as' => 'ttb.export'] );
+    Route::get('ttb_export', ['uses' => 'Logistic\TtbController@export', 'as' => 'ttb.export'] );
     Route::get('ttb_print/{id}/{type?}', ['uses' => 'Logistic\TtbController@print', 'as' => 'ttb.print'] );
     Route::post('ttb_delete', ['uses' => 'Logistic\TtbController@delete', 'as' => 'ttb.delete']);
     Route::post('ttb_publish/{id}', ['uses' => 'Logistic\TtbController@publish', 'as' => 'ttb.publish'] );
@@ -418,7 +418,7 @@ Route::group(['prefix' => 'logistic', 'as' => 'logistic.', 'middleware'=>['auth'
     Route::resource('conversion','Logistic\ConversionController');
     Route::get('conversion_datatables', ['uses' => 'Logistic\ConversionController@datatables', 'as' => 'conversion.datatables'] );
     Route::get('conversion_search', ['uses' => 'Logistic\ConversionController@search', 'as' => 'conversion.search'] );
-    Route::post('conversion_export', ['uses' => 'Logistic\ConversionController@export', 'as' => 'conversion.export'] );
+    Route::get('conversion_export', ['uses' => 'Logistic\ConversionController@export', 'as' => 'conversion.export'] );
     Route::get('conversion_print/{id}', ['uses' => 'Logistic\ConversionController@print', 'as' => 'conversion.print'] );
     Route::post('conversion_delete', ['uses' => 'Logistic\ConversionController@delete', 'as' => 'conversion.delete']);
     Route::post('conversion_publish/{id}', ['uses' => 'Logistic\ConversionController@publish', 'as' => 'conversion.publish'] );
@@ -426,7 +426,7 @@ Route::group(['prefix' => 'logistic', 'as' => 'logistic.', 'middleware'=>['auth'
     Route::resource('transfer_in','Logistic\InventoryTransferInController');
     Route::get('transfer_in_datatables', ['uses' => 'Logistic\InventoryTransferInController@datatables', 'as' => 'transfer_in.datatables'] );
     Route::get('transfer_in_search', ['uses' => 'Logistic\InventoryTransferInController@search', 'as' => 'transfer_in.search'] );
-    Route::post('transfer_in_export', ['uses' => 'Logistic\InventoryTransferInController@export', 'as' => 'transfer_in.export'] );
+    Route::get('transfer_in_export', ['uses' => 'Logistic\InventoryTransferInController@export', 'as' => 'transfer_in.export'] );
     Route::get('transfer_in_print/{id}', ['uses' => 'Logistic\InventoryTransferInController@print', 'as' => 'transfer_in.print'] );
     Route::post('transfer_in_delete', ['uses' => 'Logistic\InventoryTransferInController@delete', 'as' => 'transfer_in.delete']);
     Route::match(['get', 'post'], 'transfer_in_received', ['uses' => 'Logistic\InventoryTransferInController@received', 'as' => 'transfer_in.received']);
@@ -436,7 +436,7 @@ Route::group(['prefix' => 'logistic', 'as' => 'logistic.', 'middleware'=>['auth'
     Route::resource('transfer_out','Logistic\InventoryTransferOutController');
     Route::get('transfer_out_datatables', ['uses' => 'Logistic\InventoryTransferOutController@datatables', 'as' => 'transfer_out.datatables'] );
     Route::get('transfer_out_search', ['uses' => 'Logistic\InventoryTransferOutController@search', 'as' => 'transfer_out.search'] );
-    Route::post('transfer_out_export', ['uses' => 'Logistic\InventoryTransferOutController@export', 'as' => 'transfer_out.export'] );
+    Route::get('transfer_out_export', ['uses' => 'Logistic\InventoryTransferOutController@export', 'as' => 'transfer_out.export'] );
     Route::get('transfer_out_print/{id}', ['uses' => 'Logistic\InventoryTransferOutController@print', 'as' => 'transfer_out.print'] );
     Route::post('transfer_out_delete', ['uses' => 'Logistic\InventoryTransferOutController@delete', 'as' => 'transfer_out.delete']);
     Route::match(['get', 'post'], 'transfer_out_approval', ['uses' => 'Logistic\InventoryTransferOutController@approval', 'as' => 'transfer_out.approval']);
@@ -444,7 +444,7 @@ Route::group(['prefix' => 'logistic', 'as' => 'logistic.', 'middleware'=>['auth'
     Route::resource('return_out','Logistic\ReturnOutController');
     Route::get('return_out_datatables', ['uses' => 'Logistic\ReturnOutController@datatables', 'as' => 'return_out.datatables'] );
     Route::get('return_out_search', ['uses' => 'Logistic\ReturnOutController@search', 'as' => 'return_out.search'] );
-    Route::post('return_out_export', ['uses' => 'Logistic\ReturnOutController@export', 'as' => 'return_out.export'] );
+    Route::get('return_out_export', ['uses' => 'Logistic\ReturnOutController@export', 'as' => 'return_out.export'] );
     Route::get('return_out_print/{id}', ['uses' => 'Logistic\ReturnOutController@print', 'as' => 'return_out.print'] );
     Route::post('return_out_delete', ['uses' => 'Logistic\ReturnOutController@deleteReturn', 'as' => 'return_out.delete']);
     Route::get('return_out_popup/{id}', ['uses' => 'Logistic\ReturnOutController@popup', 'as' => 'return_out.popup'] );
@@ -452,7 +452,7 @@ Route::group(['prefix' => 'logistic', 'as' => 'logistic.', 'middleware'=>['auth'
     Route::resource('return_in','Logistic\ReturnInController');
     Route::get('return_in_datatables', ['uses' => 'Logistic\ReturnInController@datatables', 'as' => 'return_in.datatables'] );
     Route::get('return_in_search', ['uses' => 'Logistic\ReturnInController@search', 'as' => 'return_in.search'] );
-    Route::post('return_in_export', ['uses' => 'Logistic\ReturnInController@export', 'as' => 'return_in.export'] );
+    Route::get('return_in_export', ['uses' => 'Logistic\ReturnInController@export', 'as' => 'return_in.export'] );
     Route::get('return_in_print/{id}', ['uses' => 'Logistic\ReturnInController@print', 'as' => 'return_in.print'] );
     Route::post('return_in_delete', ['uses' => 'Logistic\ReturnInController@deleteReturn', 'as' => 'return_in.delete']);
 

@@ -17,80 +17,59 @@
     <div class="bgc-white bd bdrs-3 p-20 mB-20">
         <div class="row">
             <div class="col-sm-6 ">
-                <a href="#" class="btn btn-info" data-toggle="collapse" data-target="#filter">
-                    <i class="ti-search"></i> Pencarian
+                <a href="{{ route('logistic.bpb.index') }}" class="" >
+                    <i class="ti-arrow-left"></i> Kembali
                 </a>
             </div>
             <div class="col-sm-6">
-                <a href="{{ route('purchasing.po.create') }}" class="btn btn-outline border float-right">
-                    <i class="fa fa-file-excel-o text-success icon-lg"></i> Export Data
-                </a>
+                <a  href="#" data-toggle="collapse" data-target="#filter" class="btn btn-outline border float-right">
+                    Filter | Export Data
+               </a>
             </div>
         </div>
 
+        <hr>
+        
         <div class="collapse mB-20" id="filter" aria-expanded="false">
-            <form class="form-horizontal" action="{{ route('logistic.bpb.search')}}" method='GET'>
+            <form class="form-horizontal" id="form" method='GET'>
                 {{ csrf_field() }}
                 <div class="bgc-white bd bdrs-3 p-20">
-                    <h6>Pencarian BPB</h6>
+                    <h6>Filter | Export Data</h6>
                     <hr>
-                    <div class="row">
-                        <div class="col-sm-6">
-                            <div class="form-group row">
-                                <label class="col-form-label col-sm-3">No. BPB</label>
-                                <div class="col-sm-6">
-                                    <input type="text" name="doc_no" class="form-control">
+                    <div class="form-group row">
+                        <div class="col-sm-3">
+                            <label>Location </label>
+                            @if(isAdministrator() || isAdministratorCompany() || isAdmin())
+                                {!! Form::select('location_id', $location, old('location_id'), ['class' => 'form-control select2', 'id'=>'location_id']) !!}
+                            @elseif(isAdministratorLocation())
+                                <input type="text" readonly class="form-control" value="{{ getDataByID('locations',Auth::user()->location_id )->name }}">
+                                <input type="hidden" name="location_id" id="location_id" value="{{ Auth::user()->location_id }}">
+                            @else
+                                <input type="text" readonly class="form-control" value="{{ getDataByID('locations',Auth::user()->location_id)->name }}">
+                                <input type="hidden" name="location_id" id="location_id" value="{{Auth::user()->location_id}}">
+                            @endif
+                        </div>
+                        <div class="col-sm-4">
+                            <label>Periode </label>
+                            <div class="input-group w-100">
+                                <input type="text" name="start_date"  class="form-control datepicker m-r-n-1" placeholder="mm/dd/yyyy" id="inlineDate" value="{{ $start_date }}">
+                                <div class="input-group-prepend">
+                                    <div class="input-group-text">ke</div>
                                 </div>
-                            </div>
-                            <div class="form-group row">
-                                <label class="col-form-label col-sm-3">No. SPB</label>
-                                <div class="col-sm-6">
-                                    <input type="text" name="spb_no" class="form-control">
-                                </div>
-                            </div>
-                            <div class="form-group row">
-                                <label class="col-sm-3 col-form-label">Location </label>
-                                <div class="col-sm-6">
-                                    @if(isAdministrator() || isAdministratorCompany() || isAdmin())
-                                        {!! Form::select('location_id', $location, old('location_id'), ['class' => 'form-control select2', 'id'=>'location_id']) !!}
-                                    @elseif(isAdministratorLocation())
-                                        <input type="text" readonly class="form-control" value="{{ getDataByID('locations',Auth::user()->location_id )->name }}">
-                                        <input type="hidden" name="location_id" id="location_id" value="{{ Auth::user()->location_id }}">
-                                    @else
-                                        <input type="text" readonly class="form-control" value="{{ getDataByID('locations',Auth::user()->location_id)->name }}">
-                                        <input type="hidden" name="location_id" id="location_id" value="{{Auth::user()->location_id}}">
-                                    @endif
-                                </div>
+                                <input type="text" name="end_date"  class="form-control datepicker" placeholder="mm/dd/yyyy" id="inlineDate"  value="{{ $end_date }}">
                             </div>
                         </div>
-                        <div class="col-sm-6">
-                            <div class="form-group row">
-                                <label class="col-form-label col-sm-3">Periode</label>
-                                <div class="col-sm-9">
-                                    <div class="input-group w-100">
-                                        <input type="text" name="start_date"  class="form-control datepicker m-r-n-1" placeholder="mm/dd/yyyy" id="inlineDate">
-                                        <div class="input-group-prepend">
-                                            <div class="input-group-text">ke</div>
-                                        </div>
-                                        <input type="text"  name="end_date"  class="form-control datepicker" placeholder="mm/dd/yyyy" id="inlineDate">
-                                    </div>
-                                </div>
-                            </div>
+                        <div class="col-sm-3">
+                            <button type="submit" class="btn btn-info mt-4" id="btn-filter">FILTER</button>
+                            <button type="submit" class="btn btn-danger mt-4" id="btn-export">EXPORT</button>
                         </div>
                     </div>
+                    
                 </div>
 
-                <div class="row">
-                    <div class="col-sm-12">
-                        <div class="float-right">
-                            <button type="submit" class="btn btn-danger mt-4">Submit</button>
-                        </div>
-                    </div>
-                </div>
             </form>
         </div>
 
-        <hr>
 
 
         <p>{!! $search !!}</p>
@@ -103,7 +82,6 @@
                     <th></th>
                 </tr>
             </thead>
-
             <tbody>
                 @foreach ($po as $item)
                     <tr >
@@ -121,3 +99,27 @@
     </div>
 
 @endsection
+
+
+@section('js')
+    <script>
+        $(document).ready(function() {
+
+            $('#btn-filter').click( function() {
+                $('form#form').attr('action',"{{ route('logistic.bpb.search') }}");
+                if($('form#form').valid()){
+                    $('form#form').submit();
+                }
+            });
+
+            $('#btn-export').click( function(e) {
+                e.preventDefault();
+                $('form#form').attr('action',"{{ route('logistic.bpb.export') }}");
+                if($('form#form').valid()){
+                    $('form#form').submit();
+                }
+            });
+            
+        });
+    </script>
+@stop
