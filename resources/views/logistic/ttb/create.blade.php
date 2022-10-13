@@ -19,62 +19,80 @@
         <div class="bgc-white p-30 bd">
             <h6>Pengajuan TTB</h6>
             <hr class='mB-30'>
-            <div class="form-group row">
-                <div class="col-sm-4 offset-sm-2">
-                    <label>Operator <span class="text-danger">*</span></label>
-                    {!! Form::text('operator', old('operator'), ['class' => 'form-control', 'required' => '']) !!}
-                    <p class="help-block"></p>
-                    @if($errors->has('operator'))
-                        <p class="help-block">
-                            {{ $errors->first('operator') }}
-                        </p>
-                    @endif
-                </div>
-                <div class="col-sm-4">
-                    <label>Penerima <span class="text-danger">*</span></label>
-                    {!! Form::text('received', old('received'), ['class' => 'form-control', 'required' => '']) !!}
-                    <p class="help-block"></p>
-                    @if($errors->has('received'))
-                        <p class="help-block">
-                            {{ $errors->first('received') }}
-                        </p>
-                    @endif
-                </div>
-            </div>
 
-            <div class="form-group row">
-               
-                <div class="col-sm-4  offset-sm-2">
-                    <label>Kapal/Department<span class="text-danger">*</span></label>
-                    {!! Form::select('department_id', $department, old('department_id'), ['class' => 'form-control select2', 'required' => '']) !!}
+            <div class="row mb-5">
+                <div class="col-lg-6">
+                    <div class="form-group row">
+                        <label class="col-sm-3">Operator <span class="text-danger">*</span></label>
+                        <div class="col-sm-7">
+                                {!! Form::text('operator', old('operator'), ['class' => 'form-control', 'required' => '']) !!}
+                            <p class="help-block"></p>
+                            @if($errors->has('operator'))
+                                <p class="help-block">
+                                    {{ $errors->first('operator') }}
+                                </p>
+                            @endif
+                        </div>
+                    </div>
+                    
+                    <div class="form-group row">
+                        <label class="col-sm-3">Penerima <span class="text-danger">*</span></label>
+                        <div class="col-sm-7">
+                            {!! Form::text('received', old('received'), ['class' => 'form-control', 'required' => '']) !!}
+                            <p class="help-block"></p>
+                            @if($errors->has('received'))
+                                <p class="help-block">
+                                    {{ $errors->first('received') }}
+                                </p>
+                            @endif
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <label class="col-sm-3">Tanggal TTB <span class="text-danger">*</span></label>
+                        <div class="col-sm-7">
+                            {!! Form::text('date_transaction', old('date_transaction'), ['class' => 'form-control datepicker', 'placeholder' => '', 'required' => '']) !!}
+                            <p class="help-block"></p>
+                            @if($errors->has('operator'))
+                                <p class="help-block">
+                                    {{ $errors->first('operator') }}
+                                </p>
+                            @endif
+                        </div>
+                    </div>
                 </div>
-                <div class="col-sm-3">
-                    <label>Cost Center</label>
-                    {!! Form::select('coa', $coa, old('coa'), ['class' => 'form-control select2 department', 'required' => '']) !!}
-                    <p class="help-block"></p>
-                    @if($errors->has('coa'))
-                        <p class="help-block">
-                            {{ $errors->first('coa') }}
-                        </p>
-                    @endif
-                </div>
-            </div>
+                <div class="col-lg-6">
+                    <div class="form-group row">
+                        <label  class="col-sm-3">Kapal/Department<span class="text-danger">*</span></label>
+                        <div class="col-sm-8">
+                            {!! Form::select('department_id', $department, old('department_id'), ['class' => 'form-control select2', 'required' => '']) !!}
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <label class="col-sm-3">Cost Center</label>
+                        <div class="col-sm-8">
+                                {!! Form::select('coa', $coa, old('coa'), ['class' => 'form-control select2 department', 'required' => '']) !!}
+                            <p class="help-block"></p>
+                            @if($errors->has('coa'))
+                                <p class="help-block">
+                                    {{ $errors->first('coa') }}
+                                </p>
+                            @endif
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <label class="col-sm-3">Attachment File<br> <kbd class="btn-danger mr-2"><i class="fa fa-file-pdf-o"></i> PDF</kbd></label>
+                        <div class="col-sm-8">
+                                {!! Form::myFile('file', '',['class' => 'form-control']) !!}
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <label class="col-sm-3">Location</label>
+                        <div class="col-sm-8">
+                            <input type="text" readonly class="form-control" value="{{ $locationName }}">
+                            <input type="hidden" name="location_id" id="location_id" value="{{ $locationID }}">
+                        </div>
+                    </div>
 
-            <div class="form-group row">
-                <div class="col-sm-4  offset-sm-2">
-                    <label>Attachment File <kbd class="btn-danger mr-2"><i class="fa fa-file-pdf-o"></i> PDF</kbd></label>
-                    {!! Form::myFile('file', '',['class' => 'form-control']) !!}
-                </div>
-                <div class="col-sm-4">
-                    <label>Location  <span class="text-danger">*</span></label>
-                    <input type="text" readonly class="form-control" value="{{ $locationName }}">
-                    <input type="hidden" name="location_id" id="location_id" value="{{ $locationID }}">
-                    <p class="help-block"></p>
-                    @if($errors->has('location_id'))
-                        <p class="help-block">
-                            {{ $errors->first('location_id') }}
-                        </p>
-                    @endif
                 </div>
             </div>
 

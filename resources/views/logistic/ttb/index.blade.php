@@ -105,7 +105,7 @@
                     {data: 'operator', name: 'operator'},
                     {data: 'received', name: 'received'},
                     {data: 'coa', name: 'coa', orderable:false},
-                    {data: 'created_at', name: 'created_at', searchable: false},
+                    {data: 'date_transaction', name: 'date_transaction', searchable: false},
                     {data: 'status', name: 'status', orderable:false,searchable: false},
                     {data: 'action', name: 'action',orderable:false, searchable: false},
                 ],

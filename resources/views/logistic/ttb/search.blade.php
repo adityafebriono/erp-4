@@ -100,7 +100,7 @@
                             <td>{{ $item->department }}</td>
                             <td>{{ $item->coa }}</td>
                             <td>{{ $item->created }}</td>
-                            <td>{{ date('d/m/Y',strtotime( $item->created_at)) }}</td>
+                            <td>{{ date('d/m/Y',strtotime( $item->date_transaction)) }}</td>
                             <td>
                                 <?php
 

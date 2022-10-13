@@ -29,7 +29,7 @@ class InventoryTtb extends Model
      *
      * @var array
      */
-    protected $fillable = ['id','doc_no','department_id','received','location_id','status','created_by','operator','file','publish','coa','is_local'];
+    protected $fillable = ['id','doc_no','department_id','received','location_id','status','created_by','operator','file','publish','coa','is_local','date_transaction'];
 
     public function searchableAs()
     {

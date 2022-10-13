@@ -84,8 +84,7 @@ class TtbController extends Controller
             )
             ->leftJoin('cost_centre', 'cost_centre.id', '=', 'inventory_ttbs.coa')
             ->leftJoin('users', 'users.id', '=', 'inventory_ttbs.created_by')
-            ->where('inventory_ttbs.is_local', false)
-            ->orderBy('inventory_ttbs.created_at', 'DESC');
+            ->where('inventory_ttbs.is_local', false);
         }elseif(isAdministratorCompany() ){
             $result  = DB::table('inventory_ttbs')
             ->select('inventory_ttbs.*',
@@ -97,8 +96,7 @@ class TtbController extends Controller
             ->leftJoin('locations', 'locations.id', '=', 'inventory_ttbs.location_id')
             ->leftJoin('users', 'users.id', '=', 'inventory_ttbs.created_by')
             ->where('inventory_ttbs.is_local', false)
-            ->where('locations.company_id', Auth::user()->company_id)
-            ->orderBy('inventory_ttbs.created_at', 'DESC');
+            ->where('locations.company_id', Auth::user()->company_id);
         }else{
             $result  = DB::table('inventory_ttbs')
             ->select('inventory_ttbs.*','users.name AS created',
@@ -108,8 +106,7 @@ class TtbController extends Controller
             ->leftJoin('cost_centre', 'cost_centre.id', '=', 'inventory_ttbs.coa')
             ->leftJoin('users', 'users.id', '=', 'inventory_ttbs.created_by')
             ->where('inventory_ttbs.is_local', false)
-            ->where('inventory_ttbs.location_id', Auth::user()->location_id)
-            ->orderBy('inventory_ttbs.created_at', 'DESC');
+            ->where('inventory_ttbs.location_id', Auth::user()->location_id);
         }
 
         return  DataTables::of($result)
@@ -132,8 +129,8 @@ class TtbController extends Controller
         ->editColumn('coa', function ($result) {
             return $result->coa_code.'-'. $result->cost_center;
         })
-        ->editColumn('created_at', function ($result) {
-            return $result->created_at ? with(new Carbon($result->created_at))->format('d/m/Y') : '';
+        ->editColumn('date_transaction', function ($result) {
+            return $result->date_transaction ? with(new Carbon($result->date_transaction))->format('d/m/Y') : '';
         })
         ->rawColumns(['action', 'status'])
         ->make(true);
@@ -167,7 +164,6 @@ class TtbController extends Controller
             }
 
             if(count(array_unique($location)) === 1 ){
-
 
                 $locationID = $locationID;
                 $locationName = $locationName;
@@ -233,6 +229,7 @@ class TtbController extends Controller
         $data['location_id']    = $request->get('location_id');
         $data['doc_no']         = $no;
         $data['created_by']     = Auth::user()->id;   
+        $data['date_transaction']  = $request->get('date_transaction');
 
         if ($request->hasFile('file')) {
             $file = $request->file('file');
@@ -402,9 +399,9 @@ class TtbController extends Controller
 
         $data['operator']       = $request->get('operator');
         $data['received']       = $request->get('received');
+        $data['date_transaction']  = $request->get('date_transaction');
         $data['coa']            = $request->get('coa');
         $data['department_id']  = $request->get('department_id');
-        $data['location_id']    = $request->get('location_id');
         $data['created_by']     = Auth::user()->id;   
 
         if ($request->hasFile('file')) {
@@ -604,12 +601,12 @@ class TtbController extends Controller
             if($data['end_date']){
                 $start = date("Y-m-d",strtotime($data['start_date']));
                 $end   = date("Y-m-d",strtotime($data['end_date']."+1 day"));
-                return $query->whereBetween('inventory_ttbs.created_at', [$start , $end]);
+                return $query->whereBetween('inventory_ttbs.date_transaction', [$start , $end]);
             }else{
-                return $query->where('inventory_ttbs.created_at', $data['start_date']);
+                return $query->where('inventory_ttbs.date_transaction', $data['start_date']);
             }
         })
-        ->orderBy('inventory_ttbs.created_at','DESC')
+        ->orderBy('inventory_ttbs.date_transaction','DESC')
         ->paginate(25);
 
         $data = $query->appends(array(

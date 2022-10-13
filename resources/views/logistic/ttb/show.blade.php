@@ -30,6 +30,12 @@
             <div class="row">
                 <div class="col-sm-6">
                     <div class="row">
+                        <label class="col-sm-3">Tanggal TTB</label>
+                        <div class="col-sm-8">
+                            : {{ date('d/m/Y',strtotime( $ttb->date_transaction)) }}
+                        </div>
+                    </div>
+                    <div class="row">
                         <label class="col-sm-3">Operator</label>
                         <div class="col-sm-8">
                             : {{ $ttb->operator }}

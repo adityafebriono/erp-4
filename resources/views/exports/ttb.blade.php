@@ -47,7 +47,7 @@
                 <td>{{ $item->measure }}</td>
                 <td>{{ $item->usage == 1 ? "Perusahaan" : "Perorangan" }}</td>
                 <td>{{ $item->description }}</td>
-            	<td>{{ date('d/m/Y',strtotime( $item->created_at)) }}</td>
+            	<td>{{ date('d/m/Y',strtotime( $item->date_transaction)) }}</td>
             </tr>
             @php 
                 $first++;

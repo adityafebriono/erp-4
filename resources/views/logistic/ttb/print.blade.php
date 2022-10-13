@@ -46,12 +46,27 @@
 	
 		<table class="table border-0 mt-5">
 			<tr>
+				<td class="border-0" style="width:150px"> 
+					Tanggal TTB
+				</td>
+				<td class="border-0">
+					: {{ date('d/m/Y',strtotime( $ttb->date_transaction)) }}
+				</td>
+			</tr>
+			<tr>
 				<td class="border-0"> 
 					Kapal
 				</td>
 				<td class="border-0">
-					: {{ $ttb->department }} <br>
-					Cost Center: {{ $ttb->coa != NULL ? $ttb->coa  : " " }}  - {{ $ttb->cost_center }}
+					: {{ $ttb->department }} 
+				</td>
+			</tr>
+			<tr>
+				<td class="border-0"> 
+					Cost Center
+				</td>
+				<td class="border-0">
+					: {{ $ttb->coa != NULL ? $ttb->coa  : " " }}  - {{ $ttb->cost_center }}
 				</td>
 			</tr>
         </table>

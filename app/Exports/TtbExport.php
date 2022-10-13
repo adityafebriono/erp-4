@@ -29,6 +29,7 @@ class TtbExport implements FromView
             'inventory_ttb_items.*',
             'inventory_ttbs.doc_no',
             'inventory_ttbs.created_at',
+            'inventory_ttbs.date_transaction',
             'inventory_ttbs.operator',
             'inventory_ttbs.received','departments.name AS department','inventory_ttbs.coa',
             'inventories.code_rack','inventories.id AS inv_id',
@@ -52,14 +53,14 @@ class TtbExport implements FromView
             if($this->end_date){
                 $start = date("Y-m-d",strtotime($this->start_date));
                 $end   = date("Y-m-d",strtotime($this->end_date."+1 day"));
-                return $query->whereBetween('inventory_ttbs.created_at', [$start , $end]);
+                return $query->whereBetween('inventory_ttbs.date_transaction', [$start , $end]);
             }else{
-                return $query->where('inventory_ttbs.created_at', $this->start_date);
+                return $query->where('inventory_ttbs.date_transaction', $this->start_date);
             }
         })
         ->where('inventory_ttbs.status',1)
         ->where('inventory_ttbs.is_local',false)
-        ->orderBy('inventory_ttbs.created_at','DESC')
+        ->orderBy('inventory_ttbs.date_transaction','DESC')
         ->get();
 
         $result = [];
