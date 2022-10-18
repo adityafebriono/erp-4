@@ -37,10 +37,6 @@
                         <hr>
                         <div class="row">
                             <div class="col-sm-3">
-                                <label>Kapal/Departemen</label>
-                                {!! Form::select('department_id', $department, old('department_id'), ['class' => 'form-control select2']) !!}
-                            </div>
-                            <div class="col-sm-3">
                                 <label>Lokasi</label>
                                 @if(isAdministrator() || isAdministratorCompany() || isAdmin())
                                     {!! Form::select('location_id', $location, old('location_id'), ['class' => 'form-control select2', 'id'=>'location_id']) !!}
@@ -51,6 +47,14 @@
                                     <input type="text" readonly class="form-control" value="{{ getDataByID('locations',Auth::user()->location_id)->name }}">
                                     <input type="hidden" name="location_id" id="location_id" value="{{Auth::user()->location_id}}">
                                 @endif
+                            </div>
+                            <div class="col-sm-3">
+                                <label>Kapal/Departemen</label>
+                                {!! Form::select('department_id', $department, old('department_id'), ['class' => 'form-control select2']) !!}
+                            </div>
+                            <div class="col-sm-3">
+                                <label>Project</label>
+                                {!! Form::select('project_id', $project, old('project_id'), ['class' => 'form-control select2']) !!}
                             </div>
                             <div class="col-sm-3">
                                 <label>Tanggal Input</label>
@@ -78,7 +82,8 @@
                         <th>No.</th>
                         <th>Operator</th>
                         <th>Penerima</th>
-                        <th>Cost Center</th>
+                        <th>Departemen/Kapal</th>
+                        <th>Project</th>
                         <th>Tanggal Input</th>
                         <th>Status</th>
                         <th>Aksi</th>
@@ -104,12 +109,13 @@
                     {data: 'doc_no', name: 'doc_no'},
                     {data: 'operator', name: 'operator'},
                     {data: 'received', name: 'received'},
-                    {data: 'coa', name: 'coa', orderable:false},
+                    {data: 'department', name: 'department'},
+                    {data: 'project', name: 'project'},
                     {data: 'date_transaction', name: 'date_transaction', searchable: false},
                     {data: 'status', name: 'status', orderable:false,searchable: false},
                     {data: 'action', name: 'action',orderable:false, searchable: false},
                 ],
-                "order": [[ 6, "desc" ]]
+                "order": [[ 5, "desc" ]]
             });
 
 

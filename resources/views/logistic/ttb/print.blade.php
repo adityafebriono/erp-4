@@ -55,7 +55,7 @@
 			</tr>
 			<tr>
 				<td class="border-0"> 
-					Kapal
+					Department/Kapal
 				</td>
 				<td class="border-0">
 					: {{ $ttb->department }} 
@@ -63,10 +63,10 @@
 			</tr>
 			<tr>
 				<td class="border-0"> 
-					Cost Center
+					Project
 				</td>
 				<td class="border-0">
-					: {{ $ttb->coa != NULL ? $ttb->coa  : " " }}  - {{ $ttb->cost_center }}
+					: {{ $ttb->project }}
 				</td>
 			</tr>
         </table>

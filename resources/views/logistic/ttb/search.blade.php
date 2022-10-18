@@ -39,10 +39,6 @@
                     <hr>
                     <div class="row">
                         <div class="col-sm-3">
-                            <label>Kapal/Departemen</label>
-                            {!! Form::select('department_id', $department, old('department_id'), ['class' => 'form-control select2']) !!}
-                        </div>
-                        <div class="col-sm-3">
                             <label>Lokasi</label>
                             @if(isAdministrator() || isAdministratorCompany() || isAdmin())
                                 {!! Form::select('location_id', $location, old('location_id'), ['class' => 'form-control select2', 'id'=>'location_id']) !!}
@@ -53,6 +49,14 @@
                                 <input type="text" readonly class="form-control" value="{{ getDataByID('locations',Auth::user()->location_id)->name }}">
                                 <input type="hidden" name="location_id" id="location_id" value="{{Auth::user()->location_id}}">
                             @endif
+                        </div>
+                        <div class="col-sm-3">
+                            <label>Kapal/Departemen</label>
+                            {!! Form::select('department_id', $department, old('department_id'), ['class' => 'form-control select2']) !!}
+                        </div>
+                        <div class="col-sm-3">
+                            <label>Project</label>
+                            {!! Form::select('project_id', $project, old('project_id'), ['class' => 'form-control select2']) !!}
                         </div>
                         <div class="col-sm-3">
                             <label>Tanggal Input</label>
@@ -83,8 +87,7 @@
                     <th>Operator</th>
                     <th>Penerima</th>
                     <th>Kapal/Departemen</th>
-                    <th>Cost Center</th>
-                    <th>Input Oleh</th>
+                    <th>Project</th>
                     <th>Tanggal Input</th>
                     <th>Aksi</th>
                 </tr>
@@ -98,8 +101,7 @@
                             <td>{{ $item->operator }}</td>
                             <td>{{ $item->received }}</td>
                             <td>{{ $item->department }}</td>
-                            <td>{{ $item->coa }}</td>
-                            <td>{{ $item->created }}</td>
+                            <td>{{ $item->project }}</td>
                             <td>{{ date('d/m/Y',strtotime( $item->date_transaction)) }}</td>
                             <td>
                                 <?php

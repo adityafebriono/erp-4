@@ -68,13 +68,13 @@
                         </div>
                     </div>
                     <div class="form-group row">
-                        <label class="col-sm-3">Cost Center</label>
+                        <label class="col-sm-3">Project</label>
                         <div class="col-sm-8">
-                                {!! Form::select('coa', $coa, old('coa'), ['class' => 'form-control select2 department', 'required' => '']) !!}
+                                {!! Form::select('project_id', $project, old('project_id'), ['class' => 'form-control select2', 'required' => '']) !!}
                             <p class="help-block"></p>
-                            @if($errors->has('coa'))
+                            @if($errors->has('project_id'))
                                 <p class="help-block">
-                                    {{ $errors->first('coa') }}
+                                    {{ $errors->first('project_id') }}
                                 </p>
                             @endif
                         </div>

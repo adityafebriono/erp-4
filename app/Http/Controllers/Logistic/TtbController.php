@@ -57,19 +57,21 @@ class TtbController extends Controller
                 ->selectRaw("CONCAT (departments.name,' - ', companies.alias) as name, departments.id")
                 ->leftjoin('companies','companies.id','=','departments.company_id')
                 ->get()->pluck('name', 'id')->prepend('Choose something…', '');
+            $project  = DB::table('projects')
+                ->selectRaw("CONCAT (projects.name,' - ', companies.alias) as name, projects.id")
+                ->leftjoin('companies','companies.id','=','projects.company_id')
+                ->get()->pluck('name', 'id')->prepend('Choose something…', '');
         }elseif(isAdministratorCompany()){
             $location   = DB::table('locations')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
             $department = DB::table('departments')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
-        }elseif(isAdministratorLocation()){
-            $location   = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
-            $department = DB::table('departments')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+            $project   = DB::table('projects')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
         }else{
             $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
             $department = DB::table('departments')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+            $project   = DB::table('projects')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
         }
-        $item = DB::table('master_items')->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
         
-        return view('logistic.ttb.index',compact('location','department','item'));
+        return view('logistic.ttb.index',compact('location','department','project'));
     }
 
 
@@ -78,32 +80,38 @@ class TtbController extends Controller
        
         if(isAdministrator() || isAdmin() ){
             $result  = DB::table('inventory_ttbs')
-            ->select('inventory_ttbs.*','users.name AS created',
-            'cost_centre.code AS coa_code',
-            'cost_centre.name AS cost_center'
+            ->select(
+                'inventory_ttbs.*','users.name AS created',
+                'projects.name AS project',
+                'departments.name AS department'
             )
-            ->leftJoin('cost_centre', 'cost_centre.id', '=', 'inventory_ttbs.coa')
+            ->leftJoin('projects', 'projects.id', '=', 'inventory_ttbs.project_id')
+            ->leftJoin('departments', 'departments.id', '=', 'inventory_ttbs.department_id')
             ->leftJoin('users', 'users.id', '=', 'inventory_ttbs.created_by')
             ->where('inventory_ttbs.is_local', false);
         }elseif(isAdministratorCompany() ){
             $result  = DB::table('inventory_ttbs')
-            ->select('inventory_ttbs.*',
-            'users.name AS created',
-            'cost_centre.code AS coa_code',
-            'cost_centre.name AS cost_center'
+            ->select(
+                'inventory_ttbs.*',
+                'users.name AS created',
+                'projects.name AS project',
+                'departments.name AS department'
             )
-            ->leftJoin('cost_centre', 'cost_centre.id', '=', 'inventory_ttbs.coa')
+            ->leftJoin('projects', 'projects.id', '=', 'inventory_ttbs.project_id')
+            ->leftJoin('departments', 'departments.id', '=', 'inventory_ttbs.department_id')
             ->leftJoin('locations', 'locations.id', '=', 'inventory_ttbs.location_id')
             ->leftJoin('users', 'users.id', '=', 'inventory_ttbs.created_by')
             ->where('inventory_ttbs.is_local', false)
             ->where('locations.company_id', Auth::user()->company_id);
         }else{
             $result  = DB::table('inventory_ttbs')
-            ->select('inventory_ttbs.*','users.name AS created',
-            'cost_centre.code AS coa_code',
-            'cost_centre.name AS cost_center'
+            ->select(
+                'inventory_ttbs.*','users.name AS created',
+                'projects.name AS project',
+                'departments.name AS department'
             )
-            ->leftJoin('cost_centre', 'cost_centre.id', '=', 'inventory_ttbs.coa')
+            ->leftJoin('projects', 'projects.id', '=', 'inventory_ttbs.project_id')
+            ->leftJoin('departments', 'departments.id', '=', 'inventory_ttbs.department_id')
             ->leftJoin('users', 'users.id', '=', 'inventory_ttbs.created_by')
             ->where('inventory_ttbs.is_local', false)
             ->where('inventory_ttbs.location_id', Auth::user()->location_id);
@@ -125,9 +133,6 @@ class TtbController extends Controller
         })
         ->addColumn('status', function ($result) {
             return getStatusData($result->status);
-        })
-        ->editColumn('coa', function ($result) {
-            return $result->coa_code.'-'. $result->cost_center;
         })
         ->editColumn('date_transaction', function ($result) {
             return $result->date_transaction ? with(new Carbon($result->date_transaction))->format('d/m/Y') : '';
@@ -173,16 +178,16 @@ class TtbController extends Controller
                                 ->selectRaw("CONCAT (departments.name,' - ', companies.alias) as name, departments.id")
                                 ->leftjoin('companies','companies.id','=','departments.company_id')
                                 ->get()->pluck('name', 'id')->prepend('Choose something…', '');
-                    $coa  = DB::table('cost_centre')
-                                ->selectRaw("CONCAT (cost_centre.name,' - ', companies.alias) as name, cost_centre.id")
-                                ->leftjoin('companies','companies.id','=','cost_centre.company_id')
-                                ->get()->pluck('name', 'id')->prepend('Choose something…', '');        
+                    $project  = DB::table('projects')
+                                ->selectRaw("CONCAT (projects.name,' - ', companies.alias) as name, projects.id")
+                                ->leftjoin('companies','companies.id','=','projects.company_id')
+                                ->get()->pluck('name', 'id')->prepend('Choose something…', '');
                 }else{
                     $department = DB::table('departments')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
-                    $coa = DB::table('cost_centre')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+                    $project   = DB::table('projects')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
                 }
 
-                return view('logistic.ttb.create', compact('department','item','locationID','locationName', 'inventory','coa'));
+                return view('logistic.ttb.create', compact('department','item','locationID','locationName', 'inventory','project'));
             }else{
                 return redirect()->back()
                 ->withErrors(['Lokasi Stock Gudang berbeda pada Item yang dipilih']);
@@ -223,7 +228,7 @@ class TtbController extends Controller
         }
 
         $data['operator']       = $request->get('operator');
-        $data['coa']            = $request->get('coa');
+        $data['project_id']            = $request->get('project_id');
         $data['received']       = $request->get('received');
         $data['department_id']  = $request->get('department_id');
         $data['location_id']    = $request->get('location_id');
@@ -269,7 +274,7 @@ class TtbController extends Controller
                     'qty_out'       => $request->get('qty')[$i],
                     'qty_awal'      => $inv->stock_onhand,
                     'message'       => $ttb->doc_no,
-                    'description'   => $request->get('notes')[$i]. '  - Digunakan oleh: '. $request->get('coa'),
+                    'description'   => $request->get('notes')[$i]
                 ];
 
                 $stock_onhand   = $inv->stock_onhand -  $request->get('qty')[$i];
@@ -352,25 +357,20 @@ class TtbController extends Controller
         $ttb_items= InventoryTtbItem::getByTtbId($ttb->id);
 
         if(isAdministrator()){
-            $location    = DB::table('locations')
-                ->selectRaw("CONCAT (locations.name,' - ', companies.alias) as name, locations.id")
-                ->leftjoin('companies','companies.id','=','locations.company_id')
-                ->get()->pluck('name', 'id')->prepend('Choose something…', '');
             $department  = DB::table('departments')
                         ->selectRaw("CONCAT (departments.name,' - ', companies.alias) as name, departments.id")
                         ->leftjoin('companies','companies.id','=','departments.company_id')
                         ->get()->pluck('name', 'id')->prepend('Choose something…', '');
-            $coa  = DB::table('cost_centre')
-                        ->selectRaw("CONCAT (cost_centre.code,' - ',cost_centre.name,' - ', companies.alias) as name, cost_centre.id")
-                        ->leftjoin('companies','companies.id','=','cost_centre.company_id')
-                        ->get()->pluck('name', 'id')->prepend('Choose something…', '');   
+            $project  = DB::table('projects')
+                        ->selectRaw("CONCAT (projects.name,' - ', companies.alias) as name, projects.id")
+                        ->leftjoin('companies','companies.id','=','projects.company_id')
+                        ->get()->pluck('name', 'id')->prepend('Choose something…', '');
         }else{
-            $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
             $department = DB::table('departments')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
-            $coa = DB::table('cost_centre')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+            $project   = DB::table('projects')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
         }
 
-        return view('logistic.ttb.edit', compact('ttb','ttb_items','department','location','coa'));
+        return view('logistic.ttb.edit', compact('ttb','ttb_items','department','project'));
     }
 
     
@@ -400,7 +400,7 @@ class TtbController extends Controller
         $data['operator']       = $request->get('operator');
         $data['received']       = $request->get('received');
         $data['date_transaction']  = $request->get('date_transaction');
-        $data['coa']            = $request->get('coa');
+        $data['project_id']            = $request->get('project_id');
         $data['department_id']  = $request->get('department_id');
         $data['created_by']     = Auth::user()->id;   
 
@@ -491,7 +491,7 @@ class TtbController extends Controller
                     'qty_out'       => $request->get('qty')[$i],
                     'qty_awal'      => $request->get('qty_stock')[$i],
                     'message'       => $ttb->doc_no,
-                    'description'   => $request->get('notes')[$i]. '  - Digunakan oleh: '.  $request->get('coa'),
+                    'description'   => $request->get('notes')[$i],
                 ];
             }
 
@@ -569,6 +569,12 @@ class TtbController extends Controller
         }else{
             $department_id = "";
         }
+        if($request->input('project_id')){
+            $search .= "<strong> Project: </strong>".getDataByID('projects',$request->input('project_id'))->name;
+            $project_id = $request->input('project_id');
+        }else{
+            $project_id = "";
+        }
         if($request->input('location_id')){
             $search .= "<strong> Lokasi: </strong>".getDataByID('locations',$request->input('location_id'))->name;
             $location_id = $request->input('location_id');
@@ -586,13 +592,19 @@ class TtbController extends Controller
         
 
         $query = DB::table('inventory_ttbs')
-        ->select('inventory_ttbs.*','departments.name AS department','users.name AS created')
-        ->leftJoin('locations', 'locations.id', '=', 'inventory_ttbs.location_id')
+        ->select(
+            'inventory_ttbs.*',
+            'departments.name AS department',
+            'projects.name AS project'
+        )
         ->leftJoin('departments', 'departments.id', '=', 'inventory_ttbs.department_id')
-        ->leftJoin('users', 'users.id', '=', 'inventory_ttbs.created_by')
+        ->leftJoin('projects', 'projects.id', '=', 'inventory_ttbs.project_id')
         ->where('inventory_ttbs.is_local', false)
         ->when(!empty($data['department_id']), function ($query) use ($data) {
             return $query->where('inventory_ttbs.department_id',$data['department_id']);
+        })
+        ->when(!empty($data['project_id']), function ($query) use ($data) {
+            return $query->where('inventory_ttbs.project_id',$data['project_id']);
         })
         ->when(!empty($data['location_id']), function ($query) use ($data) {
             return $query->where('inventory_ttbs.location_id',$data['location_id']);
@@ -610,8 +622,9 @@ class TtbController extends Controller
         ->paginate(25);
 
         $data = $query->appends(array(
+            'project_id'   => $project_id,
             'location_id'   => $location_id,
-            'department_id'   => $department_id,
+            'department_id' => $department_id,
             'start_date'    => $start_date,
             'end_date'      => $end_date,
         ));
@@ -625,18 +638,21 @@ class TtbController extends Controller
                 ->selectRaw("CONCAT (departments.name,' - ', companies.alias) as name, departments.id")
                 ->leftjoin('companies','companies.id','=','departments.company_id')
                 ->get()->pluck('name', 'id')->prepend('Choose something…', '');
+            $project  = DB::table('projects')
+                ->selectRaw("CONCAT (projects.name,' - ', companies.alias) as name, projects.id")
+                ->leftjoin('companies','companies.id','=','projects.company_id')
+                ->get()->pluck('name', 'id')->prepend('Choose something…', '');
         }elseif(isAdministratorCompany()){
             $location   = DB::table('locations')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
             $department = DB::table('departments')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
-        }elseif(isAdministratorLocation()){
-            $location   = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
-            $department = DB::table('departments')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+            $project   = DB::table('projects')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
         }else{
             $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
             $department = DB::table('departments')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+            $project   = DB::table('projects')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
         }
 
-        return view('logistic.ttb.search', compact('data','location','department','search','start_date','end_date'));
+        return view('logistic.ttb.search', compact('data','location','department','search','start_date','end_date','project'));
     }
 
     
@@ -644,7 +660,7 @@ class TtbController extends Controller
     public function export(Request $request)
     {
         $date = date('Y-m-d');
-        return Excel::download(new TtbExport($request->get('department_id'), $request->get('location_id'), $request->get('start_date'), $request->get('end_date')), 'Report-TTB-'.$date.'.xlsx');
+        return Excel::download(new TtbExport($request->get('department_id'), $request->get('location_id'),  $request->get('project_id'), $request->get('start_date'), $request->get('end_date')), 'Report-TTB-'.$date.'.xlsx');
     }
 
 }
