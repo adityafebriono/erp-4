@@ -36,8 +36,15 @@ class BpbExport implements FromView
         'spb.doc_no AS noSPB',
         'lpb.doc_no AS noLPB',
         'departments.name AS department',
-        'master_item_products.name AS productName', 'master_item_products.code AS productCode',
-        'purchase_items.notes', 'master_item_products.part_number AS productPartNumber', 'master_item_brands.name AS productBrand', 'po_items.measure')
+        'master_item_products.name AS productName',
+        'master_item_products.code AS productCode',
+        'purchase_items.notes', 
+        'master_item_products.part_number AS productPartNumber', 
+        'master_item_brands.name AS productBrand', 
+        'po_items.measure',
+        'po_items.price',
+        'po_items.price_discount'
+        )
         ->leftJoin('spb_kolis', 'spb_kolis.id', '=', 'bpb_items.spb_item_id')
         ->leftJoin('lpb_items', 'lpb_items.id', '=', 'spb_kolis.spb_item_id')
         ->leftJoin('po_items', 'po_items.id', '=', 'lpb_items.po_item_id')

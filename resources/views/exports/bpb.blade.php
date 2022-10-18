@@ -16,6 +16,8 @@
             <th style="font-weight:bold">QTY SPB</th>
             <th style="font-weight:bold">QTY DITERIMA</th>
             <th style="font-weight:bold">SATUAN</th>
+            <th style="font-weight:bold">HARGA SATUAN</th>
+            <th style="font-weight:bold">HARGA SATUAN STLH DISCOUNT</th>
             <th style="font-weight:bold">CATATAN BPB</th>
             <th style="font-weight:bold">DEPARTEMEN</th>
             <th style="font-weight:bold">TGL INPUT</th>
@@ -60,6 +62,8 @@
                 <td>{{ $item->itemSPB }}</td>
                 <td>{{ $item->qty }}</td>
                 <td>{{ $item->measure }}</td>
+                <td>{{ $item->price }}</td>
+                <td>{{ $item->price_discount }}</td>
                 <td>{{ $item->description }}</td>
                 <td>{{ $item->department }}</td>
             	<td>{{ date('d/m/Y',strtotime( $item->created_at)) }}</td>
