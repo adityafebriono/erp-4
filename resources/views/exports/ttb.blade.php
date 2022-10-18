@@ -5,7 +5,8 @@
             <th width="25" style="font-weight:bold">NOMOR TTB</th>
             <th width="25" style="font-weight:bold">OPERATOR</th>
             <th width="25" style="font-weight:bold">PENERIMA</th>
-            <th width="25" style="font-weight:bold">DEPT. PENGAMBIL</th>
+            <th width="25" style="font-weight:bold">DEPTARTEMENT/KAPAL</th>
+            <th width="25" style="font-weight:bold">COA</th>
 	        <th width="15" style="font-weight:bold">KODE BARANG</th>
             <th width="40" style="font-weight:bold">NAMA BARANG</th>
             <th width="15" style="font-weight:bold">PART NUMBER</th>
@@ -39,6 +40,7 @@
                 <td>{{ $item->doc_no }}</td>
                 <td>{{ $item->operator }}</td>
                 <td>{{ $item->received }}</td>
+                <td>{{ $item->department }}</td>
                 <td>{{ $item->coa_code }}. {{ $item->coa_name }}</td>
 		        <td>{{ $item->productCode }}</td>
                 <td>{{ $item->productName }}</td>
