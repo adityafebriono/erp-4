@@ -2,6 +2,7 @@
     <thead>
         <tr>
             <th width="5" style="font-weight:bold">NO</th>
+            <th style="font-weight:bold">TANGGAL TTB</th>
             <th width="25" style="font-weight:bold">NOMOR TTB</th>
             <th width="25" style="font-weight:bold">OPERATOR</th>
             <th width="25" style="font-weight:bold">PENERIMA</th>
@@ -14,7 +15,8 @@
             <th style="font-weight:bold">SATUAN</th>
             <th style="font-weight:bold">PENGGUNAAN</th>
             <th style="font-weight:bold">CATATAN</th>
-            <th style="font-weight:bold">TGL INPUT</th>
+            <th style="font-weight:bold">HARGA SATUAN</th>
+            <th style="font-weight:bold">HARGA SATUAN SETELAH DISCOUNT</th>
         </tr>
     </thead>
     <tbody>
@@ -37,6 +39,7 @@
                 @else
                      <td style="vertical-align:top;text-align:center">{{ $no }}</td>
                 @endif
+            	<td>{{ date('d/m/Y',strtotime( $item->date_transaction)) }}</td>
                 <td>{{ $item->doc_no }}</td>
                 <td>{{ $item->operator }}</td>
                 <td>{{ $item->received }}</td>
@@ -49,7 +52,8 @@
                 <td>{{ $item->measure }}</td>
                 <td>{{ $item->usage == 1 ? "Perusahaan" : "Perorangan" }}</td>
                 <td>{{ $item->description }}</td>
-            	<td>{{ date('d/m/Y',strtotime( $item->date_transaction)) }}</td>
+                <td>{{ $item->price }}</td>
+                <td>{{ ($item->price_after_discount=='0') ?  $item->price : $item->price_after_discount }}</td>
             </tr>
             @php 
                 $first++;

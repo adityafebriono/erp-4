@@ -2,6 +2,7 @@
     <thead>
         <tr>
             <th width="5" style="font-weight:bold">NO</th>
+            <th style="font-weight:bold">TANGGAL TTB</th>
             <th width="25" style="font-weight:bold">NO. BPB</th>
             <th width="25" style="font-weight:bold">NO. SPB</th>
             <th width="25" style="font-weight:bold">NO. LPB</th>
@@ -17,10 +18,9 @@
             <th style="font-weight:bold">QTY DITERIMA</th>
             <th style="font-weight:bold">SATUAN</th>
             <th style="font-weight:bold">HARGA SATUAN</th>
-            <th style="font-weight:bold">HARGA SATUAN STLH DISCOUNT</th>
+            <th style="font-weight:bold">HARGA SATUAN SETELAH DISCOUNT</th>
             <th style="font-weight:bold">CATATAN BPB</th>
             <th style="font-weight:bold">DEPARTEMEN</th>
-            <th style="font-weight:bold">TGL INPUT</th>
         </tr>
     </thead>
     <tbody>
@@ -48,6 +48,7 @@
                         <td style="vertical-align:top;text-align:center"></td>
                      @endif
                 @endif
+            	<td>{{ date('d/m/Y',strtotime( $item->created_at)) }}</td>
                 <td>{{ $item->doc_no }}</td>
                 <td>{{ $item->noSPB }}</td>
                 <td>{{ $item->noLPB }}</td>
@@ -63,10 +64,9 @@
                 <td>{{ $item->qty }}</td>
                 <td>{{ $item->measure }}</td>
                 <td>{{ $item->price }}</td>
-                <td>{{ $item->price_discount }}</td>
+                <td>{{ ($item->price_discount=='0') ?  $item->price : $item->price_discount }}</td>
                 <td>{{ $item->description }}</td>
                 <td>{{ $item->department }}</td>
-            	<td>{{ date('d/m/Y',strtotime( $item->created_at)) }}</td>
             </tr>
             @php 
                 $first++;
