@@ -88,7 +88,7 @@
                             <td>{{ $item->code_rack }}</td>
                             <td>
                                 <strong>{{ $item->productcode }} </strong> | {{ $item->productname }} <br>
-                                <small>Part Number: {{ $item->productpartnumber }} </small></td>
+                                <small>PN/SPEC: {{ $item->productpartnumber }} </small></td>
                             <td class="text-center">{{ $item->stock_onhand }}</td>
                             <td>
                                 <input type="number" name="qty[]" class="form-control text-right" id='qty_transfer_{{$item->id}}' value="{{$item->qty}}" min="1" oninput="this.value = Math.abs(this.value)">

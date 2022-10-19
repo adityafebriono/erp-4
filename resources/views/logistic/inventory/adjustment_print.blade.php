@@ -51,7 +51,7 @@
 				<tr>
 					<th>Rak</th>
 					<th style="width:300px">Nama Barang</th>
-					<th class="text-center">Part Number</th>
+					<th class="text-center">PN/SPEC</th>
 					<th class="text-center">QTY Awal</th>
 					<th class="text-center">QTY Fisik (onHand)</th>
 					<th class="text-center">Satuan</th>

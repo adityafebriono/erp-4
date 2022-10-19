@@ -81,7 +81,7 @@
                         <th>Rak</th>
                         <th>Kode</th>
                         <th>Nama Barang</th>
-                        <th>Part Number</th>
+                        <th>PN/SPEC</th>
                         <th>Unit</th>
                         @if(isAdministrator() || isAdministratorCompany() || isLocationAdministrator() ||  isEmployeeAdministrator() )
                             <th>Location</th>

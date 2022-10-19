@@ -83,7 +83,7 @@
 						@endphp
 						<tr>
 							<td>{{ $no }}</td>
-							<td>[{{ $item->productCode }}] - {{ $item->product }} <br><small>Part Number: {{ $item->productPartNumber }} | Brand: {{ $item->productBrand }}</small></td>
+							<td>[{{ $item->productCode }}] - {{ $item->product }} <br><small>PN/SPEC: {{ $item->productPartNumber }} | Brand: {{ $item->productBrand }}</small></td>
 							<td>{{ $item->notes }}</td>
 							<td>{{ $item->qtyKoli }} {{ $item->measure }}</td>
 							<td>{{ $item->noKoli }}</td>

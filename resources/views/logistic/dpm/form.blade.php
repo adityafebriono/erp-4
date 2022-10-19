@@ -201,7 +201,7 @@
                     '<tr class="product_'+i+' level_'+i+'">' +
                         '<td>' +
                             '<input type="hidden" name="index[]" value="'+i+'">' +
-                            '<small>Nama Produk [Part Number] [Kode]</small>'+
+                            '<small>Nama Produk [PN/SPEC] [Kode]</small>'+
                             '<select name="product_id[]" class="form-control productItem product" id="product_'+i+'" required>' +
                             '</select>' +
                             '<span id="masteritem_'+i+'"></span><span id="mastercategory_'+i+'"></span>' +

@@ -55,18 +55,18 @@
 			</tr>
 			<tr>
 				<td class="border-0"> 
-					Department/Kapal
-				</td>
-				<td class="border-0">
-					: {{ $ttb->department }} 
-				</td>
-			</tr>
-			<tr>
-				<td class="border-0"> 
 					Project
 				</td>
 				<td class="border-0">
 					: {{ $ttb->project }}
+				</td>
+			</tr>
+			<tr>
+				<td class="border-0"> 
+					Department/Kapal
+				</td>
+				<td class="border-0">
+					: {{ $ttb->department }} 
 				</td>
 			</tr>
         </table>

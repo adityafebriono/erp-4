@@ -132,7 +132,7 @@
                             <th style="width:80px">Rak</th>
                             <th style="width:120px">Kode</th>
                             <th>Nama Barang</th>
-                            <th>Part Number</th>
+                            <th>PN/SPEC</th>
                             <th>Unit</th>
                             @if(isAdministrator() || isAdministratorCompany() || isLocationAdministrator() ||  isEmployeeAdministrator() )
                                 <th>Location</th>

@@ -6,7 +6,7 @@
             <th width="25" style="font-weight:bold">PENERIMA</th>
 	        <th width="15" style="font-weight:bold">KODE BARANG</th>
             <th width="40" style="font-weight:bold">NAMA BARANG</th>
-            <th width="15" style="font-weight:bold">PART NUMBER</th>
+            <th width="15" style="font-weight:bold">PN/SPEC</th>
             <th style="font-weight:bold">QTY</th>
             <th style="font-weight:bold">SATUAN</th>
             <th style="font-weight:bold">CATATAN</th>

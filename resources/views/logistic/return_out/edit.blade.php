@@ -86,7 +86,7 @@
                             <td>
                                 {{ $item->productCode }} <br>
                                 {{ $item->productName }} <br>
-                                <small>Part Number: {{ $item->productPartNumber }}  </small></td>
+                                <small>PN/SPEC: {{ $item->productPartNumber }}  </small></td>
                             <td class="text-center">{{$item->stock_onhand + $item->qty}}</td>
                             <td>
                                 <input name="qty_stock[]" type="hidden" value="{{$item->stock_onhand + $item->qty}}"  id='qty_stock_{{$item->id}}'>

@@ -573,7 +573,12 @@ class LpbController extends Controller
         $data = $request->all();
 
         $query = DB::table('lpb')
-        ->select('lpb.*','po.doc_no as po_no','purchase_requisitions.dpm_no AS dpm_no', 'departments.name AS department')
+        ->select('lpb.*',
+        'po.doc_no as po_no',
+        'purchase_requisitions.dpm_no AS dpm_no', 
+        'purchase_requisitions.doc_no AS pr_no', 
+        'departments.name AS department'
+        )
         ->leftJoin('po', 'po.id', '=', 'lpb.po_id')
         ->leftJoin('purchase_requisitions', 'purchase_requisitions.id', '=', 'po.purchase_id')
         ->leftJoin('departments', 'departments.id', '=', 'purchase_requisitions.department_id')
@@ -600,9 +605,10 @@ class LpbController extends Controller
             header('Cache-Control: max-age=0');
             return (new FastExcel($query))->download('REPORT-LPB-'.date('d-m-Y').'.xlsx', function ($data) {
                 return [
-                    'Nomor LPB'         => $data->doc_no,
-                    'Nomor PO'          => $data->po_no,
                     'Nomor DPM'         => $data->dpm_no,
+                    'Nomor PR'          => $data->pr_no,
+                    'Nomor PO'          => $data->po_no,
+                    'Nomor LPB'         => $data->doc_no,
                     'Department'        => $data->department,
                     'Penerima'          => $data->received_by,
                     'Tanggal Input'     => dateTextMySQL2ID($data->created_at),

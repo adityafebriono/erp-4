@@ -95,7 +95,7 @@
                         <tr>
                             <th style="width:120px">Code</th>
                             <th>Name</th>
-                            <th>Part Number</th>
+                            <th>PN/SPEC</th>
                             <th>Brand</th>
                             <th>Satuan</th>
                             <th>Status</th>

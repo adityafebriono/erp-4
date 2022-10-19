@@ -6,7 +6,7 @@
             <th width="25" style="font-weight:bold">OPERATOR</th>
     	    <th width="15" style="font-weight:bold">KODE BARANG</th>
             <th width="40" style="font-weight:bold">NAMA BARANG</th>
-            <th width="15" style="font-weight:bold">PART NUMBER</th>
+            <th width="15" style="font-weight:bold">PN/SPEC</th>
             <th style="font-weight:bold">NOMOR RAK</th>
             <th style="font-weight:bold">QTY RETUR</th>
             <th style="font-weight:bold">SATUAN</th>

@@ -143,7 +143,7 @@
 							@foreach ($dpm_items as $item)
 								<tr data-entry-id="{{ $item->id }}">
 									<td>{{ $no }}</td>
-									<td>[{{ $item->productCode }}] - {{ $item->product }} <br><small>Part Number: {{ $item->productPartNumber }} | Brand: {{ $item->productBrand }}</small></td>
+									<td>[{{ $item->productCode }}] - {{ $item->product }} <br><small>PN/SPEC: {{ $item->productPartNumber }} | Brand: {{ $item->productBrand }}</small></td>
 									<td>{{ $item->qty }} {{ $item->measure }}</td>
 									<td>{{ $item->notes }}</td>
 									<td>{{ $item->flag == "normal" ? "Normal" : "Urgent" }} </td>
@@ -320,7 +320,7 @@
 								<thead>
 									<th style="width:30px">No</th>
 									<th >Nama Barang</th>
-									<th style="width:100px">Part Number</th>
+									<th style="width:100px">PN/SPEC</th>
 										<th>Brand</th>
 									<th>Spesification</th>
 									<th style="width:100px">Jumlah</th>
@@ -426,7 +426,7 @@
 												<td>{{ $no }}</td>
 												<td style="width:300px">
 													{{ $item->productCode }} - {{ $item->product }}
-													<br><small>Part Number: {{ $item->productPartNumber }} | Brand: {{ $item->productBrand }}</small>
+													<br><small>PN/SPEC: {{ $item->productPartNumber }} | Brand: {{ $item->productBrand }}</small>
 												</td>
 												<td>{{ $item->specification }}</td>
 												<td>{{ $item->qtyPO }}</td>
@@ -524,7 +524,7 @@
 								?>
 								<tr>
 									<td>{{ $no }}</td>
-									<td>[{{ $data->productCode }}] - {{ $data->product }} <br><small>Part Number: {{ $data->productPartNumber }}  | Brand: {{ $data->productBrand }}</small></td>
+									<td>[{{ $data->productCode }}] - {{ $data->product }} <br><small>PN/SPEC: {{ $data->productPartNumber }}  | Brand: {{ $data->productBrand }}</small></td>
 									<td>{{ $data->specification }}</td>
 									<td class="text-center">{{ $data->noKoli }}</td>
 									<td class="text-center">{{ $data->qtyKoli }} {{ $data->measure }}</td>
@@ -631,7 +631,7 @@
 											?>
 											<tr>
 												<td>{{ $no }}</td>
-												<td>[{{ $itemlist->productCode }}] - {{ $itemlist->product }} <br><small>Part Number: {{ $itemlist->productPartNumber }} | Brand: {{ $itemlist->productBrand }}</small> <br> <small>Spesifikasi: {{ $itemlist->specification }}</small></td>
+												<td>[{{ $itemlist->productCode }}] - {{ $itemlist->product }} <br><small>PN/SPEC: {{ $itemlist->productPartNumber }} | Brand: {{ $itemlist->productBrand }}</small> <br> <small>Spesifikasi: {{ $itemlist->specification }}</small></td>
 												<td>{{ $itemlist->noKoli }}</td>
 												<td>{{ $itemlist->qty }} {{ $itemlist->measure }}</td>
 												<td>{{ $noPR }}</td>

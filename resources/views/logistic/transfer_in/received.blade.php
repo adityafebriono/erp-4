@@ -113,7 +113,7 @@
                                     <td class="text-center"><input type="checkbox" name="iscreate[]" class="checkSingle form-control magic-checkbox"  value="{{ $item->id }}" id="checkbox_{{ $item->id }}"><label for="checkbox_{{ $item->id }}"></label></td>
                                     <td>
                                         {{ $item->productcode }} -  {{ $item->productname }} <br>
-                                        <small>Part Number: {{ $item->productpartnumber }}  </small></td>
+                                        <small>PN/SPEC: {{ $item->productpartnumber }}  </small></td>
                                     <td class="text-right"style="border-right:0 !important">
                                         @if ($item->status == 2)
                                             {{ $item->qty_parsial }} 

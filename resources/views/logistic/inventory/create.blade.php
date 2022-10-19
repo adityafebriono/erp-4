@@ -26,7 +26,7 @@
                 <div class="form-group row">
                     <label class="col-sm-3 col-form-label text-right">Nama Produk<span class="text-danger">*</span></label>
                     <div class="col-sm-6">
-                        <small>Nama Produk [Part Number] [Kode] [Tipe]</small>
+                        <small>Nama Produk [PN/SPEC] [Kode] [Tipe]</small>
                         <select name="product_id"  class="form-control select2 product mB-5" id="product_id"></select>
                         <span class="text-info" id="filter">Filter Kategori</span>
                         <div id="filter-form" style="display:none;margin-top:-10px">

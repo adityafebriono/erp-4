@@ -67,7 +67,7 @@
         <thead>
             <tr>
                 <th>Nama Barang</th>
-                <th>Part Number</th>
+                <th>PN/SPEC</th>
                 <th>No. DPM</th>
                 <th>Kapal/Departemen</th>
                 <th>Status</th>

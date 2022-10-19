@@ -4,7 +4,7 @@
             <th width="5" style="font-weight:bold">NO</th>
             <th width="25" style="font-weight:bold">NOMOR PR</th>
             <th width="40" style="font-weight:bold">NAMA BARANG</th>
-            <th width="15" style="font-weight:bold">PART NUMBER</th>
+            <th width="15" style="font-weight:bold">PN/SPEC</th>
             <th width="15" style="font-weight:bold">MERK</th>
             <th width="25" style="font-weight:bold">SPESIFIKASI/CATATAN</th>
             <th style="font-weight:bold">QTY</th>

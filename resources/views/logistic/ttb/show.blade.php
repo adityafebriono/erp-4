@@ -58,18 +58,17 @@
                 </div>
                 <div class="col-sm-6">
                     <div class="row">
-                        <label class="col-sm-3">Department/Kapal</label>
-                        <div class="col-sm-8">
-                            : {{ $ttb->department }}
-                        </div>
-                    </div>
-                    <div class="row">
                         <label class="col-sm-3">Project</label>
                         <div class="col-sm-8">
                             : {{ $ttb->project }}
                         </div>
                     </div>
-                    
+                    <div class="row">
+                        <label class="col-sm-3">Department/Kapal</label>
+                        <div class="col-sm-8">
+                            : {{ $ttb->department }}
+                        </div>
+                    </div>
                 </div>
             </div>
 

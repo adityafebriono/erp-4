@@ -430,7 +430,7 @@ class InventoryMutationController extends Controller
 
         $sheet->setCellValue('A6', 'KODE');
         $sheet->setCellValue('B6', 'NAMA BARANG');
-        $sheet->setCellValue('C6', 'PART NUMBER');
+        $sheet->setCellValue('C6', 'PN/SPEC');
         $sheet->setCellValue('D6', 'STN');
         $sheet->setCellValue('E6', 'S.AWAL');
         $sheet->setCellValue('F6', 'MASUK');

@@ -106,41 +106,61 @@ class PoController extends Controller
                             </form>";
             /* 0 = draft */
             if ($result->status==0) {
-                return '<div class="btn-group">'.$url_edit.$url_view.$url_delete.'</div>';
+                if(auth()->user()->can('purchase_admin') ) {
+                    return '<div class="btn-group">'.$url_edit.$url_view.$url_delete.'</div>';
+                } else {
+                    return '<div class="btn-group">'.$url_view.'</div>';
+                }
             }
             /* 1 = on progress */
             elseif ($result->status==1) {
-                if(isAdministrator() || (isPurchasing() && Auth::user()->data_access == 1)) {
-                    return '<div class="btn-group">' . $url_view . $url_revision . $url_cancel . '</div>';
-                } else if (isPurchasing() && Auth::user()->data_access==2  && $result->created_by == Auth::user()->id) {
-                    return '<div class="btn-group">' . $url_view . $url_revision . $url_cancel . '</div>';
-                } else {
+                if(auth()->user()->can('purchase_admin') ) {
+                    if(isAdministrator() || (isPurchasing() && Auth::user()->data_access == 1)) {
+                        return '<div class="btn-group">' . $url_view . $url_revision . $url_cancel . '</div>';
+                    } else if (isPurchasing() && Auth::user()->data_access==2  && $result->created_by == Auth::user()->id) {
+                        return '<div class="btn-group">' . $url_view . $url_revision . $url_cancel . '</div>';
+                    } else {
+                        return '<div class="btn-group">'.$url_view.'</div>';
+                    }
+                }else{
                     return '<div class="btn-group">'.$url_view.'</div>';
                 }
             }
             /* 2 = PO Issued */
             elseif ($result->status==2) {
-                if(isAdministrator() || (isPurchasing() && Auth::user()->data_access == 1)) {
-                    return '<div class="btn-group">' . $url_view . $url_print . $url_revision . $url_cancel . '</div>';
-                } else if (isPurchasing() && Auth::user()->data_access==2  && $result->created_by == Auth::user()->id) {
-                    return '<div class="btn-group">' . $url_view . $url_print . $url_revision . $url_cancel . '</div>';
+                if(auth()->user()->can('purchase_admin') ) {
+                    if(isAdministrator() || (isPurchasing() && Auth::user()->data_access == 1)) {
+                        return '<div class="btn-group">' . $url_view . $url_print . $url_revision . $url_cancel . '</div>';
+                    } else if (isPurchasing() && Auth::user()->data_access==2  && $result->created_by == Auth::user()->id) {
+                        return '<div class="btn-group">' . $url_view . $url_print . $url_revision . $url_cancel . '</div>';
+                    } else {
+                        return '<div class="btn-group">'.$url_view.$url_print.'</div>';
+                    }
                 } else {
-                    return '<div class="btn-group">'.$url_view.$url_print.'</div>';
+                    return '<div class="btn-group">'.$url_view.'</div>';
                 }
             }
             /* 3 = perbaikan */
             elseif ($result->status==3) {
-                if(isAdministrator() || (isPurchasing() && Auth::user()->data_access==1)) {
-                    return '<div class="btn-group">'.$url_edit.$url_view.'</div>';
-                } else if (isPurchasing() && Auth::user()->data_access==2 && $result->created_by==Auth::user()->id) {
-                    return '<div class="btn-group">'.$url_edit.$url_view.'</div>';
+                if(auth()->user()->can('purchase_admin') ) {
+                    if(isAdministrator() || (isPurchasing() && Auth::user()->data_access==1)) {
+                        return '<div class="btn-group">'.$url_edit.$url_view.'</div>';
+                    } else if (isPurchasing() && Auth::user()->data_access==2 && $result->created_by==Auth::user()->id) {
+                        return '<div class="btn-group">'.$url_edit.$url_view.'</div>';
+                    } else {
+                        return '<div class="btn-group">'.$url_view.'</div>';
+                    }
                 } else {
                     return '<div class="btn-group">'.$url_view.'</div>';
                 }
             }
             /* 4 = lpb parsial, 5 = done */
             elseif ($result->status==4 || $result->status==5 ) {
-                return '<div class="btn-group">'.$url_view.$url_print.'</div>';
+                if(auth()->user()->can('purchase_admin') ) {
+                    return '<div class="btn-group">'.$url_view.$url_print.'</div>';
+                }else{
+                    return '<div class="btn-group">'.$url_view.'</div>';
+                }
             }
             else {
                 return '<div class="btn-group">'.$url_view.'</div>';
@@ -437,43 +457,7 @@ class PoController extends Controller
     {
         
         $id = Hashids::decode($id);
-
-        $po = DB::table('po')
-        ->select(
-            'po.*',
-            'payment_terms.name AS payment_term', 
-            'departments.name AS department',
-            'po_terms.name AS po_term',
-            'purchase_requisitions.location_id AS locationID',
-            'suppliers.name AS supplier', 
-            'supplier_contacts.name AS picName',
-            'supplier_contacts.telp AS picTelp',
-            'supplier_contacts.title AS picTitle',
-            'supplier_contacts.email AS picEmail',
-            'purchase_requisitions.doc_no AS pr_no', 
-            'purchase_requisitions.dpm_no AS dpm_no',
-            'locations.name AS location',
-            'companies.name AS company', 
-            'companies.alias AS company_code',
-            'companies.id AS company_id',
-            'users.name AS created'
-        )
-        ->leftJoin('suppliers', 'suppliers.id', '=', 'po.supplier_id')
-        ->leftJoin('supplier_contacts', function($join)
-        {
-            $join->on('suppliers.id', '=', 'supplier_contacts.supplier_id')
-            ->on('po.supplier_contact_id', '=', 'supplier_contacts.id');
-        })
-        ->leftJoin('purchase_requisitions','purchase_requisitions.id','po.purchase_id')
-        ->leftJoin('departments', 'departments.id', '=', 'purchase_requisitions.department_id')
-        ->leftJoin('locations', 'locations.id', '=', 'purchase_requisitions.location_id')
-        ->leftJoin('companies', 'companies.id', '=', 'locations.company_id')
-        ->leftJoin('payment_terms', 'payment_terms.id', '=', 'po.payment_term_id')
-        ->leftJoin('po_terms', 'po_terms.id', '=', 'po.po_term_id')
-        ->leftJoin('users', 'users.id', '=', 'po.created_by')
-        ->where('po.id', $id['0'])
-        ->first();
-
+        $po   = PurchaseOrder::getByID($id['0']);
         $po_items   = PurchaseOrder::getProductItem($id['0']);
         $po_history = PurchaseOrder::getHistory($id['0']);
 
@@ -1047,29 +1031,7 @@ class PoController extends Controller
     {
 
         $id = Hashids::decode($id);
-        $po = DB::table('po')
-        ->select('po.*', 'payment_terms.name AS payment_term', 'po_terms.description AS po_termDescription',
-            'purchase_requisitions.doc_no AS pr_no', 'purchase_requisitions.dpm_no AS dpm_no', 
-            'departments.name AS department', 
-            'suppliers.name AS supplier', 
-            'supplier_contacts.name AS picName',
-            'supplier_contacts.telp AS picTelp',
-            'supplier_contacts.title AS picTitle',
-            'supplier_contacts.email AS picEmail',
-            'users.name AS created','purchase_requisitions.location_id','locations.name AS location',
-            'companies.name AS company','companies.address AS companyAddress','companies.telp AS companyTelp','companies.fax AS companyFax')
-        ->leftJoin('suppliers', 'suppliers.id', '=', 'po.supplier_id')
-        ->leftJoin('supplier_contacts', 'supplier_contacts.id', '=', 'po.supplier_contact_id')
-        ->leftJoin('purchase_requisitions', 'purchase_requisitions.id', '=', 'po.purchase_id')
-        ->leftJoin('departments', 'purchase_requisitions.department_id', '=', 'departments.id')
-        ->leftJoin('payment_terms', 'payment_terms.id', '=', 'po.payment_term_id')
-        ->leftJoin('po_terms', 'po_terms.id', '=', 'po.po_term_id')
-        ->leftJoin('locations', 'locations.id', '=', 'purchase_requisitions.location_id')
-        ->leftJoin('companies', 'companies.id', '=', 'locations.company_id')
-        ->leftJoin('users', 'users.id', '=', 'po.created_by')
-        ->where('po.id', $id['0'])
-        ->first();
-
+        $po = PurchaseOrder::getByID($id['0']);
         $po_items   = PurchaseOrder::getProductItem($id['0']);
 
         if($type == 'print') {

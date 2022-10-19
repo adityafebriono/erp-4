@@ -865,6 +865,7 @@ class SpbController extends Controller
         'suppliers.name AS supplier',
         'po.doc_no AS noPO',
         'purchase_requisitions.dpm_no AS noDPM',
+        'purchase_requisitions.doc_no AS noPR',
         'lpb.doc_no AS noLPB',
         'lpb_items.qty AS qty',
         'po_items.price as price',
@@ -915,6 +916,7 @@ class SpbController extends Controller
             return (new FastExcel($query))->download('REPORT-SPB-'.date('d-m-Y').'.xlsx', function ($data) {
                 return [
                     'Nomor DPM'         => $data->noDPM,
+                    'Nomor PR'          => $data->noPR,
                     'Nomor PO'          => $data->noPO,
 		            'Nomor LPB'	        => $data->noLPB,
                     'Nomor SPB'         => $data->doc_no,

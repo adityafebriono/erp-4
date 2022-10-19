@@ -36,7 +36,7 @@
 				<td>: {{ $inv->productName }}</td>
 			</tr>
 			<tr>
-				<td>Part Number</td>
+				<td>PN/SPEC</td>
 				<td>: {{ $inv->productPartNumber  }}</td>
 			</tr>
 			<tr>

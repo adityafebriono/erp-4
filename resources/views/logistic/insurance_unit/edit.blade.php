@@ -112,7 +112,7 @@
                                 <input name="ins_item_id[]" type="hidden" value="{{ $val->id }}">
                                 <td>{{ $no }}</td>
                                 <td>
-                                    {{ $val->productCode }} - {{ $val->product }} <br><small>Part Number: {{ $val->productPartNumber }} | Brand: {{ $val->productBrand }}</small>
+                                    {{ $val->productCode }} - {{ $val->product }} <br><small>PN/SPEC: {{ $val->productPartNumber }} | Brand: {{ $val->productBrand }}</small>
                                 </td>
                                 <td>{{ $val->notes }}</td>
 								<td>{{ $val->noKoli }}</td>

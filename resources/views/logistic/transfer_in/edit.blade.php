@@ -83,7 +83,7 @@
                             
                             <td>
                                 <strong>{{ $item->productcode }} </strong> | {{ $item->productname }} <br>
-                                <small>Part Number: {{ $item->productpartnumber }}  </small></td>
+                                <small>PN/SPEC: {{ $item->productpartnumber }}  </small></td>
                             <td class="text-center">
                                 {{ $item->qty }}
                             </td>

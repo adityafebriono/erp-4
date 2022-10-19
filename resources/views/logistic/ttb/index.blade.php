@@ -49,12 +49,12 @@
                                 @endif
                             </div>
                             <div class="col-sm-3">
-                                <label>Kapal/Departemen</label>
-                                {!! Form::select('department_id', $department, old('department_id'), ['class' => 'form-control select2']) !!}
-                            </div>
-                            <div class="col-sm-3">
                                 <label>Project</label>
                                 {!! Form::select('project_id', $project, old('project_id'), ['class' => 'form-control select2']) !!}
+                            </div>
+                            <div class="col-sm-3">
+                                <label>Kapal/Departemen</label>
+                                {!! Form::select('department_id', $department, old('department_id'), ['class' => 'form-control select2']) !!}
                             </div>
                             <div class="col-sm-3">
                                 <label>Tanggal Input</label>
@@ -82,8 +82,8 @@
                         <th>No.</th>
                         <th>Operator</th>
                         <th>Penerima</th>
-                        <th>Departemen/Kapal</th>
                         <th>Project</th>
+                        <th>Departemen/Kapal</th>
                         <th>Tanggal Input</th>
                         <th>Status</th>
                         <th>Aksi</th>
@@ -109,8 +109,8 @@
                     {data: 'doc_no', name: 'doc_no'},
                     {data: 'operator', name: 'operator'},
                     {data: 'received', name: 'received'},
-                    {data: 'department', name: 'department'},
                     {data: 'project', name: 'project'},
+                    {data: 'department', name: 'department'},
                     {data: 'date_transaction', name: 'date_transaction', searchable: false},
                     {data: 'status', name: 'status', orderable:false,searchable: false},
                     {data: 'action', name: 'action',orderable:false, searchable: false},

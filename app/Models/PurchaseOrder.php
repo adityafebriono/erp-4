@@ -58,19 +58,44 @@ class PurchaseOrder extends Model
    public static function getByID($id){
 
       $query = DB::table('po')
-      ->select('po.*', 'payment_terms.name AS payment_term',  'po_terms.name AS po_term', 'purchases.mr_file',
-          'purchase_requisitions.doc_no AS pr_no','purchase_requisitions.dpm_no AS dpm_no','purchase_requisitions.location_id as locationID',
-          'suppliers.name AS supplier',
-          'supplier_contacts.name AS picName','supplier_contacts.telp AS picTelp','supplier_contacts.title AS picTitle','supplier_contacts.email AS picEmail',
-          'users.name AS created','departments.name AS department')
+      ->select('po.*',
+         'payment_terms.name AS payment_term',  
+         'po_terms.name AS po_term',
+         'po_terms.description AS po_termDescription',
+         'purchases.mr_file',
+         'purchase_requisitions.doc_no AS pr_no',
+         'purchase_requisitions.purchase_id AS dpm_id',
+         'purchase_requisitions.dpm_no AS dpm_no',
+         'purchase_requisitions.location_id as locationID',
+         'suppliers.name AS supplier',
+         'supplier_contacts.name AS picName',
+         'supplier_contacts.telp AS picTelp',
+         'supplier_contacts.title AS picTitle',
+         'supplier_contacts.email AS picEmail',
+         'locations.name AS location',
+         'companies.name AS company', 
+         'companies.alias AS company_code',
+         'companies.id AS company_id',
+         'companies.address AS companyAddress',
+         'companies.telp AS companyTelp',
+         'companies.fax AS companyFax',
+         'users.name AS created',
+         'departments.name AS department'
+      )
       ->leftJoin('suppliers', 'suppliers.id', '=', 'po.supplier_id')
-      ->leftJoin('supplier_contacts', 'supplier_contacts.id', '=', 'po.supplier_contact_id')
+      ->leftJoin('supplier_contacts', function($join)
+      {
+          $join->on('suppliers.id', '=', 'supplier_contacts.supplier_id')
+          ->on('po.supplier_contact_id', '=', 'supplier_contacts.id');
+      })
       ->leftJoin('purchase_requisitions', 'purchase_requisitions.id', '=', 'po.purchase_id')
       ->leftJoin('purchases', 'purchase_requisitions.purchase_id', '=', 'purchases.id')
       ->leftJoin('payment_terms', 'payment_terms.id', '=', 'po.payment_term_id')
       ->leftJoin('po_terms', 'po_terms.id', '=', 'po.po_term_id')
       ->leftJoin('users', 'users.id', '=', 'po.created_by')
       ->leftJoin('departments', 'departments.id', '=', 'purchase_requisitions.department_id')
+      ->leftJoin('locations', 'locations.id', '=', 'purchase_requisitions.location_id')
+      ->leftJoin('companies', 'companies.id', '=', 'locations.company_id')
       ->where('po.id', $id)
       ->first();
 

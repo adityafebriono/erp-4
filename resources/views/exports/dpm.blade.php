@@ -11,7 +11,7 @@
             <th style="font-weight:bold">PURCHASER</th>
     	    <th width="15" style="font-weight:bold">KODE BARANG</th>
             <th width="40" style="font-weight:bold">NAMA BARANG</th>
-            <th width="15" style="font-weight:bold">PART NUMBER</th>
+            <th width="15" style="font-weight:bold">PN/SPEC</th>
             <th width="15" style="font-weight:bold">MERK</th>
             <th style="font-weight:bold">DPM QTY</th>
 	        <th style="font-weight:bold">SATUAN</th>

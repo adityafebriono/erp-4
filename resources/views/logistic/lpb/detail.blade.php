@@ -8,7 +8,7 @@
                 <thead>
                     <tr>
                         <th rowspan="2" style="width:50px">No</th>
-                        <th rowspan="2" style="width:150px">Part Number</th>
+                        <th rowspan="2" style="width:150px">PN/SPEC</th>
                         <th rowspan="2" style="width:300px">Nama Barang</th>
                         <th rowspan="2">Tipe</th>
                         <th rowspan="2">Brand</th>

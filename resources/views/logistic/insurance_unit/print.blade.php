@@ -111,7 +111,7 @@
 							<td>{{ $no }}</td>
 							<td>
 								[{{ $item->productCode }}] - {{ $item->product }} 
-								<br><small>Part Number: {{ $item->productPartNumber }} | Brand: {{ $item->productBrand }}</small>
+								<br><small>PN/SPEC: {{ $item->productPartNumber }} | Brand: {{ $item->productBrand }}</small>
 								<br><small>{{ $item->notes }}</small>
 							</td>
 							<td>{{ $item->qtyKoli }} {{ $item->measure }}</td>

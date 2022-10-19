@@ -187,7 +187,7 @@ class MonitoringInvController extends Controller
                     'Nomor Rak'     => $inv->code_rack,
                     'Kode Produk'   => $inv->productCode,
                     'Nama Produk'   => $inv->productName,
-                    'Part Number'   => $inv->productPartNumber,
+                    'PN/SPEC'   => $inv->productPartNumber,
                     'Brand'         => $inv->productBrand,
                     'Satuan'        => $inv->unit,
                     'Saldo Awal'    => $inv->initial,
@@ -344,7 +344,7 @@ class MonitoringInvController extends Controller
         $sheet->setCellValue('B7', 'Nama Produk');
         $sheet->setCellValue('C7', ': ['. $inventory->productCode.']'.$inventory->productName);
 
-        $sheet->setCellValue('B8', 'Part Number');
+        $sheet->setCellValue('B8', 'PN/SPEC');
         $sheet->setCellValue('C8', ': '. $inventory->productPartNumber);
 
         $sheet->setCellValue('B9', 'Stock On Hand');

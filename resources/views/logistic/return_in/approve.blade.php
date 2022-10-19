@@ -100,7 +100,7 @@
                             <td>{{ $item->code_rack }}</td>
                             <td>
                                 {{ $item->productCode }} -  {{ $item->productName }} <br>
-                                <small>Part Number: {{ $item->productPartNumber }}  </small></td>
+                                <small>PN/SPEC: {{ $item->productPartNumber }}  </small></td>
                             <td class="text-right"style="border-right:0 !important">{{ $item->qty }}</td>
                             <input name="qty[]" type="hidden" value="{{$item->qty }}" >
                             <td class="text-left" style="border-left:0 !important">{{ $item->unit }}</td>

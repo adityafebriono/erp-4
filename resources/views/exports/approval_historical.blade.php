@@ -8,7 +8,7 @@
             <th width="18" style="font-weight:bold">TGL INPUT DPM</th>
     	    <th width="15" style="font-weight:bold">KODE BARANG</th>
             <th width="40" style="font-weight:bold">NAMA BARANG</th>
-            <th width="15" style="font-weight:bold">PART NUMBER</th>
+            <th width="15" style="font-weight:bold">PN/SPEC</th>
             <th width="15" style="font-weight:bold">MERK</th>
             <th width="15" style="font-weight:bold">DPM QTY</th>
 	        <th width="10" style="font-weight:bold">SATUAN</th>

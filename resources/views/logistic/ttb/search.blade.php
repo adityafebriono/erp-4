@@ -51,12 +51,12 @@
                             @endif
                         </div>
                         <div class="col-sm-3">
-                            <label>Kapal/Departemen</label>
-                            {!! Form::select('department_id', $department, old('department_id'), ['class' => 'form-control select2']) !!}
-                        </div>
-                        <div class="col-sm-3">
                             <label>Project</label>
                             {!! Form::select('project_id', $project, old('project_id'), ['class' => 'form-control select2']) !!}
+                        </div>
+                        <div class="col-sm-3">
+                            <label>Kapal/Departemen</label>
+                            {!! Form::select('department_id', $department, old('department_id'), ['class' => 'form-control select2']) !!}
                         </div>
                         <div class="col-sm-3">
                             <label>Tanggal Input</label>
@@ -86,8 +86,8 @@
                     <th>No.</th>
                     <th>Operator</th>
                     <th>Penerima</th>
-                    <th>Kapal/Departemen</th>
                     <th>Project</th>
+                    <th>Kapal/Departemen</th>
                     <th>Tanggal Input</th>
                     <th>Aksi</th>
                 </tr>
@@ -100,8 +100,8 @@
                             <td>{{ $item->doc_no }}</td>
                             <td>{{ $item->operator }}</td>
                             <td>{{ $item->received }}</td>
-                            <td>{{ $item->department }}</td>
                             <td>{{ $item->project }}</td>
+                            <td>{{ $item->department }}</td>
                             <td>{{ date('d/m/Y',strtotime( $item->date_transaction)) }}</td>
                             <td>
                                 <?php

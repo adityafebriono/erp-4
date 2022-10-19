@@ -7,13 +7,13 @@
             <th style="font-weight:bold">NOMOR RAK AWAL</th>
 	        <th width="15" style="font-weight:bold">KODE BARANG AWAL</th>
             <th width="40" style="font-weight:bold">NAMA BARANG AWAL</th>
-            <th width="15" style="font-weight:bold">PART NUMBER AWAL</th>
+            <th width="15" style="font-weight:bold">PN/SPEC AWAL</th>
             <th style="font-weight:bold">QTY AWAL</th>
             <th style="font-weight:bold">SATUAN AWAL</th>
             <th style="font-weight:bold">NOMOR RAK KONVERSI</th>
 	        <th width="15" style="font-weight:bold">KODE BARANG KONVERSI</th>
             <th width="40" style="font-weight:bold">NAMA BARANG KONVERSI</th>
-            <th width="15" style="font-weight:bold">PART NUMBER KONVERSI</th>
+            <th width="15" style="font-weight:bold">PN/SPEC KONVERSI</th>
             <th style="font-weight:bold">QTY KONVERSI</th>
             <th style="font-weight:bold">SATUAN KONVERSI</th>
             <th style="font-weight:bold">TGL INPUT</th>

@@ -236,7 +236,7 @@ class AdjustmentStockController extends Controller
                     'Nomor Dokumen' => $inv->doc_no,
                     'Kode Produk'   => $inv->productCode,
                     'Nama Produk'   => $inv->productName,
-                    'Part Number'   => $inv->productPartNumber,
+                    'PN/SPEC'   => $inv->productPartNumber,
                     'No.Rak'        => $inv->code_rack,
                     'Warehouse'     => $inv->warehouse,
                     'QTY Awal'      => $inv->qty_awal,

@@ -62,12 +62,6 @@
                 </div>
                 <div class="col-lg-6">
                     <div class="form-group row">
-                        <label  class="col-sm-3">Kapal/Department<span class="text-danger">*</span></label>
-                        <div class="col-sm-8">
-                            {!! Form::select('department_id', $department, old('department_id'), ['class' => 'form-control select2', 'required' => '']) !!}
-                        </div>
-                    </div>
-                    <div class="form-group row">
                         <label class="col-sm-3">Project</label>
                         <div class="col-sm-8">
                                 {!! Form::select('project_id', $project, old('project_id'), ['class' => 'form-control select2', 'required' => '']) !!}
@@ -77,6 +71,12 @@
                                     {{ $errors->first('project_id') }}
                                 </p>
                             @endif
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <label  class="col-sm-3">Kapal/Department<span class="text-danger">*</span></label>
+                        <div class="col-sm-8">
+                            {!! Form::select('department_id', $department, old('department_id'), ['class' => 'form-control select2', 'required' => '']) !!}
                         </div>
                     </div>
                     <div class="form-group row">

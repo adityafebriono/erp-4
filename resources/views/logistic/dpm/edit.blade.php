@@ -155,7 +155,7 @@
                                     <tr class="itemDPM product_{{$no}} level_{{$no}} dpm" id="itemDPM">
                                             <td>
                                                 <input type="hidden" name="index[]" value="{{$no}}">
-                                                <small>Nama Produk [Part Number] [Kode] [Merk]</small>
+                                                <small>Nama Produk [PN/SPEC] [Kode] [Merk]</small>
                                                 <select name="product_id[]" class="form-control select2 mB-5 productItem product" id="product_{{$no}}" required>
                                                     <option value="{{$item->product_id}}" selected data-item="{{$pr->category_id}}" data-code="{{$item->productCode}}">{{$item->product}} {{$partNumber}} [{{$item->productCode}}]  [{{$item->productBrand}}]</option>
                                                 </select>
@@ -239,7 +239,7 @@
                         '<tr class="dpm product_'+i+' level_'+i+'">' +
                             '<td>' +
                                 '<input type="hidden" name="index[]" value="'+i+'">' +
-                                '<small>Nama Produk [Part Number] [Kode]</small>'+
+                                '<small>Nama Produk [PN/SPEC] [Kode]</small>'+
                                 '<select name="product_id[]" class="form-control productItem product" id="product_'+i+'" required></select>' +
                             '</td>' +
                             '<td>' +

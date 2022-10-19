@@ -50,7 +50,7 @@
 						</div>
 						<div class="row">
 							<label class="col-sm-3">No. DPM </label>
-							<div class="col-sm-8">: {{ $pr->dpm_no }}</div>
+							<div class="col-sm-8">: <a href="{{ route('logistic.monitoring.dpm.detail', ['id' => Hashids::encode($pr->purchase_id)]) }}" target="_blank"> {{ $pr->dpm_no }} </a></div>
 						</div>
 						<div class="row">
 							<label class="col-sm-3">Kapal/Departemen </label>

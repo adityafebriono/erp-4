@@ -126,7 +126,7 @@
                                                             <input name="spb_item_id[]" type="hidden" value="{{ $val->idKoli }}">
                                                             <td><input type="checkbox" name="iscreateInsurance[]" class="checkSingle_{{ $checkbox_item }} magic-checkbox"  value="{{ $val->idKoli }}" id="id_{{ $val->idKoli }}"> <label for="id_{{ $val->idKoli }}"></label></td>
                                                             <td>
-                                                                {{ $val->productCode }} - {{ $val->product }} <br><small>Part Number: {{ $val->productPartNumber }} | Brand: {{ $val->productBrand }}</small>
+                                                                {{ $val->productCode }} - {{ $val->product }} <br><small>PN/SPEC: {{ $val->productPartNumber }} | Brand: {{ $val->productBrand }}</small>
                                                             </td>
                                                             <td>{{ $val->specification }}</td>
                                                             <td>{{ $val->qtyKoli }} {{ $val->measure }}</td>

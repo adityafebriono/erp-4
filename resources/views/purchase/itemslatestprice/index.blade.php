@@ -26,7 +26,7 @@
                             <th>Nomor PO</th>
                             <th>Nama Supplier</th>
                             <th>Nama Barang</th>
-                            <th>Part Number</th>
+                            <th>PN/SPEC</th>
                             <th>Merek</th>
                             <th>Harga Terakhir</th>
                             <th>Pembelian Terakhir</th>

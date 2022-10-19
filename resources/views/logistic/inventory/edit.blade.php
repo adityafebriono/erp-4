@@ -32,7 +32,7 @@
                     </div>
                 </div>
                 <div class="row">
-                    <label class="col-sm-3 text-right">Part Number </label>
+                    <label class="col-sm-3 text-right">PN/SPEC </label>
                     <div class="col-sm-4">: {{ $inventory->productPartNumber }}</div>
                 </div>
                 <div class="row">

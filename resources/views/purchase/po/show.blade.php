@@ -45,11 +45,11 @@ View <small>{{ $po->doc_no }}</small>
 					<div class="col-sm-6">
 						<div class="row">
 							<label class="col-sm-4">No. PR </label>
-							<div class="col-sm-7">: {{ $po->pr_no }}</div>
+							<div class="col-sm-8">: <a href="{{ route('purchasing.pr.show', Hashids::encode($po->purchase_id)) }}" target="_blank"> {{ $po->pr_no }} </a></div>
 						</div>
 						<div class="row">
 							<label class="col-sm-4">No. DPM </label>
-							<div class="col-sm-7">: {{ $po->dpm_no }}</div>
+							<div class="col-sm-8">: <a href="{{ route('logistic.monitoring.dpm.detail', ['id' => Hashids::encode($po->dpm_id)]) }}" target="_blank"> {{ $po->dpm_no }} </a></div>
 						</div>
 						<div class="row">
 							<label class="col-sm-4">Departmen/Nama Kapal </label>

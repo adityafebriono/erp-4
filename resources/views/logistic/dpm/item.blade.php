@@ -158,7 +158,7 @@
                     '<tr class="product[] dpm" level_'+i+'">' +
                         '<td style="max-width: 350px">' +
                             '<input type="hidden" name="index[]" value="'+i+'">' +
-                            '<small>Nama Produk [Part Number] [Kode] [Merk]</small>'+
+                            '<small>Nama Produk [PN/SPEC] [Kode] [Merk]</small>'+
                             '<select name="product_id[]" class="form-control productItem product narrow wrap" id="product_'+i+'" required></select>' +
                         '<td>' +
                             '<input type="number" name="qty[]" class="form-control qtyItem"  min="0.1" required id="input_qty_'+i+'" >' +

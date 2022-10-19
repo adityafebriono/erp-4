@@ -62,7 +62,7 @@
                             @endif
                         </div>
                         <div class="col-sm-4">
-                            <label>Part Number<span class="text-danger">*</span></label>
+                            <label>PN/SPEC<span class="text-danger">*</span></label>
                             {!! Form::text('part_number', old('part_number'), ['class' => 'form-control', 'placeholder' => '']) !!}
                             <p class="help-block"></p>
                             @if($errors->has('part_number'))

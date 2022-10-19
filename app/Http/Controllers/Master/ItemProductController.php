@@ -401,7 +401,7 @@ class ItemProductController extends Controller
                 return [
                     'Kode Produk'   => $inv->code,
                     'Nama Produk'   => $inv->name,
-                    'Part Number'   => $inv->part_number,
+                    'PN/SPEC'   => $inv->part_number,
                     'Merk'          => $inv->productBrand,
                     'ID Merk'       => $inv->brand_id,
                     'Satuan'        => $inv->unit,

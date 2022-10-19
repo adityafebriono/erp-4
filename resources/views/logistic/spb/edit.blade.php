@@ -118,7 +118,7 @@
                                                             <input name="pr_item_id[]" type="hidden" value="{{ $val->pr_item_id }}">
                                                             <td style="vertical-align:top !important">{{ $no }}</td>
                                                             <td style="vertical-align:top !important">
-                                                                {{ $val->productCode }} - {{ $val->product }} <br><small>Part Number: {{ $val->productPartNumber }} | Brand: {{ $val->productBrand }}</small>
+                                                                {{ $val->productCode }} - {{ $val->product }} <br><small>PN/SPEC: {{ $val->productPartNumber }} | Brand: {{ $val->productBrand }}</small>
                                                                 <input name="product_id[]" type="hidden" value="{{ $val->id }}">
                                                             </td>
                                                             <td style="vertical-align:top !important">{{ $val->specification }}</td>
