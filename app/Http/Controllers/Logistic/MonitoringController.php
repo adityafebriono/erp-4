@@ -28,7 +28,7 @@ class MonitoringController extends Controller
 {
     function __construct()
     {
-        $this->middleware('permission:dpm_monitoring');
+        $this->middleware('permission:dpm_monitoring', ['only' => ['index','export']]);
     }
     /**
      * Display a listing of User.

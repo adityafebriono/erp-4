@@ -297,6 +297,7 @@
 @section('js')
 
 <script  type='text/javascript'>
+
      function calculatePrice(id){
         var vl     = $("#price_"+id).val().replace(/\,/g,'');;
         var diskon = $("#discount_"+id).val();
@@ -518,10 +519,11 @@
             }
         });
 
-        var $supplier = $(".supplier");
-        var $supplier_pic = $(".supplier_pic");
+        var supplier = $(".supplier");
+        var supplier_pic = $(".supplier_pic");
+        var payment_term = $(".payment_term");
 
-        $supplier.select2({
+        supplier.select2({
             placeholder: 'Cari Supplier dengan mengetik 3 huruf...',
             ajax: {
                 url:"{{ route('purchasing.get_supplier') }}",
@@ -545,19 +547,19 @@
 
             $("#supplierData").show();
             $('#ppn').iCheck('update');
-            var is_ppn = $supplier.select2('data')[0].ppn;
-            var is_payment = $supplier.select2('data')[0].term;
+            var is_ppn = supplier.select2('data')[0].ppn;
+            var is_payment = supplier.select2('data')[0].term;
 
             $.ajax({
-                url:"{{ route('purchasing.get_supplier_pic') }}" + $supplier.val(), // if you say $(this) here it will refer to the ajax call not $('.item')
+                url:"{{ route('purchasing.get_supplier_pic') }}/" + supplier.val(), // if you say $(this) here it will refer to the ajax call not $('.item')
                 type:'GET',
                 success:function(data) {
-                    $supplier_pic.empty();
-					$supplier_pic.append($("<option></option>").attr("value", "").text("Silahkan pilih..."));
+                    supplier_pic.empty();
+					supplier_pic.append($("<option></option>").attr("value", "").text("Silahkan pilih..."));
                     $.each(data, function(value, key) {
-                        $supplier_pic.append($("<option></option>").attr("value", value).text(key)); // name refers to the objects value when you do you ->lists('name', 'id') in laravel
+                        supplier_pic.append($("<option></option>").attr("value", value).text(key)); // name refers to the objects value when you do you ->lists('name', 'id') in laravel
                     });
-                    $supplier_pic.select2();
+                    supplier_pic.select2();
                 }
             });
 
@@ -565,11 +567,11 @@
                 url:"{{ route('purchasing.get_payment_term') }}",
                 type:'GET',
                 success:function(data) {
-                    $payment_term.empty();
+                    payment_term.empty();
                     $.each(data, function(value, key) {
-                        $payment_term.append($("<option></option>").attr("value", value).text(key)); // name refers to the objects value when you do you ->lists('name', 'id') in laravel
+                        payment_term.append($("<option></option>").attr("value", value).text(key)); // name refers to the objects value when you do you ->lists('name', 'id') in laravel
                     });
-                    $payment_term.select2().val(is_payment).trigger('change');
+                    payment_term.select2().val(is_payment).trigger('change');
                 }
             });
 
@@ -584,9 +586,9 @@
         });
 
 
-        $supplier_pic.select2().on('change', function() {
+        supplier_pic.select2().on('change', function() {
             $.ajax({
-                url:"{{ route('purchasing.get_supplier_pic_detail') }}/" + $supplier_pic.val(), // if you say $(this) here it will refer to the ajax call not $('.item')
+                url:"{{ route('purchasing.get_supplier_pic_detail') }}/" + supplier_pic.val(), // if you say $(this) here it will refer to the ajax call not $('.item')
                 type:'GET',
                 success:function(data) {
                     $("#picTelp").text("Telp: " + data.telp);

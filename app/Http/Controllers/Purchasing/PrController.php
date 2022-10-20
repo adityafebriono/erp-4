@@ -73,11 +73,6 @@ class PrController extends Controller
             ->leftJoin('departments', 'departments.id', '=', 'purchase_requisitions.department_id')
             ->leftJoin('master_items', 'master_items.id', '=', 'purchase_requisitions.category_id')
             ->leftJoin('users', 'users.id', '=', 'purchase_requisitions.assigned_id')
-            ->whereHas('PurchaseRequestItem', function($q){
-                $q->where('pr_status', 1)
-                ->where('status', 4)
-                ->whereIn('po_status', [0,2]);
-            })
             ->distinct('purchase_requisitions.id')
             ->orderBy('purchase_requisitions.id','DESC');
         }else{
@@ -113,16 +108,18 @@ class PrController extends Controller
             return $doc_no;
         })
         ->addColumn('action', function ($result) {
+
             $action = "<a href='".route('purchasing.pr.show', Hashids::encode($result->id))."' title='Detail PR' data-toggle='tooltip' class='btn btn-outline'><span class='ti-eye icon-lg'></span> </a>";
            
-            if(Auth::user()->data_access==1) $action .= "<a data-id='$result->id' data-toggle='modal' data-target='#modalAssigned' title='Assigned Purchaser' class='btn btn-outline'><span class='ti-user icon-lg'></span> </a>";
-            if(Auth::user()->data_access==2) $action .= "<a href='".route('purchasing.dph', ['id' => Hashids::encode($result->id)])."' title='DPH' data-toggle='tooltip' class='btn btn-outline'><span class='ti-money icon-lg'></span> </a>";
-           
-            if($result->type=='po' ) {
-                $action .= "<a data-id='$result->id' data-toggle='modal' data-target='#modalBlock' title='Tutup PR' class='btn btn-outline'><span class='ti-power-off text-danger icon-lg'></span> </a>";
-                if(in_array($result->status, array('1','2'))) $action .= " <a href='".route('purchasing.po.create', ['id' => Hashids::encode($result->id)])."' title='Pembuatan PO' data-toggle='tooltip' class='btn btn-outline'><span class='ti-file icon-lg'></span> </a>";
-            }
+            if(auth()->user()->can('purchase_admin') ) {
+                if(Auth::user()->data_access==1) $action .= "<a data-id='$result->id' data-toggle='modal' data-target='#modalAssigned' title='Assigned Purchaser' class='btn btn-outline'><span class='ti-user icon-lg'></span> </a>";
+                if(Auth::user()->data_access==2) $action .= "<a href='".route('purchasing.dph', ['id' => Hashids::encode($result->id)])."' title='DPH' data-toggle='tooltip' class='btn btn-outline'><span class='ti-money icon-lg'></span> </a>";
             
+                if($result->type=='po' ) {
+                    $action .= "<a data-id='$result->id' data-toggle='modal' data-target='#modalBlock' title='Tutup PR' class='btn btn-outline'><span class='ti-power-off text-danger icon-lg'></span> </a>";
+                    if(in_array($result->status, array('1','2'))) $action .= " <a href='".route('purchasing.po.create', ['id' => Hashids::encode($result->id)])."' title='Pembuatan PO' data-toggle='tooltip' class='btn btn-outline'><span class='ti-file icon-lg'></span> </a>";
+                }
+            }
             return "<div class='btn-group'>
                         ". $action ."
                     </div>";

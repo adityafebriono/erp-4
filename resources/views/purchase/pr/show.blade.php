@@ -156,24 +156,27 @@
 					</tbody>
 				</table>
 				<hr>
-				<div class="btn-group">
-					<?php
-						if($pr->status != 5 && $pr->status != 4 && (getPRWithLPBisPublish($pr->doc_no)->lpb_status == NULL || getPRWithLPBisPublish($pr->doc_no)->lpb_status != 1)){
-							if($pr->type =='po'){
-								echo "<a href='".route('purchasing.po.create', ['id' => Hashids::encode($pr->id)])."' title='Pembuatan PO' data-toggle='tooltip' class='btn btn-sm btn-success mr-2 text-uppercase fsz-sm fw-600'><span class='ti-file icon-lg'></span> BUAT PO</a>
-								<a href='#' data-id='".$pr->id."' data-toggle='modal' data-target='#modalBlock' title='Tutup PR' class='btn btn-danger'><span class='ti-power-off icon-lg'></span> TUTUP PR</a>";
-							}
-							else {
-								echo "<form method='POST' action='".route('purchasing.pr.done')."'>".
-									csrf_field()
-									."<input type='hidden' name='pr_id' value='".$pr->id."'>
-									<button type='submit' class='btn btn-danger' id='btn-done'><i class='ti-check'></i> SET SELESAI</button>
+				
+				@if(auth()->user()->can('purchase_admin') ) {
+					<div class="btn-group">
+						<?php
+							if($pr->status != 5 && $pr->status != 4 && (getPRWithLPBisPublish($pr->doc_no)->lpb_status == NULL || getPRWithLPBisPublish($pr->doc_no)->lpb_status != 1)){
+								if($pr->type =='po'){
+									echo "<a href='".route('purchasing.po.create', ['id' => Hashids::encode($pr->id)])."' title='Pembuatan PO' data-toggle='tooltip' class='btn btn-sm btn-success mr-2 text-uppercase fsz-sm fw-600'><span class='ti-file icon-lg'></span> BUAT PO</a>
+									<a href='#' data-id='".$pr->id."' data-toggle='modal' data-target='#modalBlock' title='Tutup PR' class='btn btn-danger'><span class='ti-power-off icon-lg'></span> TUTUP PR</a>";
+								}
+								else {
+									echo "<form method='POST' action='".route('purchasing.pr.done')."'>".
+										csrf_field()
+										."<input type='hidden' name='pr_id' value='".$pr->id."'>
+										<button type='submit' class='btn btn-danger' id='btn-done'><i class='ti-check'></i> SET SELESAI</button>
 
-								</form>";
+									</form>";
+								}
 							}
-						}
-					?>
-				</div>
+						?>
+					</div>
+				@endif
 			</div>
 			<div class="tab-pane" id="tab2" role="tabpanel" aria-labelledby="tab2">
 				<div class="row">
