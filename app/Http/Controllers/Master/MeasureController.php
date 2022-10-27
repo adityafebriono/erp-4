@@ -143,11 +143,9 @@ class MeasureController extends Controller
                 ->withErrors(['Terdapat Duplikasi Data silahkan cek melalui Fitur Pencarian']);
         }else{
             $data = $request->all();
-            if ($request->get('status')) {
-                $data['status'] = 1;
-            } else {
-                $data['status'] = 0;
-            }
+            if ($request->get('status'))  $data['status'] = 1;
+            else $data['status'] = 0;
+            
             $data['updated_by'] = Auth::user()->id;
             $data['name']       = strtoupper($request->get('name'));
 

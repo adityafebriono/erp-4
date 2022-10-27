@@ -102,6 +102,9 @@ class CostCentreController extends Controller
         $data = $request->all();
         $data['created_by'] = Auth::user()->id;
         $data['name'] = strtoupper($request->get('name'));
+        if($request->get('status')) $data['status'] = 1;
+        else $data['status'] = 0;
+
         CostCentre::create($data);
 
         return redirect()->route('cost_centre.index',['id'=> Hashids::encode($request->company_id)])->with(['success' => 'Add was successful!']);
@@ -136,8 +139,12 @@ class CostCentreController extends Controller
        
         $cost_centre = CostCentre::findOrFail($id);
         $data = $request->all();
+        
         $data['name'] = strtoupper($request->get('name'));
         $data['updated_by'] = Auth::user()->id;
+        if($request->get('status')) $data['status'] = 1;
+        else $data['status'] = 0;
+
         $cost_centre->update($data);
 
         return redirect()->route('cost_centre.index',['id'=> Hashids::encode($request->company_id)])->with(['success' => 'Edit was successful!']);

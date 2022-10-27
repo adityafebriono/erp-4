@@ -91,11 +91,9 @@ class ExpeditionController extends Controller
         }
 
         $data = $request->all();
-        if($request->get('status')){
-            $data['status'] = 1;
-        }else{
-            $data['status'] = 0;
-        }
+        if ($request->get('status'))  $data['status'] = 1;
+        else $data['status'] = 0;
+
         $data['created_by'] = Auth::user()->id;
         $expedition =  Expedition::create($data);
 
@@ -134,11 +132,9 @@ class ExpeditionController extends Controller
             return abort(401);
         }
         $data = $request->all();
-        if($request->get('status')){
-            $data['status'] = 1;
-        }else{
-            $data['status'] = 0;
-        }
+        if ($request->get('status'))  $data['status'] = 1;
+        else $data['status'] = 0;
+
         $data['updated_by'] = Auth::user()->id;
         $items =  Expedition::findOrFail($id);
         $items->update($data);

@@ -101,8 +101,10 @@ class DepartmentController extends Controller
         if (! Gate::allows('setting_company')) {
             return abort(401);
         }
-
-        $department = Department::create($request->all());
+        $data = $request->all();
+        if($request->get('status')) $data['status'] = 1;
+        else $data['status'] = 0;
+        $department = Department::create( $data );
 
         return redirect()->route('department.index',['id'=> Hashids::encode($request->company_id)])->with(['success' => 'Add was successful!']);
     }
@@ -136,7 +138,10 @@ class DepartmentController extends Controller
     {
        
         $department = Department::findOrFail($id);
-        $department->update($request->all());
+        $data = $request->all();
+        if($request->get('status')) $data['status'] = 1;
+        else $data['status'] = 0;
+        $department->update($data);
 
         return redirect()->route('department.index',['id'=> Hashids::encode($request->company_id)])->with(['success' => 'Edit was successful!']);
         

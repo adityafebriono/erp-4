@@ -55,6 +55,13 @@
                     </div>
 
                     <div class="form-group row">
+                        <label class="col-sm-3 col-form-label text-right">Status </label>
+                        <div class="col-sm-3">
+                            <input type="checkbox" name="status" class="switch switch-info" id="status"  value="0">
+                        </div>
+                    </div>
+
+                    <div class="form-group row">
                         <label class="col-sm-3 col-form-label text-right"></label>
                         <div class="col-sm-8">
 	                        <a href="{{ route('cost_centre.index', ['id' => Hashids::encode($company->id)]) }}" class="btn btn-light">{{ trans('app.cancel_button') }}</a>
@@ -70,3 +77,18 @@
 @endsection
 
 
+@section('js')
+    <script>
+        $(document).ready(function() {
+            if($('#status').val()=='1'){
+                $('#status').attr('checked','checked').iCheck('update');
+            }
+            $('#status').on('ifChecked', function(){
+                $("#status" ).attr('value', '1');
+            });
+            $('#status').on('ifUnchecked', function(){
+                $("#status" ).attr('value', '0');
+            });
+        });
+    </script>
+@stop

@@ -63,12 +63,12 @@ class TtbController extends Controller
                 ->get()->pluck('name', 'id')->prepend('Choose something…', '');
         }elseif(isAdministratorCompany()){
             $location   = DB::table('locations')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
-            $department = DB::table('departments')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
-            $project   = DB::table('projects')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+            $department = DB::table('departments')->where('company_id', Auth::user()->company_id)->where('status',1)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+            $project   = DB::table('projects')->where('company_id', Auth::user()->company_id)->where('status',1)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
         }else{
             $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
-            $department = DB::table('departments')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
-            $project   = DB::table('projects')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+            $department = DB::table('departments')->where('company_id', Auth::user()->company_id)->where('status',1)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+            $project   = DB::table('projects')->where('company_id', Auth::user()->company_id)->where('status',1)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
         }
         
         return view('logistic.ttb.index',compact('location','department','project'));
@@ -177,14 +177,18 @@ class TtbController extends Controller
                     $department  = DB::table('departments')
                                 ->selectRaw("CONCAT (departments.name,' - ', companies.alias) as name, departments.id")
                                 ->leftjoin('companies','companies.id','=','departments.company_id')
-                                ->get()->pluck('name', 'id')->prepend('Choose something…', '');
+                                ->where('status',1)
+                                ->get()
+                                ->pluck('name', 'id')->prepend('Choose something…', '');
                     $project  = DB::table('projects')
                                 ->selectRaw("CONCAT (projects.name,' - ', companies.alias) as name, projects.id")
                                 ->leftjoin('companies','companies.id','=','projects.company_id')
-                                ->get()->pluck('name', 'id')->prepend('Choose something…', '');
+                                ->where('status',1)
+                                ->get()
+                                ->pluck('name', 'id')->prepend('Choose something…', '');
                 }else{
-                    $department = DB::table('departments')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
-                    $project   = DB::table('projects')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+                    $department = DB::table('departments')->where('company_id', Auth::user()->company_id)->where('status',1)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+                    $project   = DB::table('projects')->where('company_id', Auth::user()->company_id)->where('status',1)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
                 }
 
                 return view('logistic.ttb.create', compact('department','item','locationID','locationName', 'inventory','project'));
@@ -358,16 +362,18 @@ class TtbController extends Controller
 
         if(isAdministrator()){
             $department  = DB::table('departments')
-                        ->selectRaw("CONCAT (departments.name,' - ', companies.alias) as name, departments.id")
-                        ->leftjoin('companies','companies.id','=','departments.company_id')
-                        ->get()->pluck('name', 'id')->prepend('Choose something…', '');
+                    ->selectRaw("CONCAT (departments.name,' - ', companies.alias) as name, departments.id")
+                    ->leftjoin('companies','companies.id','=','departments.company_id')
+                    ->where('status',1)
+                    ->get()->pluck('name', 'id')->prepend('Choose something…', '');
             $project  = DB::table('projects')
-                        ->selectRaw("CONCAT (projects.name,' - ', companies.alias) as name, projects.id")
-                        ->leftjoin('companies','companies.id','=','projects.company_id')
-                        ->get()->pluck('name', 'id')->prepend('Choose something…', '');
+                    ->selectRaw("CONCAT (projects.name,' - ', companies.alias) as name, projects.id")
+                    ->leftjoin('companies','companies.id','=','projects.company_id')
+                    ->where('status',1)
+                    ->get()->pluck('name', 'id')->prepend('Choose something…', '');
         }else{
-            $department = DB::table('departments')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
-            $project   = DB::table('projects')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+            $department = DB::table('departments')->where('company_id', Auth::user()->company_id)->where('status',1)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+            $project   = DB::table('projects')->where('company_id', Auth::user()->company_id)->where('status',1)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
         }
 
         return view('logistic.ttb.edit', compact('ttb','ttb_items','department','project'));

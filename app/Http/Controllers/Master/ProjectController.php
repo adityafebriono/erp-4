@@ -101,8 +101,11 @@ class ProjectController extends Controller
         if (! Gate::allows('setting_company')) {
             return abort(401);
         }
-
-        $project = Project::create($request->all());
+        $data = $request->all();
+        if($request->get('status')) $data['status'] = 1;
+        else $data['status'] = 0;
+        
+        $project = Project::create($data);
 
         return redirect()->route('project.index',['id'=> Hashids::encode($request->company_id)])->with(['success' => 'Add was successful!']);
     }
@@ -135,8 +138,11 @@ class ProjectController extends Controller
     public function update(Request $request, $id)
     {
        
+        $data = $request->all();
         $project = Project::findOrFail($id);
-        $project->update($request->all());
+        if($request->get('status')) $data['status'] = 1;
+        else $data['status'] = 0;
+        $project->update($data);
 
         return redirect()->route('project.index',['id'=> Hashids::encode($request->company_id)])->with(['success' => 'Edit was successful!']);
         

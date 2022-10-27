@@ -57,11 +57,11 @@
                         @endif
                     </div>
                 </div>
-
+                
                 <div class="form-group row">
                     <label class="col-sm-3 col-form-label text-right">Status </label>
                     <div class="col-sm-3">
-                        <input type="checkbox" name="status" value="1"  {{ old('status') ? 'checked' : null }}>
+                        <input type="checkbox" name="status" class="switch switch-info" id="status"  value="{{ $department->status or '0'}}">
                     </div>
                 </div>
 
