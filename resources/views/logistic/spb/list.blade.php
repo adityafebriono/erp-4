@@ -14,13 +14,28 @@
 
 
 @section('content')
-    {!! Form::open(['method' => 'GET', 'route' => ['logistic.spb.create'], 'id' => 'formSPB']) !!}
+
+  
+
 	<div class="bgc-white p-30 bd">
-        <h6 class='mT-10'>Daftar Laporan Penerimaan Barang (LPB)</h6>
+        <div class="row mb-1 justify-content-end">
+            <div class="col-sm-6">
+                <a href="{{ route('logistic.spb.index') }}"><i class="ti-arrow-left"></i> Kembali</a>
+            </div>
+			<div class="col-sm-6">
+                {!! Form::open(['method' => 'GET', 'route' => ['logistic.spb.create'], 'id' => 'formSPB']) !!}
+                    {{ csrf_field() }}
+                    <input type="hidden" name="lpb_id">
+                    <input class="btn btn-danger text-uppercase fsz-sm fw-600 float-right" type="submit" id="btn-submit" value="Buat SPB">
+                {!! Form::close() !!}
+			</div>
+		</div>
+       
         <hr>
         <div class="alert alert-info mT-3">
            Berikut daftar LPB yang belum diterbitkan SPB, Silahkan Checklist Minimal 1 LPB yang akan dibuatkan SPB. 
         </div>
+       
         <table class="table table-bordered mt-2" id="dataTables" >
             <thead>
                 <tr>
@@ -38,11 +53,7 @@
         </table>
         
     </div>
-    <div class="mt-4">
-        <a href="{{ route('logistic.spb.index') }}" class="btn btn-light mr-1 text-uppercase fsz-sm fw-600">{{ trans('app.cancel_button') }}</a>
-        <input class="btn btn-danger text-uppercase fsz-sm fw-600" type="submit" id="btn-submit" value="Buat SPB">
-    </div>
-    {!! Form::close() !!}
+   
 @stop
 
 
@@ -162,6 +173,7 @@
             $.each(rows_selected, function(index, rowId){
                 arr_id.push(rowId);
             });
+            
             if(arr_id.length === 0){
                     Swal.fire(
                         'Informasi',
@@ -171,6 +183,8 @@
                     return false;
             }else{
                 e.preventDefault();
+                $('input[name="lpb_id"]').val(arr_id);
+
                 if (form.valid() ) {
                     Swal.fire({
                         title: 'Konfirmasi', // Opération Dangereuse

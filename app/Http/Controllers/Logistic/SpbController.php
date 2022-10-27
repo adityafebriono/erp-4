@@ -198,6 +198,7 @@ class SpbController extends Controller
     public function create(Request $request)
     {
 
+        $lpbID = explode(',',$request->get('lpb_id'));
 
         $lpb = DB::table('lpb')
         ->select('lpb.*', 'po.doc_no AS po_no',
@@ -219,7 +220,7 @@ class SpbController extends Controller
         ->leftJoin('purchase_requisitions', 'purchase_requisitions.id', '=', 'po.purchase_id')
         ->leftJoin('locations', 'purchase_requisitions.location_id', '=', 'locations.id')
         ->leftJoin('companies', 'companies.id', '=', 'locations.company_id')
-        ->whereIn('lpb.id', $request->lpb_id)
+        ->whereIn('lpb.id', $lpbID)
         ->orderBy('lpb.doc_no', 'ASC')
         ->get();
 
@@ -230,7 +231,7 @@ class SpbController extends Controller
         }
 
         if(count(array_unique( $companyCode )) === 1 && count(array_unique( $locationCode )) === 1){
-            $lpb_id = implode(',',$request->lpb_id);
+            $lpb_id = implode(',', $lpbID);
             $ekspedisi  = DB::table('expeditions')->pluck('name','id')->prepend('Pilih Ekspedisi', '');
             $operator   = DB::table('spb_operators')->pluck('name','id')->prepend('Choose something…', '');
             $type_spb = array('SPB Cargo','SPB Vendor','SPB Vendor-Cargo','SPB Hand Carry');
