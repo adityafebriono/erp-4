@@ -22,7 +22,7 @@ function yesterday($format=null)
 	return Carbon::yesterday()->format($format);
 }
 
-function nextDay($datetime=null, $day, $format=null)
+function nextDay($datetime=null, $day = null, $format=null)
 {
 	$day = strtoupper($day);
 	$format = $format ? $format:'Y-m-d H:i:s';
@@ -74,28 +74,28 @@ function diffInDays($datetime)
 	return Carbon::createFromFormat('Y-m-d H:i:s', $datetime)->diffInDays();
 }
 
-function addYears($datetime=null, $years, $format=null)
+function addYears($datetime=null, $years = null, $format=null)
 {
 	$format = $format ? $format:'Y-m-d H:i:s';
 	$datetime = $datetime ? $datetime:Carbon::now();
 	return Carbon::createFromFormat('Y-m-d H:i:s', $datetime)->addYears($years)->format($format);
 }
 
-function addMonths($datetime=null, $months, $format=null)
+function addMonths($datetime=null, $months = null, $format=null)
 {
 	$format = $format ? $format:'Y-m-d H:i:s';
 	$datetime = $datetime ? $datetime:Carbon::now();
 	return Carbon::createFromFormat('Y-m-d H:i:s', $datetime)->addMonths($months)->format($format);
 }
 
-function addWeeks($datetime=null, $weeks, $format=null)
+function addWeeks($datetime=null, $weeks = null, $format=null)
 {
 	$format = $format ? $format:'Y-m-d H:i:s';
 	$datetime = $datetime ? $datetime:Carbon::now();
 	return Carbon::createFromFormat('Y-m-d H:i:s', $datetime)->addWeeks($weeks)->format($format);
 }
 
-function addDays($datetime=null, $days, $format=null)
+function addDays($datetime=null, $days = null, $format=null)
 {
 	$format = $format ? $format:'Y-m-d H:i:s';
 	$datetime = $datetime ? $datetime:Carbon::now();

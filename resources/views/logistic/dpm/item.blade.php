@@ -87,7 +87,7 @@
                 <h6 class="alert-heading">Informasi</h6>
                 - Jika tidak ada Item Produk silahkan hubungi bagian Logistik untuk menambahkan Master Item Produk <br>
                 - Jika terdapat stock silahkan hubungi bagian Logistik untuk melakukan Delivery Order (DO) <br>
-                - Hanya bisa mengajukan Maksimal 25 Item DPM
+                - Hanya bisa mengajukan Maksimal 50 Item DPM
             </div>
 
             <div class='border col-1 p-10 pull-left text-center '>
@@ -143,7 +143,7 @@
         var add_sk = $(".add_item");
 
         var count = 0;
-        var max = 25;
+        var max = 50;
         var i = 0;
 
         $(document).on("click", ".add_item", function(e) {
