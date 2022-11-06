@@ -238,7 +238,7 @@
 									<tr data-entry-id="{{ $item->id }}" style="background-color:{{ $background }}">
 										<td>{{ $no }}</td>
 										<td>
-											[{{ $item->productCode }}] {{ $item->product }} {!! $item->productPartNumber != NULL ? '<br> PN: '.$item->productPartNumber : '' !!}
+											[{{ $item->productCode }}] {{ $item->product }} {!! $item->productPartNumber != NULL ? '<br> PN/Spec: '.$item->productPartNumber : '' !!}
 											<br>{{ $item->productBrand != NULL ? 'Brand: '.$item->productBrand : '' }}
 										</td>
 										<td>

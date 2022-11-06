@@ -175,41 +175,60 @@ function getStatusItemExportDPM($status, $statusPR = null, $statusPO = null, $pa
 	}
 }
 
-function getStatusItemPR($statusPR, $statusPO, $parsial, $raw = null)
+function getStatusItemPR($statusPR, $statusPO, $parsial, $type = null, $raw = null)
 {
-	if ($statusPR == 1 && $statusPO == 0) {
-		if ($raw == null) {
-			return "<span class='badge badge-primary'>Belum PO</span>";
-		} else {
-			return "Belum PO";
-		}
-	}
-	if ($statusPR == 1 && $statusPO == 1) {
-		if ($raw == null) {
-			return "<span class='badge badge-success'>Sudah PO</span>";
-		} else {
-			return "Sudah PO";
-		}
-	}
-	if ($statusPR == 1 && $statusPO == 2) {
-		if ($raw == null) {
-			return "<span class='badge badge-primary'>Parsial PO</span>";
-		} else {
-			return "Parsial PO";
-		}
-	}
-	if ($statusPR == 1 && $statusPO == 3) {
-		if ($parsial == 0) {
+	if ($type == 'po') {
+		if ($statusPR == 1 && $statusPO == 0) {
 			if ($raw == null) {
-				return "<span class='badge badge-danger'>Closed</span>";
+				return "<span class='badge badge-primary'>Belum PO</span>";
 			} else {
-				return "Closed";
+				return "Belum PO";
 			}
-		} else {
+		}
+		if ($statusPR == 1 && $statusPO == 1) {
 			if ($raw == null) {
-				return "<span class='badge badge-primary'>Sudah PO Parsial</span>";
+				return "<span class='badge badge-success'>Sudah PO</span>";
 			} else {
-				return "Sudah PO Parsia";
+				return "Sudah PO";
+			}
+		}
+		if ($statusPR == 1 && $statusPO == 2) {
+			if ($raw == null) {
+				return "<span class='badge badge-primary'>Parsial PO</span>";
+			} else {
+				return "Parsial PO";
+			}
+		}
+		if ($statusPR == 1 && $statusPO == 3) {
+			if ($parsial == 0) {
+				if ($raw == null) {
+					return "<span class='badge badge-danger'>Closed</span>";
+				} else {
+					return "Closed";
+				}
+			} else {
+				if ($raw == null) {
+					return "<span class='badge badge-primary'>Sudah PO Parsial</span>";
+				} else {
+					return "Sudah PO Parsial";
+				}
+			}
+		}
+
+	}else{
+
+		if ($type == 'im') {
+			if ($raw == null) {
+				return "<span class='badge badge-primary'>IM</span>";
+			} else {
+				return "IM";
+			}
+		}
+		if ($statusPR == 1 && $statusPO == 1) {
+			if ($raw == null) {
+				return "<span class='badge badge-success'>Petty Cash</span>";
+			} else {
+				return "Petty Cash";
 			}
 		}
 	}

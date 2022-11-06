@@ -58,7 +58,13 @@ class MonitoringController extends Controller
             $department = DB::table('departments')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
         }
 
-        return view('logistic.monitoring.dpm.index',compact('location','department'));
+        $type = array(
+            "im" => "IM",
+            "petty_cash" => "Petty Cash",
+            "po" => "PO",
+        );
+
+        return view('logistic.monitoring.dpm.index',compact('location','department','type'));
     }
 
     public function datatables()
@@ -66,26 +72,23 @@ class MonitoringController extends Controller
        
         if(isAdministrator() || isAdmin() ){
             $result = DB::table('purchases')
-            ->select('purchases.*','departments.name AS department')
+            ->select('purchases.*','departments.name AS department','projects.name AS project')
+            ->leftJoin('projects', 'projects.id', '=', 'purchases.project_id')
             ->leftJoin('departments', 'departments.id', '=', 'purchases.department_id')
             ->where('purchases.status', '!=' ,0);
         }elseif(isAdministratorCompany()){
             $result = DB::table('purchases')
-            ->select('purchases.*','departments.name AS department')
+            ->select('purchases.*','departments.name AS department','projects.name AS project')
+            ->leftJoin('projects', 'projects.id', '=', 'purchases.project_id')
             ->leftJoin('departments', 'departments.id', '=', 'purchases.department_id')
             ->leftJoin('locations', 'locations.id', '=', 'purchases.location_id')
             ->leftJoin('companies', 'companies.id', '=', 'locations.company_id')
             ->where('companies.id', Auth::user()->company_id)
             ->where('purchases.status', '!=' ,0);
-        } elseif(isAdministratorLocation()){
-            $result = DB::table('purchases')
-            ->select('purchases.*','departments.name AS department')
-            ->leftJoin('departments', 'departments.id', '=', 'purchases.department_id')
-            ->where('purchases.location_id', Auth::user()->location_id)
-            ->where('purchases.status', '!=' ,0);
         } else{
             $result = DB::table('purchases')
-            ->select('purchases.*','departments.name AS department')
+            ->select('purchases.*','departments.name AS department','projects.name AS project')
+            ->leftJoin('projects', 'projects.id', '=', 'purchases.project_id')
             ->leftJoin('departments', 'departments.id', '=', 'purchases.department_id')
             ->where('purchases.location_id', Auth::user()->location_id)
             ->where('purchases.status', '!=' ,0);
@@ -176,11 +179,11 @@ class MonitoringController extends Controller
             $product_name = "";
         }
 
-        if($request->input('dpm_no')){
-            $search .= "<strong> No. DPM: </strong> ".$request->input('dpm_no');
-            $dpm_no = $request->input('dpm_no');
+        if($request->input('type_dpm')){
+            $search .= "<strong> Tipe DPM: </strong> ".strtoupper($request->input('type_dpm'));
+            $type_dpm = $request->input('type_dpm');
         }else{
-            $dpm_no = "";
+            $type_dpm = "";
         }
 
         if($request->input('pr_no')){
@@ -215,8 +218,10 @@ class MonitoringController extends Controller
         $query = DB::table('purchases')
         ->select(
             'purchases.*',
-            'departments.name AS department'
+            'departments.name AS department',
+            'projects.name AS project'
         )
+        ->leftJoin('projects', 'projects.id', '=', 'purchases.project_id')
         ->leftJoin('departments', 'departments.id', '=', 'purchases.department_id')
         ->when(!empty($data['product_name']), function ($query) use ($data) {
             return $query->leftJoin('purchase_items', 'purchase_items.purchase_id', '=', 'purchases.id')
@@ -230,8 +235,8 @@ class MonitoringController extends Controller
         ->when(!empty($data['description']), function ($query) use ($data) {
             return $query->where('purchases.description','ilike', '%' . $data['description'] . '%');
         })
-        ->when(!empty($data['dpm_no']), function ($query) use ($data) {
-            return $query->where('purchases.doc_no','ilike', '%' . $data['dpm_no']. '%');
+        ->when(!empty($data['type_dpm']), function ($query) use ($data) {
+            return $query->where('purchases.type',$data['type_dpm']);
         })
         ->when(!empty($data['location_id']), function ($query) use ($data) {
             return $query->where('purchases.location_id',$data['location_id']);
@@ -251,7 +256,7 @@ class MonitoringController extends Controller
         $pr = $query->appends(array(
             'product_name' => $product_name,
             'description' => $description,
-            'dpm_no' => $dpm_no,
+            'type_dpm' => $type_dpm,
             'pr_no' => $pr_no,
             'location_id' => $location_id,
             'start_date' => $start_date,
@@ -277,8 +282,12 @@ class MonitoringController extends Controller
             $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
             $department = DB::table('departments')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
         }
-
-        return view('logistic.monitoring.dpm.search', compact('pr','location', 'search','start_date','end_date'));
+        $type = array(
+            "im" => "IM",
+            "petty_cash" => "Petty Cash",
+            "po" => "PO",
+        );
+        return view('logistic.monitoring.dpm.search', compact('pr','location', 'search','start_date','end_date','type','type_dpm'));
     }
 
 

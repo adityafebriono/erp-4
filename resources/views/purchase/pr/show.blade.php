@@ -82,12 +82,10 @@
 							<label class="col-sm-3">Status</label>
 							<div class="col-sm-8">: {!! getStatusPR($pr->status) !!}</div>
 						</div>
-						@if($pr->assigned_id)
-							<div class="row">
-								<label class="col-sm-3">Purchaser</label>
-								<div class="col-sm-8">: {{ getDataByID('users',$pr->assigned_id)->name }}</div>
-							</div>
-						@endif
+						<div class="row">
+							<label class="col-sm-3">Purchaser</label>
+							<div class="col-sm-8">: {{ ($pr->assigned_id) ? getDataByID('users',$pr->assigned_id)->name : "Belum dipilih" }}</div>
+						</div>
 					</div>
 				</div>
 
@@ -119,7 +117,7 @@
 									<tr data-entry-id="{{ $item->id }}">
 										<td>{{ $no }}</td>
 										<td>
-											{{ $item->product }} {!! $item->productPartNumber != NULL ? '<br> PN: '.$item->productPartNumber : '' !!}
+											{{ $item->product }} {!! $item->productPartNumber != NULL ? '<br> PN/Spec: '.$item->productPartNumber : '' !!}
 											<br>{{ $item->productBrand != NULL ? 'Brand: '.$item->productBrand : '' }}
 										</td>
 										<td>
@@ -132,7 +130,7 @@
 										@endif
 
 										<td>{{ $item->flag == "normal" ? "Normal" : "Urgent" }} </td>
-										<td>{!! getStatusItemPR($item->pr_status, $item->po_status, $item->qty_parsial) !!} </td>
+										<td>{!! getStatusItemPR($item->pr_status, $item->po_status, $item->qty_parsial,$pr->type) !!} </td>
 										<td>{{ date('d/m/Y',strtotime( $item->needed_on_date)) }}</td>
 										<td>
 											@if(getDPMLog($item->id) > 0)
@@ -157,12 +155,13 @@
 				</table>
 				<hr>
 				
-				@if(auth()->user()->can('purchase_admin') ) {
+				@if(auth()->user()->can('purchase_admin') )
 					<div class="btn-group">
 						<?php
 							if($pr->status != 5 && $pr->status != 4 && (getPRWithLPBisPublish($pr->doc_no)->lpb_status == NULL || getPRWithLPBisPublish($pr->doc_no)->lpb_status != 1)){
 								if($pr->type =='po'){
 									echo "<a href='".route('purchasing.po.create', ['id' => Hashids::encode($pr->id)])."' title='Pembuatan PO' data-toggle='tooltip' class='btn btn-sm btn-success mr-2 text-uppercase fsz-sm fw-600'><span class='ti-file icon-lg'></span> BUAT PO</a>
+									<a href='#' data-id='".$pr->id."' data-toggle='modal' data-target='#modalAssigned' class='btn  mr-2 btn-info'><span class='ti-user icon-lg'></span> ASSIGN PR</a>
 									<a href='#' data-id='".$pr->id."' data-toggle='modal' data-target='#modalBlock' title='Tutup PR' class='btn btn-danger'><span class='ti-power-off icon-lg'></span> TUTUP PR</a>";
 								}
 								else {
@@ -192,6 +191,32 @@
 		</div>
 
 	</div>
+</div>
+
+
+<div class="modal fade" tabindex="-1" role="dialog" id="modalAssigned">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <form id="assignForm" action="{{ route('purchasing.pr.assign') }}" method="POST">
+                 @csrf
+                <div class="modal-header">
+                    <h5 class="modal-title">Pilih Purchaser</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    {!! Form::select('user_id', $purchaser, old('user_id'), ['class' => 'form-control select2']) !!}
+                </div>
+                <div class="modal-footer">
+                    <input type="hidden" name="pr_id" value="{{ $pr->id }}">
+                    <input type="hidden" name="route" value="show">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-danger">Submit</button>
+                </div>
+            </form>
+        </div>
+    </div>
 </div>
 
 <div class="modal fade" id="modalMd" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">

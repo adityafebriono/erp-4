@@ -57,8 +57,12 @@ class MonitoringItemController extends Controller
             $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
             $department = DB::table('departments')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
         }
-
-        return view('logistic.monitoring.item.index',compact('location','department'));
+        $type = array(
+            "im" => "IM",
+            "petty_cash" => "Petty Cash",
+            "po" => "PO",
+        );
+        return view('logistic.monitoring.item.index',compact('location','department','type'));
     }
 
     public function datatables()
@@ -205,6 +209,12 @@ class MonitoringItemController extends Controller
         }else{
             $location_id = "";
         }
+        if($request->input('type_dpm')){
+            $search .= "<strong> Tipe DPM: </strong> ".strtoupper($request->input('type_dpm'));
+            $type_dpm = $request->input('type_dpm');
+        }else{
+            $type_dpm = "";
+        }
         if($request->input('start_date') || $request->input('end_date')){
             $search .= "<strong> Periode: </strong>".$request->input('start_date'). " - ". $request->input('end_date');
             $start_date = $request->input('start_date');
@@ -218,6 +228,7 @@ class MonitoringItemController extends Controller
         ->select(
             'purchase_items.*',
             'purchases.doc_no AS no_dpm',
+            'purchases.type',
             'master_item_products.part_number',
             'purchases.created_at AS created',
             'purchases.status AS statusDPM',
@@ -229,7 +240,11 @@ class MonitoringItemController extends Controller
         ->leftJoin('departments', 'departments.id', '=', 'purchases.department_id')
         ->when(!empty($data['location_id']), function ($query) use ($data) {
             return $query->where('purchases.location_id',$data['location_id']);
-        })->when(!empty($data['start_date']), function ($query) use ($data) {
+        })
+        ->when(!empty($data['type_dpm']), function ($query) use ($data) {
+            return $query->where('purchases.type',$data['type_dpm']);
+        })
+        ->when(!empty($data['start_date']), function ($query) use ($data) {
             if($data['end_date']){
                 $start = date("Y-m-d",strtotime($data['start_date']));
                 $end   = date("Y-m-d",strtotime($data['end_date']."+1 day"));
@@ -238,11 +253,13 @@ class MonitoringItemController extends Controller
                 return $query->where('purchases.created_at', $data['start_date']);
             }
         })
+        
         ->orderBy('purchases.created_at','DESC')
         ->paginate(25);
 
         $pr = $query->appends(array(
             'location_id' => $location_id,
+            'type_dpm' => $type_dpm,
             'start_date' => $start_date,
             'end_date' => $end_date,
         ));
@@ -267,7 +284,13 @@ class MonitoringItemController extends Controller
             $department = DB::table('departments')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
         }
 
-        return view('logistic.monitoring.item.search', compact('pr','location', 'search'));
+        $type = array(
+            "im" => "IM",
+            "petty_cash" => "Petty Cash",
+            "po" => "PO",
+        );
+
+        return view('logistic.monitoring.item.search', compact('pr','location', 'search','type','type_dpm'));
     }
 
 

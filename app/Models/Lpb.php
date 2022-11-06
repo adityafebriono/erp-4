@@ -32,13 +32,29 @@ class Lpb extends Model
    public static function getByID($id){
 
       $query = DB::table('lpb')
-      ->select('lpb.*', 'po.doc_no AS po_no', 'purchase_requisitions.doc_no as pr_no', 'purchase_requisitions.dpm_no as dpm_no','purchase_requisitions.location_id as locationID',
-          'suppliers.name AS supplier', 'supplier_contacts.id AS supplierPICID', 'supplier_contacts.name AS supplierPIC','supplier_contacts.telp AS supplierTelp',
-          'users.name AS created')
+      ->select('lpb.*', 'po.doc_no AS po_no', 'purchase_requisitions.doc_no as pr_no',
+       'purchase_requisitions.dpm_no as dpm_no',
+         'purchase_requisitions.location_id as locationID',
+         'suppliers.name AS supplier', 
+         'supplier_contacts.id AS supplierPICID', 
+         'supplier_contacts.name AS supplierPIC',
+         'supplier_contacts.email AS supplierEmail',
+         'supplier_contacts.telp AS supplierTelp',
+         'locations.name AS location',
+         'locations.address AS locationAddress',
+         'locations.telp AS locationTelp',
+         'companies.name AS company',
+         'companies.logo AS companyLogo',
+         'companies.fax AS companyFax',
+         'companies.address AS companyAddress',  
+         'companies.telp AS companyTelp',
+         'users.name AS created')
       ->leftJoin('po', 'po.id', '=', 'lpb.po_id')
       ->leftJoin('purchase_requisitions', 'purchase_requisitions.id', '=', 'po.purchase_id')
       ->leftJoin('suppliers', 'suppliers.id', '=', 'po.supplier_id')
       ->leftJoin('supplier_contacts', 'supplier_contacts.id', '=', 'po.supplier_contact_id')
+      ->leftJoin('locations', 'locations.id', '=', 'lpb.location_id')
+      ->leftJoin('companies', 'companies.id', '=', 'locations.company_id')
       ->leftJoin('users', 'users.id', '=', 'lpb.created_by')
       ->where('lpb.id', $id)
       ->first();

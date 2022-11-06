@@ -42,6 +42,10 @@
                             <input type="hidden" name="location_id" id="location_id" value="{{Auth::user()->location_id}}">
                         @endif
                     </div>
+                    <div class="col-sm-3">
+                        <label>Tipe DPM</label>
+                        {!! Form::select('type_dpm', $type, old('type_dpm'), ['class' => 'form-control select2']) !!}
+                    </div>
                     <div class="col-sm-4">
                         <label>Periode</label>
                         <div class="input-group w-100">

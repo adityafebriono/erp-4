@@ -236,7 +236,7 @@
 			@foreach ($po_items as $item)
 			<tr>
 				<td style="text-align:center">{{ $no }}</td>
-				<td>{{ $item->product }} {!! $item->productPartNumber != NULL ? '<br> PN: '.$item->productPartNumber : '' !!} </td>
+				<td>{{ $item->product }} {!! $item->productPartNumber != NULL ? '<br> PN/Spec: '.$item->productPartNumber : '' !!} </td>
 				<td>
 					{{ $item->specification }} <br>
 					{{ $item->productBrand != NULL ? 'Brand: '.$item->productBrand : '' }}

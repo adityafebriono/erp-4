@@ -29,13 +29,7 @@
 		<table class="table border-0">
 			<tr>
 			<td class="border-0 p-0" style="width:80px" > 
-					<img src="{{ asset('storage'.$ttb->companyLogo) }}" alt="Logo"  style="width:70px" >
-				</td>
-				<td class="border-0" style="width:60%"> 
-					<strong>{{ $ttb->company }}</strong><br>
-					SITE {{ $ttb->location }} <br>
-					{!! $ttb->locationAddress !!}<br>
-					Telp. {{ $ttb->locationTelp }}
+					<img src="{{ asset('storage'.$lpb->companyLogo) }}" alt="Logo"  style="width:70px" >
 				</td>
 				<td class="border-0" style="width:33%"> 
 					<strong>{{ $lpb->company }}</strong><br>
@@ -69,7 +63,7 @@
 						SUPPLIER:<br>
 						<strong>{{ $lpb->supplier }}</strong><br>
 						{{ $lpb->supplierPIC }}<br>
-						Telp. {{ $lpb->picTelp }} Email. {{ $lpb->picEmail }}
+						Telp. {{ $lpb->supplierTelp }} <br>Email. {{ $lpb->supplierEmail }}
 					</div>
 				</td>
 			</tr>
@@ -100,7 +94,7 @@
 							<td style="width:300px">
 								{{ $item->productCode }} - {{ $item->product }}
 								<br>
-								{!! $item->productPartNumber != NULL ? '<br> PN: '.$item->productPartNumber : '' !!}  {{ $item->productBrand != NULL ? 'Brand: '.$item->productBrand : '' }}
+								{!! $item->productPartNumber != NULL ? '<br> PN/Spec: '.$item->productPartNumber : '' !!}  {{ $item->productBrand != NULL ? 'Brand: '.$item->productBrand : '' }}
 							</td>
 							<td>{{ $item->specification }}</td>
 							<td>{{ $item->qtyPO }}</td>

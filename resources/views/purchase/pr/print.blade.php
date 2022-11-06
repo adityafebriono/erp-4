@@ -84,13 +84,17 @@
 								<td class="border-0 p-0">Project </td>
 								<td class="border-0 p-0">: {{ $pr->project }} </td>
 							</tr>
+							<tr>
+								<td class="border-0 p-0">Kategori </td>
+								<td class="border-0 p-0">: {{ $pr->category }} </td>
+							</tr>
 						</table>
 					</td>
 					<td class="border-0">
 						<table>
 							<tr>
-								<td class="border-0 p-0">Kategori </td>
-								<td class="border-0 p-0">: {{ $pr->category }} </td>
+								<td class="border-0 p-0">Tipe DPM </td>
+								<td class="border-0 p-0">: {{ strtoupper($pr->type) }} </td>
 							</tr>
 							<tr>
 								<td class="border-0 p-0">Deskripsi DPM</td>
@@ -140,7 +144,7 @@
 								@endif
 								<td>{{ $item->flag == "normal" ? "Normal" : "Urgent" }}</td>
 								<td>{{ date('d/m/Y',strtotime( $item->needed_on_date)) }}</td>
-								<td>{!! getStatusItemPR($item->pr_status, $item->po_status, $item->qty_parsial,'raw') !!} </td>
+								<td>{!! getStatusItemPR($item->pr_status, $item->po_status, $item->qty_parsial,$pr->type,'raw') !!} </td>
 							</tr>
 						@php
 							$no++

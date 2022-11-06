@@ -101,9 +101,9 @@
                                         <tr>
                                             <td class="text-center"><input name="pr_item[]" class="checkSingle magic-checkbox" type="checkbox" value="{{ $item->id }}" id="checkbox_{{ $item->id }}"><label for="checkbox_{{ $item->id }}"></label></td>
                                             <td>
-                                                [{{ $item->productCode }}] - {{ $item->product }} {!! $item->productPartNumber != NULL ? '<br> PN: '.$item->productPartNumber : '' !!}
+                                                [{{ $item->productCode }}] - {{ $item->product }} {!! $item->productPartNumber != NULL ? '<br> PN/Spec: '.$item->productPartNumber : '' !!}
 											    {!! $item->productBrand != NULL ? '<br>Brand: '.$item->productBrand : '' !!}
-                                                {!! $item->notes  != NULL ? ' Catatan: '.$item->notes : '' !!}</td>
+                                                {!! $item->notes  != NULL ? '<br>Catatan: '.$item->notes : '' !!}</td>
                                             <td>
                                                 <input type="number" min="1" name="qty[]" class="form-control" value="{{$item->qty}}" required> {{ $item->measure }}
                                                 <div class="info_stock_{{ $item->id }}">

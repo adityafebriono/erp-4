@@ -328,6 +328,7 @@ class SpbController extends Controller
         $data['operator_sign']          = $request->get('operator_sign');
         $data['checker']                = $request->get('checker_name');
         $data['checker_sign']           = $request->get('checker_sign');
+        $data['date_transaction']       = $request->get('date_transaction');
         $data['created_by']             = Auth::user()->id;
 
         // DB::beginTransaction();
@@ -528,6 +529,7 @@ class SpbController extends Controller
         $data['checker']                = $request->get('checker');
         $data['checker_sign']           = $request->get('checker_sign');
         $data['updated_by']             = Auth::user()->id;
+        $data['date_transaction']       = $request->get('date_transaction');
 
         $spb->update($data);
 
@@ -672,6 +674,7 @@ class SpbController extends Controller
         $data['checker']                = $request->get('checker');
         $data['checker_sign']           = $request->get('checker_sign');
         $data['updated_by']             = Auth::user()->id;
+        $data['date_transaction']       = $request->get('date_transaction');
 
         $spb->update($data);
 
@@ -921,6 +924,7 @@ class SpbController extends Controller
                     'Nomor PO'          => $data->noPO,
 		            'Nomor LPB'	        => $data->noLPB,
                     'Nomor SPB'         => $data->doc_no,
+                    'Tanggal SPB'     => dateTextMySQL2ID($data->date_transaction),
                     'Jenis SPB'         => $data->type,
                     'Nama Ekspedisi'    => $data->expedition,
                     'Supplier'          => $data->supplier,

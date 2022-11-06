@@ -99,6 +99,10 @@
 							<td>: {{ $spb->doc_no }} </td>
 						</tr>
 						<tr>
+							<td style="font-weight:bold;">Tgl SPB </td>
+							<td>: {{  date('d/m/Y', strtotime($spb->date_transaction)) }} </td>
+						</tr>
+						<tr>
 							<td style="font-weight:bold;">Catatan </td>
 							<td>: {{ $spb->notes }} </td>
 						</tr>

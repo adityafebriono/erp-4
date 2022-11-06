@@ -114,6 +114,10 @@
 							<td>: {{ $spb->doc_no }} </td>
 						</tr>
 						<tr>
+							<td style="font-weight:bold;">Tgl SPB </td>
+							<td>: {{ date('d/m/Y', strtotime($spb->date_transaction)) }} </td>
+						</tr>
+						<tr>
 							<td style="font-weight:bold;">Catatan</td>
 							<td>: {{ $spb->notes }} </td>
 						</tr>
@@ -227,7 +231,7 @@
 						<tr>
 							<td>{{ $no }}</td>
 							<td>
-								[{{ $data->productCode }}] {{ $data->product }} {!! $data->productPartNumber != NULL ? '<br> PN: '.$data->productPartNumber : '' !!}
+								[{{ $data->productCode }}] {{ $data->product }} {!! $data->productPartNumber != NULL ? '<br> PN/Spec: '.$data->productPartNumber : '' !!}
 								 {{ $data->productBrand != NULL ? 'Brand: '.$data->productBrand : '' }}
 								<br>{{ $data->specification }}
 								<br>No. Rak: 

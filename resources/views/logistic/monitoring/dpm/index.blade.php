@@ -34,8 +34,8 @@
                         <input type="text" name="product_name" class="form-control">
                     </div>
                     <div class="col-sm-3">
-                        <label>No. DPM</label>
-                        <input type="text" name="dpm_no" class="form-control">
+                        <label>Tipe DPM</label>
+                        {!! Form::select('type_dpm', $type, old('type_dpm'), ['class' => 'form-control select2']) !!}
                     </div>
                     <div class="col-sm-3">
                         <label>Deskripsi DPM</label>
@@ -88,6 +88,7 @@
             <tr>
                 <th style="width:400px">No. DPM</th>
                 <th>Kapal/Departemen</th>
+                <th>Project</th>
                 <th>Tgl Input</th>
                 <th></th>
             </tr>
@@ -113,6 +114,7 @@
             columns: [
                 {data: 'doc_no', name: 'doc_no'},
                 {data: 'department', name: 'departments.name'},
+                {data: 'project', name: 'projects.name'},
                 {data: 'created_at', name: 'created_at'},
                 {data: 'action', name: 'action', orderable: false, searchable: false}
             ],

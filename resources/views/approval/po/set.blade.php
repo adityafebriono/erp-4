@@ -105,7 +105,7 @@
                                         {{ $no }}
                                     </td>
                                     <td class="text-center">{{ $item->qty }} {{ $item->measure }}</td>
-									<td style="min-width:300px">{{ $item->product }} {!! $item->productPartNumber != NULL ? '<br> PN: '.$item->productPartNumber : '' !!}
+									<td style="min-width:300px">{{ $item->product }} {!! $item->productPartNumber != NULL ? '<br> PN/Spec: '.$item->productPartNumber : '' !!}
                                     <br>
                                     <a href="#" value="{{ action('Purchasing\PoController@getItems',['id'=>$item->product_id]) }}" class="icon-lg modalMdPO ml-1" data-toggle="modal" data-target="#modalHistoryPO"><span class="ti-shopping-cart text-muted"></span></a>
                                     </td>

@@ -94,7 +94,7 @@
 									<td>{{ $no }}</td>
 									<td>
 									 {{ $item->productCode }} - {{ $item->product }}
-									 {!! $item->productPartNumber != NULL ? '<br> PN: '.$item->productPartNumber : '' !!}  {{ $item->productBrand != NULL ? 'Brand: '.$item->productBrand : '' }}
+									 {!! $item->productPartNumber != NULL ? '<br> PN/Spec: '.$item->productPartNumber : '' !!}  {{ $item->productBrand != NULL ? 'Brand: '.$item->productBrand : '' }}
 									</td>
 									<td>
 										{{ $item->specification }} <br>

@@ -59,9 +59,9 @@
                         <div class="col-sm-7">
                             {!! Form::text('date_transaction', date('m/d/Y',strtotime($ttb->date_transaction)), ['class' => 'form-control datepicker', 'placeholder' => '', 'required' => '']) !!}
                             <p class="help-block"></p>
-                            @if($errors->has('operator'))
+                            @if($errors->has('date_transaction'))
                                 <p class="help-block">
-                                    {{ $errors->first('operator') }}
+                                    {{ $errors->first('date_transaction') }}
                                 </p>
                             @endif
                         </div>

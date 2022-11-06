@@ -95,7 +95,7 @@ Laporan Penerimaan Barang
                                 <input name="pr_item_id[]" type="hidden" value="{{ $item->pr_item_id }}">
                                 <td><input type="checkbox" name="iscreateLPB[]" class="checkSingle magic-checkbox"  value="{{ $item->id }}" id="{{ $item->id }}"><label for="{{ $item->id }}"></label></td>
                                 <td>
-                                    {{ $item->productCode }} - {{ $item->product }} {!! $item->productPartNumber != NULL ? '<br> PN: '.$item->productPartNumber : '' !!} 
+                                    {{ $item->productCode }} - {{ $item->product }} {!! $item->productPartNumber != NULL ? '<br> PN/Spec: '.$item->productPartNumber : '' !!} 
                                     <input name="product_id[]" type="hidden" value="{{ $item->product_id }}" >
                                 </td>
                                 <td>

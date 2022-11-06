@@ -111,7 +111,7 @@ View <small>{{ $po->doc_no }}</small>
 						@foreach ($po_items as $item)
 						<tr>
 							<td class="text-center">{{ $no }}</td>
-							<td style="min-width:300px">{{ $item->product }} {!! $item->productPartNumber != NULL ? '<br> PN: '.$item->productPartNumber : '' !!}</td>
+							<td style="min-width:300px">{{ $item->product }} {!! $item->productPartNumber != NULL ? '<br> PN/Spec: '.$item->productPartNumber : '' !!}</td>
 							<td style="min-width:150px">
 								{{ $item->specification }} <br>
 								{{ $item->productBrand != NULL ? 'Brand: '.$item->productBrand : '' }}

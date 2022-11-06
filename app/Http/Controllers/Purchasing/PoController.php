@@ -330,6 +330,7 @@ class PoController extends Controller
         $data['down_payment']    = floatval(($data['payment_amount'] * $dp->dp_percentage)/100) ;
         $data['created_by']      = Auth::user()->id;
 
+        $discount_item = 0;
         if ($request->get('discount_item')=='1') {
             $discountTotal = floatval(str_replace(",", "", $request->get('discount_amount')));
             $discount_item = $discountTotal/count( $request->get('iscreatePO'));

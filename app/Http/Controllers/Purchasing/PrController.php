@@ -161,8 +161,9 @@ class PrController extends Controller
             $data['updated_by'] = Auth::user()->id;
             $prUpdate->update($data);
         }
+        $purchaser = User::where('type',4)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Pilih Purchaser…', '');
 
-        return view('purchase.pr.show', compact('pr', 'pr_items'));
+        return view('purchase.pr.show', compact('pr', 'pr_items','purchaser'));
     }
 
     public function history($id)
@@ -368,8 +369,8 @@ class PrController extends Controller
         $dataNotification['content']    =  "Terdapat PR dengan nomor: ". $pr->doc_no;
         $dataNotification['user_id']    = $request->get('user_id');
         $notifications = Notification::create($dataNotification);
-
-        return redirect()->route('purchasing.pr')->with(['success' =>'Assigned PR Berhasil!']);
+        if($request->get('route') == 'show') return redirect()->route('purchasing.pr.show', Hashids::encode($pr->id))->with(['success' =>'Assigned PR Berhasil!']);
+        else return redirect()->route('purchasing.pr')->with(['success' =>'Assigned PR Berhasil!']);
 
     }
 

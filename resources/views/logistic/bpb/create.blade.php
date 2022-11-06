@@ -88,7 +88,7 @@
 							        <td class="text-center">{{ $no }}</td>
                                     <td class="text-center"><input type="checkbox" name="iscreateBPB[]" class="checkSingle form-control magic-checkbox"  value="{{ $data->idKoli }}" id="checkbox_{{ $data->idKoli }}"><label for="checkbox_{{ $data->idKoli }}"></label></td>
 									<td>[{{ $data->productCode }}] - {{ $data->product }} <br>
-									    {!! $data->productPartNumber != NULL ? '<br> PN: '.$data->productPartNumber : '' !!}  {{ $data->productBrand != NULL ? 'Brand: '.$data->productBrand : '' }}
+									    {!! $data->productPartNumber != NULL ? '<br> PN/Spec: '.$data->productPartNumber : '' !!}  {{ $data->productBrand != NULL ? 'Brand: '.$data->productBrand : '' }}
 						                <input name="product_id[]" type="hidden" value="{{ $data->productID }}" >
                                     </td>
 									<td>{{ $data->specification }}</td>

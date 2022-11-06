@@ -528,25 +528,7 @@ class LpbController extends Controller
         
         $id = Hashids::decode($id);
 
-        $lpb = DB::table('lpb')
-        ->select('lpb.*', 'po.doc_no AS po_no',
-            'purchase_requisitions.doc_no as pr_no', 
-            'purchase_requisitions.dpm_no as dpm_no',
-            'suppliers.name AS supplier', 
-            'supplier_contacts.name AS supplierPIC',
-            'supplier_contacts.telp AS picTelp',
-            'supplier_contacts.email AS picEmail',
-            'purchase_requisitions.location_id','locations.name AS location',
-            'companies.name AS company','companies.address AS companyAddress','companies.telp AS companyTelp','companies.fax AS companyFax')
-        ->leftJoin('po', 'po.id', '=', 'lpb.po_id')
-        ->leftJoin('purchase_requisitions', 'purchase_requisitions.id', '=', 'po.purchase_id')
-        ->leftJoin('suppliers', 'suppliers.id', '=', 'po.supplier_id')
-        ->leftJoin('supplier_contacts', 'suppliers.id', '=', 'supplier_contacts.supplier_id')
-        ->leftJoin('locations', 'locations.id', '=', 'purchase_requisitions.location_id')
-        ->leftJoin('companies', 'companies.id', '=', 'locations.company_id')
-        ->where('lpb.id', $id['0'])
-        ->first();
-
+        $lpb = Lpb::getByID($id);
         $lpb_items   = Lpb::getProductItem($id['0']);
         return view('logistic.lpb.print', compact('lpb', 'lpb_items'));
        

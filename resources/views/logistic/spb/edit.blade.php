@@ -28,7 +28,20 @@
             <div class="bgc-white p-30 bd">
                 <h6>Edit SPB: {{ $spb->doc_no }}</h6>
                 <hr class='mB-30'>
-            
+        
+            <div class="form-group row">
+                <label class="col-sm-2">Tanggal SPB <span class="text-danger">*</span></label>
+                <div class="col-sm-4">
+                    {!! Form::date('date_transaction', $spb->date_transaction , ['class' => 'form-control', 'placeholder' => '', 'required' => '']) !!}
+                    <p class="help-block"></p>
+                    @if($errors->has('date_transaction'))
+                        <p class="help-block">
+                            {{ $errors->first('date_transaction') }}
+                        </p>
+                    @endif
+                </div>
+            </div>
+
             <div class="form-group row">
                 <label class="col-sm-2 ">Jenis SPB <span class="text-danger">*</span></label>
                 <div class="col-sm-4">

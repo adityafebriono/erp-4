@@ -82,27 +82,32 @@ class MonitoringInvController extends Controller
     {
         $result  = DB::table('inventories')
         ->select('inventories.*',
-        'master_item_products.name AS productName', 'master_item_brands.name AS productBrand','master_item_products.code AS productCode', 'master_item_products.part_number AS productPartNumber',
-        'locations.name AS location','measures.name AS unit')
+        'master_item_products.name AS productName', 
+        'master_item_brands.name AS productBrand',
+        'master_item_products.code AS productCode', 
+        'master_item_products.part_number AS productPartNumber',
+        'locations.name AS location',
+        'companies.alias AS companyCode',
+        'measures.name AS unit')
         ->leftJoin('locations', 'locations.id', '=', 'inventories.location_id')
         ->leftJoin('master_item_products', 'master_item_products.id', '=', 'inventories.product_id')
         ->leftJoin('master_item_brands', 'master_item_brands.id', '=', 'master_item_products.brand_id')
         ->leftJoin('measures', 'measures.id', '=', 'master_item_products.measure_id');
 
         if (isAdministratorCompany()) {
-            $location = 0;
             $result->leftJoin('companies', 'companies.id', '=', 'locations.company_id')
-            ->where('locations.company_id', Auth::user()->company_id);
-        }elseif(isAdministratorLocation()){
+            ->where('locations.company_id', Auth::user()->company_id)
+            ->where('inventories.is_local', false);
+        }elseif(isAdministratorLocation() || isEmployee() ){
             $location = Auth::user()->location_id;
-            $result->where('inventories.location_id',$location );
-        }elseif(isEmployee()){
-            $location = Auth::user()->location_id;
-            $result->where('inventories.location_id',$location );
+            $result->leftJoin('companies', 'companies.id', '=', 'locations.company_id')
+            ->where('inventories.location_id',$location )
+            ->where('inventories.is_local', false);
         } else{
-            $location = 0;
-            $result->where('inventories.location_id', '!=', 0);
+            $result->leftJoin('companies', 'companies.id', '=', 'locations.company_id')
+            ->where('inventories.is_local', false);
         }
+
 
        return  DataTables::of($result)
         ->addColumn('action', function ($result) {
@@ -131,6 +136,10 @@ class MonitoringInvController extends Controller
         })
         ->editColumn('status', function ($result) {
             return statusInventory($result->stock_status);
+        })
+        ->editColumn('location', function ($result) {
+            if (isAdministrator()) return $result->location.'-'.$result->companyCode;
+            else return $result->location;
         })
         ->editColumn('productName', function ($result) {
             if($result->kind == 'Fast Moving'){

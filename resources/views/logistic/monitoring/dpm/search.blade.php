@@ -41,8 +41,8 @@
                             <input type="text" name="product_name" class="form-control">
                         </div>
                         <div class="col-sm-3">
-                            <label>No. DPM</label>
-                            <input type="text" name="dpm_no" class="form-control">
+                            <label>Tipe DPM</label>
+                            {!! Form::select('type_dpm', $type, $type_dpm, ['class' => 'form-control select2']) !!}
                         </div>
                         <div class="col-sm-3">
                             <label>Deskripsi DPM</label>
@@ -96,6 +96,7 @@
                 <tr>
                     <th>No. DPM</th>
                     <th>Kapal/Departemen</th>
+                    <th>Project</th>
                     <th>Aksi</th>
                 </tr>
             </thead>
@@ -105,6 +106,7 @@
                     <tr >
                         <td>{{ $item->doc_no }}</td>
                         <td>{{ $item->department }}</td>
+                        <td>{{ $item->project }}</td>
                         <td>
                             <a href="{{ route('logistic.monitoring.dpm.detail', ['id' => Hashids::encode($item->id)]) }}" title="{{ trans('app.show_title') }}" data-toggle='tooltip' class='btn btn-outline'><span class='ti-eye icon-lg'></span> </a>
                         </td>

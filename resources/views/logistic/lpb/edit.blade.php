@@ -62,7 +62,7 @@
                                 <input name="pr_item_id[]" type="hidden" value="{{ $item->pr_item_id }}">
                                 <td>{{ $no }}</td>
                                 <td>
-                                    {{ $item->product }} {!! $item->productPartNumber != NULL ? '<br> PN: '.$item->productPartNumber : '' !!} 
+                                    {{ $item->product }} {!! $item->productPartNumber != NULL ? '<br> PN/Spec: '.$item->productPartNumber : '' !!} 
                                     <input name="product_id[]" type="hidden" value="{{ $item->product_id }}" >
                                 </td>
                                 <td>

@@ -109,8 +109,13 @@ class InventoryController extends Controller
 
         $result  = DB::table('inventories')
         ->select('inventories.*',
-        'master_item_products.name AS productName', 'master_item_brands.name AS productBrand','master_item_products.code AS productCode', 'master_item_products.part_number AS productPartNumber',
-        'locations.name AS location','measures.name AS unit')
+        'master_item_products.name AS productName', 
+        'master_item_brands.name AS productBrand',
+        'master_item_products.code AS productCode', 
+        'master_item_products.part_number AS productPartNumber',
+        'locations.name AS location',
+        'companies.alias AS companyCode',
+        'measures.name AS unit')
         ->leftJoin('locations', 'locations.id', '=', 'inventories.location_id')
         ->leftJoin('master_item_products', 'master_item_products.id', '=', 'inventories.product_id')
         ->leftJoin('master_item_brands', 'master_item_brands.id', '=', 'master_item_products.brand_id')
@@ -120,16 +125,14 @@ class InventoryController extends Controller
             $result->leftJoin('companies', 'companies.id', '=', 'locations.company_id')
             ->where('locations.company_id', Auth::user()->company_id)
             ->where('inventories.is_local', false);
-        }elseif(isAdministratorLocation()){
+        }elseif(isAdministratorLocation() || isEmployee() ){
             $location = Auth::user()->location_id;
-            $result->where('inventories.location_id',$location )
-            ->where('inventories.is_local', false);
-        }elseif(isEmployee()){
-            $location = Auth::user()->location_id;
-            $result->where('inventories.location_id',$location )
+            $result->leftJoin('companies', 'companies.id', '=', 'locations.company_id')
+            ->where('inventories.location_id',$location )
             ->where('inventories.is_local', false);
         } else{
-            $result->where('inventories.is_local', false);
+            $result->leftJoin('companies', 'companies.id', '=', 'locations.company_id')
+            ->where('inventories.is_local', false);
         }
 
        return  DataTables::of($result)
@@ -167,6 +170,10 @@ class InventoryController extends Controller
         })
         ->editColumn('price', function ($result) {
             return "<span class='currency'>".number_format($result->price,2,".",',')."</span>";
+        })
+        ->editColumn('location', function ($result) {
+            if (isAdministrator()) return $result->location.'-'.$result->companyCode;
+            else return $result->location;
         })
         ->editColumn('status', function ($result) {
             if($result->status == 3){

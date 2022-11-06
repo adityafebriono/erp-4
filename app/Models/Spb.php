@@ -22,7 +22,11 @@ class Spb extends Model
     *
     * @var array
     */
-   protected $fillable = ['doc_no','dpm_no','location_id','delivered_by','delivered_pic','delivered_pic_telp','created_by','received_pic','received_pic_telp','status','notes','lpb_id','type','checker','checker_sign','operator','operator_sign','publish'];
+   protected $fillable = [
+      'doc_no','dpm_no',
+      'location_id','delivered_by','delivered_pic','delivered_pic_telp','created_by','received_pic','received_pic_telp','status','notes','lpb_id','type','checker','checker_sign','operator','operator_sign','publish',
+      'date_transaction'
+   ];
 
    public function scopeSearch($query, $s)
    {
