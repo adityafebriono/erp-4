@@ -419,7 +419,7 @@ class PurchaseRequestController extends Controller
         $approval = getApprovalLogistic($request->get('location_id'), 1);
 
         if($approval){
-            if ($request->get('status')==1) {
+            if ($request->get('status')==1 && $request->get('revision')== 0) {
                 $increment = DB::table('purchases')
                 ->whereYear("publish", date('Y'))
                 ->where('location_id',$request->get('location_id'))
@@ -453,32 +453,73 @@ class PurchaseRequestController extends Controller
             $data['department_id'] = $request->get('department_id');
             $data['project_id'] = $request->get('project_id');
             $data['description'] = $request->get('description');
-            if ($request->get('revision')==1) {
-                $data['status'] = 1;
-            }
+            $data['status'] = $request->get('status');
+           
             $pr->update($data);
 
-            $purchase_items_delete = PurchaseRequestItem::where('purchase_id',$id)->delete();
+            if($request->get('product_id_new')){
+                $dataPR = [];
+                $itemList = $request->get('product_id_new');
 
-            $dataPR = [];
-            $itemList = $request->get('product_id');
+                for($i=0;$i < count($itemList);$i++) {
+                    $dataPR[] = [
+                        'purchase_id'   => $pr->id,
+                        'product_id'    => $request->get('product_id_new')[$i],
+                        'flag'          => $request->get('flag_new')[$i],
+                        'needed_on_date'=> $request->get('needed_on_date_new')[$i],
+                        'notes'         => $request->get('notes_new')[$i],
+                        'qty'           => $request->get('qty_new')[$i],
+                        'measure'       => $request->get('measure_new')[$i],
+                        'position'      => $approval->user_id,
+                        'status'        => $request->get('status'),
+                        'step'          => 1
+                    ];
+                }
 
-            for($i=0;$i < count($itemList);$i++) {
-                $dataPR[] = [
-                    'purchase_id'   => $pr->id,
-                    'product_id'    => $request->get('product_id')[$i],
-                    'flag'          => $request->get('flag')[$i],
-                    'needed_on_date'=> $request->get('needed_on_date')[$i],
-                    'notes'         => $request->get('notes')[$i],
-                    'qty'           => $request->get('qty')[$i],
-                    'measure'       => $request->get('measure')[$i],
-                    'position'      => $approval->user_id,
-                    'status'        => ($request->get('revision')==1) ? '1' : $request->get('status'),
-                    'step'          => 1
-                ];
+                $purchase_items = PurchaseRequestItem::insert($dataPR);
             }
 
-            $purchase_items = PurchaseRequestItem::insert($dataPR);
+            $dpm_ids = $product_id = $flag = $needed_on_date = $notes  = $measure  = $qty  = $position = $status = $step = [];
+
+            $itemListOld = $request->get('product_id');
+
+            for($i=0;$i < count($itemListOld);$i++) {
+                $dpm_ids[]    = $request->get('dpm_item_id')[$i];
+                $product_id[] = "WHEN id = {$request->get('dpm_item_id')[$i]} THEN ". $request->get('product_id')[$i];
+                $flag[]       = "WHEN id = {$request->get('dpm_item_id')[$i]} THEN '". $request->get('flag')[$i]."'";
+                $needed_on_date[] = "WHEN id = {$request->get('dpm_item_id')[$i]} THEN DATE('". $request->get('needed_on_date')[$i]."')";
+                $notes[]    = "WHEN id = {$request->get('dpm_item_id')[$i]} THEN '".$request->get('notes')[$i]."'";
+                $qty[]      = "WHEN id = {$request->get('dpm_item_id')[$i]} THEN ". $request->get('qty')[$i];
+                $measure[]  = "WHEN id = {$request->get('dpm_item_id')[$i]} THEN '". $request->get('measure')[$i]."'";
+                $position[] = "WHEN id = {$request->get('dpm_item_id')[$i]} THEN ". $approval->user_id;
+                $status[]   = "WHEN id = {$request->get('dpm_item_id')[$i]} THEN ". $request->get('status');
+                $step[]     = "WHEN id = {$request->get('dpm_item_id')[$i]} THEN 1";
+
+            }
+
+            $dpm_ids        = implode(',', $dpm_ids);
+            $product_id     = implode(' ', $product_id);
+            $flag           = implode(' ', $flag);
+            $needed_on_date = implode(' ', $needed_on_date);
+            $notes    = implode(' ', $notes);
+            $measure  = implode(' ', $measure);
+            $qty      = implode(' ', $qty);
+            $position = implode(' ', $position);
+            $status   = implode(' ', $status);
+            $step     = implode(' ', $step);
+
+            \DB::update("UPDATE purchase_items SET 
+                product_id  = CASE {$product_id} END, 
+                flag  = CASE {$flag} END, 
+                needed_on_date = CASE {$needed_on_date} END, 
+                measure  = CASE {$measure} END, 
+                qty  = CASE {$qty} END, 
+                notes = CASE {$notes} END,  
+                position = CASE {$position} END,  
+                status = CASE {$status} END, 
+                step = CASE {$step} END 
+            WHERE id in ({$dpm_ids})");
+
 
             $dataHistory['purchase_id'] = $id;
             $dataHistory['user_id'] = Auth::user()->id;
@@ -846,5 +887,12 @@ class PurchaseRequestController extends Controller
     }
 
 
+    public function remove_item(Request $request)
+    {
+        $pr = PurchaseRequestItem::findOrFail($request->get('dpm_id'));
+        $pr->delete();
+        return redirect()->back()->with(['success' => 'Delete Data Berhasil!']);
+    }
 
+   
 }

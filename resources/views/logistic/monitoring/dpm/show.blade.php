@@ -161,7 +161,7 @@
 											@endif
 										@endif
 									</td>
-									<td>{!! getStatusDPM($item->status,'',$dpm->status) !!}</td>
+									<td>{!! getStatusItemDPM($item->status,$item->pr_status,$item->po_status,$item->qty_parsial,$dpm->status,$dpm->type) !!}</td>
 									<td>
 										@if(getDPMLog($item->id) > 0)
 											<a href="#" value="{{ action('Logistic\PurchaseRequestController@getPrItemNotes',['id'=>$item->id]) }}" class="icon-lg modalMd" title="Show Data" data-toggle="modal" data-target="#modalMd"><span class="ti-eye text-danger"></span></a>
@@ -205,6 +205,12 @@
 										$purchaser = getDataByID('users',$pr_item->assigned_id);
 									@endphp
 									<div class="col-sm-7">: {{ ($purchaser) ? $purchaser->name : 'Belum dilakukan Assign Purchaser' }}</div>
+								</div>
+							</div>
+							<div class="col-sm-6">
+								<div class="row">
+									<label class="col-sm-4">Tanggal Terbit PR </label>
+									<div class="col-sm-7">: {{ date('d/m/Y',strtotime( $pr_item->created_at)) }}</div>
 								</div>
 							</div>
 						</div>

@@ -125,6 +125,7 @@ Route::group(['middleware' => ['auth']],  function () {
     Route::get('purchase_export/', ['uses' => 'Logistic\PurchaseRequestController@export', 'as' => 'purchase_request.export'] );
     Route::get('purchase_export_historical/', ['uses' => 'Logistic\PurchaseRequestController@export_historical', 'as' => 'purchase_request.export_historical'] );
     Route::post('purchase_publish/{id}', ['uses' => 'Logistic\PurchaseRequestController@publish', 'as' => 'purchase_request.publish'] );
+    Route::get('purchase_remove_item', ['uses' => 'Logistic\PurchaseRequestController@remove_item', 'as' => 'purchase_request.remove_item'] );
 
     Route::get('purchase_order/{id}', ['uses' => 'Logistic\PurchaseOrderController@show', 'as' => 'purchase_order.show'] );
 

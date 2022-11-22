@@ -98,9 +98,9 @@ class PrController extends Controller
 
        return  DataTables::of($result)
         ->editColumn('doc_no', function ($result) {
-            if(Auth::user()->data_access==1 && $result->assigned_id == NULL) {
+            if((Auth::user()->data_access==1 && $result->assigned_id == null) && $result->status != 4) {
                 $doc_no = "<a href='".route('purchasing.pr.show', Hashids::encode($result->id))."' title='Detail PR' data-toggle='tooltip' ><span class='font-weight-bold'>".$result->doc_no."</span></a>";
-            }elseif(Auth::user()->data_access==2 && $result->is_seen == NULL) {
+            }elseif((Auth::user()->data_access==2 && $result->is_seen == false) && $result->status != 4) {
                 $doc_no = "<a href='".route('purchasing.pr.show', Hashids::encode($result->id))."' title='Detail PR' data-toggle='tooltip' ><span class='font-weight-bold'>".$result->doc_no."</span></a>";
             }else{
                 $doc_no = $result->doc_no;

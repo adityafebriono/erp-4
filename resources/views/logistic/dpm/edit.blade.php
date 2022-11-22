@@ -155,6 +155,7 @@
                                     <tr class="itemDPM product_{{$no}} level_{{$no}} dpm" id="itemDPM">
                                             <td>
                                                 <input type="hidden" name="index[]" value="{{$no}}">
+                                                <input name="dpm_item_id[]" type="hidden" value="{{ $item->id }}">
                                                 <small>Nama Produk [PN/SPEC] [Kode] [Merk]</small>
                                                 <select name="product_id[]" class="form-control select2 mB-5 productItem product" id="product_{{$no}}" required>
                                                     <option value="{{$item->product_id}}" selected data-item="{{$pr->category_id}}" data-code="{{$item->productCode}}">{{$item->product}} {{$partNumber}} [{{$item->productCode}}]  [{{$item->productBrand}}]</option>
@@ -175,7 +176,7 @@
                                                 <input type="text" name="needed_on_date[]" class="form-control datepicker dateItem" id="datepicker_{{$no}}" value="{{ date('m/d/Y',strtotime( $item->needed_on_date)) }}" >
                                             </td>
                                             <td>
-                                                <a href="#" class="remove_item btn btn-danger btn-md pull-right"><i class="ti-trash"></i></a>
+                                                <a href="{{ route('purchase_request.remove_item',['dpm_id'=>$item->id ]) }}" onclick="deleteItem({{ $item->id }})" title="Hapus Item" data-toggle='tooltip' class='btn btn-danger' id="btn-remove"><span class='ti-trash icon-lg'></span> </button>
                                             </td>
                                     </tr>
                                     @php
@@ -193,9 +194,11 @@
             @if($pr->status==0)
 		        <button type="submit" class="btn btn-primary text-uppercase fsz-sm fw-600" id="btn-draft-dpm" >Save As Draft</button>
                 <input type="hidden" value="0" name="status">
+                <input type="hidden" value="0" name="revision">
                 <input type="submit" class="btn btn-danger text-uppercase fsz-sm fw-600" name="publish" id="btn-submit-dpm" value="Publish DPM">
             @endif
             @if($pr->status==3)
+                <input type="hidden" value="1" name="status">
                 <input type="hidden" value="1" name="revision">
                 <input type="submit" class="btn btn-danger text-uppercase fsz-sm fw-600" name="publish" id="btn-submit-dpm" value="Revisi DPM">
             @endif
@@ -240,24 +243,24 @@
                             '<td>' +
                                 '<input type="hidden" name="index[]" value="'+i+'">' +
                                 '<small>Nama Produk [PN/SPEC] [Kode]</small>'+
-                                '<select name="product_id[]" class="form-control productItem product" id="product_'+i+'" required></select>' +
+                                '<select name="product_id_new[]" class="form-control productItem product" id="product_'+i+'" required></select>' +
                             '</td>' +
                             '<td>' +
-                                '<input type="number" name="qty[]" class="form-control qtyItem"  min="0.1" required id="input_qty_'+i+'">' +
-                                '<input readonly name="measure[]"  class="form-control" id="measure_'+i+'" style="display:none">' +
+                                '<input type="number" name="qty_new[]" class="form-control qtyItem"  min="0.1" required id="input_qty_'+i+'">' +
+                                '<input readonly name="measure_new[]"  class="form-control" id="measure_'+i+'" style="display:none">' +
                                 '<span class="text-danger" id="preview_qty_'+i+'" style="display:none"></span>' +
                             '</td>' +
                             '<td>' +
-                                '<textarea name="notes[]" class="form-control"></textarea>' +
+                                '<textarea name="notes_new[]" class="form-control"></textarea>' +
                             '</td>' +
                             '<td>' +
-                                '<select name="flag[]" class="form-control">' +
+                                '<select name="flag_new[]" class="form-control">' +
                                     '<option value="normal">Normal</option>'+
                                     '<option value="urgent">Urgent</option>'+
                                 '</select>' +
                             '</td>' +
                             '<td>' +
-                                '<input type="text" name="needed_on_date[]" class="form-control dateItem" required id="datepicker_'+i+'" value="{{ date("m/d/Y") }}">' +
+                                '<input type="text" name="needed_on_date_new[]" class="form-control dateItem" required id="datepicker_'+i+'" value="{{ date("m/d/Y") }}">' +
                             '</td>' +
                             '<td>' +
                                 '<a class="text-white remove_item btn btn-danger btn-md pull-right"><i class="ti-trash"></i></a>' +
