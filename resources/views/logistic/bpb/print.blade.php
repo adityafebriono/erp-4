@@ -129,7 +129,7 @@
 							<td>{{ $noPO }}</td>
 							<td>{{ $noLPB }}</td>
 							<td>{{ $noSPB }}</td>
-							<td>{{ $item->description }}</td>
+							<td>{!! $item->description !!}</td>
 						</tr>
 					@php
 						$no++;

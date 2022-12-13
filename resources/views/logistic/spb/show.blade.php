@@ -221,7 +221,7 @@
 									[{{ $data->productCode }}] {{ $data->product }}
 									<br>{!! $data->productPartNumber != NULL ? '<small> PN: '.$data->productPartNumber.'</small>' : '' !!}
 									{!! $data->productBrand != NULL ? '<small>Brand: '.$data->productBrand.'</small>' : '' !!}
-									<br>{{ $data->specification }}
+									<br>{!! $data->specification !!}
 								</td>
 								<td class="text-center">{{ $data->no_koli }}</td>
 								<td class="text-center">{{ $data->qtyKoli }} {{ $data->measure }}</td>
@@ -230,7 +230,7 @@
 								<td>{{ $noLPB }}</td>
 								<td>{{ $data->department }}</td>
 								<td>{{ $data->supplier }}</td>
-								<td>{{ $data->annotation }}</td>
+								<td>{!! $data->annotation !!}</td>
 								<td class="text-center">{!! QrCode::size(80)->generate($data->uuid); !!}</td>
 							</tr>
 							@php

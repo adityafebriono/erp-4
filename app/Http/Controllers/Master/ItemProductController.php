@@ -283,6 +283,7 @@ class ItemProductController extends Controller
             $data['updated_by'] = Auth::user()->id;
             $data['name']       = strtoupper($request->get('name'));
 
+            // print_r($data).exit();
             $items = MasterItemProduct::findOrFail($id);
             $items->update($data);
 

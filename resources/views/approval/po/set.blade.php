@@ -110,7 +110,7 @@
                                     <a href="#" value="{{ action('Purchasing\PoController@getItems',['id'=>$item->product_id]) }}" class="icon-lg modalMdPO ml-1" data-toggle="modal" data-target="#modalHistoryPO"><span class="ti-shopping-cart text-muted"></span></a>
                                     </td>
                                     <td style="min-width:150px">
-										{{ $item->specification }} <br>
+										{!! $item->specification !!} <br>
                                         {{ $item->productBrand != NULL ? 'Brand: '.$item->productBrand : '' }} 
 									</td>
                                     <td><div class="currency" data-content="{{ getCurrencySymbol($po->currency) }}"> {{ number_format($item->price,2,".",',') }} </div></td>

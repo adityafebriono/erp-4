@@ -135,7 +135,7 @@
 									{{ $item->productBrand != NULL ? 'Brand: '.$item->productBrand : '' }}
 								</td>
 								<td>
-									{{ $item->notes }}
+									{!! $item->notes !!}
 								</td>
 								@if ($item->po_status == 2)
 									<td>{{ $item->qty_parsial }} {{ $item->measure }}</td>

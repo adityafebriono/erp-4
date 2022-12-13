@@ -233,7 +233,7 @@
 							<td>
 								[{{ $data->productCode }}] {{ $data->product }} {!! $data->productPartNumber != NULL ? '<br> PN/Spec: '.$data->productPartNumber : '' !!}
 								 {{ $data->productBrand != NULL ? 'Brand: '.$data->productBrand : '' }}
-								<br>{{ $data->specification }}
+								<br>{!! $data->specification !!}
 								<br>No. Rak: 
 								{!! getCodeRankProductItem($data->productID, $data->locationID) != NULL  ? getCodeRankProductItem($data->productID, $data->locationID)->code_rack : "" !!}
 							</td>
@@ -244,7 +244,7 @@
 							<td>{{ $noLPB }}</td>
 							<td>{{ $data->department }}</td>
 							<td>{{ $data->supplier }}</td>
-							<td>{{ $data->annotation }}</td>
+							<td>{!! $data->annotation !!}</td>
 							<td class="text-center"><img src="data:image/png;base64, {!! $qrcode !!}"></td>
 						</tr>
 						@php

@@ -246,7 +246,7 @@
 								Brand: {{ ($item->product) ? ($item->product->brand) ? $item->product->brand->name : '-' : '-' }}
 							</td>
 							<td>
-								{{ $item->specification }} <br>
+								{!! $item->specification !!} <br>
 								{{ $item->productBrand != NULL ? 'Brand: '.$item->productBrand : '' }}
 							</td>
 							<td class="text-right" style="border-right:0 !important;">{{ $item->qty }}</td>

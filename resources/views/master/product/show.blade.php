@@ -69,7 +69,7 @@
                 <div class="row">
                     <label class="col-sm-2">Deskripsi</label>
                     <div class="col-sm-8">
-                        : {{ $product->description }}
+                        : {!! $product->description !!}
                     </div>
                 </div>
 

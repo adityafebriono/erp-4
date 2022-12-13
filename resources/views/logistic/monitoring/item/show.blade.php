@@ -145,7 +145,7 @@
 									<td>{{ $no }}</td>
 									<td>[{{ $item->productCode }}] - {{ $item->product }} <br><small>PN/SPEC: {{ $item->productPartNumber }} | Brand: {{ $item->productBrand }}</small></td>
 									<td>{{ $item->qty }} {{ $item->measure }}</td>
-									<td>{{ $item->notes }}</td>
+									<td>{!! $item->notes !!}</td>
 									<td>{{ $item->flag == "normal" ? "Normal" : "Urgent" }} </td>
 									<td>{{ date('d/m/Y',strtotime( $item->needed_on_date)) }}</td>
 									<td>{{ $item->approved }} <br><small>
@@ -242,7 +242,7 @@
 											<br>{{ $item->productBrand != NULL ? 'Brand: '.$item->productBrand : '' }}
 										</td>
 										<td>
-											{{ $item->notes }} 
+											{!! $item->notes !!} 
 										</td>
 										<td>{{ $item->qty }} {{ $item->measure }}</td>
 										<td>{{ $item->flag == "normal" ? "Normal" : "Urgent" }} </td>
@@ -339,7 +339,7 @@
 												<td style="width:200px">{{ $poitem->productCode }} - {{ $poitem->product }}</td>
 												<td>{{ $poitem->productPartNumber }}</td>
 												<td>{{ $poitem->productBrand }}</td>
-												<td style="width:150px">{{ $poitem->specification }}</td>
+												<td style="width:150px">{!! $poitem->specification !!}</td>
 												<td>{{ $poitem->qty }} {{ $poitem->measure }}</td>
 												<td><div class="currency" data-content="{{ getCurrencySymbol($item->currency) }}"> {{ number_format($poitem->price,2,".",',') }} </div></td>
 												<td class="text-right">
@@ -428,7 +428,7 @@
 													{{ $item->productCode }} - {{ $item->product }}
 													<br><small>PN/SPEC: {{ $item->productPartNumber }} | Brand: {{ $item->productBrand }}</small>
 												</td>
-												<td>{{ $item->specification }}</td>
+												<td>{!! $item->specification !!}</td>
 												<td>{{ $item->qtyPO }}</td>
 												<td>{{ $item->qty }}</td>
 												<td>{{ $item->measure }}</td>

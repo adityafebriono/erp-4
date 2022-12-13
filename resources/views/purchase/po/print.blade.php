@@ -238,7 +238,7 @@
 				<td style="text-align:center">{{ $no }}</td>
 				<td>{{ $item->product }} {!! $item->productPartNumber != NULL ? '<br> PN/Spec: '.$item->productPartNumber : '' !!} </td>
 				<td>
-					{{ $item->specification }} <br>
+					{!! $item->specification !!} <br>
 					{{ $item->productBrand != NULL ? 'Brand: '.$item->productBrand : '' }}
 				</td>
 				<td class="text-right" style="border-right:0 !important;">{{ $item->qty }}</td>

@@ -96,7 +96,7 @@
 								<br>
 								{!! $item->productPartNumber != NULL ? '<br> PN/Spec: '.$item->productPartNumber : '' !!}  {{ $item->productBrand != NULL ? 'Brand: '.$item->productBrand : '' }}
 							</td>
-							<td>{{ $item->specification }}</td>
+							<td>{!! $item->specification !!}</td>
 							<td>{{ $item->qtyPO }}</td>
 							<td>{{ $item->qty }}</td>
 							<td>{{ $item->measure }}</td>
