@@ -17,7 +17,7 @@
         <div class="row">
             <div class="col-sm-6 ">
                 <a href="#" class="btn btn-info" data-toggle="collapse" data-target="#filter">
-                    <i class="ti-search"></i> Pencarian
+                    <i class="ti-search"></i> Pencarian | Export Data
                 </a>
             </div>
             <div class="col-sm-6">
@@ -28,23 +28,23 @@
                     <button type="submit" class="btn  btn-outline float-right  border ml-2" id="btnPrint"> <i class="ti-printer icon-lg"></i> PRINT</button>
                 </form>
                 
-                <a href="#" data-toggle="collapse" data-target="#export"  class="btn btn-outline border float-right">
-                    <i class="fa fa-file-excel-o text-success icon-lg"></i> Export Data
-                </a>
-              
             </div>
         </div>
         <hr>
 
         <div class="collapse mB-20" id="filter" aria-expanded="false">
-            <form class="form-horizontal" action="{{ route('purchasing.pr.search')}}" method='GET'>
+            <form class="form-horizontal" action="" method='GET' id="form">
                 {{ csrf_field() }}
                 <div class="bd p-20">
                    
                     <div class="form-group row">
-                         <div class="col-sm-3">
-                            <label>Nomor PR</label>
-                            <input type="text" name="pr_no" class="form-control">
+                        <div class="col-sm-2">
+                            <label>Tipe PR</label>
+                            <select name="type" class="form-control select2">
+                                <option value="po">PO</option>
+                                <option value="im">IM</option>
+                                <option value="petty_cash">Petty Cash</option>
+                            </select>
                         </div>
                         <div class="col-sm-3">
                             <label>Kategori</label>
@@ -69,44 +69,8 @@
                     <div class="row">
                         <div class="col-sm-12">
                             <div class="float-right">
-                                <button type="submit" class="btn btn-danger">CARI</button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </form>
-        </div>
-
-        <div class="collapse mB-20" id="export" aria-expanded="false">
-            <form class="form-horizontal" action="{{ route('purchasing.pr.export')}}" method='POST'>
-                {{ csrf_field() }}
-                <div class="bd p-20">
-                   
-                    <div class="form-group row">
-                        <div class="col-sm-3">
-                            <label>Kategori</label>
-                            {!! Form::select('category_id', $category, old('category_id'), ['class' => 'form-control select2']) !!}
-                        </div>
-                        <div class="col-sm-3">
-                            <label>Lokasi</label>
-                            {!! Form::select('location_id', $location, old('location_id'), ['class' => 'form-control select2']) !!}
-                        </div>
-                        <div class="col-sm-4">
-                            <label>Periode</label>
-                            <div class="input-group w-100">
-                                <input type="text" name="start_date" class="form-control datepicker m-r-n-1" placeholder="mm/dd/yyyy" value="{{ date('m/d/Y') }}">
-                                <div class="input-group-prepend">
-                                    <div class="input-group-text">ke</div>
-                                </div>
-                                <input type="text" name="end_date"  class="form-control datepicker" placeholder="mm/dd/yyyy" value="{{ date('m/d/Y') }}">
-                            </div>
-                        </div>
-                    </div>
-                        
-                    <div class="row">
-                        <div class="col-sm-12">
-                            <div class="float-right">
-                                <button type="submit" class="btn btn-danger">EXPORT</button>
+                                <button type="submit" class="btn btn-danger" id="btn-filter">CARI</button>
+                                <button type="submit" class="btn btn-success" id="btn-export">EXPORT DATA</button>
                             </div>
                         </div>
                     </div>
@@ -216,6 +180,21 @@
     
     $(document).ready(function() {
 
+        $('#btn-filter').click( function() {
+            $('form#form').attr('action',"{{ route('purchasing.pr.search') }}");
+            if($('form#form').valid()){
+                $('form#form').submit();
+            }
+        });
+
+        $('#btn-export').click( function(e) {
+            e.preventDefault();
+            $('form#form').attr('action',"{{ route('purchasing.pr.export') }}");
+            if($('form#form').valid()){
+                $('form#form').submit();
+            }
+        });
+
 
         $('#modalBlock').on('show.bs.modal', function (event) {
             var button = $(event.relatedTarget);
@@ -269,7 +248,7 @@
                 {data: 'dpm_no', name: 'dpm_no'},
                 {data: 'category', name: 'master_items.name'},
                 {data: 'department', name: 'departments.name'},
-                {data: 'type', name: 'purchases.type'},
+                {data: 'type', name: 'type'},
                 {data: 'purchaser', name: 'users.name'},
                 {data: 'created_at', name: 'created_at', searchable: false},
                 {data: 'status', name: 'status', searchable: false},

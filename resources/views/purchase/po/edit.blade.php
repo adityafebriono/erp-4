@@ -223,7 +223,7 @@
                                     <input name="measure_id[]" type="hidden" value="{{ $item->measure }}">
                                 </td>
                                 <td>{{ $item->measure }}</td>
-                                <td><input type='text' name="price[]" class="form-control currency text-right" value="{{ $item->price }}" id="price_{{ $item->id }}" > </td>
+                                <td><input type='text' name="price[]" class="form-control currency text-right price" value="{{ $item->price }}" id="price_{{ $item->id }}" > </td>
                                 <td><input type="number" name="diskon_item[]" class="form-control" id="discount_{{ $item->id }}" value="{{ $item->discount }}" max="100" step="0.1" min="0" > </td>
                                 <td><input type="text" readonly class="form-control text-right totalPrice"  id="totalPrice_{{ $item->id }}" value="{{ $totalPrice }}"> </td>
                                 <td>
@@ -353,6 +353,8 @@
     }
 
 	$(document).ready(function() {
+
+       
 
 	    $("#is_item_ppn").change(function(){
             if (this.checked) {

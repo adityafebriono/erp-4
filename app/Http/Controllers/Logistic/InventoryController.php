@@ -100,7 +100,7 @@ class InventoryController extends Controller
 
     }
 
-    public function datatables()
+    public function datatables(Request $request)
     {
         if (! Gate::allows('inventory')) {
             return abort(401);
@@ -119,8 +119,16 @@ class InventoryController extends Controller
         ->leftJoin('locations', 'locations.id', '=', 'inventories.location_id')
         ->leftJoin('master_item_products', 'master_item_products.id', '=', 'inventories.product_id')
         ->leftJoin('master_item_brands', 'master_item_brands.id', '=', 'master_item_products.brand_id')
-        ->leftJoin('measures', 'measures.id', '=', 'master_item_products.measure_id');
-
+        ->leftJoin('measures', 'measures.id', '=', 'master_item_products.measure_id')
+        ->when(!empty($request->get('amp;location_id')), function ($query) use ($request) {
+            return $query->where('inventories.location_id',$request->get('amp;location_id'));
+        })
+        ->when(!empty($request->get('amp;item_id')), function ($query) use ($request) {
+            return $query->where('master_item_products.item_id',$request->get('amp;item_id'));
+        })
+        ->when(!empty($request->get('status')), function ($query) use ($request) {
+            return $query->where('inventories.stock_status',$request->get('status'));
+        });
         if (isAdministratorCompany()) {
             $result->leftJoin('companies', 'companies.id', '=', 'locations.company_id')
             ->where('locations.company_id', Auth::user()->company_id)
@@ -283,7 +291,6 @@ class InventoryController extends Controller
     }
 
 
-
     public function edit($id)
     {
         if (! Gate::allows('inventory')) {
@@ -339,44 +346,13 @@ class InventoryController extends Controller
         if (! Gate::allows('inventory')) {
             return abort(401);
         }
+        $query = 'status='.$request->get('status').'&item_id='. $request->get('item_id')."&location_id=".$request->get('location_id');
         $data = $request->all();
         $search = "Cari Berdasarkan: ";
 
-        if($request->input('location_id')){
-            $search .= "<strong> Lokasi: </strong>".getDataByID('locations',$request->input('location_id'))->name;
-            $location_id = $request->input('location_id');
-        }else{
-            $location_id = "";
-        }
-
-        if($request->input('status')){
-            $search .= "<strong> Status: </strong>".$request->input('status');
-            $status = $request->input('status');
-        }else{
-            $status = "";
-        }
-
-
-        $query = DB::table('inventories')
-        ->select('inventories.*','locations.name AS location','master_item_products.name AS productName', 'master_item_products.code AS productCode', 'master_item_products.part_number AS productPartNumber','master_item_brands.name AS productBrand','measures.name AS unit')
-        ->leftJoin('master_item_products', 'master_item_products.id', '=', 'inventories.product_id')
-        ->leftJoin('master_item_brands', 'master_item_brands.id', '=', 'master_item_products.brand_id')
-        ->leftJoin('locations', 'locations.id', '=', 'inventories.location_id')
-        ->leftJoin('measures', 'measures.id', '=', 'master_item_products.measure_id')
-        ->when(!empty($data['location_id']), function ($query) use ($data) {
-            return $query->where('inventories.location_id',$data['location_id']);
-        })
-        ->when(!empty($data['status']), function ($query) use ($data) {
-            return $query->where('inventories.stock_status',$data['status']);
-        })
-        ->where('inventories.is_local', false)
-        ->orderBy('inventories.updated_at','DESC')
-        ->paginate(25);
-
-        $data = $query->appends(array(
-            'location_id'   => $location_id,
-            'status'        => $status,
-        ));
+        if($request->get('location_id')) $search .= "<strong> Lokasi: </strong>".getDataByID('locations',$request->get('location_id'))->name;
+        if($request->get('item_id')) $search .= "<strong> Lokasi: </strong>".getDataByID('master_items',$request->get('item_id'))->name;
+        if($request->get('status')) $search .= "<strong> Status: </strong>".$request->get('status');
 
         if(isAdministrator()){
             $location    = DB::table('locations')
@@ -393,8 +369,9 @@ class InventoryController extends Controller
 
         $item   = DB::table('master_items')->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
 
-        return view('logistic.inventory.search', compact('data','location', 'search','item'));
+        return view('logistic.inventory.search', compact('data','location', 'search','item','query'));
     }
+
 
     public function export(Request $request)
     {

@@ -59,7 +59,7 @@ class PrController extends Controller
         return view('purchase.pr.index',compact('location','category'));
     }
 
-    public function datatables()
+    public function datatables(Request $request)
     {
         if(Auth::user()->data_access==1){
             $result = PurchaseRequisition::
@@ -70,6 +70,24 @@ class PrController extends Controller
             ->leftJoin('departments', 'departments.id', '=', 'purchase_requisitions.department_id')
             ->leftJoin('master_items', 'master_items.id', '=', 'purchase_requisitions.category_id')
             ->leftJoin('users', 'users.id', '=', 'purchase_requisitions.assigned_id')
+            ->when(!empty($request->get('type')), function ($result) use ($request) {
+                return $result->where('purchase_requisitions.type',$request->get('type'));
+            })
+            ->when(!empty($request->get('amp;category_id')), function ($result) use ($request) {
+                return $result->where('purchase_requisitions.category_id',$request->get('amp;category_id'));
+            })
+            ->when(!empty($request->get('amp;location_id')), function ($result) use ($request){
+                return $result->where('purchase_requisitions.location_id',$request->get('amp;location_id'));
+            })
+            ->when(!empty($request->get('amp;start_date')), function ($result) use ($request) {
+                if($request->get('amp;end_date')){
+                    $start = date("Y-m-d",strtotime($request->get('amp;start_date')));
+                    $end   = date("Y-m-d",strtotime($request->get('amp;end_date')."+1 day"));
+                    return $result->whereBetween('purchase_requisitions.created_at', [$start , $end]);
+                }else{
+                    return $result->where('purchase_requisitions.created_at', $request->get('amp;start_date'));
+                }
+            })
             ->distinct('purchase_requisitions.id')
             ->orderBy('purchase_requisitions.id','DESC');
         }else{
@@ -87,6 +105,24 @@ class PrController extends Controller
                 ->whereIn('po_status', [0,2]);
             })
             ->where('assigned_id', Auth::user()->id)
+            ->when(!empty($request->get('type')), function ($result) use ($request) {
+                return $result->where('purchase_requisitions.type',$request->get('type'));
+            })
+            ->when(!empty($request->get('amp;category_id')), function ($result) use ($request) {
+                return $result->where('purchase_requisitions.category_id',$request->get('amp;category_id'));
+            })
+            ->when(!empty($request->get('amp;location_id')), function ($result) use ($request){
+                return $result->where('purchase_requisitions.location_id',$request->get('amp;location_id'));
+            })
+            ->when(!empty($request->get('amp;start_date')), function ($result) use ($request) {
+                if($request->get('amp;end_date')){
+                    $start = date("Y-m-d",strtotime($request->get('amp;start_date')));
+                    $end   = date("Y-m-d",strtotime($request->get('amp;end_date')."+1 day"));
+                    return $result->whereBetween('purchase_requisitions.created_at', [$start , $end]);
+                }else{
+                    return $result->where('purchase_requisitions.created_at', $request->get('amp;start_date'));
+                }
+            })
             ->distinct('purchase_requisitions.id')
             ->orderBy('purchase_requisitions.id','DESC');
         }
@@ -132,7 +168,6 @@ class PrController extends Controller
         ->make(true);
 
     }
-
 
 
     public function show($id)
@@ -191,76 +226,14 @@ class PrController extends Controller
 
     public function search(Request $request)
     {
-       
+        $query = 'type='.$request->get('type').'&category_id='. $request->get('category_id')."&location_id=".$request->get('location_id')."&start_date=".$request->get('start_date')."&end_date=". $request->get('end_date');
         $data = $request->all();
         $search = "Cari Berdasarkan: ";
 
-        if($request->input('pr_no')){
-            $search .= "<strong> No. PR: </strong> ".$request->input('pr_no');
-            $pr_no = $request->input('pr_no');
-        }else{
-            $pr_no = "";
-        }
-        if($request->input('category_id')){
-            $search .= "<strong> Kategori: </strong>".getDataByID('master_items',$request->input('category_id'))->name;
-            $category_id = $request->input('category_id');
-        }else{
-            $category_id = "";
-        }
-        if($request->input('location_id')){
-            $search .= "<strong> Lokasi: </strong>".getDataByID('locations',$request->input('location_id'))->name;
-            $location_id = $request->input('location_id');
-        }else{
-            $location_id = "";
-        }
-        if($request->input('start_date') || $request->input('end_date')){
-            $search .= "<strong> Periode: </strong>".$request->input('start_date'). " - ". $request->input('end_date');
-            $start_date = $request->input('start_date');
-            $end_date = $request->input('end_date');
-        }else{
-            $start_date = "";
-            $end_date = "";
-        }
-
-
-        $query = DB::table('purchase_requisitions')
-        ->select(
-        'purchase_requisitions.*',
-        'departments.name AS department',
-        'master_items.name AS category',
-        'users.name AS purchaser')
-        ->leftJoin('departments', 'departments.id', '=', 'purchase_requisitions.department_id')
-        ->leftJoin('master_items', 'master_items.id', '=', 'purchase_requisitions.category_id')
-        ->leftJoin('users', 'users.id', '=', 'purchase_requisitions.assigned_id')
-        ->when(!empty($data['pr_no']), function ($query) use ($data) {
-            return $query->where('purchase_requisitions.doc_no','ilike','%'.$data['pr_no'].'%');
-        })
-        ->when(!empty($data['category_id']), function ($query) use ($data) {
-            return $query->where('purchase_requisitions.category_id',$data['category_id']);
-        })
-        ->when(!empty($data['location_id']), function ($query) use ($data) {
-            return $query->where('purchase_requisitions.location_id',$data['location_id']);
-        })
-        ->when(!empty($data['start_date']), function ($query) use ($data) {
-            if($data['end_date']){
-                $start = date("Y-m-d",strtotime($data['start_date']));
-                $end   = date("Y-m-d",strtotime($data['end_date']."+1 day"));
-                return $query->whereBetween('purchase_requisitions.created_at', [$start , $end]);
-            }else{
-                return $query->where('purchase_requisitions.created_at', $data['start_date']);
-            }
-        })
-        //->whereIn('purchase_requisitions.status',[0,2])
-        ->orderBy('purchase_requisitions.created_at','DESC')
-        ->paginate(25);
-
-        $pr = $query->appends(array(
-            'pr_no' => $pr_no,
-            'category_id' => $category_id,
-            'location_id' => $location_id,
-            'start_date' => $start_date,
-            'end_date' => $end_date,
-        ));
+        if($request->input('type')) $search .= "<strong> Tipe PR: </strong> ".strtoupper($request->input('type'));
+        if($request->input('category_id')) $search .= "<strong> Kategori: </strong>".getDataByID('master_items',$request->input('category_id'))->name;
+        if($request->input('location_id')) $search .= "<strong> Lokasi: </strong>".getDataByID('locations',$request->input('location_id'))->name;
+        if($request->input('start_date') || $request->input('end_date')) $search .= "<strong> Periode: </strong>".$request->input('start_date'). " - ". $request->input('end_date');
 
         if(isAdministrator()){
             $location    = DB::table('locations')
@@ -270,8 +243,14 @@ class PrController extends Controller
         }else{
             $location = DB::table('locations')->where('company_id', Auth::user()->company_id)->get()->pluck('name', 'id')->prepend('Choose something…', '');
         }
+        $type = array(
+            'po' => 'PO',
+            'im'  => 'IM',
+            'petty_cash' => 'Petty Cash'
+        );
         $category = DB::table('master_items')->where('status', 1)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
-        return view('purchase.pr.search', compact('pr','location', 'search','category'));
+        return view('purchase.pr.search', compact('location', 'search','category','type','data','query'));
+  
     }
 
 
@@ -321,13 +300,6 @@ class PrController extends Controller
         $date = date('d-m-Y', strtotime($request->get('start_date')));
         return Excel::download(new PrExport($request->get('doc_no'),$request->get('category_id'), $request->get('location_id'), $request->get('start_date'), $request->get('end_date')), 'Report-PR-'.$date.'.xlsx');
     }
-
-    public function export_merge(Request $request)
-    {
-        $date = date('d-m-Y');
-        return Excel::download(new PrExportMerge($request->get('pr_id')), 'Report-PR-'.$date.'.xlsx');
-    }
-
 
     public function dph($id)
     {

@@ -125,8 +125,8 @@
 					<thead>
 						<th>No</th>
 						<th>Nama Barang</th>
-						<th>QTY</th>
 						<th>Spesifikasi/Catatan</th>
+						<th>QTY</th>
 						<th>Flag/<br>Tujuan Penggunaan</th>
 						<th>Tgl Dibutuhkan</th>
 						<th>Last Approved</th>
@@ -144,8 +144,8 @@
 								<tr data-entry-id="{{ $item->id }}">
 									<td>{{ $no }}</td>
 									<td>[{{ $item->productCode }}] - {{ $item->product }} <br><small>PN/SPEC: {{ $item->productPartNumber }} | Brand: {{ $item->productBrand }}</small></td>
-									<td>{{ $item->qty }} {{ $item->measure }}</td>
 									<td>{!! $item->notes !!}</td>
+									<td>{{ $item->qty }} {{ $item->measure }}</td>
 									<td>{{ $item->flag == "normal" ? "Normal" : "Urgent" }} </td>
 									<td>{{ date('d/m/Y',strtotime( $item->needed_on_date)) }}</td>
 									<td>{{ $item->approved }} <br><small>
@@ -325,9 +325,7 @@
 							<table class="table table-bordered mT-10">
 								<thead>
 									<th style="width:30px">No</th>
-									<th >Nama Barang</th>
-									<th style="width:100px">PN/SPEC</th>
-									<th>Brand</th>
+									<th>Nama Barang</th>
 									<th>Spesification</th>
 									<th style="width:100px">Jumlah</th>
 									<th>Harga Satuan</th>
@@ -342,9 +340,10 @@
 										@foreach ($po_items as $poitem)
 											<tr>
 												<td>{{ $no }}</td>
-												<td style="width:200px">{{ $poitem->productCode }} - {{ $poitem->product }}</td>
-												<td>{{ $poitem->productPartNumber }}</td>
-												<td>{{ $poitem->productBrand }}</td>
+												<td style="width:200px">{{ $poitem->productCode }} - {{ $poitem->product }}
+													{!! $poitem->productPartNumber != NULL ? '<br> PN/Spec: '.$poitem->productPartNumber : '' !!}
+													<br>{{ $poitem->productBrand != NULL ? 'Brand: '.$poitem->productBrand : '' }}
+												</td>
 												<td style="width:150px">{!! $poitem->specification !!}</td>
 												<td>{{ $poitem->qty }} {{ $poitem->measure }}</td>
 												<td><div class="currency" data-content="{{ getCurrencySymbol($item->currency) }}"> {{ number_format($poitem->price,2,".",',') }} </div></td>

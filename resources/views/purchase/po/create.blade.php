@@ -220,7 +220,7 @@
                                         <input name="measure_id[]" type="hidden" value="{{ $item->measure }}">
                                     </td>
                                     <td>{{ $item->measure }}</td>
-                                    <td><input type="text" name="price[]" class="form-control text-right currency" value="0"  id="price_{{ $item->id }}"> </td>
+                                    <td><input type="text" name="price[]" class="form-control text-right currency price" value="0"  id="price_{{ $item->id }}"> </td>
                                     <td><input type="number" name="diskon_item[]" class="form-control text-right diskon" value="0.0" step="0.1" min="0" max="100" id="discount_{{ $item->id }}"> </td>
                                     <td><input type="text" readonly class="form-control text-right totalPrice"  id="totalPrice_{{ $item->id }}" value="0"> </td>
                                 </tr>

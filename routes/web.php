@@ -113,7 +113,6 @@ Route::group(['middleware' => ['auth']],  function () {
     Route::match(['get', 'post'], 'profile/change_profile', ['uses' => 'Admin\ProfileController@changeProfile', 'as' => 'profile.change_profile']);
     Route::match(['get', 'post'], 'profile/change_password', ['uses' => 'Admin\ProfileController@changePassword', 'as' => 'profile.change_password']);
 
-
     //Logistic
     Route::resource('purchase_request', 'Logistic\PurchaseRequestController');
     Route::get('purchase_item', ['uses' => 'Logistic\PurchaseRequestController@create_item', 'as' => 'purchase_request.item'] );
@@ -207,7 +206,6 @@ Route::group(['prefix' => 'purchasing', 'as' => 'purchasing.', 'middleware'=>['a
     Route::get('dph/{id}', ['uses' => 'Purchasing\PrController@dph', 'as' => 'dph'] );
     Route::post('dph_store', ['uses' => 'Purchasing\PrController@dph_store', 'as' => 'dph.store'] );
 
-
     Route::get('pr', ['uses' => 'Purchasing\PrController@index', 'as' => 'pr'] );
     Route::get('pr_show/{id}', ['uses' => 'Purchasing\PrController@show', 'as' => 'pr.show'] );
     Route::get('pr_history/{id}', ['uses' => 'Purchasing\PrController@history', 'as' => 'pr.history'] );
@@ -217,8 +215,7 @@ Route::group(['prefix' => 'purchasing', 'as' => 'purchasing.', 'middleware'=>['a
     Route::get('pr_search', ['uses' => 'Purchasing\PrController@search', 'as' => 'pr.search'] );
     Route::get('pr_print/{id}/{type}', ['uses' => 'Purchasing\PrController@print', 'as' => 'pr.print'] );
     Route::post('pr_print_merge', ['uses' => 'Purchasing\PrController@print_merge', 'as' => 'pr.print.merge'] );
-    Route::post('pr_export', ['uses' => 'Purchasing\PrController@export', 'as' => 'pr.export'] );
-    Route::post('pr_export_merge', ['uses' => 'Purchasing\PrController@export_merge', 'as' => 'pr.export.merge'] );
+    Route::get('pr_export', ['uses' => 'Purchasing\PrController@export', 'as' => 'pr.export'] );
     Route::post('pr_close', ['uses' => 'Purchasing\PrController@close', 'as' => 'pr.close'] );
     Route::match(['get', 'post'],'pr_assign', ['uses' => 'Purchasing\PrController@assign', 'as' => 'pr.assign'] );
     Route::post('pr_done', ['uses' => 'Purchasing\PrController@done', 'as' => 'pr.done'] );
@@ -364,6 +361,7 @@ Route::group(['prefix' => 'logistic', 'as' => 'logistic.', 'middleware'=>['auth'
     Route::resource('inventory', 'Logistic\InventoryController');
     Route::get('inventory_datatables', ['uses' => 'Logistic\InventoryController@datatables', 'as' => 'inventory.datatables'] );
     Route::get('inventory_search', ['uses' => 'Logistic\InventoryController@search', 'as' => 'inventory.search'] );
+    Route::get('inventory_datatables_search', ['uses' => 'Logistic\InventoryController@search_datatables', 'as' => 'inventory.datatables.search'] );
     Route::post('inventory_delete', ['uses' => 'Logistic\InventoryController@delete', 'as' => 'inventory.delete']);
     Route::get('inventory_qr/{id}', ['uses' => 'Logistic\InventoryController@qr', 'as' => 'inventory.qr'] );
     Route::post('inventory_export/', ['uses' => 'Logistic\InventoryController@export', 'as' => 'inventory.export'] );

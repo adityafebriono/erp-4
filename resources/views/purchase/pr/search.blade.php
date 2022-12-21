@@ -20,51 +20,46 @@
                 <a href="{{ route('purchasing.pr') }}" class="btn btn-outline btn-lg">
                     <i class="ti-arrow-left"></i> Kembali
                 </a>
-                <a href="#" class="btn btn-info ml-2" data-toggle="collapse" data-target="#filter">
-                    <i class="ti-search"></i> Pencarian
-                </a>
-
             </div>
             <div class="col-sm-6">
                 <form class="form-horizontal" target="_blank" action="{{ route('purchasing.pr.print.merge')}}" method='POST'>
                     {{ csrf_field() }}
                     <input type="hidden" name="pr_id">
-                    <button type="submit" class="btn  btn-outline border float-right  border ml-2" id="btnPrint"> <i class="ti-printer icon-lg"></i> PRINT</button>
+                    <button type="submit" class="btn  btn-outline border float-right border ml-2" id="btnPrint"> <i class="ti-printer icon-lg"></i> PRINT</button>
                 </form>
-                <a href="#" data-toggle="collapse" data-target="#export"  class="btn  btn-outline border ml-2 float-right">
-                    <i class="fa fa-file-excel-o text-success icon-lg"></i> Export Data
+                <a href="#" data-toggle="collapse" data-target="#filter"  class="btn btn-info ml-2 float-right">
+                    Pencarian | Export Data
                 </a>
-
-
             </div>
         </div>
 
+        <hr>
         <div class="collapse mB-20" id="filter" aria-expanded="false">
-            <form class="form-horizontal" action="{{ route('purchasing.pr.search')}}" method='GET'>
+            <form class="form-horizontal" action="" method='GET' id="form">
                 {{ csrf_field() }}
                 <div class="bd p-20">
 
                     <div class="form-group row">
-                        <div class="col-sm-3">
-                            <label>Nomor PR</label>
-                            <input type="text" name="pr_no" class="form-control">
+                        <div class="col-sm-2">
+                            <label>Tipe PR</label>
+                            {!! Form::select('type', $type, $data['type'], ['class' => 'form-control select2']) !!}
                         </div>
                         <div class="col-sm-3">
                             <label>Kategori</label>
-                            {!! Form::select('category_id', $category, old('category_id'), ['class' => 'form-control select2']) !!}
+                            {!! Form::select('category_id', $category, $data['category_id'], ['class' => 'form-control select2']) !!}
                         </div>
                         <div class="col-sm-3">
                             <label>Lokasi</label>
-                            {!! Form::select('location_id', $location, old('location_id'), ['class' => 'form-control select2']) !!}
+                            {!! Form::select('location_id', $location, $data['location_id'], ['class' => 'form-control select2']) !!}
                         </div>
-                        <div class="col-sm-3">
+                        <div class="col-sm-4">
                             <label>Periode</label>
                             <div class="input-group w-100">
-                                <input type="text" name="start_date" class="form-control datepicker m-r-n-1" placeholder="mm/dd/yyyy">
+                                <input type="text" name="start_date" class="form-control datepicker m-r-n-1" placeholder="mm/dd/yyyy" value="{{ $data['start_date'] }}">
                                 <div class="input-group-prepend">
                                     <div class="input-group-text">ke</div>
                                 </div>
-                                <input type="text" name="end_date"  class="form-control datepicker" placeholder="mm/dd/yyyy">
+                                <input type="text" name="end_date"  class="form-control datepicker" placeholder="mm/dd/yyyy" value="{{ $data['end_date'] }}">
                             </div>
                         </div>
                     </div>
@@ -72,44 +67,8 @@
                     <div class="row">
                         <div class="col-sm-12">
                             <div class="float-right">
-                                <button type="submit" class="btn btn-danger">CARI</button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </form>
-        </div>
-
-        <div class="collapse mB-20" id="export" aria-expanded="false">
-            <form class="form-horizontal" action="{{ route('purchasing.pr.export')}}" method='POST'>
-                {{ csrf_field() }}
-                <div class="bd p-20">
-
-                    <div class="form-group row">
-                        <div class="col-sm-3">
-                            <label>Kategori</label>
-                            {!! Form::select('category_id', $category, old('category_id'), ['class' => 'form-control select2']) !!}
-                        </div>
-                        <div class="col-sm-3">
-                            <label>Lokasi</label>
-                            {!! Form::select('location_id', $location, old('location_id'), ['class' => 'form-control select2']) !!}
-                        </div>
-                        <div class="col-sm-3">
-                            <label>Periode</label>
-                            <div class="input-group w-100">
-                                <input type="text" name="start_date" class="form-control datepicker m-r-n-1" placeholder="mm/dd/yyyy">
-                                <div class="input-group-prepend">
-                                    <div class="input-group-text">ke</div>
-                                </div>
-                                <input type="text" name="end_date"  class="form-control datepicker" placeholder="mm/dd/yyyy">
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="row">
-                        <div class="col-sm-12">
-                            <div class="float-right">
-                                <button type="submit" class="btn btn-danger">EXPORT</button>
+                                <button type="submit" class="btn btn-danger" id="btn-filter">CARI</button>
+                                <button type="submit" class="btn btn-success" id="btn-export">EXPORT DATA</button>
                             </div>
                         </div>
                     </div>
@@ -123,58 +82,20 @@
                 <thead>
                     <tr>
                         <th style="width:50px" class="text-center">
-                            <input class="magic-checkbox" name="checkedAll" id="checkedAll" type="checkbox"> <label for="checkedAll"></label>
+                            <input class="magic-checkbox" name="select_all" type="checkbox"> <label></label>
                         </th>
-                        <th>No. PR</th>
-                        <th>No. DPM</th>
-                        <th>Kapal/Departemen</th>
+                        <th style="width:220px">No. PR</th>
+                        <th style="width:220px">No. DPM</th>
                         <th>Kategori</th>
+                        <th>Kapal/Departemen</th>
+                        <th>Tipe DPM</th>
                         <th>Purchaser</th>
+                        <th>Tgl Input</th>
                         <th>Status</th>
-                        <th>Tgl Buat</th>
                         <th>Aksi</th>
                     </tr>
                 </thead>
-
-                <tbody>
-                    @if(count($pr) > 0)
-                    @foreach ($pr as $item)
-                        <tr >
-                            <td  class="text-center">
-                                <input type='checkbox' name='pr_id[]' class='pr_id checkSingle magic-checkbox'  value='{{ $item->id }}' id="checkbox_{{ $item->id }}"><label for="checkbox_{{ $item->id }}"></label>
-                            </td>
-                            <td>{{ $item->doc_no }}</td>
-                            <td>{{ $item->dpm_no }}</td>
-                            <td>{{ $item->department }}</td>
-                            <td>{{ $item->category }}</td>
-                            <td>{{ $item->purchaser }}</td>
-                            <td>{!! getStatusPR($item->status) !!}</td>
-                            <td>{{ Carbon\Carbon::parse($item->created_at)->formatLocalized('%d %B %Y') }}</td>
-                            <td>
-                                <?php
-                                    if($item->status != 5 && $item->status != 4 && (getPRWithLPBisPublish($item->doc_no)->lpb_status == NULL || getPRWithLPBisPublish($item->doc_no)->lpb_status != 1)){
-                                        echo "<div class='btn-group'>
-                                            <a href='".route('purchasing.pr.show', Hashids::encode($item->id))."' title='Detail PR' data-toggle='tooltip' class='btn btn-outline'><span class='ti-eye icon-lg'></span> </a>
-                                            <a href='".route('purchasing.po.create', ['id' => Hashids::encode($item->id)])."' title='Pembuatan PO' data-toggle='tooltip' class='btn btn-outline'><span class='ti-file icon-lg'></span> </a>
-                                            <a data-id='$item->id' data-toggle='modal' data-target='#modalBlock' title='Tutup PR' class='btn btn-outline'><span class='ti-power-off text-danger icon-lg'></span> </a>
-                                        </div>";
-                                    }else{
-                                        echo "<div class='btn-group'>
-                                            <a href='".route('purchasing.pr.show', Hashids::encode($item->id))."' title='Detail PR' data-toggle='tooltip' class='btn btn-outline'><span class='ti-eye icon-lg'></span> </a>
-                                        </div>";
-                                    }
-                                ?>
-                            </td>
-                        </tr>
-                    @endforeach
-                    @else
-                        <tr>
-                            <td colspan="8" class="text-center">Data tidak ditemukan</td>
-                        </tr>
-                    @endif
-                </tbody>
             </table>
-            {{ $pr->links() }}
         </div>
     </div>
 
@@ -202,13 +123,155 @@
         </div>
     </div>
 
+    <div class="modal fade" tabindex="-1" role="dialog" id="modalAssigned">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Assigned PR</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                </div>
+                <div class="modal-body">
+                    <div id="modalAssignedContent"></div>
+                </div>
+            </div>
+        </div>
+    </div>
 
 @endsection
 
-
 @section('js')
     <script>
+
+        function updateDataTableSelectAllCtrl(table){
+            var $table             = table.table().node();
+            var $chkbox_all        = $('tbody input[type="checkbox"]', $table);
+            var $chkbox_checked    = $('tbody input[type="checkbox"]:checked', $table);
+            var chkbox_select_all  = $('thead input[name="select_all"]', $table).get(0);
+
+            // If none of the checkboxes are checked
+            if($chkbox_checked.length === 0){
+                chkbox_select_all.checked = false;
+                if('indeterminate' in chkbox_select_all){
+                    chkbox_select_all.indeterminate = false;
+                }
+
+            // If all of the checkboxes are checked
+            } else if ($chkbox_checked.length === $chkbox_all.length){
+                chkbox_select_all.checked = true;
+                if('indeterminate' in chkbox_select_all){
+                    chkbox_select_all.indeterminate = false;
+                }
+
+            // If some of the checkboxes are checked
+            } else {
+                chkbox_select_all.checked = true;
+                if('indeterminate' in chkbox_select_all){
+                    chkbox_select_all.indeterminate = true;
+                }
+            }
+        }
+
     $(document).ready(function() {
+
+  
+        var rows_selected = [];
+
+        var table =  $('#dataTables').DataTable({
+            processing: true,
+            serverSide: true,
+            ajax: "{{ route('purchasing.pr.datatables',$query) }}",
+            "pageLength": 50,
+            'columnDefs': [{
+                'targets': 0,
+                'searchable': false,
+                'orderable': false,
+                'width': '1%',
+                'className': 'text-center',
+                'render': function (data, type, full, meta){
+                    return '<input type="checkbox" class="pr_id magic-checkbox" value="'+ data +'"><label></label>';
+                }
+            }],
+            columns: [
+                {data: 'id'},
+                {data: 'doc_no', name: 'doc_no'},
+                {data: 'dpm_no', name: 'dpm_no'},
+                {data: 'category', name: 'master_items.name'},
+                {data: 'department', name: 'departments.name'},
+                {data: 'type', name: 'type'},
+                {data: 'purchaser', name: 'users.name'},
+                {data: 'created_at', name: 'created_at', searchable: false},
+                {data: 'status', name: 'status', searchable: false},
+                {data: 'action', name: 'action', orderable: false, searchable: false}
+            ],
+            'rowCallback': function(row, data, dataIndex){
+                var rowId = data['id'];
+                if($.inArray(rowId, rows_selected) !== -1){
+                    $(row).find('input[type="checkbox"]').prop('checked', true);
+                    $(row).addClass('selected');
+                }
+            }
+        });
+
+        $('#dataTables tbody').on('click', 'input[type="checkbox"]', function(e){
+            var $row = $(this).closest('tr');
+            var data = table.row($row).data();
+            var rowId = data['id'];
+            var index = $.inArray(rowId, rows_selected);
+            if(this.checked && index === -1){
+                rows_selected.push(rowId);
+            } else if (!this.checked && index !== -1){
+                rows_selected.splice(index, 1);
+            }
+            if(this.checked){
+                $row.addClass('selected');
+            } else {
+                $row.removeClass('selected');
+            }
+            updateDataTableSelectAllCtrl(table);
+
+            $('#showSelected').text('');
+            $('#showSelected').text('Data Selected:'+ rows_selected.length);
+            e.stopPropagation();
+        });
+
+        $('#dataTables').on('click', 'tbody td, thead th:first-child', function(e){
+            $(this).parent().find('input[type="checkbox"]').trigger('click');
+        });
+
+        $('thead input[name="select_all"]', table.table().container()).on('click', function(e){
+            if(this.checked){
+                $('#dataTables tbody input[type="checkbox"]:not(:checked)').trigger('click');
+            } else {
+                $('#dataTables tbody input[type="checkbox"]:checked').trigger('click');
+            }
+
+            e.stopPropagation();
+        });
+
+        table.on('draw', function(){
+            updateDataTableSelectAllCtrl(table);
+        });
+
+        $('#btn-filter').click( function() {
+            $('form#form').attr('action',"{{ route('purchasing.pr.search') }}");
+            if($('form#form').valid()){
+                $('form#form').submit();
+            }
+        });
+
+        $('#btn-export').click( function(e) {
+            e.preventDefault();
+            $('form#form').attr('action',"{{ route('purchasing.pr.export') }}");
+            if($('form#form').valid()){
+                $('form#form').submit();
+            }
+        });
+
+        $('#modalAssigned').on('show.bs.modal', function (e) {
+            var id = $(e.relatedTarget).data('id');
+            console.log(id);
+            $('#modalAssignedContent').load("{{ route('purchasing.pr.assign') }}?id="+ id);
+        });
 
         $(document).on("click", "#btnPrint", function(e) {
             var arr_id = [];

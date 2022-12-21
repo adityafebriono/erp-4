@@ -184,6 +184,7 @@ class PurchaseOrder extends Model
         ->leftJoin('master_item_brands', 'master_item_products.brand_id', '=', 'master_item_brands.id')
         ->leftJoin('purchase_items', 'purchase_items.id', '=', 'po_items.pr_item_id')
         ->where('po_items.po_id', $id)
+        ->orderBy('pr_item_id','ASC')
         ->get();
       return $query;
 

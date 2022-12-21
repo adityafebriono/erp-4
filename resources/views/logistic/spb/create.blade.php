@@ -546,7 +546,7 @@
             placeholder: "Silahkan Pilih Tipe SPB...",
             allowClear: true
         }).on('change', function() {
-            if($item.val() =='SPB Vendor' || $item.val() === 'SPB Vendor-Cargo' || $item.val() === 'SPB Hand Carry'){
+            if($item.val() =='SPB Vendor' || $item.val() === 'SPB Vendor-Cargo'){
                 var arr = [];
                 $('.supplierID').each(function(){
                     var value = $(this).val();
