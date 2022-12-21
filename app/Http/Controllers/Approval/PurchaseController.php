@@ -157,6 +157,7 @@ class PurchaseController extends Controller
             $data_pr['dpm_no']          = $dpm->doc_no;
             $data_pr['purchase_id']     = $dpm->id;
             $data_pr['location_id']     = $dpm->location_id;
+            $data_pr['type']            = $dpm->type;
             $data_pr['department_id']   = $dpm->department_id;
             $data_pr['category_id']     = $dpm->category_id;
             $data_pr['created_at']      = Carbon::today()->toDateString();

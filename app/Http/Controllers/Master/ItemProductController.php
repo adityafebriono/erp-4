@@ -27,13 +27,6 @@ class ItemProductController extends Controller
      * @return \Illuminate\Http\Response
      */
 
-    //  function __construct()
-    //  {
-    //       $this->middleware('permission:master.product-view', ['only' => ['index']]);
-    //       $this->middleware('permission:master.product-action', ['only' => ['create','store']]);
-    //       $this->middleware('permission:comodity-edit', ['only' => ['edit','update']]);
-    //       $this->middleware('permission:comodity-delete', ['only' => ['destroy']]);
-    //  }
 
     public function index()
     {
