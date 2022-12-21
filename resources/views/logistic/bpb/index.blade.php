@@ -97,13 +97,10 @@
                 columns: [
                     {data: 'doc_no', name: 'doc_no'},
                     {data: 'noSPB',  name: 'spb.doc_no'},
-                    {data: 'received_by', name: 'received_by', searchable: false},
+                    {data: 'received_by', name: 'received_by'},
                     {data: 'status', name: 'status', searchable: false},
                     {data: 'created_at', name: 'created_at', searchable: false},
                     {data: 'action', name: 'action', orderable: false, searchable: false}
-                ],
-                'columnDefs': [
-                    { className: 'text-right', targets: [2] },
                 ],
                 "order": [[ 5, "DESC" ]]
             });

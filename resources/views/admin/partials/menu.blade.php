@@ -21,7 +21,7 @@
                 'bpb',
                 'asuransi',
                 'master_logistic_brand',
-                'master_logistic_product',
+                'master.product-action',
                 'master_logistic_measure',
                 'master_logistic_item',
                 'master_logistic_expedition',
@@ -72,7 +72,7 @@
 
                         @canany([
                             'master_logistic_brand',
-                            'master_logistic_product',
+                            'master.product-view',
                             'master_logistic_measure',
                             'master_logistic_item',
                             'master_logistic_expedition',
@@ -85,7 +85,7 @@
                                     @if ( Gate::allows('master_logistic_item'))
                                         <li class="dropdown-item"><a href="{{ route('master.items.index') }}">Kategori Produk</a></li>
                                     @endif
-                                    @if ( Gate::allows('master_logistic_product'))
+                                    @if ( Gate::allows('master.product-view'))
                                         <li class="dropdown-item"><a href="{{ route('master.item_products.index') }}">Produk</a></li>
                                     @endif
                                     @if ( Gate::allows('master_logistic_brand'))

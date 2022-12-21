@@ -25,6 +25,7 @@ class PurchaseRequisition extends Model
    protected $fillable = [
       'doc_no',
       'purchase_id',
+      'type',
       'created_at',
       'department_id',
       'location_id',
@@ -48,7 +49,6 @@ class PurchaseRequisition extends Model
         ->select('purchase_requisitions.*',
         'purchases.mr_file',
         'purchases.doc_no AS no_dpm',
-        'purchases.type',
         'purchases.description AS description',
         'users.name AS created',
         'departments.name AS department',

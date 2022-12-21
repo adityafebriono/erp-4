@@ -105,7 +105,7 @@
                 columns: [
                     {data: 'doc_no', name: 'doc_no'},
                     {data: 'type', name: 'type', searchable: false},
-                    {data: 'created', name: 'created', searchable: false},
+                    {data: 'created', name: 'users.name'},
                     {data: 'status', name: 'status', searchable: false},
                     {data: 'created_at', name: 'created_at', searchable: false},
                     {data: 'action', name: 'action', orderable: false, searchable: false}

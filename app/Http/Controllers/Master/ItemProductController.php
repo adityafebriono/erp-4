@@ -26,9 +26,18 @@ class ItemProductController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
+
+    //  function __construct()
+    //  {
+    //       $this->middleware('permission:master.product-view', ['only' => ['index']]);
+    //       $this->middleware('permission:master.product-action', ['only' => ['create','store']]);
+    //       $this->middleware('permission:comodity-edit', ['only' => ['edit','update']]);
+    //       $this->middleware('permission:comodity-delete', ['only' => ['destroy']]);
+    //  }
+
     public function index()
     {
-        if (! Gate::allows('master_logistic_product')) {
+        if (! Gate::allows('master.product-view')) {
             return abort(401);
         }
 
@@ -50,9 +59,6 @@ class ItemProductController extends Controller
 
     public function datatables()
     {
-        if (! Gate::allows('master_logistic_product')) {
-            return abort(401);
-        }
 
         $result = DB::table('master_item_products')
         ->select('master_item_products.*','master_item_brands.name AS brand','measures.name AS unit','users.name AS created_by')
@@ -64,15 +70,18 @@ class ItemProductController extends Controller
 
        return  DataTables::of($result)
         ->addColumn('action', function ($result) {
-            $url_edit = "<a href='".route('master.item_products.edit', Hashids::encode($result->id))."' title='".trans('app.edit_title')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-pencil icon-lg'></span> </a>";
-            $url_view = "<a href='".route('master.item_products.show', Hashids::encode($result->id))."' title='Tampilkan' data-toggle='tooltip' class='btn btn-outline'><span class='ti-eye icon-lg'></span> </a>";
-            $url_delete = "<form class='delete' action='".route('master.item_products.delete', ['id' => $result->id])."' method='POST'>
-                                 ".csrf_field()."
-                                <button class='btn btn-outline text-danger' title='".trans('app.delete_title')."' data-toggle='tooltip'><i class='ti-trash icon-lg'></i></button>
-                            </form>";
+            $action = "<a href='".route('master.item_products.show', Hashids::encode($result->id))."' title='Tampilkan' data-toggle='tooltip' class='btn btn-outline'><span class='ti-eye icon-lg'></span> </a>";
+            
+            if( auth()->user()->can('master.product-action') ){
+                $action .= "<a href='".route('master.item_products.edit', Hashids::encode($result->id))."' title='".trans('app.edit_title')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-pencil icon-lg'></span> </a>";
+                $action .= "<form class='delete' action='".route('master.item_products.delete', ['id' => $result->id])."' method='POST'>
+                            ".csrf_field()."
+                            <button class='btn btn-outline text-danger' title='".trans('app.delete_title')."' data-toggle='tooltip'><i class='ti-trash icon-lg'></i></button>
+                        </form>";
+            }
             return
                 '<div class="btn-group">'
-                 .$url_edit .$url_view .$url_delete.
+                 .$action.
                 '</div>';
         })
       
@@ -105,7 +114,7 @@ class ItemProductController extends Controller
      */
     public function create()
     {
-        if (! Gate::allows('master_logistic_product')) {
+        if (! Gate::allows('master.product-action')) {
             return abort(401);
         }
         $item       = MasterItem::selectRaw("CONCAT (name,'  (', code,')') as level2,id")
@@ -125,7 +134,7 @@ class ItemProductController extends Controller
      */
     public function store(Request $request)
     {
-        if (! Gate::allows('master_logistic_product')) {
+        if (! Gate::allows('master.product-action')) {
             return abort(401);
         }
 
@@ -182,7 +191,7 @@ class ItemProductController extends Controller
      */
     public function edit($id)
     {
-        if (! Gate::allows('master_logistic_product')) {
+        if (! Gate::allows('master.product-action')) {
             return abort(401);
         }
         $id = Hashids::decode($id);
@@ -205,9 +214,7 @@ class ItemProductController extends Controller
 
     public function show($id)
     {
-        if (! Gate::allows('master_logistic_product')) {
-            return abort(401);
-        }
+       
         $id = Hashids::decode($id);
 
         $product = DB::table('master_item_products')
@@ -229,7 +236,7 @@ class ItemProductController extends Controller
      */
     public function update(Request $request, $id)
     {
-        if (! Gate::allows('master_logistic_product')) {
+        if (! Gate::allows('master.product-action')) {
             return abort(401);
         }
         $data = $request->all();
@@ -294,7 +301,7 @@ class ItemProductController extends Controller
     public function delete(Request $request)
     {
 
-        if (! Gate::allows('master_logistic_product')) {
+        if (! Gate::allows('master.product-action')) {
             return abort(401);
         }
 
@@ -309,9 +316,7 @@ class ItemProductController extends Controller
 
     public function search(Request $request)
     {
-        if (! Gate::allows('master_logistic_product')) {
-            return abort(401);
-        }
+     
         $data = $request->all();
         $search = "Cari Berdasarkan: ";
 
@@ -422,7 +427,7 @@ class ItemProductController extends Controller
 
     public function upload()
     {
-        if (! Gate::allows('master_logistic_product')) {
+        if (! Gate::allows('master.product-action')) {
             return abort(401);
         }
 

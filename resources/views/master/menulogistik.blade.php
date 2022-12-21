@@ -6,7 +6,7 @@
         @if ( Gate::allows('master_logistic_item'))
             <li><a class="dropdown-item" href="{{ route('master.items.index') }}"> Kategori Produk</a></li>
         @endif
-        @if ( Gate::allows('master_logistic_product'))
+        @if ( Gate::allows('master.product-action'))
             <li><a class="dropdown-item" href="{{ route('master.item_products.index') }}"> Produk</a></li>
         @endif
         @if ( Gate::allows('master_logistic_measure'))

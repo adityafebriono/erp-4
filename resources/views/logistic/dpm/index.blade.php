@@ -113,7 +113,7 @@
                 {data: 'doc_no', name: 'doc_no'},
                 {data: 'department', name: 'departments.name'},
                 {data: 'project', name: 'projects.name'},
-                {data: 'created', name: 'created', searchable: false},
+                {data: 'created', name: 'users.name'},
                 {data: 'updated_at', name: 'updated_at', searchable: false},
                 {data: 'action', name: 'action', orderable: false, searchable: false}
             ],

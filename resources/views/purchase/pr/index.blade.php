@@ -168,23 +168,13 @@
 <div class="modal fade" tabindex="-1" role="dialog" id="modalAssigned">
     <div class="modal-dialog" role="document">
         <div class="modal-content">
-            <form id="assignForm" action="" method="POST">
-                 @csrf
-                <div class="modal-header">
-                    <h5 class="modal-title">Pilih Purchaser</h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                    </button>
-                </div>
-                <div class="modal-body">
-                    {!! Form::select('user_id', $purchaser, old('user_id'), ['class' => 'form-control select2']) !!}
-                </div>
-                <div class="modal-footer">
-                    <input type="hidden" name="pr_id" id="prID">
-                    <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
-                    <button type="submit" class="btn btn-danger">Submit</button>
-                </div>
-            </form>
+            <div class="modal-header">
+                <h5 class="modal-title">Assigned PR</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body">
+                <div id="modalAssignedContent"></div>
+            </div>
         </div>
     </div>
 </div>
@@ -234,11 +224,10 @@
             $('#pr_id').attr("value",id);
         });
 
-        $('#modalAssigned').on('show.bs.modal', function (event) {
-            var button = $(event.relatedTarget);
-            var id = button.data('id');
-            $('#assignForm').attr("action", "{{ route('purchasing.pr.assign') }}");
-            $('#prID').attr("value",id);
+        $('#modalAssigned').on('show.bs.modal', function (e) {
+            var id = $(e.relatedTarget).data('id');
+            console.log(id);
+            $('#modalAssignedContent').load("{{ route('purchasing.pr.assign') }}?id="+ id);
         });
 
         $('#tag-form-submit').on('click', function(e) {

@@ -103,7 +103,7 @@
                     {data: 'po_no', name: 'po.doc_no'},
                     {data: 'pr_no', name: 'purchase_requisitions.doc_no'},
                     {data: 'dpm_no', name: 'purchase_requisitions.dpm_no'},
-                    {data: 'received_by', name: 'received_by', searchable: false},
+                    {data: 'received_by', name: 'received_by'},
                     {data: 'created_at', name: 'created_at', searchable: false},
                     {data: 'status', name: 'status', searchable: false},
                     {data: 'action', name: 'action', orderable: false, searchable: false}

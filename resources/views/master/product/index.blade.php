@@ -22,9 +22,12 @@
             <hr class="mB-30">
 
             <div class="mB-20">
-                <a href="{{ route('master.item_products.create') }}" class="btn btn-info text-uppercase fsz-sm fw-600">
-                    <i class="ti-plus"></i> Tambah
-                </a>
+                @can('master.product-action')
+                    <a href="{{ route('master.item_products.create') }}" class="btn btn-info text-uppercase fsz-sm fw-600">
+                        <i class="ti-plus"></i> Tambah
+                    </a>
+                @endcan
+
                 <a  href="#" data-toggle="collapse" data-target="#filter" class="btn btn-outline border mL-3 float-right text-uppercase fsz-sm fw-600" aria-controls="filter">
                     <i class="ti-search"></i> Filter
                 </a>
@@ -32,7 +35,7 @@
                 <a  href="#" data-toggle="collapse" data-target="#export" class="btn btn-outline border  mL-3 float-right text-uppercase fsz-sm fw-600" aria-controls="export">
                     <i class="fa fa-file-excel-o text-success icon-lg"></i> Export Data
                 </a>
-                @if(isAdministrator() || isAdministratorCompany())
+                @can('master.product-action')
                     <a href="{{ route('master.item_products.upload') }}" class="btn btn-outline border  float-right text-uppercase fsz-sm fw-600">
                         <i class="fa fa-file-excel-o text-danger icon-lg"></i> Upload
                     </a>
@@ -89,24 +92,22 @@
                 </form>
             </div>
 
-            <div class="bgc-white bd bdrs-3 p-20 mB-20">
-                <table id="dataTables" class="table table-striped table-bordered" cellspacing="0" width="100%">
-                    <thead>
-                        <tr>
-                            <th style="width:120px">Code</th>
-                            <th>Name</th>
-                            <th>PN/SPEC</th>
-                            <th>Brand</th>
-                            <th>Satuan</th>
-                            <th>Status</th>
-                            <th>Dibuat Oleh</th>
-                            <th>Tgl Update</th>
-                            <th>Action</th>
-                        </tr>
-                    </thead>
+            <table id="dataTables" class="table table-striped table-bordered" cellspacing="0" width="100%">
+                <thead>
+                    <tr>
+                        <th style="width:120px">Code</th>
+                        <th>Name</th>
+                        <th>PN/SPEC</th>
+                        <th>Brand</th>
+                        <th>Satuan</th>
+                        <th>Status</th>
+                        <th>Dibuat Oleh</th>
+                        <th>Tgl Update</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
 
-                </table>
-            </div>
+            </table>
         </div>
     </div>
 </div>

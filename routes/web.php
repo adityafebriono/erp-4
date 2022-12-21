@@ -220,7 +220,7 @@ Route::group(['prefix' => 'purchasing', 'as' => 'purchasing.', 'middleware'=>['a
     Route::post('pr_export', ['uses' => 'Purchasing\PrController@export', 'as' => 'pr.export'] );
     Route::post('pr_export_merge', ['uses' => 'Purchasing\PrController@export_merge', 'as' => 'pr.export.merge'] );
     Route::post('pr_close', ['uses' => 'Purchasing\PrController@close', 'as' => 'pr.close'] );
-    Route::post('pr_assign', ['uses' => 'Purchasing\PrController@assign', 'as' => 'pr.assign'] );
+    Route::match(['get', 'post'],'pr_assign', ['uses' => 'Purchasing\PrController@assign', 'as' => 'pr.assign'] );
     Route::post('pr_done', ['uses' => 'Purchasing\PrController@done', 'as' => 'pr.done'] );
 
     Route::resource('suppliers', 'Purchasing\SupplierController');
