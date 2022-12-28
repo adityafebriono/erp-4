@@ -148,8 +148,8 @@
 					<td class="border-0" style="width:33.3%">
 						Dan diteruskan kepada :
 						<br>
-						<strong>{{ $spb->companyName }}</strong>
-						<br>{{ $spb->locationName }}
+						<strong>{{ strtoupper($spb->companyName) }}</strong> ({{ $spb->locationName }})
+						<br>{{ $spb->locationAddress }}
 						<table class="border-0">
 							<tr>
 								<td class="border-0 p-0">Up</td>
@@ -168,8 +168,8 @@
 				<tr>
 					<td class="border-0" style="width:33.3%">
 						Mohon dikirimkan barang kami kepada : <br>
-						<strong>{{ $spb->companyName }}</strong>
-						<br>{{ $spb->locationName }}
+						<strong>{{ strtoupper($spb->companyName) }}</strong> ({{ $spb->locationName }})
+						<br>{{ $spb->locationAddress }}
 						<table class="border-0">
 							<tr>
 								<td class="border-0 p-0">Up</td>

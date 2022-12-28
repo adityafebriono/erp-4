@@ -161,7 +161,6 @@
 							if($pr->status != 5 && $pr->status != 4 && (getPRWithLPBisPublish($pr->doc_no)->lpb_status == NULL || getPRWithLPBisPublish($pr->doc_no)->lpb_status != 1)){
 								if($pr->type =='po'){
 									echo "<a href='".route('purchasing.po.create', ['id' => Hashids::encode($pr->id)])."' title='Pembuatan PO' data-toggle='tooltip' class='btn btn-sm btn-success mr-2 text-uppercase fsz-sm fw-600'><span class='ti-file icon-lg'></span> BUAT PO</a>
-									<a href='#' data-id='".$pr->id."' data-toggle='modal' data-target='#modalAssigned' class='btn  mr-2 btn-info'><span class='ti-user icon-lg'></span> ASSIGN PR</a>
 									<a href='#' data-id='".$pr->id."' data-toggle='modal' data-target='#modalBlock' title='Tutup PR' class='btn btn-danger'><span class='ti-power-off icon-lg'></span> TUTUP PR</a>";
 								}
 								else {
@@ -171,6 +170,9 @@
 										<button type='submit' class='btn btn-danger' id='btn-done'><i class='ti-check'></i> SET SELESAI</button>
 
 									</form>";
+								}
+								if($pr->status !=2){
+									echo "<a href='#' data-id='".$pr->id."' data-toggle='modal' data-target='#modalAssigned' class='btn ml-2 btn-info'><span class='ti-user icon-lg'></span> ASSIGN PR</a>";
 								}
 							}
 						?>
@@ -193,28 +195,16 @@
 	</div>
 </div>
 
-
 <div class="modal fade" tabindex="-1" role="dialog" id="modalAssigned">
     <div class="modal-dialog" role="document">
         <div class="modal-content">
-            <form id="assignForm" action="{{ route('purchasing.pr.assign') }}" method="POST">
-                 @csrf
-                <div class="modal-header">
-                    <h5 class="modal-title">Pilih Purchaser</h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                    </button>
-                </div>
-                <div class="modal-body">
-                    {!! Form::select('user_id', $purchaser, old('user_id'), ['class' => 'form-control select2']) !!}
-                </div>
-                <div class="modal-footer">
-                    <input type="hidden" name="pr_id" value="{{ $pr->id }}">
-                    <input type="hidden" name="route" value="show">
-                    <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
-                    <button type="submit" class="btn btn-danger">Submit</button>
-                </div>
-            </form>
+            <div class="modal-header">
+                <h5 class="modal-title">Assigned PR</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body">
+                <div id="modalAssignedContent"></div>
+            </div>
         </div>
     </div>
 </div>
@@ -286,6 +276,12 @@
 	$('.modalMd').off('click').on('click', function () {
 			$('#modalMdContent').load($(this).attr('value'));
 		});
+	});
+
+
+	$('#modalAssigned').on('show.bs.modal', function (e) {
+		var id = $(e.relatedTarget).data('id');
+		$('#modalAssignedContent').load("{{ route('purchasing.pr.assign') }}?id="+ id);
 	});
 
 	$('.modalMdPO').off('click').on('click', function () {

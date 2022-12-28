@@ -205,7 +205,6 @@
 
         $('#modalAssigned').on('show.bs.modal', function (e) {
             var id = $(e.relatedTarget).data('id');
-            console.log(id);
             $('#modalAssignedContent').load("{{ route('purchasing.pr.assign') }}?id="+ id);
         });
 
