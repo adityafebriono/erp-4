@@ -136,9 +136,17 @@ class Inventory extends Model
 
         $sql = "
         SELECT 
-        master_item_products.name AS productname, master_item_products.code AS productcode,
-     master_item_products.part_number AS productpartnumber,locations.name AS location,measures.name AS unit, t2.in, t2.out, t2.initial, t1.code_rack,t1.id, 
-        master_items.name AS item_name, master_items.code AS item_code
+        master_item_products.name AS productname, 
+        master_item_products.code AS productcode,
+        master_item_products.part_number AS productpartnumber,
+        locations.name AS location,measures.name AS unit, 
+        t2.in, 
+        t2.out, 
+        t2.initial, 
+        t1.code_rack,
+        t1.id, 
+        master_items.name AS item_name, 
+        master_items.code AS item_code
         FROM inventories t1 
         INNER JOIN (
 

@@ -350,17 +350,7 @@ class InventoryMutationController extends Controller
     public function summary_export(Request $request)
     {   
 
-        if (isAdministratorCompany()) {
-            $location = $request->input('location_id');
-        }elseif(isAdministratorLocation()){
-            $location = Auth::user()->location_id;
-        }elseif(isEmployee()){
-            $location = Auth::user()->location_id;
-        } else{
-            $location = 0;
-        }
-        
-        $query  = Inventory::getMutation($request->input('date'),$location );
+        $query  = Inventory::getMutation($request->input('date'),$request->input('location_id'));
 
         $styleArrayTabel = array(
         'alignment' => array(
@@ -575,17 +565,7 @@ class InventoryMutationController extends Controller
     public function summary_month_export(Request $request)
     { 
         
-        if (isAdministratorCompany()) {
-            $location = $request->input('location_id');
-        }elseif(isAdministratorLocation()){
-            $location = Auth::user()->location_id;
-        }elseif(isEmployee()){
-            $location = Auth::user()->location_id;
-        } else{
-            $location = 0;
-        }
-
-        $query = Inventory::getMutationMonth($request->input('month'),$request->input('year'),  $location);
+        $query = Inventory::getMutationMonth($request->input('month'),$request->input('year'),  $request->input('location_id'));
 
         $styleArrayTabel = array(
         'alignment' => array(

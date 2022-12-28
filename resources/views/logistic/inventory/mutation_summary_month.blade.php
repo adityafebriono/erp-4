@@ -45,19 +45,9 @@
                         </form>
                     </div>
                      <div class="col-sm-6">
-                         @if(isAdministrator() || isAdministratorCompany())
-                            <a  href="#" data-toggle="collapse" data-target="#export" class="btn btn-outline border float-right text-uppercase fsz-sm fw-600">
-                                <i class="fa fa-file-excel-o text-success icon-lg"></i> Export Data
-                            </a>
-                        @else
-                            <form class="form-horizontal" action="{{ route('logistic.inventory.mutation.summary_month.export')}}" method='POST'>
-                                {{ csrf_field() }}
-                                <input type="hidden" name="month" class="form-control" id="month_export" value="<?php echo $month;?>">
-                                <input type="hidden" name="year" class="form-control" id="year_export" value="<?php echo $year;?>">
-                                <button type="submit" class="btn btn-outline border float-right text-uppercase fsz-sm fw-600"> <i class="fa fa-file-excel-o text-success icon-lg"></i> Export Data</button>
-                            </form>
-                        @endif
-                       
+                        <a  href="#" data-toggle="collapse" data-target="#export" class="btn btn-outline border float-right text-uppercase fsz-sm fw-600">
+                            <i class="fa fa-file-excel-o text-success icon-lg"></i> Export Data
+                        </a>
                     </div>
                 </div>
             </div>
