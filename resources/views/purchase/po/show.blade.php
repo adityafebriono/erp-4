@@ -352,23 +352,19 @@ View <small>{{ $po->doc_no }}</small>
 										echo "<strong>" . ucwords(strtolower($employeeName)) . "</strong> ";
 										?>
 										<?php
-										if ($val->date_approved == NULL) {
 											if ($val->jenis == 'insert') {
 												echo  "melakukan pembuatan PO ";
 											} elseif ($val->jenis == 'draft') {
 												echo  "melakukan pembuatan PO dengan status Draft</p>";
-											} else {
-												echo  "melakukan publish PO ";
-											}
-										} else {
-											if ($val->jenis == 'approval') {
+											} elseif ($val->jenis == 'approval') {
 												echo  "melakukan Persetujuan PO";
 												echo  "<p><strong>Catatan: </strong>" . $val->message . "</p>";
-											} else {
+											} elseif ($val->jenis == 'revisi') {
 												echo  "melakukan permintaan Perbaikan PO <br>";
 												echo  "<p><strong>Catatan: </strong>" . $val->message . "</p>";
+											}else {
+												echo  "melakukan publish PO ";
 											}
-										}
 										?>
 									</div>
 								</div>

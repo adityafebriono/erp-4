@@ -825,7 +825,7 @@ class InventoryController extends Controller
 
         if ($request->hasFile('file')) {
             $file = $request->file('file');
-            $name = 'inv_ba_'.time();
+            $name = 'adj_'.time();
             $folder = 'uploads/inventory/'.date('Y').'/'.date('M').'/';
             $filePath = $folder . $name. '.' . $file->getClientOriginalExtension();
             $this->uploadOne($file, $folder, 'public', $name);
@@ -957,7 +957,7 @@ class InventoryController extends Controller
 
         if ($request->hasFile('file')) {
             $file = $request->file('file');
-            $name = 'inv_ba_'.time();
+            $name = 'wo_'.time();
             $folder = 'uploads/inventory/'.date('Y').'/'.date('M').'/';
             $filePath = $folder . $name. '.' . $file->getClientOriginalExtension();
             $this->uploadOne($file, $folder, 'public', $name);

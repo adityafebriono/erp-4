@@ -111,7 +111,7 @@
                     {data: 'received', name: 'received'},
                     {data: 'project', name: 'projects.name'},
                     {data: 'department', name: 'departments.name'},
-                    {data: 'date_transaction', name: 'date_transaction', searchable: false},
+                    {data: 'created_at', name: 'created_at', searchable: false},
                     {data: 'status', name: 'status', orderable:false,searchable: false},
                     {data: 'action', name: 'action',orderable:false, searchable: false},
                 ],

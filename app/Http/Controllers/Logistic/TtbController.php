@@ -63,11 +63,11 @@ class TtbController extends Controller
                 ->get()->pluck('name', 'id')->prepend('Choose something…', '');
         }elseif(isAdministratorCompany()){
             $location   = DB::table('locations')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
-            $department = DB::table('departments')->where('company_id', Auth::user()->company_id)->where('status',1)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+            $department = DB::table('departments')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
             $project   = DB::table('projects')->where('company_id', Auth::user()->company_id)->where('status',1)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
         }else{
             $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
-            $department = DB::table('departments')->where('company_id', Auth::user()->company_id)->where('status',1)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+            $department = DB::table('departments')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
             $project   = DB::table('projects')->where('company_id', Auth::user()->company_id)->where('status',1)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
         }
         
@@ -134,8 +134,8 @@ class TtbController extends Controller
         ->addColumn('status', function ($result) {
             return getStatusData($result->status);
         })
-        ->editColumn('date_transaction', function ($result) {
-            return $result->date_transaction ? with(new Carbon($result->date_transaction))->format('d/m/Y') : '';
+        ->editColumn('created_at', function ($result) {
+            return $result->created_at ? with(new Carbon($result->created_at))->format('d/m/Y') : '';
         })
         ->rawColumns(['action', 'status'])
         ->make(true);
@@ -187,7 +187,7 @@ class TtbController extends Controller
                                 ->get()
                                 ->pluck('name', 'id')->prepend('Choose something…', '');
                 }else{
-                    $department = DB::table('departments')->where('company_id', Auth::user()->company_id)->where('status',1)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+                    $department = DB::table('departments')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
                     $project   = DB::table('projects')->where('company_id', Auth::user()->company_id)->where('status',1)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
                 }
 
@@ -196,8 +196,6 @@ class TtbController extends Controller
                 return redirect()->back()
                 ->withErrors(['Lokasi Stock Gudang berbeda pada Item yang dipilih']);
             }
-
-
         }else{
                 return redirect()->back()
                 ->withErrors(['Belum melakukan Checklist Item Inventory']);
@@ -242,8 +240,8 @@ class TtbController extends Controller
 
         if ($request->hasFile('file')) {
             $file = $request->file('file');
-            $name = 'inv_ba_'.time();
-            $folder = 'uploads/inventory/'.date('Y').'/'.date('M').'/';
+            $name = 'ttb_'.time();
+            $folder = '/uploads/inventory/'.date('Y').'/'.date('M').'/';
             $filePath = $folder . $name. '.' . $file->getClientOriginalExtension();
             $this->uploadOne($file, $folder, 'public', $name);
             $data['file'] = $filePath;
@@ -372,7 +370,7 @@ class TtbController extends Controller
                     ->where('status',1)
                     ->get()->pluck('name', 'id')->prepend('Choose something…', '');
         }else{
-            $department = DB::table('departments')->where('company_id', Auth::user()->company_id)->where('status',1)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+            $department = DB::table('departments')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
             $project   = DB::table('projects')->where('company_id', Auth::user()->company_id)->where('status',1)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
         }
 
@@ -406,14 +404,14 @@ class TtbController extends Controller
         $data['operator']       = $request->get('operator');
         $data['received']       = $request->get('received');
         $data['date_transaction']  = $request->get('date_transaction');
-        $data['project_id']            = $request->get('project_id');
+        $data['project_id']     = $request->get('project_id');
         $data['department_id']  = $request->get('department_id');
         $data['created_by']     = Auth::user()->id;   
 
         if ($request->hasFile('file')) {
             $file = $request->file('file');
-            $name = 'inv_ba_'.time();
-            $folder = 'uploads/inventory/'.date('Y').'/'.date('M').'/';
+            $name = 'ttb_'.time();
+            $folder = '/uploads/inventory/'.date('Y').'/'.date('M').'/';
             $filePath = $folder . $name. '.' . $file->getClientOriginalExtension();
             $this->uploadOne($file, $folder, 'public', $name);
             $data['file'] = $filePath;

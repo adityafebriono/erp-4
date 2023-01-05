@@ -72,6 +72,13 @@
 				<label class="col-sm-3">Deskripsi</label>
 				<div class="col-sm-8">: {{ $dpm->description }}</div>
 			</div>
+
+			@if ($dpm->status == '3' )
+				<div class="row">
+					<div class="col-sm-11"><div class="alert alert-warning p-10"> Alasan Hold: {{ $pr_history->message }} </div>
+					</div>
+				</div>
+			@endif
 		</div>
 	</div>
 

@@ -37,20 +37,23 @@ class MasterItemProduct extends Model
     }
 
 
-    public static function cekProductName($name, $part_number = null, $measure_id, $item_id, $id = null){
+    public static function cekProductName($name, $part_number, $measure_id, $item_id, $brand, $id = null){
 
         $query = DB::table('master_item_products')
-        ->select('id')
+        ->select('id','name')
         ->where('item_id', $item_id)
         ->where('measure_id',  $measure_id)
-        ->when(!is_null($part_number), function ($query) use ($part_number) {
+        ->when(($part_number), function ($query) use ($part_number) {
            return $query->where('part_number', $part_number);
         })
-        ->where('name', $name)
-        ->where('publish',1)
+        ->when(($brand), function ($query) use ($brand) {
+            return $query->where('brand_id', $brand);
+        })
         ->when(!is_null($id), function ($query) use ($id) {
             return $query->where('id','!=',$id);
         })
+        ->where('name', $name)
+        ->where('publish',1)
         ->get();
   
         return $query;

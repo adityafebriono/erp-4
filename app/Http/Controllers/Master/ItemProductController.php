@@ -131,7 +131,7 @@ class ItemProductController extends Controller
             return abort(401);
         }
 
-        $cekProduct = MasterItemProduct::cekProductName(strtoupper($request->get('name')),$request->get('part_number'),$request->get('measure_id'),$request->get('item_id'), $request->get('category_id'))->count();
+        $cekProduct = MasterItemProduct::cekProductName(strtoupper($request->get('name')),$request->get('part_number'),$request->get('measure_id'),$request->get('item_id'), $request->get('category_id'), $request->get('brand_id'))->count();
 
         if( $cekProduct > 0){
             return redirect()->back()
@@ -156,10 +156,8 @@ class ItemProductController extends Controller
                 $product = DB::table('master_item_products')
                 ->where('item_id',$request->get('item_id'))
                 ->count();
-
                 $num = sprintf("%'.05d", $product + 1) ;
                 $code = $item->code."-".$num;
-
             }
 
             $data = $request->all();
@@ -234,7 +232,7 @@ class ItemProductController extends Controller
         }
         $data = $request->all();
 
-        $cekProduct = MasterItemProduct::cekProductName(strtoupper($request->get('name')),$request->get('part_number'),$request->get('measure_id'),$request->get('item_id'),$id)->count();
+        $cekProduct = MasterItemProduct::cekProductName(strtoupper($request->get('name')),$request->get('part_number'),$request->get('measure_id'),$request->get('item_id'),$request->get('brand_id'),$id)->count();
 
 
         if( $cekProduct > 0){
@@ -282,8 +280,6 @@ class ItemProductController extends Controller
 
             $data['updated_by'] = Auth::user()->id;
             $data['name']       = strtoupper($request->get('name'));
-
-            // print_r($data).exit();
             $items = MasterItemProduct::findOrFail($id);
             $items->update($data);
 

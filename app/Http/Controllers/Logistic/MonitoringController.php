@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Logistic;
 use App\Models\PurchaseRequest;
 use App\Models\PurchaseOrder;
 use App\Models\PurchaseRequestItem;
+use App\Models\PurchaseRequestHistory;
 use App\Models\PurchaseRequisition;
 use App\Models\Lpb;
 use App\Models\Spb;
@@ -115,6 +116,7 @@ class MonitoringController extends Controller
         $id = Hashids::decode($id);
         $dpm        = PurchaseRequest::getByID($id['0']);
         $dpm_items  = PurchaseRequest::getProductItem($id['0']);
+        $pr_history = PurchaseRequestHistory::where('purchase_id',$dpm->id)->where('jenis','hold')->latest()->first();
 
         $pr         = PurchaseRequisition::getByDPM($id['0']);
         $po         = PurchaseOrder::getByDPM($id['0']);
@@ -162,7 +164,7 @@ class MonitoringController extends Controller
             $bpb_data[$val->bpb_id]['locationCode'] = $val->locationCode;
         }
 
-        return view('logistic.monitoring.dpm.show', compact('dpm','dpm_items','pr','po','lpb','spb_data','bpb_data'));
+        return view('logistic.monitoring.dpm.show', compact('dpm','dpm_items','pr','po','lpb','spb_data','bpb_data','pr_history'));
 
     }
 
