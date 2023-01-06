@@ -24,7 +24,7 @@ class Workarea extends Model
      *
      * @var array
      */
-    protected $fillable = ['name', 'alias','telp','email','city_id','company_id','address'];
+    protected $fillable = ['name', 'alias','telp','email','city_id','company_id','address','isDPM'];
 
 
     public function company(){

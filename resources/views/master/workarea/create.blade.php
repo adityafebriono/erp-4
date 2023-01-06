@@ -93,6 +93,13 @@
                     </div>
 
                     <div class="form-group row">
+                        <label class="col-sm-3 col-form-label text-right">Apakah digunakan <br>sebagai DPM </label>
+                        <div class="col-sm-3">
+                            <input type="checkbox" name="isDPM" class="switch switch-info" id="isDPM"  value="0">
+                        </div>
+                    </div>
+                    <hr>
+                    <div class="form-group row">
                         <label class="col-sm-3 col-form-label text-right"></label>
                         <div class="col-sm-8">
 	                        <a href="{{ route('workarea.index', ['id' => Hashids::encode($company->id)]) }}" class="btn btn-light">{{ trans('app.cancel_button') }}</a>
@@ -107,4 +114,18 @@
         
 @endsection
 
-
+@section('js')
+    <script>
+        $(document).ready(function() {
+            if($('#isDPM').val()=='1'){
+                $('#isDPM').attr('checked','checked').iCheck('update');
+            }
+            $('#isDPM').on('ifChecked', function(){
+                $("#isDPM" ).attr('value', '1');
+            });
+            $('#isDPM').on('ifUnchecked', function(){
+                $("#isDPM" ).attr('value', '0');
+            });
+        });
+    </script>
+@stop
