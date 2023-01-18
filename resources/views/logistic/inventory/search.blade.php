@@ -143,7 +143,9 @@
             <table id="dataTables" class="table table-bordered" cellspacing="0" width="100%">
                 <thead>
                     <tr>
-                        <th></th>
+                        <th style="width:50px" class="text-center">
+                            <input class="magic-checkbox" name="select_all" type="checkbox"> <label></label>
+                        </th>
                         <th style="width:80px">Rak</th>
                         <th style="width:120px">Kode</th>
                         <th>Nama Barang</th>
@@ -177,6 +179,35 @@
             printWindow.addEventListener('load', function() {
                 printWindow.print();
             }, true);
+        }
+
+        function updateDataTableSelectAllCtrl(table){
+            var $table             = table.table().node();
+            var $chkbox_all        = $('tbody input[type="checkbox"]', $table);
+            var $chkbox_checked    = $('tbody input[type="checkbox"]:checked', $table);
+            var chkbox_select_all  = $('thead input[name="select_all"]', $table).get(0);
+
+            // If none of the checkboxes are checked
+            if($chkbox_checked.length === 0){
+                chkbox_select_all.checked = false;
+                if('indeterminate' in chkbox_select_all){
+                    chkbox_select_all.indeterminate = false;
+                }
+
+            // If all of the checkboxes are checked
+            } else if ($chkbox_checked.length === $chkbox_all.length){
+                chkbox_select_all.checked = true;
+                if('indeterminate' in chkbox_select_all){
+                    chkbox_select_all.indeterminate = false;
+                }
+
+            // If some of the checkboxes are checked
+            } else {
+                chkbox_select_all.checked = true;
+                if('indeterminate' in chkbox_select_all){
+                    chkbox_select_all.indeterminate = true;
+                }
+            }
         }
 
         $(document).ready(function() {
@@ -281,6 +312,21 @@
             $('#dataTables').on('click', 'tbody td, thead th:first-child', function(e){
                 $(this).parent().find('input[type="checkbox"]').trigger('click');
             });
+
+            $('thead input[name="select_all"]', table.table().container()).on('click', function(e){
+                if(this.checked){
+                    $('#dataTables tbody input[type="checkbox"]:not(:checked)').trigger('click');
+                } else {
+                    $('#dataTables tbody input[type="checkbox"]:checked').trigger('click');
+                }
+
+                e.stopPropagation();
+            });
+
+            table.on('draw', function(){
+                updateDataTableSelectAllCtrl(table);
+            });
+
 
             $('#formTTB').on('submit', function(e){
                 var form = this;

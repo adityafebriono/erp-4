@@ -40,6 +40,22 @@ class PrController extends Controller
     {
         $this->middleware('permission:purchase_requisition', ['only' => ['index','create','destroy','edit','show','datatables','close']]);
 
+        $this->type = array(
+            '' => 'Silahkan Pilih',
+            'po' => 'PO',
+            'im'  => 'IM',
+            'petty_cash' => 'Petty Cash'
+        );
+
+        $this->status = array(
+            '' => 'Silahkan Pilih',
+            'null' => 'Elevated PO',
+            '1'  => 'On Progress',
+            '2' => 'PR Parsial',
+            '3' => 'Perbaikan',
+            '4' => 'Done',
+            '5' => 'Close',
+        );
     }
 
     /**
@@ -54,9 +70,10 @@ class PrController extends Controller
         ->selectRaw("CONCAT (locations.name,' - ', companies.alias) as name, locations.id")
         ->leftjoin('companies','companies.id','=','locations.company_id')
         ->get()->pluck('name', 'id')->prepend('Choose something…', '');
-
+        $type = $this->type;
+        $status = $this->status;
         $category = DB::table('master_items')->where('status', 1)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
-        return view('purchase.pr.index',compact('location','category'));
+        return view('purchase.pr.index',compact('location','category','status','type'));
     }
 
     public function datatables(Request $request)
@@ -72,6 +89,9 @@ class PrController extends Controller
             ->leftJoin('users', 'users.id', '=', 'purchase_requisitions.assigned_id')
             ->when(!empty($request->get('type')), function ($result) use ($request) {
                 return $result->where('purchase_requisitions.type',$request->get('type'));
+            })
+            ->when(!empty($request->get('amp;status')), function ($result) use ($request) {
+                return $result->where('purchase_requisitions.status',$request->get('amp;status'));
             })
             ->when(!empty($request->get('amp;category_id')), function ($result) use ($request) {
                 return $result->where('purchase_requisitions.category_id',$request->get('amp;category_id'));
@@ -107,6 +127,9 @@ class PrController extends Controller
             ->where('assigned_id', Auth::user()->id)
             ->when(!empty($request->get('type')), function ($result) use ($request) {
                 return $result->where('purchase_requisitions.type',$request->get('type'));
+            })
+            ->when(!empty($request->get('amp;status')), function ($result) use ($request) {
+                return $result->where('purchase_requisitions.status',$request->get('amp;status'));
             })
             ->when(!empty($request->get('amp;category_id')), function ($result) use ($request) {
                 return $result->where('purchase_requisitions.category_id',$request->get('amp;category_id'));
@@ -188,7 +211,6 @@ class PrController extends Controller
         if($pr->is_seen == NULL && Auth::user()->data_access==2){
             $prUpdate= PurchaseRequisition::findOrFail($id['0']);
             $data['is_seen'] = true;
-            $data['updated_by'] = Auth::user()->id;
             $prUpdate->update($data);
         }
         $purchaser = User::where('type',4)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Pilih Purchaser…', '');
@@ -226,14 +248,15 @@ class PrController extends Controller
 
     public function search(Request $request)
     {
-        $query = 'type='.$request->get('type').'&category_id='. $request->get('category_id')."&location_id=".$request->get('location_id')."&start_date=".$request->get('start_date')."&end_date=". $request->get('end_date');
+        $query = 'type='.$request->get('type').'&status='.$request->get('status').'&category_id='. $request->get('category_id')."&location_id=".$request->get('location_id')."&start_date=".$request->get('start_date')."&end_date=". $request->get('end_date');
         $data = $request->all();
         $search = "Cari Berdasarkan: ";
 
-        if($request->input('type')) $search .= "<strong> Tipe PR: </strong> ".strtoupper($request->input('type'));
+        if($request->input('type')) $search .= "<strong> Tipe : </strong> ".strtoupper($request->input('type'));
+        if($request->input('status')) $search .= "<strong> Status : </strong> ".getStatusPR($request->input('status'),'raw');
         if($request->input('category_id')) $search .= "<strong> Kategori: </strong>".getDataByID('master_items',$request->input('category_id'))->name;
         if($request->input('location_id')) $search .= "<strong> Lokasi: </strong>".getDataByID('locations',$request->input('location_id'))->name;
-        if($request->input('start_date') || $request->input('end_date')) $search .= "<strong> Periode: </strong>".$request->input('start_date'). " - ". $request->input('end_date');
+        if($request->input('start_date') || $request->input('end_date')) $search .= "<strong> Periode: </strong>".date('d/m/Y',strtotime( $request->input('start_date'))). " - ". date('d/m/Y',strtotime( $request->input('end_date')));
 
         if(isAdministrator()){
             $location    = DB::table('locations')
@@ -243,13 +266,10 @@ class PrController extends Controller
         }else{
             $location = DB::table('locations')->where('company_id', Auth::user()->company_id)->get()->pluck('name', 'id')->prepend('Choose something…', '');
         }
-        $type = array(
-            'po' => 'PO',
-            'im'  => 'IM',
-            'petty_cash' => 'Petty Cash'
-        );
+        $type = $this->type;
+        $status = $this->status;
         $category = DB::table('master_items')->where('status', 1)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
-        return view('purchase.pr.search', compact('location', 'search','category','type','data','query'));
+        return view('purchase.pr.search', compact('location', 'search','category','type','data','query','status'));
   
     }
 
@@ -261,25 +281,22 @@ class PrController extends Controller
 
         $pr         = PurchaseRequisition::getByID($id['0']);
         $pr_items   = PurchaseRequisition::getItem($pr->id);
-       
+        
+        if($pr->is_seen == NULL && Auth::user()->data_access==2){
+            $prUpdate= PurchaseRequisition::findOrFail($id['0']);
+            $data['is_seen'] = true;
+            $prUpdate->update($data);
+        }  
 
-        if($type =="pdf"){
-            $data['pr'] = $pr;
-            $data['pr_items'] = $pr_items;
-            $pdf = PDF::loadView('purchase.pr.pdf', $data);
-            $pdf->setPaper('A4', 'landscape');
-            return $pdf->download($pr->doc_no.'.pdf');
-        }else{
-            $num_page = 0;
-            if(File::exists(public_path('storage'.$pr->mr_file)) && $pr->mr_file !=null){
-                $imagick = new Imagick();
-                $imagick->readImage(asset('storage'.$pr->mr_file));
-                $num_page = $imagick->getnumberimages();
-                $saveImagePath = storage_path('app/public/mr_file/'.$pr->doc_no.'.jpg');
-                $imagick->writeImages($saveImagePath, true);
-            }
-            return view('purchase.pr.print', compact('pr', 'pr_items','num_page'));
+        $num_page = 0;
+        if(File::exists(public_path('storage'.$pr->mr_file)) && $pr->mr_file !=null){
+            $imagick = new Imagick();
+            $imagick->readImage(asset('storage'.$pr->mr_file));
+            $num_page = $imagick->getnumberimages();
+            $saveImagePath = storage_path('app/public/mr_file/'.$pr->doc_no.'.jpg');
+            $imagick->writeImages($saveImagePath, true);
         }
+        return view('purchase.pr.print', compact('pr', 'pr_items','num_page'));
     }
 
     public function print_merge(Request $request)
@@ -289,6 +306,12 @@ class PrController extends Controller
         $pr_data  =  PurchaseRequisition::whereIn('id',$id)
         ->orderBy('created_at','DESC')
         ->get();
+
+        if(Auth::user()->data_access==2){
+            $prUpdate= PurchaseRequisition::whereIn('id',$id)->update([
+                'is_seen' => true,
+            ]);
+        }
 
         return view('purchase.pr.print_merge', compact('pr_data'));
     }

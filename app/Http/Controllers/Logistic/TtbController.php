@@ -145,7 +145,6 @@ class TtbController extends Controller
 
     public function create(Request $request)
     {
-
         if($request->get('inv_id')){
 
             $invID = explode(',',$request->get('inv_id'));
@@ -177,13 +176,14 @@ class TtbController extends Controller
                     $department  = DB::table('departments')
                                 ->selectRaw("CONCAT (departments.name,' - ', companies.alias) as name, departments.id")
                                 ->leftjoin('companies','companies.id','=','departments.company_id')
-                                ->where('status',1)
+                                ->orderBy('name','ASC')
                                 ->get()
                                 ->pluck('name', 'id')->prepend('Choose something…', '');
                     $project  = DB::table('projects')
                                 ->selectRaw("CONCAT (projects.name,' - ', companies.alias) as name, projects.id")
                                 ->leftjoin('companies','companies.id','=','projects.company_id')
                                 ->where('status',1)
+                                ->orderBy('name','ASC')
                                 ->get()
                                 ->pluck('name', 'id')->prepend('Choose something…', '');
                 }else{
@@ -362,12 +362,14 @@ class TtbController extends Controller
             $department  = DB::table('departments')
                     ->selectRaw("CONCAT (departments.name,' - ', companies.alias) as name, departments.id")
                     ->leftjoin('companies','companies.id','=','departments.company_id')
-                    ->where('status',1)
-                    ->get()->pluck('name', 'id')->prepend('Choose something…', '');
+                    ->orderBy('name','ASC')
+                    ->get()
+                    ->pluck('name', 'id')->prepend('Choose something…', '');
             $project  = DB::table('projects')
                     ->selectRaw("CONCAT (projects.name,' - ', companies.alias) as name, projects.id")
                     ->leftjoin('companies','companies.id','=','projects.company_id')
                     ->where('status',1)
+                    ->orderBy('name','ASC')
                     ->get()->pluck('name', 'id')->prepend('Choose something…', '');
         }else{
             $department = DB::table('departments')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');

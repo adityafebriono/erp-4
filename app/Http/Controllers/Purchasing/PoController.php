@@ -832,6 +832,7 @@ class PoController extends Controller
         $dataHistory['po_id']   = $po->id;
         $dataHistory['user_id'] = Auth::user()->id;
         $dataHistory['jenis']   = 'revisi';
+        $dataHistory['message']   = 'Revisi';
         PurchaseOrderHistory::create($dataHistory);
 
         return redirect()->route('purchasing.po.index')->with(['success' => 'Input Perbaikan PO Berhasil!']);

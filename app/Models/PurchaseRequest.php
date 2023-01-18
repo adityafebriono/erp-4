@@ -69,6 +69,7 @@ class PurchaseRequest extends Model
       ->leftJoin('master_item_brands', 'master_item_products.brand_id', '=', 'master_item_brands.id')
       ->leftJoin('users', 'users.id', '=', 'purchase_items.last_approved')
       ->where('purchase_items.purchase_id', $id)
+      ->orderBy('id','ASC')
       ->get();
 
       return $query;

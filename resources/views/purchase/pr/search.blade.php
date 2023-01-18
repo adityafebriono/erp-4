@@ -41,8 +41,12 @@
 
                     <div class="form-group row">
                         <div class="col-sm-2">
-                            <label>Tipe PR</label>
+                            <label>Tipe</label>
                             {!! Form::select('type', $type, $data['type'], ['class' => 'form-control select2']) !!}
+                        </div>
+                        <div class="col-sm-3">
+                            <label>Status</label>
+                            {!! Form::select('type', $status, $data['status'], ['class' => 'form-control select2']) !!}
                         </div>
                         <div class="col-sm-3">
                             <label>Kategori</label>

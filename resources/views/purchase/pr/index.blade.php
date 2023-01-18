@@ -40,11 +40,11 @@
                     <div class="form-group row">
                         <div class="col-sm-2">
                             <label>Tipe PR</label>
-                            <select name="type" class="form-control select2">
-                                <option value="po">PO</option>
-                                <option value="im">IM</option>
-                                <option value="petty_cash">Petty Cash</option>
-                            </select>
+                            {!! Form::select('type', $type, old('type'), ['class' => 'form-control select2']) !!}
+                        </div>
+                        <div class="col-sm-3">
+                            <label>Status</label>
+                            {!! Form::select('status', $status, old('status'), ['class' => 'form-control select2']) !!}
                         </div>
                         <div class="col-sm-3">
                             <label>Kategori</label>
@@ -65,7 +65,7 @@
                             </div>
                         </div>
                     </div>
-                        
+                    <hr>
                     <div class="row">
                         <div class="col-sm-12">
                             <div class="float-right">
