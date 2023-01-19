@@ -128,7 +128,8 @@ class TtbController extends Controller
             if($result->status==0){
                 return $url_edit.$url_show;
             }else{
-                return $url_show.$url_print;
+                if(isAdministrator()) return $url_edit.$url_show.$url_print;
+                else return $url_show.$url_print;
             }
         })
         ->addColumn('status', function ($result) {

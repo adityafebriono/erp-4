@@ -167,7 +167,8 @@ class PoController extends Controller
             }
         })
         ->editColumn('payment_amount', function ($result) {
-            return "<span class='currency' data-content='".getCurrencySymbol($result->currency)."'>".number_format($result->payment_amount,2,".",',')."</span>";
+            $amount = ($result->currency=='IDR') ? format_number(numberPrecision($result->payment_amount)) : format_number($result->payment_amount);
+            return "<span class='currency' data-content='".getCurrencySymbol($result->currency)."'>".$amount."</span>";
         })
         ->editColumn('updated_at', function ($result) {
             return $result->updated_at ? with(new Carbon($result->updated_at))->format('d/m/Y') : '';

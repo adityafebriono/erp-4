@@ -270,7 +270,7 @@ class PurchaseOrder extends Model
    }
 
    public function purchaseOrderItem(){
-      return $this->hasMany('App\Models\PurchaseOrderItem','po_id');
+      return $this->hasMany('App\Models\PurchaseOrderItem','po_id')->orderBy('pr_item_id','ASC');
    }
 
 }

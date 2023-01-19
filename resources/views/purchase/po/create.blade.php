@@ -202,7 +202,9 @@
                                         <a href="#" value="{{ action('Purchasing\PoController@getItems',['id'=>$item->product_id]) }}" class="icon-lg modalMdPO ml-1" data-toggle="modal" data-target="#modalHistoryPO"><span class="ti-shopping-cart text-muted"></span></a>
                                     </td>
                                     <td>
-                                         {{ $item->product }} {!! $item->productPartNumber != NULL ? '<br>PN: '.$item->productPartNumber : '' !!}  
+                                         {{ $item->product }} 
+                                         <br>
+                                         {!! $item->productPartNumber != NULL ? 'PN: '.$item->productPartNumber : '' !!}  
                                          {{ $item->productBrand != NULL ? 'Brand: '.$item->productBrand : '' }}
                                         <input name="product_id[]" type="hidden" value="{{ $item->product_id }}"> 
                                     </td>

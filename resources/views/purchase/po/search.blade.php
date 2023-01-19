@@ -102,7 +102,7 @@
                         </td>
 			            <td>{{ $item->pr_no }}</td>
                         <td>{{ $item->doc_no }}</td>
-                        <td><div class="currency" data-content="{{ getCurrencySymbol($item->currency) }}">{{ number_format($item->payment_amount,2,".",',') }} </div></td>
+                        <td><div class="currency" data-content="{{ getCurrencySymbol($item->currency) }}">{{ ($item->currency=='IDR') ? format_number(numberPrecision($item->payment_amount)) : format_number($item->payment_amount) }} </div></td>
                         <td>{{ $item->supplier }}</td>
                         @if(Auth::user()->data_access ==1 )
                             <td>{{ $item->created }}</td>

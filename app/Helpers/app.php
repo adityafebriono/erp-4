@@ -1241,16 +1241,17 @@ function getChecked($val, $arr)
 	}
 }
 
+function numberPrecision($number, $decimals = 0)
+{
+    $negation = ($number < 0) ? (-1) : 1;
+    $coefficient = 10 ** $decimals;
+    return $negation * floor((string)(abs($number) * $coefficient)) / $coefficient;
+}
 
 function format_number($val)
 {
-	if (fmod($val, 1) !== 0.00) {
-		return number_format(floor($val * 100) / 100, 0, ",", '.');
-	} else {
-		return number_format(floor($val * 100) / 100, 0, ",", '.');
-	}
+	return number_format($val, 2, ",", '.');
 }
-
 
 function getPOItemByDPM($id)
 {
