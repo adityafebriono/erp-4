@@ -118,14 +118,14 @@ View <small>{{ $po->doc_no }}</small>
 							</td>
 							<td>{{ $item->qty }} {{ $item->measure }}</td>
 							<td>
-								<div class="currency" data-content="{{ getCurrencySymbol($po->currency) }}"> {{ ($po->currency=='IDR') ? format_number(numberPrecision($item->price)) :  format_number($item->price)}} </div>
+								<div class="currency" data-content="{{ getCurrencySymbol($po->currency) }}"> {{ format_number($item->price) }} </div>
 							</td>
 							<td class="text-center">{{ $item->discount }}</td>
 							<td class="text-right">
 								<div class="currency" data-content="{{ getCurrencySymbol($po->currency) }}">
 									<?php
 									$total = $item->price * $item->qty - (($item->price * $item->qty) *  $item->discount / 100);
-									echo ($po->currency=='IDR') ? format_number(numberPrecision($total)) : format_number($total) 
+									echo format_number($total) 
 									?>
 								</div>
 							</td>
@@ -146,7 +146,7 @@ View <small>{{ $po->doc_no }}</small>
 							</td>
 							<td colspan="2">Sub Total</td>
 							<td class="text-right">
-								<div class="currency" data-content="{{ getCurrencySymbol($po->currency) }}"> {{ ($po->currency=='IDR') ? format_number(numberPrecision($subtotal)) :  format_number($subtotal)}} </div>
+								<div class="currency" data-content="{{ getCurrencySymbol($po->currency) }}"> {{ format_number($subtotal)}} </div>
 							</td>
 						</tr>
 						<tr>
@@ -172,7 +172,7 @@ View <small>{{ $po->doc_no }}</small>
 									$total_discount = $subtotal * ($po->discount_amount / 100);
 								}
 								?>
-								<div class="currency" data-content="{{ getCurrencySymbol($po->currency) }}"> {{ ($po->currency=='IDR') ? format_number(numberPrecision($total_discount)) : format_number($total_discount) }}
+								<div class="currency" data-content="{{ getCurrencySymbol($po->currency) }}"> {{ format_number($total_discount) }}
 								</div>
 							</td>
 						</tr>
@@ -191,7 +191,7 @@ View <small>{{ $po->doc_no }}</small>
 									<?php
 
 									$netto = 	$subtotal - $total_discount;
-									echo  ($po->currency=='IDR') ? format_number(numberPrecision($netto)) : format_number($netto);
+									echo format_number($netto);
 									?>
 								</div>
 							</td>

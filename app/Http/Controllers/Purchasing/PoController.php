@@ -167,7 +167,7 @@ class PoController extends Controller
             }
         })
         ->editColumn('payment_amount', function ($result) {
-            $amount = ($result->currency=='IDR') ? format_number(numberPrecision($result->payment_amount)) : format_number($result->payment_amount);
+            $amount = format_number($result->payment_amount);
             return "<span class='currency' data-content='".getCurrencySymbol($result->currency)."'>".$amount."</span>";
         })
         ->editColumn('updated_at', function ($result) {
