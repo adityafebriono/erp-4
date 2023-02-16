@@ -262,7 +262,7 @@ class BpbController extends Controller
                             InventoryHistory::insert($invHistory);
 
                             $data['price'] = $price_item;
-                            $data['price_after_discount'] = $price_after_discount;
+                            $data['price_after_discount'] = $request->get('price_after_discount')[$i];
                             $data['in']           = $inv->in + $request->get('qty_bpb')[$i];
                             $stock_onhand         = $inv->stock_onhand + $request->get('qty_bpb')[$i];
                             $data['stock_onhand'] = $stock_onhand;
