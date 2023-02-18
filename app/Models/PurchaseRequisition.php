@@ -83,7 +83,7 @@ class PurchaseRequisition extends Model
       ->leftJoin('master_item_products', 'master_item_products.id', '=', 'purchase_items.product_id')
       ->leftJoin('master_item_brands', 'master_item_products.brand_id', '=', 'master_item_brands.id')
       ->where('purchase_items.pr_id', $id)
-      ->orderBy('master_item_products.name','ASC')
+      ->orderBy('purchase_items.id','ASC')
       ->get();
 
       return $query;
@@ -99,7 +99,7 @@ class PurchaseRequisition extends Model
       ->where('purchase_items.pr_id', $id)
       ->where('purchase_items.pr_status', 1)
       ->where('purchase_items.po_status','!=', 1)
-      ->orderBy('master_item_products.name','ASC')
+      ->orderBy('purchase_items.id','ASC')
       ->get();
 
       return $query;
@@ -129,7 +129,7 @@ class PurchaseRequisition extends Model
         ->leftJoin('master_item_brands', 'master_item_products.brand_id', '=', 'master_item_brands.id')
         ->leftJoin('purchase_items', 'purchase_items.id', '=', 'po_items.pr_item_id')
         ->where('po_items.po_id', $id)
-	->orderBy('master_item_products.name','ASC')
+        ->orderBy('po_items.pr_item_id','ASC')
         ->get();
       return $query;
 
