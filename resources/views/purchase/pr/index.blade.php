@@ -36,7 +36,7 @@
             <form class="form-horizontal" action="" method='GET' id="form">
                 {{ csrf_field() }}
                 <div class="bd p-20">
-                   
+                   <input type="hidden" name="mode" value="search">
                     <div class="form-group row">
                         <div class="col-sm-2">
                             <label>Tipe PR</label>

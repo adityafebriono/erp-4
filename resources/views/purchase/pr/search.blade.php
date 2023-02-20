@@ -38,7 +38,7 @@
             <form class="form-horizontal" action="" method='GET' id="form">
                 {{ csrf_field() }}
                 <div class="bd p-20">
-
+                   <input type="hidden" name="mode" value="search">
                     <div class="form-group row">
                         <div class="col-sm-2">
                             <label>Tipe</label>
@@ -46,7 +46,7 @@
                         </div>
                         <div class="col-sm-3">
                             <label>Status</label>
-                            {!! Form::select('type', $status, $data['status'], ['class' => 'form-control select2']) !!}
+                            {!! Form::select('status', $status, $data['status'], ['class' => 'form-control select2']) !!}
                         </div>
                         <div class="col-sm-3">
                             <label>Kategori</label>

@@ -87,8 +87,8 @@ class PrController extends Controller
             ->leftJoin('departments', 'departments.id', '=', 'purchase_requisitions.department_id')
             ->leftJoin('master_items', 'master_items.id', '=', 'purchase_requisitions.category_id')
             ->leftJoin('users', 'users.id', '=', 'purchase_requisitions.assigned_id')
-            ->when(!empty($request->get('type')), function ($result) use ($request) {
-                return $result->where('purchase_requisitions.type',$request->get('type'));
+            ->when(!empty($request->get('amp;type')), function ($result) use ($request) {
+                return $result->where('purchase_requisitions.type',$request->get('amp;type'));
             })
             ->when(!empty($request->get('amp;status')), function ($result) use ($request) {
                 return $result->where('purchase_requisitions.status',$request->get('amp;status'));
@@ -119,14 +119,16 @@ class PrController extends Controller
             ->leftJoin('departments', 'departments.id', '=', 'purchase_requisitions.department_id')
             ->leftJoin('master_items', 'master_items.id', '=', 'purchase_requisitions.category_id')
             ->leftJoin('users', 'users.id', '=', 'purchase_requisitions.assigned_id')
-            ->whereHas('PurchaseRequestItem', function($q){
-                $q->where('pr_status', 1)
-                ->where('status', 4)
-                ->whereIn('po_status', [0,2]);
-            })
             ->where('assigned_id', Auth::user()->id)
-            ->when(!empty($request->get('type')), function ($result) use ($request) {
-                return $result->where('purchase_requisitions.type',$request->get('type'));
+            ->when($request->get('mode')!='search', function ($result) use ($request) {
+                 return $result->whereHas('PurchaseRequestItem', function($q){
+                    $q->where('pr_status', 1)
+                    ->where('status', 4)
+                    ->whereIn('po_status', [0,2]);
+                });
+            })
+            ->when(!empty($request->get('amp;type')), function ($result) use ($request) {
+                return $result->where('purchase_requisitions.type',$request->get('amp;type'));
             })
             ->when(!empty($request->get('amp;status')), function ($result) use ($request) {
                 return $result->where('purchase_requisitions.status',$request->get('amp;status'));
@@ -192,6 +194,7 @@ class PrController extends Controller
 
     }
 
+    
 
     public function show($id)
     {
@@ -248,7 +251,7 @@ class PrController extends Controller
 
     public function search(Request $request)
     {
-        $query = 'type='.$request->get('type').'&status='.$request->get('status').'&category_id='. $request->get('category_id')."&location_id=".$request->get('location_id')."&start_date=".$request->get('start_date')."&end_date=". $request->get('end_date');
+        $query = 'mode='.$request->get('mode').'&type='.$request->get('type').'&status='.$request->get('status').'&category_id='. $request->get('category_id')."&location_id=".$request->get('location_id')."&start_date=".$request->get('start_date')."&end_date=". $request->get('end_date');
         $data = $request->all();
         $search = "Cari Berdasarkan: ";
 
