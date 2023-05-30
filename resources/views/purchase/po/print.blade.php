@@ -48,12 +48,12 @@
 
 		@media print {
 			table.paging thead td, table.paging tfoot td {
-				height: 2in;
+				height: 2.3in;
 			}
 		}
 
 		header, footer {
-			width: 100%; height: 2in;
+			width: 100%; height: 2.3in;
 		}
 
 		header {
