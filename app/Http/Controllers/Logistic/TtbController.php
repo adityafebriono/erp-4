@@ -161,14 +161,17 @@ class TtbController extends Controller
             ->whereIn('inventories.id',$invID)
             ->get();  
 
-            $location = [];
+            $location = $checkStock = [];
             foreach($inventory as $item){
                 $location [] = $item->location_id;
+                $checkStock[] = $item->stock_onhand;
                 $locationID   = $item->location_id;
                 $locationName = $item->locationName;
             }
 
             if(count(array_unique($location)) === 1 ){
+
+                if (in_array(0, $checkStock)) return redirect()->back()->withErrors(['Terdapat item dengan Stock On Hand kosong']);
 
                 $locationID = $locationID;
                 $locationName = $locationName;
@@ -194,8 +197,7 @@ class TtbController extends Controller
 
                 return view('logistic.ttb.create', compact('department','item','locationID','locationName', 'inventory','project'));
             }else{
-                return redirect()->back()
-                ->withErrors(['Lokasi Stock Gudang berbeda pada Item yang dipilih']);
+                return redirect()->back()->withErrors(['Lokasi Stock Gudang berbeda pada Item yang dipilih']);
             }
         }else{
                 return redirect()->back()

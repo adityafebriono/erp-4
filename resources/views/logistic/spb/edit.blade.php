@@ -153,10 +153,10 @@
                                                                             <input type="hidden" name="id_koli_{{ $val->spb_item_id }}[]" class="form-control" value="{{ $item->id }}">
                                                                             <tr>
                                                                                 <td>
-                                                                                     <input type="number" name="no_koli_{{ $val->spb_item_id }}[]" class="form-control" value="{{ $item->no }}" required  min="1" oninput="this.value = Math.abs(this.value)">
+                                                                                     <input type="number" name="no_koli_{{ $val->spb_item_id }}[]" class="form-control" value="{{ $item->no }}" required  min="1" oninput="this.value = Math.abs(this.value)" onwheel="return false;">
                                                                                 </td>
                                                                                 <td>
-                                                                                     <input type="number" name="qty_koli_{{ $val->spb_item_id }}[]" class="form-control" value="{{ $item->qty }}" required  min="1" oninput="this.value = Math.abs(this.value)">  
+                                                                                     <input type="number" name="qty_koli_{{ $val->spb_item_id }}[]" class="form-control" value="{{ $item->qty }}" required  min="1" oninput="this.value = Math.abs(this.value)" onwheel="return false;">  
                                                                                 </td>
                                                                             </tr>
                                                                         @endforeach

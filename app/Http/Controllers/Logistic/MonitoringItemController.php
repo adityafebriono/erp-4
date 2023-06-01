@@ -78,10 +78,12 @@ class MonitoringItemController extends Controller
                 'purchases.created_at AS created',
                 'purchases.status AS statusDPM',
                 'master_item_products.name AS product',
+                'users.name AS approval',
                 'departments.name AS department'
             )
             ->leftJoin('master_item_products', 'master_item_products.id', '=', 'purchase_items.product_id')
             ->leftJoin('purchases', 'purchases.id', '=', 'purchase_items.purchase_id')
+            ->leftJoin('users', 'users.id', '=', 'purchase_items.position')
             ->leftJoin('departments', 'departments.id', '=', 'purchases.department_id')
             ->where('purchases.status', '!=' ,0);
 
@@ -95,11 +97,13 @@ class MonitoringItemController extends Controller
                 'purchases.created_at AS created',
                 'purchases.status AS statusDPM',
                 'master_item_products.name AS product',
+                'users.name AS approval',
                 'departments.name AS department'
             )
             ->leftJoin('master_item_products', 'master_item_products.id', '=', 'purchase_items.product_id')
             ->leftJoin('purchases', 'purchases.id', '=', 'purchase_items.purchase_id')
             ->leftJoin('departments', 'departments.id', '=', 'purchases.department_id')
+            ->leftJoin('users', 'users.id', '=', 'purchase_items.position')
             ->where('departments.company_id', Auth::user()->company_id)
             ->where('purchases.status', '!=' ,0);
 
@@ -113,11 +117,13 @@ class MonitoringItemController extends Controller
                 'purchases.created_at AS created',
                 'purchases.status AS statusDPM',
                 'master_item_products.name AS product',
-                'departments.name AS department'
+                'departments.name AS department',
+                'users.name AS approval'
             )
             ->leftJoin('master_item_products', 'master_item_products.id', '=', 'purchase_items.product_id')
             ->leftJoin('purchases', 'purchases.id', '=', 'purchase_items.purchase_id')
             ->leftJoin('departments', 'departments.id', '=', 'purchases.department_id')
+            ->leftJoin('users', 'users.id', '=', 'purchase_items.position')
             ->where('purchases.location_id', Auth::user()->location_id)
             ->where('purchases.status', '!=' ,0);
         }
@@ -130,6 +136,9 @@ class MonitoringItemController extends Controller
         })
         ->editColumn('created_at', function ($result) {
             return $result->created_at ? with(new Carbon($result->created_at))->format('d/m/Y H:i:s') : '';
+        })
+        ->editColumn('approval', function ($result) {
+            return ( $result->status == 1 && $result->statusDPM == 1) ? $result->approval : '-';
         })
         ->addColumn('status', function ($result) {
             return getStatusItemDPM($result->status, $result->pr_status, $result->po_status, $result->qty_parsial, $result->statusDPM, $result->type);

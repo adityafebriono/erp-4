@@ -213,7 +213,7 @@
                             '</div>' +
                         '</td>' +
                         '<td>' +
-                            '<input type="number" name="qty[]" class="form-control qtyItem" min="0.1" required id="input_qty_'+i+'">' +
+                            '<input type="number" name="qty[]" class="form-control qtyItem" min="0.1" required id="input_qty_'+i+'" onwheel="return false;">' +
                             '<input name="measure[]"  class="form-control select2" id="measure_'+i+'" style="display:none" readonly>' +
                             '<span class="text-danger" id="preview_qty_'+i+'" style="display:none"></span>' +
                         '</td>' +

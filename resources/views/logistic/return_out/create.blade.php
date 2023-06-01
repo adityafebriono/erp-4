@@ -82,7 +82,7 @@
                             <td>
                                 <input name="out[]" type="hidden" value="{{$item->out}}">
                                 <input name="qty_stock[]" type="hidden" value="{{$item->stock_onhand}}"  id='qty_stock_{{$item->id}}'>
-                                <input type="number" name="qty[]" class="form-control text-right" id='qty_return_out_{{$item->id}}' value="0" min="1" oninput="this.value = Math.abs(this.value)">
+                                <input type="number" name="qty[]" class="form-control text-right" id='qty_return_out_{{$item->id}}' value="0" min="1" oninput="this.value = Math.abs(this.value)" onwheel="return false;">
                             </td>
                             <td>
                                 {!! Form::textarea('notes[]', old('notes'), ['class' => 'form-control', 'rows' => 2, 'placeholder' => '']) !!}

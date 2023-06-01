@@ -224,7 +224,7 @@
                                 </td>
                                 <td>{{ $item->measure }}</td>
                                 <td><input type='text' name="price[]" class="form-control currency text-right price" value="{{ $item->price }}" id="price_{{ $item->id }}" > </td>
-                                <td><input type="number" name="diskon_item[]" class="form-control" id="discount_{{ $item->id }}" value="{{ $item->discount }}" max="100" step="0.1" min="0" > </td>
+                                <td><input type="number" name="diskon_item[]" class="form-control" id="discount_{{ $item->id }}" value="{{ $item->discount }}" max="100" step="0.1" min="0" onwheel="return false;"> </td>
                                 <td><input type="text" readonly class="form-control text-right totalPrice"  id="totalPrice_{{ $item->id }}" value="{{ $totalPrice }}"> </td>
                                 <td>
                                     <a href="{{ route('purchasing.po.remove_item',['id'=>$item->id ]) }}" onclick="deleteItem({{ $item->id }})" title="Hapus Item" data-toggle='tooltip' class='btn btn-outline' id="btn-remove"><span class='ti-trash text-danger icon-lg'></span> </button>

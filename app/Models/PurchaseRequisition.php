@@ -188,7 +188,7 @@ class PurchaseRequisition extends Model
    }
 
    public function PurchaseRequestItem(){
-      return $this->hasMany('App\Models\PurchaseRequestItem','pr_id');
+      return $this->hasMany('App\Models\PurchaseRequestItem','pr_id')->orderBy('pr_id','ASC');
    }
 
    public function location(){

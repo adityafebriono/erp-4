@@ -68,15 +68,15 @@
                     <label class="col-sm-3 col-form-label text-right">Setting Stock</label>
                     <div class="col-sm-2">
                          <label>Stock Onhand (Awal)<span class="text-danger">*</span></label>
-                         <input type="number" value="{{ old('stock_onhand') }}" name="stock_onhand"  class="form-control" required>
+                         <input type="number" value="{{ old('stock_onhand') }}" name="stock_onhand"  class="form-control" required onwheel="return false;">
                     </div>
                     <div class="col-sm-2">
                          <label>Min</label>
-                        <input type="number" value="{{ old('stock_min') }}" name="stock_min"  class="form-control">
+                        <input type="number" value="{{ old('stock_min') }}" name="stock_min"  class="form-control" onwheel="return false;">
                     </div>
                     <div class="col-sm-2">
                         <label>Max</label>
-                        <input type="number" value="{{ old('stock_max') }}" name="stock_max"  class="form-control">
+                        <input type="number" value="{{ old('stock_max') }}" name="stock_max"  class="form-control" onwheel="return false;">
                     </div>
                 </div>
 

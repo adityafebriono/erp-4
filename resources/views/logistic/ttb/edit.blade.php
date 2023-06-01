@@ -137,7 +137,7 @@
                                 <input name="qty_stock[]" type="hidden" value="{{$item->stock_onhand + $item->qty}}"  id='qty_stock_{{$item->id}}'>
                                 <input name="qty_real[]" type="hidden"  value="{{$item->stock_onhand}}" >
                                 <input type="hidden" name="qty_ttb[]" class="form-control text-right" value="{{$item->qty}}" >
-                                <input type="number" name="qty[]" class="form-control text-right" id='qty_ttb_{{$item->id}}' value="{{$item->qty}}" min="1" oninput="this.value = Math.abs(this.value)">
+                                <input type="number" name="qty[]" class="form-control text-right" id='qty_ttb_{{$item->id}}' value="{{$item->qty}}" min="1" oninput="this.value = Math.abs(this.value)" onwheel="return false;">
                             </td>
                             <td class="text-left">{{ $item->unit }}</td>
                             <td>

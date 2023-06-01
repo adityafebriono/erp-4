@@ -7,59 +7,60 @@ use Illuminate\Contracts\View\View;
 use Maatwebsite\Excel\Concerns\FromView;
 use Maatwebsite\Excel\Concerns\Exportable;
 use Illuminate\Support\Facades\DB;
+use Auth;
 
 class PrExport implements FromView
 {
 
 
-    public function __construct($doc_no = null, $category_id = null, $location_id = null,$start_date = null,$end_date = null)
+    public function __construct($filter)
     {
-        $this->doc_no          = $doc_no;
-        $this->category_id     = $category_id;
-        $this->location_id     = $location_id;
-        $this->start_date      = $start_date;
-        $this->end_date        = $end_date;
+        $this->filter = $filter;
     }
 
     public function view(): View
     {
 
+        $filter = $this->filter; 
 
         $query = DB::table('purchase_items')
         ->select('purchase_items.*',
         'purchase_requisitions.doc_no',
         'purchase_requisitions.dpm_no',
+        'purchase_requisitions.type',
         'purchase_requisitions.created_at',
         'master_item_products.name AS productName', 
         'master_item_products.part_number AS productPartNumber',
         'purchaser.name AS purchaser',
         'departments.name AS department',
-
         'master_item_brands.name AS productBrand')
         ->leftJoin('purchase_requisitions', 'purchase_requisitions.id', '=', 'purchase_items.pr_id')
         ->leftJoin('master_item_products', 'master_item_products.id', '=', 'purchase_items.product_id')
         ->leftJoin('master_item_brands', 'master_item_products.brand_id', '=', 'master_item_brands.id')
         ->leftJoin('users as purchaser', 'purchaser.id', '=', 'purchase_requisitions.assigned_id')
         ->leftJoin('departments', 'departments.id', '=', 'purchase_requisitions.department_id')
-        ->when(!empty($this->doc_no), function ($query) {
-            return $query->where('purchase_requisitions.doc_no',$this->doc_no);
-        })->when(!empty($this->category_id), function ($query) {
-            return $query->where('purchase_requisitions.category_id',$this->category_id);
-        })->when(!empty($this->location_id), function ($query) {
-            return $query->where('purchase_requisitions.location_id',$this->location_id);
-        })->when(!empty($this->start_date), function ($query) {
-            if($this->end_date){
-                $start = date("Y-m-d",strtotime($this->start_date));
-                $end   = date("Y-m-d",strtotime($this->end_date."+1 day"));
-                return $query->whereBetween('purchase_requisitions.created_at', [$start , $end]);
-            }else{
-                return $query->where('purchase_requisitions.created_at', $this->start_date);
-            }
+        ->when(!empty($filter['type']), function ($result) use ($filter) {
+            return $result->where('purchase_requisitions.type',$filter['type']);
         })
-        ->where('purchase_items.pr_status',1)
-        ->whereIn('purchase_items.po_status',[0,2])
+        ->when(!empty($filter['status']), function ($result) use ($filter) {
+            $status = ($filter['status']=='null') ? 0 : $filter['status'];
+            return $result->where('purchase_requisitions.status',$status);
+        })
+        ->when(!empty($filter['category_id']), function ($result) use ($filter) {
+            return $result->where('purchase_requisitions.category_id',$filter['category_id']);
+        })
+        ->when(!empty($filter['location_id']), function ($result) use ($filter){
+            return $result->where('purchase_requisitions.location_id',$filter['location_id']);
+        })
+        ->when(!empty($filter['start_date']), function ($result) use ($filter) {
+            $start = date("Y-m-d",strtotime($filter['start_date']));
+            $end   = date("Y-m-d",strtotime($filter['end_date']."+1 day"));
+            return $result->whereBetween('purchase_requisitions.created_at', [$start , $end]);
+        })
+        ->when(Auth::user()->data_access!=1, function ($result) {
+            return $result->where('assigned_id', Auth::user()->id);
+        })
         ->orderBy('purchase_requisitions.created_at','DESC')
-	    ->orderBy('master_item_products.name','ASC')
         ->get();
 
         $result = [];

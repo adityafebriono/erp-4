@@ -124,7 +124,7 @@
                                         @endif
                                         {{ $item->productunit }}</td>
                                     <td>{{ $item->notes }}</td>
-                                    <td class="text-right"style="border-right:0 !important"><input type="number" class="form-control" value="" name="qty[]" id="qty_{{$item->id}}"></td>
+                                    <td class="text-right"style="border-right:0 !important"><input type="number" class="form-control" value="" name="qty[]" id="qty_{{$item->id}}" onwheel="return false;"></td>
                                     <td>{!! Form::textarea('notes[]', old('notes'), ['class' => 'form-control', 'rows' => 2, 'placeholder' => '']) !!} </td>
                                 </tr>
                             @endforeach

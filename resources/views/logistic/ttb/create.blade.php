@@ -48,7 +48,7 @@
                     <div class="form-group row">
                         <label class="col-sm-3">Tanggal TTB <span class="text-danger">*</span></label>
                         <div class="col-sm-7">
-                            {!! Form::text('date_transaction', old('date_transaction'), ['class' => 'form-control datepicker', 'placeholder' => '', 'required' => '']) !!}
+                            {!! Form::text('date_transaction', old('date_transaction'), ['class' => 'form-control', 'placeholder' => '', 'required' => '','id'=>'datepicker']) !!}
                             @if($errors->has('date_transaction'))
                                 <p class="help-block">
                                     {{ $errors->first('date_transaction') }}
@@ -118,7 +118,7 @@
                             <td>
                                 <input name="out[]" type="hidden" value="{{$item->out}}">
                                 <input name="qty_stock[]" type="hidden" value="{{$item->stock_onhand}}"  id='qty_stock_{{$item->id}}'>
-                                <input type="number" name="qty[]" class="form-control text-right" id='qty_ttb_{{$item->id}}' value="0" min="1" oninput="this.value = Math.abs(this.value)">
+                                <input type="number" name="qty[]" class="form-control text-right" id='qty_ttb_{{$item->id}}' value="0" min="1" oninput="this.value = Math.abs(this.value)" onwheel="return false;">
                             </td>
                             <td class="text-center">{{ $item->unit }}</td>
                             <td>
@@ -161,6 +161,13 @@
             });
 
         @endforeach
+
+        var todayDate = new Date().getDate();
+        
+        $("#datepicker").datepicker({
+            todayHighlight: true,
+            endDate: new Date(new Date().setDate(new Date().getDate()))
+        });
 
         $('#form-dpm').validate({
             rules: {

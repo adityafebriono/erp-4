@@ -178,7 +178,7 @@ class PurchaseController extends Controller
                 $dataPR['pr_status']    = 1;
                 $dataPR['status']       = 4;
                 $dataPR['pr_id']        = $pr->id;
-                $dataPR['qty']              = $request->get('qty')[$i];
+                $dataPR['qty']  = $request->get('qty')[$i];
                 $dataPR['last_approved_at'] =  date('Y-m-d H:i:s');
                 $dataPR['last_approved']    = Auth::user()->id;
 
@@ -252,6 +252,8 @@ class PurchaseController extends Controller
                 $dataPR['last_approved']    = Auth::user()->id;
                 $dataPR['position']         = $position;
                 $dataPR['step']             = $pr_step+1;
+
+                if($status == 2) $dataPR['reason'] =  $request->get('reason')[$i];
 
                 $pr_item = PurchaseRequestItem::findOrFail($request->get('pr_item')[$i]);
 

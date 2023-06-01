@@ -75,6 +75,7 @@
                 <th>No. DPM</th>
                 <th>Kapal/Departemen</th>
                 <th>Status</th>
+                <th>Approval</th>
                 <th>Tgl Input</th>
                 <th>Aksi</th>
             </tr>
@@ -103,10 +104,11 @@
                 {data: 'no_dpm', name: 'purchases.doc_no'},
                 {data: 'department', name: 'departments.name'},
                 {data: 'status', name: 'status', searchable: false},
+                {data: 'approval', name: 'users.name', searchable: false},
                 {data: 'created', name: 'purchases.created_at'},
                 {data: 'action', name: 'action', orderable: false, searchable: false}
             ],
-            "order": [[ 5, "desc" ]]
+            "order": [[ 6, "desc" ]]
         });
     });
 </script>

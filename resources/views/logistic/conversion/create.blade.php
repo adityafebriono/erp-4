@@ -79,7 +79,7 @@
                             </td>
                             <td class="text-center">
                                 <div class="input-group">
-                                    <input name="conversion_qty[]" type="number"  class="form-control" value="">
+                                    <input name="conversion_qty[]" type="number"  class="form-control" value="" onwheel="return false;">
                                     <div class="input-group-append">
                                         <span class="input-group-text" id="conversion_unit_{{ $no }}"></span>
                                     </div>

@@ -55,7 +55,7 @@
                                                     </select>
                                                 </td>
                                                 <td>
-                                                    <input type="number" name="step[]" class ='form-control' value="<?php echo $key->step;?>" oninput="this.value = Math.abs(this.value)" required>
+                                                    <input type="number" name="step[]" class ='form-control' value="<?php echo $key->step;?>" oninput="this.value = Math.abs(this.value)" onwheel="return false;" required>
                                                 </td>
                                                 <td>
                                                     <button class="btn btn-outline icon-lg text-danger remove" ><i class="ti-trash"></i></a>
@@ -106,7 +106,7 @@
             '<select class="form-control" name="user_id[]" id="user_'+i+'" required>' +
             '</select>' +
             '</td>' + 
-            '<td><input type="number" class="form-control" name="step[]" oninput="this.value = Math.abs(this.value)" required/></td>' + 
+            '<td><input type="number" class="form-control" name="step[]" oninput="this.value = Math.abs(this.value)" onwheel="return false;" required/></td>' + 
             '<td><button class="btn btn-outline text-danger icon-lg remove" ><i class="ti-trash"></i></button></td>'+
             '</tr>'); 
             $('#user_'+i).select2({

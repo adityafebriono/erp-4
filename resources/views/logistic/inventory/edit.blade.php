@@ -55,11 +55,11 @@
                     <label class="col-sm-3 col-form-label text-right">Setting Stock</label>
                     <div class="col-sm-2">
                          <label>Min</label>
-                        <input type="number" value="{{ $inventory->stock_min }}" name="stock_min"  class="form-control">
+                        <input type="number" value="{{ $inventory->stock_min }}" name="stock_min"  class="form-control" onwheel="return false;">
                     </div>
                     <div class="col-sm-2">
                         <label>Max</label>
-                        <input type="number" value="{{ $inventory->stock_max }}" name="stock_max"  class="form-control">
+                        <input type="number" value="{{ $inventory->stock_max }}" name="stock_max"  class="form-control" onwheel="return false;">
                     </div>
                 </div>
                 <div class="form-group row">

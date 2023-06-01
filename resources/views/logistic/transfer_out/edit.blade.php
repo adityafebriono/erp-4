@@ -91,7 +91,7 @@
                                 <small>PN/SPEC: {{ $item->productpartnumber }} </small></td>
                             <td class="text-center">{{ $item->stock_onhand }}</td>
                             <td>
-                                <input type="number" name="qty[]" class="form-control text-right" id='qty_transfer_{{$item->id}}' value="{{$item->qty}}" min="1" oninput="this.value = Math.abs(this.value)">
+                                <input type="number" name="qty[]" class="form-control text-right" id='qty_transfer_{{$item->id}}' value="{{$item->qty}}" min="1" oninput="this.value = Math.abs(this.value)" onwheel="return false;">
                                 <input type="hidden" id='qty_stock_{{$item->id}}' value="{{$item->stock_onhand}}">
                             </td>
                             <td class="text-left">{{ $item->productunit }}</td>

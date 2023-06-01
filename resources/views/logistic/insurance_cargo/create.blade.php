@@ -138,7 +138,7 @@
                                                                 {{ number_format($val->price ,2,".",',') }}
                                                                 <input type="hidden" name="price[]"  id="price_{{ $no }}" value="{{ $val->price }}"> 
                                                             </td>
-                                                            <td><input type="number"  name="discount[]"  id="diskon_{{ $no }}" value="0.0" step="0.1" min="0" max="100"   class="form-control text-right diskon"> </td>
+                                                            <td><input type="number"  name="discount[]"  id="diskon_{{ $no }}" value="0.0" step="0.1" min="0" max="100"   class="form-control text-right diskon" onwheel="return false;"> </td>
                                                             <td>
                                                                 <select name="ppn[]" class="form-control">
                                                                     <option value='0'>Tidak</option>

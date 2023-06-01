@@ -132,7 +132,8 @@ class PrController extends Controller
                 return $result->where('purchase_requisitions.type',$request->get('amp;type'));
             })
             ->when(!empty($request->get('amp;status')), function ($result) use ($request) {
-                return $result->where('purchase_requisitions.status',$request->get('amp;status'));
+                $status = ($request->get('amp;status')=='null') ? 0 : $request->get('amp;status');
+                return $result->where('purchase_requisitions.status',$status);
             })
             ->when(!empty($request->get('amp;category_id')), function ($result) use ($request) {
                 return $result->where('purchase_requisitions.category_id',$request->get('amp;category_id'));
@@ -324,8 +325,9 @@ class PrController extends Controller
 
     public function export(Request $request)
     {
+        $filter = $request->all();
         $date = date('d-m-Y', strtotime($request->get('start_date')));
-        return Excel::download(new PrExport($request->get('doc_no'),$request->get('category_id'), $request->get('location_id'), $request->get('start_date'), $request->get('end_date')), 'Report-PR-'.$date.'.xlsx');
+        return Excel::download(new PrExport($filter), 'Report-PR-'.$date.'.xlsx');
     }
 
     public function dph($id)

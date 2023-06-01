@@ -176,11 +176,11 @@
                                                         <tbody class="wrapper_{{ $val->id }}">
                                                             <tr class="koli">
                                                                 <td>
-                                                                    <input type="number" class="form-control no_koli text-center" name="no_koli_{{ $val->id }}1[]" id="no_koli_{{ $val->id }}" required min="0" oninput="this.value = Math.abs(this.value)" value=''/>
+                                                                    <input type="number" class="form-control no_koli text-center" name="no_koli_{{ $val->id }}1[]" id="no_koli_{{ $val->id }}" required min="0" oninput="this.value = Math.abs(this.value)" value='' onwheel="return false;"/>
                                                                     <input type="hidden" class="no_koli" name="no_koli_{{ $val->id }}[]" id="actual_no_koli_{{ $val->id }}" />
                                                                 </td>
                                                                 <td>
-                                                                    <input type="number" class="form-control qty_koli_{{ $val->id }}" name="qty_koli_{{ $val->id }}1[]"  id="qty_koli_{{ $val->id }}" required min="1" oninput="this.value = Math.abs(this.value)" />
+                                                                    <input type="number" class="form-control qty_koli_{{ $val->id }}" name="qty_koli_{{ $val->id }}1[]"  id="qty_koli_{{ $val->id }}" required min="1" oninput="this.value = Math.abs(this.value)" onwheel="return false;"/>
                                                                     <input type="hidden" name="qty_koli_{{ $val->id }}[]" id="actual_qty_koli_{{ $val->id }}" />
                                                                 </td>
                                                             </tr>
@@ -237,11 +237,11 @@
                 $(wrapper).append(
                     '<tr class="koli">' +
                         '<td>'+
-                            '<input type="number" class="form-control text-center no_koli" name="no_koli_'+id+i+'[]" id="no_koli_'+id+i+'" required min="0" oninput="this.value = Math.abs(this.value)"/>' +
+                            '<input type="number" class="form-control text-center no_koli" name="no_koli_'+id+i+'[]" id="no_koli_'+id+i+'" required min="0" oninput="this.value = Math.abs(this.value)" onwheel="return false;"/>' +
                             '<input type="hidden" name="no_koli_'+id+'[]" id="actual_no_koli_'+id+i+'"/>' +
                         '</td>'+
                         '<td>'+
-                            '<input type="number" class="form-control qty_koli_'+id+'" name="qty_koli_'+$id+i+'[]"  id="qty_koli_'+id+i+'"  required  min="1" oninput="this.value = Math.abs(this.value)" />' +
+                            '<input type="number" class="form-control qty_koli_'+id+'" name="qty_koli_'+$id+i+'[]"  id="qty_koli_'+id+i+'"  required  min="1" oninput="this.value = Math.abs(this.value)" onwheel="return false;"/>' +
                             '<input type="hidden" name="qty_koli_'+id+'[]" id="actual_qty_koli_'+id+i+'"/>' +
                         '</td>'+
                         '<td>'+
