@@ -213,17 +213,17 @@
                                     </td>
                                     <td>
                                         @if ($item->po_status == 2)
-                                            <input type="number" name="qty[]" class="form-control qty text-right" value="{{$item->qty_parsial}}"  min="1" oninput="this.value = Math.abs(this.value)" id="qty_{{ $item->id }}" onwheel="return false;">
+                                            <input type="number" name="qty[]" class="form-control qty text-right" value="{{$item->qty_parsial}}"  min="1" oninput="this.value = Math.abs(this.value)" id="qty_{{ $item->id }}" onwheel="return false;" onkeypress="return event.charCode >= 48">
                                             <input name="qty_pr[]" type="hidden" value="{{$item->qty_parsial}}"  id='qty_po_{{$item->id}}'>
                                         @else
-                                            <input type="number" name="qty[]" class="form-control qty text-right" value="{{$item->qty}}"  min="1" oninput="this.value = Math.abs(this.value)" id="qty_{{ $item->id }}" onwheel="return false;">
+                                            <input type="number" name="qty[]" class="form-control qty text-right" value="{{$item->qty}}"  min="1" oninput="this.value = Math.abs(this.value)" id="qty_{{ $item->id }}" onwheel="return false;" onkeypress="return event.charCode >= 48">
                                             <input name="qty_pr[]" type="hidden" value="{{$item->qty}}"  id='qty_po_{{$item->id}}'>
                                         @endif
                                         <input name="measure_id[]" type="hidden" value="{{ $item->measure }}">
                                     </td>
                                     <td>{{ $item->measure }}</td>
-                                    <td><input type="text" name="price[]" class="form-control text-right currency price next_price" value="0"  id="price_{{ $item->id }}"> </td>
-                                    <td><input type="number" name="diskon_item[]" class="form-control text-right diskon" value="0.0" step="0.1" min="0" max="100" id="discount_{{ $item->id }}" onwheel="return false;"> </td>
+                                    <td><input type="text" name="price[]" class="form-control text-right currency price next_price" value="0"  id="price_{{ $item->id }}" oninput="this.value = Math.abs(this.value)"> </td>
+                                    <td><input type="number" name="diskon_item[]" class="form-control text-right diskon" value="0.0" step="0.1" min="0" max="100" id="discount_{{ $item->id }}" onwheel="return false;" onkeypress="return event.charCode >= 48"> </td>
                                     <td><input type="text" readonly class="form-control text-right totalPrice"  id="totalPrice_{{ $item->id }}" value="0"> </td>
                                 </tr>
                                 @php
@@ -482,7 +482,7 @@
             $('#modalMdContentPO').load($(this).attr('value'));
         });
 
-        $('.currency').inputmask({ 'alias': 'decimal', 'groupSeparator': ',', 'autoGroup': true, 'digits': 2, 'digitsOptional': false, 'placeholder': '0.00'});
+        $('.currency').inputmask({ 'alias': 'decimal', 'groupSeparator': ',', 'autoGroup': true, 'digits': 2, 'digitsOptional': false, 'placeholder': '0.00',allowMinus: false});
 
         $('#myonoffswitch').change(function() {
             if(this.checked) {

@@ -217,14 +217,14 @@
                                     @if ($item->po_status == '2')
                                         <input name="qty[]" type="hidden" value="{{$item->qty_parsial}}"  id='qty_pr_{{$item->id}}'>
                                     @else
-                                        <input name="qty[]"  type="hidden" class="form-control qty" value="{{$item->qty}}" >
+                                        <input name="qty[]" type="hidden" class="form-control qty" value="{{$item->qty}}">
                                     @endif
-                                    <input name="qty_po[]" class="form-control text-right" value="{{$item->qty }}"  id='qty_po_{{$item->id}}'>
+                                    <input name="qty_po[]" class="form-control text-right" value="{{$item->qty }}" id='qty_po_{{$item->id}}' oninput="this.value = Math.abs(this.value)" onkeypress="return event.charCode >= 48" min="1">
                                     <input name="measure_id[]" type="hidden" value="{{ $item->measure }}">
                                 </td>
                                 <td>{{ $item->measure }}</td>
-                                <td><input type='text' name="price[]" class="form-control currency text-right price" value="{{ $item->price }}" id="price_{{ $item->id }}" > </td>
-                                <td><input type="number" name="diskon_item[]" class="form-control" id="discount_{{ $item->id }}" value="{{ $item->discount }}" max="100" step="0.1" min="0" onwheel="return false;"> </td>
+                                <td><input type='text' name="price[]" class="form-control currency text-right next_price" value="{{ $item->price }}" id="price_{{ $item->id }}"> </td>
+                                <td><input type="number" name="diskon_item[]" class="form-control" id="discount_{{ $item->id }}" value="{{ $item->discount }}" max="100" step="0.1" min="0" onwheel="return false;" onkeypress="return event.charCode >= 48"> </td>
                                 <td><input type="text" readonly class="form-control text-right totalPrice"  id="totalPrice_{{ $item->id }}" value="{{ $totalPrice }}"> </td>
                                 <td>
                                     <a href="{{ route('purchasing.po.remove_item',['id'=>$item->id ]) }}" onclick="deleteItem({{ $item->id }})" title="Hapus Item" data-toggle='tooltip' class='btn btn-outline' id="btn-remove"><span class='ti-trash text-danger icon-lg'></span> </button>
@@ -490,7 +490,7 @@
             $('#modalMdContentPO').load($(this).attr('value'));
         });
 
-        $('.currency').inputmask({ 'alias': 'decimal', 'groupSeparator': ',', 'autoGroup': true, 'digits': 2, 'digitsOptional': false, 'placeholder': '0.00'});
+        $('.currency').inputmask({ 'alias': 'decimal', 'groupSeparator': ',', 'autoGroup': true, 'digits': 2, 'digitsOptional': false, 'placeholder': '0.00',allowMinus: false});
 
         if($('#ppn').val()=='11'){
             $('#ppn').attr('checked','checked').iCheck('update');

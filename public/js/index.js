@@ -38,14 +38,38 @@ $(document).ready(function() {
         }
     });
 
+    $.fn.selectRange = function(start, end) {
+        if(end === undefined) {
+            end = start;
+        }
+        return this.each(function() {
+            if('selectionStart' in this) {
+                this.selectionStart = start;
+                this.selectionEnd = end;
+            } else if(this.setSelectionRange) {
+                this.setSelectionRange(start, end);
+            } else if(this.createTextRange) {
+                var range = this.createTextRange();
+                range.collapse(true);
+                range.moveEnd('character', end);
+                range.moveStart('character', start);
+                range.select();
+            }
+        });
+    };
+
     $('input.next_price').keydown( function(e) {
         var key = e.charCode ? e.charCode : e.keyCode ? e.keyCode : 0;
         if(key == 13) {
             e.preventDefault();
             var inputs = $(this).closest('form').find(':input.next_price');
-            inputs.eq( inputs.index(this)+ 1 ).focus();
+            var element = inputs.eq( inputs.index(this)+ 1 );
+            element.focus();
+            element.selectRange(1);
+
         }
     });
+
 
 });
 
