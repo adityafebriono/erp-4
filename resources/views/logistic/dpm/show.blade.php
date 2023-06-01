@@ -100,7 +100,7 @@
 					<thead>
 						<th>No</th>
 						<th>Nama Barang</th>
-						<th>Spesifikasi/Catatan</th>
+						<th>Catatan</th>
 						<th>QTY</th>
 						<th>Flag</th>
 						<th>Tgl Dibutuhkan</th>

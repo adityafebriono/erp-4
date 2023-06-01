@@ -25,6 +25,7 @@
             <th style="font-weight:bold">STATUS</th>
             <th style="font-weight:bold">REJECTED BY</th>
             <th style="font-weight:bold">ALASAN REJECTED</th>
+            <th style="font-weight:bold">CREATED BY</th>
             <th width="25" style="font-weight:bold">LOKASI</th>
             <?php for ($i= 0;$i<4;$i++) { ?>
                 <th style="font-weight:bold">PO {{ $i+1 }}</th>
@@ -121,6 +122,7 @@
                 <td>{{ getStatusItemExportDPM($item[0]->status, $item[0]->pr_status, $item[0]->po_status,$item[0]->qty_parsial, $item[0]->po_lpb_status, $item[0]->po_qty_parsial, $item[0]->spb_status, $item[0]->bpb_status) }}</td>
 		        <td>{{ $reject_by }}</td>
 		        <td>{{ $reject_reason }}</td>
+		        <td>{{ $item[0]->created }}</td>
 		        <td>{{ $item[0]->location }}</td>
 
                 <?php array_unique(array_column($po[$item[0]->dpm_no][$item[0]->id], 'po_no')); ?>

@@ -91,7 +91,8 @@ class PrController extends Controller
                 return $result->where('purchase_requisitions.type',$request->get('amp;type'));
             })
             ->when(!empty($request->get('amp;status')), function ($result) use ($request) {
-                return $result->where('purchase_requisitions.status',$request->get('amp;status'));
+                $status = ($request->get('amp;status')=='null') ? 0 : $request->get('amp;status');
+                return $result->where('purchase_requisitions.status',$status);
             })
             ->when(!empty($request->get('amp;category_id')), function ($result) use ($request) {
                 return $result->where('purchase_requisitions.category_id',$request->get('amp;category_id'));

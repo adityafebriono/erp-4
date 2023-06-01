@@ -68,7 +68,7 @@
 				<th>No</th>
 				<th>Nama Barang</th>
 				<th>QTY</th>
-				<th>Spesifikasi/Catatan</th>
+				<th>Catatan</th>
 				<th>Flag</th>
 				<th>Tgl Dibutuhkan</th>
 				<th>Last Approved</th>

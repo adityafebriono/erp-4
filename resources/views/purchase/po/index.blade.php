@@ -129,7 +129,7 @@
                         @if(Auth::user()->data_access == 1)
                             <th>Purchaser</th>
                         @endif
-                        <th>Tgl Input</th>
+                        <th>Tgl Update</th>
                         <th>Status</th>
                         <th>Aksi</th>
                     </tr>
@@ -170,10 +170,15 @@
                     @if(Auth::user()->data_access == 1)
                         {data: 'created', name: 'users.name'},
                     @endif
-                    {data: 'created_at', name: 'created_at', searchable: false},
+                    {data: 'updated_at', name: 'updated_at', searchable: false},
                     {data: 'status', name: 'status', searchable: false},
                     {data: 'action', name: 'action', orderable: false, searchable: false}
                 ],
+                @if(Auth::user()->data_access == 1)
+                    "order": [[ 5, "desc" ]],
+                @else
+                    "order": [[ 4, "desc" ]],
+                @endif
                 'rowCallback': function(row, data, dataIndex){
                     var rowId = data['id'];
                     if($.inArray(rowId, rows_selected) !== -1){

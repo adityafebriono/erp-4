@@ -27,12 +27,20 @@ class PrExport implements FromView
 
         $query = DB::table('purchase_items')
         ->select('purchase_items.*',
-        'purchase_requisitions.doc_no','purchase_requisitions.dpm_no','purchase_requisitions.created_at',
-        'master_item_products.name AS productName', 'master_item_products.part_number AS productPartNumber',
+        'purchase_requisitions.doc_no',
+        'purchase_requisitions.dpm_no',
+        'purchase_requisitions.created_at',
+        'master_item_products.name AS productName', 
+        'master_item_products.part_number AS productPartNumber',
+        'purchaser.name AS purchaser',
+        'departments.name AS department',
+
         'master_item_brands.name AS productBrand')
         ->leftJoin('purchase_requisitions', 'purchase_requisitions.id', '=', 'purchase_items.pr_id')
         ->leftJoin('master_item_products', 'master_item_products.id', '=', 'purchase_items.product_id')
         ->leftJoin('master_item_brands', 'master_item_products.brand_id', '=', 'master_item_brands.id')
+        ->leftJoin('users as purchaser', 'purchaser.id', '=', 'purchase_requisitions.assigned_id')
+        ->leftJoin('departments', 'departments.id', '=', 'purchase_requisitions.department_id')
         ->when(!empty($this->doc_no), function ($query) {
             return $query->where('purchase_requisitions.doc_no',$this->doc_no);
         })->when(!empty($this->category_id), function ($query) {

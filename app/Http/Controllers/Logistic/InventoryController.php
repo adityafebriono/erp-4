@@ -968,10 +968,11 @@ class InventoryController extends Controller
         try {
 
             $writeoff = InventoryWriteOff::insert($data);
+            $inventory = Inventory::findOrFail($request->get('inventory_id'));
 
             $dataInv['stock_onhand']   = 0;
+            $dataInv['out']   = $inventory->out+$request->get('stock');
             $dataInv['status']   = 3;
-            $inventory = Inventory::findOrFail($request->get('inventory_id'));
             $inventory->update($dataInv);
 
             $invHistory = [

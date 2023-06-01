@@ -98,7 +98,7 @@
                 ajax: '{{ route('logistic.write_off.datatables') }}',
                 columns: [
                     {data: 'doc_no', name: 'doc_no'},
-                    {data: 'code_rack', name: 'code_rack'},
+                    {data: 'code_rack', name: 'inventories.code_rack'},
                     {data: 'productName', name: 'master_item_products.name'},
                     {data: 'reason', name: 'reason', searchable: false},
                     {data: 'created_at', name: 'created_at', searchable: false},

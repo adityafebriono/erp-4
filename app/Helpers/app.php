@@ -52,80 +52,47 @@ function getStatusItemDPM($status, $statusPR = null, $statusPO = null, $parsial 
 {
 	if ($status == 1) {
 		if ($statusDPM == 3 ) {
-			if ($raw == null) {
-				return "<span class='badge badge-warning'>Hold</span>";
-			} else {
-				return "Hold";
-			}
+			if ($raw == null) return "<span class='badge badge-warning'>Hold</span>";
+			else return "Hold";
 		}
 		else {
-			if ($raw == null) {
-				return "<span class='badge badge-info'>On Progress Approval</span>";
-			} else {
-				return "On Progress";
-			}
+			if ($raw == null)return "<span class='badge badge-info'>On Progress Approval</span>";
+		 	else return "On Progress";
 		}
 	} else if ($status == 2) {
-		if ($raw == null) {
-			return "<span class='badge badge-danger'>Rejected</span>";
-		} else {
-			return "Rejected";
-		}
+		if ($raw == null) return "<span class='badge badge-danger'>Rejected</span>";
+		else return "Rejected";
 	} else if ($status == 3) {
-		if ($raw == null) {
-			return "<span class='badge badge-danger'>Cancel</span>";
-		} else {
-			return "Cancel";
-		}
+		if ($raw == null)return "<span class='badge badge-danger'>Cancel</span>";
+		else return "Cancel";
 	} else if ($status == 4) {
 		if ($statusPR == 1 && $statusPO == 0) {
-			if ($raw == null) {
-				return "<span class='badge badge-primary'>PR Issued</span>";
-			} else {
-				return "PR Issued";
-			}
+			if ($raw == null) return "<span class='badge badge-primary'>PR Issued</span>";
+			else return "PR Issued";
 		}
 		if ($statusPR == 1 && $statusPO == 1) {
-			if ($raw == null) {
-				return "<span class='badge badge-primary'>".strtoupper($typeDPM)." Issued</span>";
-			} else {
-				return strtoupper($typeDPM)." Issued";
-			}
+			if ($raw == null) return "<span class='badge badge-success'>".strtoupper($typeDPM)." Issued</span>";
+			else return strtoupper($typeDPM)." Issued";
 		}
 		if ($statusPR == 1 && $statusPO == 2) {
-			if ($raw == null) {
-				return "<span class='badge badge-primary'>PR Parsial</span>";
-			} else {
-				return "PR Parsial";
-			}
+			if ($raw == null)return "<span class='badge badge-purple'>PR Parsial</span>";
+			else return "PR Parsial";
 		}
 		if ($statusPR == 1 && $statusPO == 3) {
 			if ($parsial == 0) {
-				if ($raw == null) {
-					return "<span class='badge badge-primary'>PR Closed</span>";
-				} else {
-					return "PR Closed";
-				}
+				if ($raw == null) return "<span class='badge badge-primary'>PR Closed</span>";
+				else return "PR Closed";
 			} else {
-				if ($raw == null) {
-					return "<span class='badge badge-primary'>PO Issued</span>";
-				} else {
-					return "PO Issued";
-				}
+				if ($raw == null) return "<span class='badge badge-success'>PO Issued</span>";
+				else return "PO Issued";
 			}
 		}
 	} else if ($status == 5) {
-		if ($raw == null) {
-			return "<span class='badge badge-primary'>PO Issued</span>";
-		} else {
-			return "PO Issued";
-		}
+		if ($raw == null) return "<span class='badge badge-success'>PO Issued</span>";
+		else return "PO Issued";
 	} else {
-		if ($raw == null) {
-			return "<span class='badge badge-warning'>Draft</span>";
-		} else {
-			return "Draft";
-		}
+		if ($raw == null)  return "<span class='badge badge-warning'>Draft</span>";
+	 	else return "Draft";
 	}
 }
 

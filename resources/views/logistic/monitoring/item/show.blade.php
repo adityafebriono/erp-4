@@ -126,7 +126,7 @@
 						<th>No</th>
 						<th>Nama Barang</th>
 						<th>QTY</th>
-						<th>Spesifikasi/Catatan</th>
+						<th>Catatan</th>
 						<th>Flag/<br>Tujuan Penggunaan</th>
 						<th>Tgl Dibutuhkan</th>
 						<th>Last Approved</th>
@@ -213,7 +213,7 @@
 								<thead>
 									<th>No</th>
 									<th style="width:300px">Nama Barang</th>
-									<th>Spesifikasi/Catatan</th>
+									<th>Catatan</th>
 									<th style="min-width:100px">QTY</th>
 									<th>Flag / Tujuan<br>Penggunaan</th>
 									<th>Tgl Dibutuhkan</th>

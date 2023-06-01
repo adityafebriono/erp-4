@@ -62,22 +62,19 @@ class PoController extends Controller
             ->select('po.*','suppliers.name AS supplier','users.name AS created')
             ->leftJoin('users', 'users.id', '=', 'po.created_by')
             ->leftJoin('suppliers', 'suppliers.id', '=', 'po.supplier_id')
-            ->where('po.status','!=', 10)
-            ->orderBy('po.created_at', 'DESC');
+            ->where('po.status','!=', 10);
         } elseif (Auth::user()->data_access == 1){
             $result = DB::table('po')
             ->select('po.*','suppliers.name AS supplier','users.name AS created')
             ->leftJoin('suppliers', 'suppliers.id', '=', 'po.supplier_id')
             ->leftJoin('users', 'users.id', '=', 'po.created_by')
-            ->where('po.status','!=', 10)
-            ->orderBy('po.created_at', 'DESC');
+            ->where('po.status','!=', 10);
         } else{
             $result = DB::table('po')
             ->select('po.*','suppliers.name AS supplier')
             ->leftJoin('suppliers', 'suppliers.id', '=', 'po.supplier_id')
             ->where('po.created_by', Auth::user()->id)
-            ->where('po.status','!=', 10)
-            ->orderBy('po.created_at', 'DESC');
+            ->where('po.status','!=', 10);
         }
 
        return  DataTables::of($result)
@@ -176,8 +173,8 @@ class PoController extends Controller
         ->editColumn('status', function ($result) {
             return getStatusPO($result->status);
         })
-        ->editColumn('created_at', function ($result) {
-            return $result->created_at ? with(new Carbon($result->created_at))->format('d/m/Y H:i:s') : '';
+        ->editColumn('updated_at', function ($result) {
+            return $result->updated_at ? with(new Carbon($result->updated_at))->format('d/m/Y H:i:s') : '';
         })
         ->rawColumns(['action', 'status','payment_amount','check'])
         ->make(true);

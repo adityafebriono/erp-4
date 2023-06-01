@@ -118,7 +118,7 @@
                 <thead>
                     <th style="width:400px !important">Nama Barang <span class="text-danger">*</span></th>
                     <th>QTY / Satuan<span class="text-danger">*</span></th>
-                    <th style="width:250px !important">Spesifikasi / Catatan</th>
+                    <th style="width:250px !important">Catatan</th>
                     <th>Flag <span class="text-danger">*</span></th>
                     <th>Tgl Dibutuhkan <span class="text-danger">*</span></th>
                     <th>Aksi</th>

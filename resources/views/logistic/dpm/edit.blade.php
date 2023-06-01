@@ -133,7 +133,7 @@
                         <tr>
                             <th style="width:300px">Nama Barang <span class="text-danger">*</span></th>
                             <th style="width:100px">QTY <span class="text-danger">*</span></th>
-                            <th style="width:200px">Spesifikasi/Catatan</th>
+                            <th style="width:200px">Catatan</th>
                             <th style="width:120px">Flag <span class="text-danger">*</span></th>
                             <th style="width:120px">Tgl Dibutuhkan <span class="text-danger">*</span></th>
                             <th style="width:60px">Aksi</th>

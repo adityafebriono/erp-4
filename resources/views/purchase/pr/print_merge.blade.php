@@ -116,7 +116,7 @@
 				<thead>
 					<th>No</th>
 					<th>Nama Barang</th>
-					<th style="width:200px">Spesifikasi/Catatan</th>
+					<th style="width:200px">Catatan</th>
 					<th>QTY</th>
 					<th>Flag</th>
 					<th>Tgl Dibutuhkan</th>

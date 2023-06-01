@@ -6,9 +6,11 @@
             <th width="40" style="font-weight:bold">NAMA BARANG</th>
             <th width="15" style="font-weight:bold">PN/SPEC</th>
             <th width="15" style="font-weight:bold">MERK</th>
-            <th width="25" style="font-weight:bold">SPESIFIKASI/CATATAN</th>
+            <th width="25" style="font-weight:bold">CATATAN</th>
             <th style="font-weight:bold">QTY</th>
             <th style="font-weight:bold">SATUAN</th>
+            <th width="25" style="font-weight:bold">DEPARTEMEN/KAPAL</th>
+            <th width="20" style="font-weight:bold">PURCHASER</th>
             <th style="font-weight:bold">TGL INPUT</th>
         </tr>
     </thead>
@@ -43,7 +45,9 @@
                 <td>{{ $item->notes }}</td>
                 <td style="text-align:right">{{ $item->qty }}</td>
                 <td>{{ $item->measure }}</td>
-            	<td>{{ date('d/m/Y',strtotime( $item->created_at)) }}</td>
+                <td>{{ $item->department }}</td>
+                <td>{{ $item->purchaser }}</td>
+             	<td>{{ date('d/m/Y',strtotime( $item->created_at)) }}</td>
             </tr>
             @php 
                 $first++;
