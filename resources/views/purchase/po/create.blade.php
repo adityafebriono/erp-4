@@ -222,7 +222,7 @@
                                         <input name="measure_id[]" type="hidden" value="{{ $item->measure }}">
                                     </td>
                                     <td>{{ $item->measure }}</td>
-                                    <td><input type="text" name="price[]" class="form-control text-right currency price next_price" value="0"  id="price_{{ $item->id }}" oninput="this.value = Math.abs(this.value)"> </td>
+                                    <td><input type="text" name="price[]" class="form-control text-right currency price next_price" value="0"  id="price_{{ $item->id }}"> </td>
                                     <td><input type="number" name="diskon_item[]" class="form-control text-right diskon" value="0.0" step="0.1" min="0" max="100" id="discount_{{ $item->id }}" onwheel="return false;" onkeypress="return event.charCode >= 48"> </td>
                                     <td><input type="text" readonly class="form-control text-right totalPrice"  id="totalPrice_{{ $item->id }}" value="0"> </td>
                                 </tr>
