@@ -136,7 +136,7 @@
                 $('#filter-form').hide();
             });
 
-            $('.currency').inputmask({ 'alias': 'decimal', 'groupSeparator': ',', 'autoGroup': true, 'digits': 2, 'digitsOptional': false, 'placeholder': '0.00'},allowMinus: false);
+            $('.currency').inputmask({ 'alias': 'decimal', 'groupSeparator': ',', 'autoGroup': true, 'digits': 2, 'digitsOptional': false, 'placeholder': '0.00',allowMinus: false});
 
             $category.select2({
                 placeholder: "Silahkan Pilih Kategori...",

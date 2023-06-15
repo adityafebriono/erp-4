@@ -170,7 +170,7 @@
                     @if(Auth::user()->data_access == 1)
                         {data: 'created', name: 'users.name'},
                     @endif
-                    {data: 'updated_at', name: 'updated_at', searchable: false},
+                    {data: 'created_at', name: 'created_at', searchable: false},
                     {data: 'status', name: 'status', searchable: false},
                     {data: 'action', name: 'action', orderable: false, searchable: false}
                 ],

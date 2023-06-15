@@ -167,14 +167,11 @@ class PoController extends Controller
             $amount = format_number($result->payment_amount);
             return "<span class='currency' data-content='".getCurrencySymbol($result->currency)."'>".$amount."</span>";
         })
-        ->editColumn('updated_at', function ($result) {
-            return $result->updated_at ? with(new Carbon($result->updated_at))->format('d/m/Y') : '';
-        })
         ->editColumn('status', function ($result) {
             return getStatusPO($result->status);
         })
-        ->editColumn('updated_at', function ($result) {
-            return $result->updated_at ? with(new Carbon($result->updated_at))->format('d/m/Y H:i:s') : '';
+        ->editColumn('created_at', function ($result) {
+            return $result->created_at ? with(new Carbon($result->created_at))->format('d/m/Y H:i:s') : '';
         })
         ->rawColumns(['action', 'status','payment_amount','check'])
         ->make(true);
