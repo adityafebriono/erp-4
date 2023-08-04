@@ -1,4 +1,4 @@
-@extends('admin.default')
+@extends('layouts.app')
 
 @section('page-header')
 	View Asuransi Cargo <small>{{ $insurance->doc_no }}</small>

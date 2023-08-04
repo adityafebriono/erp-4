@@ -1,5 +1,5 @@
 @inject('request', 'Illuminate\Http\Request')
-@extends('admin.default')
+@extends('layouts.app')
 
 @section('page-header')
     @lang('global.permissions.title')

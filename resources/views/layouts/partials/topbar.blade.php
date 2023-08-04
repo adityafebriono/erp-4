@@ -9,7 +9,7 @@
             <li>
                 <a class="logo" href="{{ route(ADMIN . '.dashboard') }}"> <img src="/images/{{ config('app.logo') }}" alt="" ></a>
              </li>
-            @include('admin.partials.menu')
+            @include('layouts.partials.menu')
         </ul>
         <ul class="nav-right">
             <li class="notifications dropdown">

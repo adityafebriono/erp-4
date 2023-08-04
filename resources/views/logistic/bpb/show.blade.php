@@ -1,4 +1,4 @@
-@extends('admin.default')
+@extends('layouts.app')
 
 @section('page-header')
 	View BPB <small>{{ $bpb->doc_no }}</small>

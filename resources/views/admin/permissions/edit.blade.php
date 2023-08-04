@@ -1,4 +1,4 @@
-@extends('admin.default')
+@extends('layouts.app')
 
 @section('page-header')
     @lang('global.permissions.title') <small>{{ trans('app.update_item') }}</small>
