@@ -193,7 +193,7 @@ class PurchaseRequestController extends Controller
         $project   = Project::findOrFail($project_id);
 
         if( $project->category == NULL) return redirect()->back()->withInput()->withErrors(['error' => 'Project belum disetting Kategori Produk']);
-        $arr = array($location->company_id, $department->company_id,$project->company_id );
+        $arr = array($location->company_id, $department->company_id);
        
         if (count(array_unique($arr)) === 1) {
             $category = implode(',',$project->category);
