@@ -3,19 +3,19 @@
         Menu Master
   </button>
   <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
-        @if ( Gate::allows('master_logistic_item'))
+        @if ( Gate::allows('master_item'))
             <li><a class="dropdown-item" href="{{ route('master.items.index') }}"> Kategori Produk</a></li>
         @endif
         @if ( Gate::allows('master.product-action'))
             <li><a class="dropdown-item" href="{{ route('master.item_products.index') }}"> Produk</a></li>
         @endif
-        @if ( Gate::allows('master_logistic_measure'))
+        @if ( Gate::allows('master_measure'))
             <li><a class="dropdown-item" href="{{ route('master.measures.index') }}"> Satuan</a></li>
         @endif
-        @if ( Gate::allows('master_logistic_brand'))
+        @if ( Gate::allows('master_brand'))
             <li><a class="dropdown-item" href="{{ route('master.brands.index') }}"> Merk</a></li>
         @endif
-        @if ( Gate::allows('master_logistic_expedition'))
+        @if ( Gate::allows('master_expedition'))
             <li><a class="dropdown-item" href="{{ route('master.expeditions.index') }}"> Ekspedisi</a></li>
         @endif
   </div>

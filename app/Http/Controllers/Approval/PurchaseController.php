@@ -159,7 +159,7 @@ class PurchaseController extends Controller
             $data_pr['location_id']     = $dpm->location_id;
             $data_pr['type']            = $dpm->type;
             $data_pr['department_id']   = $dpm->department_id;
-            $data_pr['category_id']     = $dpm->category_id;
+            $data_pr['project_id']      = $dpm->project_id;
             $data_pr['created_at']      = Carbon::today()->toDateString();
 
             $pr = PurchaseRequisition::create($data_pr);

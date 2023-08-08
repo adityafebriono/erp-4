@@ -84,10 +84,6 @@
 								<td class="border-0 p-0">Project </td>
 								<td class="border-0 p-0">: {{ $pr->project }} </td>
 							</tr>
-							<tr>
-								<td class="border-0 p-0">Kategori </td>
-								<td class="border-0 p-0">: {{ $pr->category }} </td>
-							</tr>
 						</table>
 					</td>
 					<td class="border-0">

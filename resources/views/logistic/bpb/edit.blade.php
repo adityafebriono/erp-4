@@ -136,7 +136,7 @@
 
 
         <div class="mt-4">
-            <a href="{{ route('logistic.bpb.index') }}" id="btn-cancel" class="btn btn-light mr-1 text-uppercase fsz-sm fw-600">{{ trans('app.cancel_button') }}</a>
+            <a href="{{ route('logistic.bpb.index') }}" id="btn-cancel" class="btn btn-light mr-1 text-uppercase fsz-sm fw-600">{{ trans('Cancel') }}</a>
             <button class="btn btn-info text-uppercase fsz-sm fw-600" type="submit" name="save" value="submit" id="btn-draft"><i class="fa fa-save mR-10"></i>Save as Draft</button>
             @if($bpb->status==0)
                 <input type="hidden" value="0" name="status">

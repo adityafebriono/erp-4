@@ -7,7 +7,6 @@
 @section('breadcrumbs')
     <ol class="breadcrumb">
         <li class="breadcrumb-item"><a href="{{ route(ADMIN . '.dashboard') }}">Home</a></li>
-        <li class="breadcrumb-item"><a href="{{ route('company.index') }}">Perusahaan</a></li>
         <li class="breadcrumb-item active" aria-current="page">Project</li>
     </ol>
 @endsection
@@ -16,25 +15,18 @@
 
 <div class="row mB-40">
 
-	@include('master.menu')
-
-    <div class="col-sm-9">
+    <div class="col-sm-12">
         <div class="bgc-white p-20 bd">
             <h6> Project</h6>
             <hr class="mB-30">
 
             <div class="mB-20">
-                <a href="{{ route('project.create', ['id' => Hashids::encode($company->id)]) }}" class="btn btn-info">
+                <a href="{{ route('master.project.create') }}" class="btn btn-info">
                     {{ trans('app.add_button') }}
                 </a>
-                <a  href="{{ route('project.export',['id' => Hashids::encode($company->id)]) }}" class="btn btn-outline border float-right text-uppercase fsz-sm fw-600" aria-controls="export">
+                <a  href="{{ route('master.project.export') }}" class="btn btn-outline border float-right text-uppercase fsz-sm fw-600" aria-controls="export">
                     <i class="fa fa-file-excel-o text-success icon-lg"></i> Export
                 </a>
-                @if(isAdministrator())
-                    <a href="{{ route('project.import',['id' => Hashids::encode($company->id)]) }}" class="btn btn-outline border float-right text-uppercase fsz-sm mr-2 fw-600">
-                        <i class="fa fa-file-excel-o text-danger icon-lg"></i> Upload
-                    </a>
-                @endif
             </div>
 
 
@@ -44,6 +36,7 @@
                         <tr>
                             <th>Name</th>
                             <th>Code</th>
+                            <th>Kategori</th>
                             <th>Status</th>
                             <th>Updated</th>
                             <th>Actions</th>
@@ -63,10 +56,11 @@
             pageLength: 25,
             processing: true,
             serverSide: true,
-            ajax: '{{ route('project.datatables', $company->id) }}',
+            ajax: '{{ route('master.project.datatables') }}',
             columns: [
                 {data: 'name', name: 'name'},
                 {data: 'code', name: 'code'},
+                {data: 'category', name: 'category', orderable: false, searchable: false},
                 {data: 'status', name: 'status', searchable: false},
                 {data: 'updated_at', name: 'updated_at', searchable: false},
                 {data: 'action', name: 'action', orderable: false, searchable: false}

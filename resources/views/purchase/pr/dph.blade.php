@@ -149,7 +149,7 @@
 						</div>
 					</div>
 					<div class="mt-4">
-						<a href="{{ route('purchasing.pr') }}" class="btn btn-light text-uppercase fsz-sm fw-600">{{ trans('app.cancel_button') }}</a>
+						<a href="{{ route('purchasing.pr') }}" class="btn btn-light text-uppercase fsz-sm fw-600">{{ trans('Cancel') }}</a>
 						<button class="btn btn-danger text-uppercase fsz-sm fw-600" type="submit" id="btn-submit-po" >SUBMIT</button>
 					</div>
 

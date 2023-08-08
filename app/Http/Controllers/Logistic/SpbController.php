@@ -44,13 +44,13 @@ class SpbController extends Controller
             $location    = DB::table('locations')
             ->selectRaw("CONCAT (locations.name,' - ', companies.alias) as name, locations.id")
             ->leftjoin('companies','companies.id','=','locations.company_id')
-            ->get()->pluck('name', 'id')->prepend('Choose something…', '');
+            ->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
         }elseif(isAdministratorCompany()){
-            $location = DB::table('locations')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+            $location = DB::table('locations')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
         }elseif(isAdministratorLocation()){
-            $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+            $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
         }else{
-            $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+            $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
         }
 
         return view('logistic.spb.index',compact('location'));
@@ -87,7 +87,7 @@ class SpbController extends Controller
        return  DataTables::of($result)
         ->addColumn('action', function ($result) {
             $url_revision = "<a href='".route('logistic.spb.revision', ['id' => Hashids::encode($result->id)])."' title='Revision' data-toggle='tooltip' class='btn btn-outline'><span class='ti-pencil-alt icon-lg'></span> </a>";
-            $url_edit = "<a href='".route('logistic.spb.edit', Hashids::encode($result->id))."' title='".trans('app.edit_title')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-pencil icon-lg'></span> </a>";
+            $url_edit = "<a href='".route('logistic.spb.edit', Hashids::encode($result->id))."' title='".trans('Edit')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-pencil icon-lg'></span> </a>";
             $url_view = "<a href='".route('logistic.spb.show', Hashids::encode($result->id))."' title='".trans('app.show_title')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-eye icon-lg'></span> </a>";
             $url_delete = "<form class='delete' action='".route('logistic.spb.delete', ['id' => $result->id])."' method='POST'>
                                 ".csrf_field()."
@@ -130,13 +130,13 @@ class SpbController extends Controller
             $location    = DB::table('locations')
             ->selectRaw("CONCAT (locations.name,' - ', companies.alias) as name, locations.id")
             ->leftjoin('companies','companies.id','=','locations.company_id')
-            ->get()->pluck('name', 'id')->prepend('Choose something…', '');
+            ->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
         }elseif(isAdministratorCompany()){
-            $location = DB::table('locations')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+            $location = DB::table('locations')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
         }elseif(isAdministratorLocation()){
-            $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+            $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
         }else{
-            $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+            $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
         }
 
         if (isAdministratorCompany() || isLocationAdministrator() ||  isEmployeeAdministrator()) {
@@ -233,7 +233,7 @@ class SpbController extends Controller
         if(count(array_unique( $companyCode )) === 1 && count(array_unique( $locationCode )) === 1){
             $lpb_id = implode(',', $lpbID);
             $ekspedisi  = DB::table('expeditions')->pluck('name','id')->prepend('Pilih Ekspedisi', '');
-            $operator   = DB::table('spb_operators')->pluck('name','id')->prepend('Choose something…', '');
+            $operator   = DB::table('spb_operators')->pluck('name','id')->prepend('Silahkan pilih...', '');
             $type_spb = array('SPB Cargo','SPB Vendor','SPB Vendor-Cargo','SPB Hand Carry');
             $type     = [];
 
@@ -273,7 +273,7 @@ class SpbController extends Controller
 
 
         $ekspedisi  = DB::table('expeditions')->pluck('name','id')->prepend('Pilih Ekspedisi', '');
-        $operator   = DB::table('spb_operators')->pluck('name','id')->prepend('Choose something…', '');
+        $operator   = DB::table('spb_operators')->pluck('name','id')->prepend('Silahkan pilih...', '');
 
         $type_spb = array('SPB Cargo','SPB Vendor','SPB Vendor-Cargo','SPB Hand Carry');
         $type     = [];
@@ -468,7 +468,7 @@ class SpbController extends Controller
         ->leftJoin('companies', 'companies.id', '=', 'locations.company_id')
         ->whereIn('lpb.id', $lpbID)
         ->get();
-        $operator   = DB::table('spb_operators')->pluck('name','name')->prepend('Choose something…', '');
+        $operator   = DB::table('spb_operators')->pluck('name','name')->prepend('Silahkan pilih...', '');
 
         $type_spb = array('SPB Cargo','SPB Vendor-Cargo','SPB Vendor');
         $type = [];
@@ -649,7 +649,7 @@ class SpbController extends Controller
         foreach($type_spb as $val){
             $type[$val]= $val;
         }
-        $operator   = DB::table('spb_operators')->pluck('name','name')->prepend('Choose something…', '');
+        $operator   = DB::table('spb_operators')->pluck('name','name')->prepend('Silahkan pilih...', '');
 
         return view('logistic.spb.revision', compact('spb','lpb','ekspedisi','type','operator'));
     }
@@ -820,13 +820,13 @@ class SpbController extends Controller
             $location    = DB::table('locations')
             ->selectRaw("CONCAT (locations.name,' - ', companies.alias) as name, locations.id")
             ->leftjoin('companies','companies.id','=','locations.company_id')
-            ->get()->pluck('name', 'id')->prepend('Choose something…', '');
+            ->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
         }elseif(isAdministratorCompany()){
-            $location = DB::table('locations')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+            $location = DB::table('locations')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
         }elseif(isAdministratorLocation()){
-            $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+            $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
         }else{
-            $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+            $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
         }
 
         return view('logistic.spb.search', compact('spb','location', 'search','start_date','end_date','location_id'));

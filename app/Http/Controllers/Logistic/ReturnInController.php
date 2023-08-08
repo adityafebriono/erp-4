@@ -45,13 +45,13 @@ class ReturnInController extends Controller
             $location    = DB::table('locations')
             ->selectRaw("CONCAT (locations.name,' - ', companies.alias) as name, locations.id")
             ->leftjoin('companies','companies.id','=','locations.company_id')
-            ->get()->pluck('name', 'id')->prepend('Choose something…', '');
+            ->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
         }elseif(isAdministratorCompany()){
-            $location = DB::table('locations')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+            $location = DB::table('locations')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
         }elseif(isAdministratorLocation()){
-            $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+            $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
         }else{
-            $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+            $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
         }
         return view('logistic.return_in.index',compact('location'));
     }
@@ -131,13 +131,13 @@ class ReturnInController extends Controller
             $location    = DB::table('locations')
             ->selectRaw("CONCAT (locations.name,' - ', companies.alias) as name, locations.id")
             ->leftjoin('companies','companies.id','=','locations.company_id')
-            ->get()->pluck('name', 'id')->prepend('Choose something…', '');
+            ->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
         }elseif(isAdministratorCompany()){
-            $location = DB::table('locations')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+            $location = DB::table('locations')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
         }elseif(isAdministratorLocation()){
-            $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+            $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
         }else{
-            $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+            $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
         }
         return view('logistic.return_in.list',compact('location'));
     }
@@ -324,14 +324,14 @@ class ReturnInController extends Controller
             $location    = DB::table('locations')
                 ->selectRaw("CONCAT (locations.name,' - ', companies.alias) as name, locations.id")
                 ->leftjoin('companies','companies.id','=','locations.company_id')
-                ->get()->pluck('name', 'id')->prepend('Choose something…', '');
+                ->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
            
         }elseif(isAdministratorCompany()){
-            $location = DB::table('locations')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+            $location = DB::table('locations')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
         }elseif(isAdministratorLocation()){
-            $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+            $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
         }else{
-            $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+            $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
         }
 
         return view('logistic.return_in.edit', compact('return_in','return_in_items','location','usage'));
@@ -479,13 +479,13 @@ class ReturnInController extends Controller
             $location    = DB::table('locations')
             ->selectRaw("CONCAT (locations.name,' - ', companies.alias) as name, locations.id")
             ->leftjoin('companies','companies.id','=','locations.company_id')
-            ->get()->pluck('name', 'id')->prepend('Choose something…', '');
+            ->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
         }elseif(isAdministratorCompany()){
-            $location = DB::table('locations')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+            $location = DB::table('locations')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
         }elseif(isAdministratorLocation()){
-            $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+            $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
         }else{
-            $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+            $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
         }
         return view('logistic.return_in.search', compact('data','location', 'search'));
     }

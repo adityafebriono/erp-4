@@ -43,10 +43,6 @@
 
 			<table>
 				<tr>
-					<td class="border-0 p-0">Kategori Produk</td>
-					<td class="border-0 p-0">: {{ $pr->category  }} </td>
-				</tr>
-				<tr>
 					<td class="border-0 p-0">Nama Depertmen/Kapal </td>
 					<td class="border-0 p-0">: {{ $pr->department }} </td>
 				</tr>

@@ -41,10 +41,6 @@
 				<label class="col-sm-3">Project </label>
 				<div class="col-sm-8">: {{ $dpm->project }}</div>
 			</div>
-			<div class="row">
-				<label class="col-sm-3">Kategori </label>
-				<div class="col-sm-8">: {{ $dpm->category }}</div>
-			</div>
 			<?php
 			if ($dpm->mr_file) { ?>
 				<div class="row">

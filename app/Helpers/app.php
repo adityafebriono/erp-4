@@ -621,6 +621,16 @@ function getDataByIDParam($table, $param, $value)
 	return $data;
 }
 
+
+function getDataWhereIn($table, $param, $value)
+{
+	$data = DB::table($table)
+		->select('*')
+		->whereIn($param, $value)
+		->get();
+	return $data;
+}
+
 function getDPMItemCategory($id)
 {
 	$query = DB::table('purchase_items')

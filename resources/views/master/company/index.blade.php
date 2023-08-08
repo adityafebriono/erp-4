@@ -37,7 +37,7 @@
                         <td><a href="{{ route('company.edit', Hashids::encode($item->id)) }}">{{ $item->name }}</a></td>
                         <td>
                             <div class="btn-group">
-                                <a href="{{ route('company.edit', Hashids::encode($item->id)) }}" title="{{ trans('app.edit_title') }}" class="btn btn-outline c-grey-800" data-toggle="tooltip"><span class="ti-settings icon-lg"></span></a>
+                                <a href="{{ route('company.edit', Hashids::encode($item->id)) }}" title="{{ trans('Edit') }}" class="btn btn-outline c-grey-800" data-toggle="tooltip"><span class="ti-settings icon-lg"></span></a>
                             </div>
                         </td>
                     </tr>

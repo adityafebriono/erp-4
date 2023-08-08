@@ -88,8 +88,8 @@
                     </div>
                     <hr>
                         <div class="text-right">
-                            <a href="{{ route('workarea.index', ['id' => Hashids::encode($workarea->company_id)]) }}" class="btn btn-light text-uppercase fsz-sm fw-600">{{ trans('app.cancel_button') }}</a>
-                            {!! Form::submit(trans('global.app_save'), ['class' => 'btn btn-danger text-uppercase fsz-sm fw-600']) !!}
+                            <a href="{{ route('workarea.index', ['id' => Hashids::encode($workarea->company_id)]) }}" class="btn btn-light text-uppercase fsz-sm fw-600">{{ trans('Cancel') }}</a>
+                            {!! Form::submit(trans('Submit'), ['class' => 'btn btn-danger text-uppercase fsz-sm fw-600']) !!}
                         </div>
                 {!! Form::close() !!}
             </div>  

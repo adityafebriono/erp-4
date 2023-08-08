@@ -14,28 +14,9 @@ class PurchaseRequisition extends Model
      *
      * @var string
      */
-    protected $table = 'purchase_requisitions';
-    public $timestamps = false;
-
-    /**
-    * The attributes that are mass assignable.
-    *
-    * @var array
-    */
-   protected $fillable = [
-      'doc_no',
-      'purchase_id',
-      'type',
-      'created_at',
-      'department_id',
-      'location_id',
-      'dpm_no','status',
-      'category_id',
-      'notes',
-      'rejected_by',
-      'assigned_id',
-      'is_seen',
-   ];
+   protected $table = 'purchase_requisitions';
+   public $timestamps = false;
+   protected $guarded    = ['id'];
 
 
    public function scopeSearch($query, $s)
@@ -53,7 +34,6 @@ class PurchaseRequisition extends Model
         'users.name AS created',
         'departments.name AS department',
         'projects.name AS project',
-        'master_items.name AS category',
         'locations.name AS location',
         'companies.name AS company',
         'companies.alias AS company_code', 
@@ -66,7 +46,6 @@ class PurchaseRequisition extends Model
         ->leftJoin('departments', 'departments.id', '=', 'purchases.department_id')
         ->leftJoin('projects', 'projects.id', '=', 'purchases.project_id')
         ->leftJoin('locations', 'locations.id', '=', 'purchases.location_id')
-        ->leftJoin('master_items', 'master_items.id', '=', 'purchase_requisitions.category_id')
         ->leftJoin('companies', 'companies.id', '=', 'locations.company_id')
         ->leftJoin('users', 'users.id', '=', 'purchases.created_by')
         ->leftJoin('users as rejected', 'rejected.id', '=', 'purchase_requisitions.rejected_by')
@@ -76,19 +55,6 @@ class PurchaseRequisition extends Model
 
    }
 
-   public static function getItem($id){
-
-      $query = DB::table('purchase_items')
-      ->select('purchase_items.*','master_item_products.name AS product', 'master_item_products.code AS productCode', 'master_item_products.part_number AS productPartNumber','master_item_brands.name AS productBrand')
-      ->leftJoin('master_item_products', 'master_item_products.id', '=', 'purchase_items.product_id')
-      ->leftJoin('master_item_brands', 'master_item_products.brand_id', '=', 'master_item_brands.id')
-      ->where('purchase_items.pr_id', $id)
-      ->orderBy('purchase_items.id','ASC')
-      ->get();
-
-      return $query;
-   }
-   
 
    public static function getProductItem($id){
 
@@ -193,6 +159,11 @@ class PurchaseRequisition extends Model
 
    public function location(){
       return $this->belongsTo('App\Models\Workarea','location_id');
+   }
+
+
+   public function AssignItem(){
+      return $this->hasMany('App\Models\PurchaseRequestItem','pr_id')->whereIn('po_status',array('0','2'))->orderBy('pr_id','ASC');
    }
 
 }

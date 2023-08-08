@@ -84,11 +84,10 @@
 							</tr>
 							<tr>
 								<td class="border-0 p-0">Project </td>
-								<td class="border-0 p-0">: {{ ($pr->PurchaseRequest) ? ($pr->PurchaseRequest->project) ? $pr->PurchaseRequest->project->name : '' : '' }} </td>
+								<td class="border-0 p-0">: {{ ($pr->project) ?  $pr->project->name : ''}} </td>
 							</tr>
 							<tr>
 								<td class="border-0 p-0">Kategori </td>
-								<td class="border-0 p-0">: {{ ($pr->category) ?  $pr->category->name : ''}} </td>
 							</tr>
 						</table>
 					</td>

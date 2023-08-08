@@ -47,8 +47,8 @@
                             {!! Form::select('status', $status, old('status'), ['class' => 'form-control select2']) !!}
                         </div>
                         <div class="col-sm-3">
-                            <label>Kategori</label>
-                            {!! Form::select('category_id', $category, old('category_id'), ['class' => 'form-control select2']) !!}
+                            <label>Project</label>
+                            {!! Form::select('project_id', $project, old('project_id'), ['class' => 'form-control select2']) !!}
                         </div>
                         <div class="col-sm-3">
                             <label>Lokasi</label>
@@ -92,10 +92,9 @@
                     </th>
                     <th style="width:220px">No. PR</th>
                     <th style="width:220px">No. DPM</th>
-                    <th>Kategori</th>
+                    <th>Project</th>
                     <th>Kapal/Departemen</th>
                     <th>Tipe DPM</th>
-                    <th>Purchaser</th>
                     <th>Tgl Input</th>
                     <th>Status</th>
                     <th>Aksi</th>
@@ -245,10 +244,9 @@
                 {data: 'id'},
                 {data: 'doc_no', name: 'doc_no'},
                 {data: 'dpm_no', name: 'dpm_no'},
-                {data: 'category', name: 'master_items.name'},
+                {data: 'project', name: 'projects.name'},
                 {data: 'department', name: 'departments.name'},
                 {data: 'type', name: 'type'},
-                {data: 'purchaser', name: 'users.name'},
                 {data: 'created_at', name: 'created_at', searchable: false},
                 {data: 'status', name: 'status', searchable: false},
                 {data: 'action', name: 'action', orderable: false, searchable: false}

@@ -1,8 +1,8 @@
 @extends('layouts.app')
 
 @section('page-header')
-	View <small>{{ $pr->doc_no }}</small>
-@stop
+    Purchase Requisition
+@endsection
 
 @section('breadcrumbs')
     <ol class="breadcrumb">
@@ -60,10 +60,6 @@
 							<label class="col-sm-3">Project </label>
 							<div class="col-sm-8">: {{ $pr->project }}</div>
 						</div>
-						<div class="row">
-							<label class="col-sm-3">Kategori Produk</label>
-							<div class="col-sm-8">: {{ $pr->category }}</div>
-						</div>
 					</div>
 					<div class="col-sm-6">
 						<div class="row">
@@ -81,10 +77,6 @@
 						<div class="row">
 							<label class="col-sm-3">Status</label>
 							<div class="col-sm-8">: {!! getStatusPR($pr->status) !!}</div>
-						</div>
-						<div class="row">
-							<label class="col-sm-3">Purchaser</label>
-							<div class="col-sm-8">: {{ ($pr->assigned_id) ? getDataByID('users',$pr->assigned_id)->name : "Belum dipilih" }}</div>
 						</div>
 					</div>
 				</div>
@@ -106,6 +98,7 @@
 						<th>Flag </th>
 						<th>Status</th>
 						<th>Tgl Dibutuhkan</th>
+						<th>Purchaser</th>
 						<th>Aksi</th>
 					</thead>
 					<tbody>
@@ -117,6 +110,7 @@
 									<tr data-entry-id="{{ $item->id }}">
 										<td>{{ $no }}</td>
 										<td>
+											[{{ $item->productCode }}] 
 											{{ $item->product }} {!! $item->productPartNumber != NULL ? '<br> PN/Spec: '.$item->productPartNumber : '' !!}
 											<br>{{ $item->productBrand != NULL ? 'Brand: '.$item->productBrand : '' }}
 										</td>
@@ -132,6 +126,7 @@
 										<td>{{ $item->flag == "normal" ? "Normal" : "Urgent" }} </td>
 										<td>{!! getStatusItemPR($item->pr_status, $item->po_status, $item->qty_parsial,$pr->type) !!} </td>
 										<td>{{ date('d/m/Y',strtotime( $item->needed_on_date)) }}</td>
+										<td>{{ ($item->purchaser) ? $item->purchaser : '-'}}</td>
 										<td>
 											@if(getDPMLog($item->id) > 0)
 												<a href="#" value="{{ action('Logistic\PurchaseRequestController@getPrItemNotes',['id'=>$item->id]) }}" class="icon-lg modalMd" title="Show Data" data-toggle="modal" data-target="#modalMd"><span class="ti-eye text-danger"></span></a>

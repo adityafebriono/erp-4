@@ -42,13 +42,13 @@ class MonitoringInvController extends Controller
     {
         $month = date('m');
         $year = date('Y');
-        $item = DB::table('master_items')->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+        $item = DB::table('master_items')->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
 
         if(isAdministrator() || isAdministratorCompany() || isAdmin()){
             $location    = DB::table('locations')
             ->selectRaw("CONCAT (locations.name,' - ', companies.alias) as name, locations.id")
             ->leftjoin('companies','companies.id','=','locations.company_id')
-            ->get()->pluck('name', 'id')->prepend('Choose something…', '');
+            ->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
             return view('logistic.monitoring.inv.index',compact('location','item'));
 
         } elseif(isAdministratorLocation()){
@@ -57,7 +57,7 @@ class MonitoringInvController extends Controller
             ->where('year',$year)->first();
 
             if($cek){
-                $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+                $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
                 return view('logistic.monitoring.inv.index',compact('location','item'));
             } else{
                 $location = Auth::user()->location_id;

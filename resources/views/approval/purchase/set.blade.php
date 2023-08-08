@@ -64,10 +64,6 @@
 
                         <div class="col-sm-6">
                             <div class="row">
-                                <label class="col-sm-3">Kategori</label>
-                                <div class="col-sm-8">: {{ ($pr->category) ? $pr->category->name : '' }}</div>
-                            </div>
-                            <div class="row">
                                 <label class="col-sm-3">Deskripsi</label>
                                 <div class="col-sm-8">: {{ ($pr->description) ? $pr->description : '-' }}</div>
                             </div>
@@ -154,7 +150,7 @@
 
         <div class="mt-4 row">
             <div class="col-6">
-                <a href="{{ route('approval.purchase.index') }}" class="btn btn-light text-uppercase fsz-sm fw-600">{{ trans('app.cancel_button') }}</a>
+                <a href="{{ route('approval.purchase.index') }}" class="btn btn-light text-uppercase fsz-sm fw-600">{{ trans('Cancel') }}</a>
                 <input class="btn btn-success btn-submit text-uppercase fsz-sm fw-600" type="submit" name="publish" id="btn-submit" value="Approve">
             </div>
             <div class="col-6">

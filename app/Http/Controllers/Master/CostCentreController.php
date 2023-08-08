@@ -57,7 +57,7 @@ class CostCentreController extends Controller
             return $status;
         }) 
         ->addColumn('action', function ($result) {
-            $url_edit = "<a href='".route('cost_centre.edit', [ $result->id, 'company_id' => Hashids::encode($result->company_id)])."' title='".trans('app.edit_title')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-pencil icon-lg'></span> </a>";  
+            $url_edit = "<a href='".route('cost_centre.edit', [ $result->id, 'company_id' => Hashids::encode($result->company_id)])."' title='".trans('Edit')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-pencil icon-lg'></span> </a>";  
             $url_delete = "<form class='delete' action='".route('cost_centre.destroy', [ $result->id, 'company_id' => Hashids::encode($result->company_id)])."' method='POST'>
                                 <input name='_method' type='hidden' value='DELETE'>
                                 ".csrf_field()."

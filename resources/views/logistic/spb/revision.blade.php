@@ -187,7 +187,7 @@
         
 
         <div class="mt-4">
-            <a href="{{ route('logistic.spb.index') }}" class="btn btn-light mr-1 text-uppercase fsz-sm fw-600">{{ trans('app.cancel_button') }}</a>
+            <a href="{{ route('logistic.spb.index') }}" class="btn btn-light mr-1 text-uppercase fsz-sm fw-600">{{ trans('Cancel') }}</a>
             <input class="btn btn-success text-uppercase fsz-sm fw-600" type="submit" name="save" value="SUBMIT" id="btn-draft">
         </div>
 

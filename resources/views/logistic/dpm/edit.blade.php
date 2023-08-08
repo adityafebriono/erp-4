@@ -25,7 +25,7 @@
         ])
     !!}
         <input type="hidden" name="location_id" id="location_id" value="{{$pr->location_id}}">
-        <input type="hidden" name="category_id" id="category_id" value="{{$pr->category_id}}">
+        <input type="hidden" name="category_id" id="category_id" value="{{$category}}">
         <input type="hidden" name="project_id" id="project_id" value="{{$pr->project_id}}">
         <input type="hidden" name="location_alias" value="{{$pr->locationAlias}}">
         <input type="hidden" name="company_alias" value="{{$pr->companyAlias}}">
@@ -43,9 +43,9 @@
                         </div>
                     </div>
                     <div class="mt-3 form-group row">
-                        <label class="col-sm-3">Kategori Produk</label>
+                        <label class="col-sm-3">Project</label>
                         <div class="col-sm-8">
-                            <input class="form-control" value="{{$pr->category}}" readonly>
+                            <input class="form-control" value="{{$pr->project}}" readonly>
                         </div>
                     </div>
 
@@ -58,12 +58,7 @@
                 </div>
 
                 <div class="col-sm-6">
-                    <div class="mt-3 form-group row">
-                        <label class="col-sm-3">Project</label>
-                        <div class="col-sm-8">
-                            {!! Form::select('project_id', $project, old('project_id'), ['class' => 'form-control select2', 'required' => '','id' =>'project']) !!}
-                        </div>
-                    </div>
+                  
                     <div class="mt-3 form-group row">
                         <label class="col-sm-3">Nama Kapal/Department</label>
                         <div class="col-sm-8">
@@ -190,7 +185,7 @@
 		</div>
         
         <div class="mt-4">
-            <a href="{{ route('purchase_request.index') }}" class="btn btn-light  text-uppercase fsz-sm fw-600">{{ trans('app.cancel_button') }}</a>
+            <a href="{{ route('purchase_request.index') }}" class="btn btn-light  text-uppercase fsz-sm fw-600">{{ trans('Cancel') }}</a>
             @if($pr->status==0)
 		        <button type="submit" class="btn btn-primary text-uppercase fsz-sm fw-600" id="btn-draft-dpm" >Save As Draft</button>
                 <input type="hidden" value="0" name="status">

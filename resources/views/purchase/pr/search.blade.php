@@ -50,7 +50,7 @@
                         </div>
                         <div class="col-sm-3">
                             <label>Kategori</label>
-                            {!! Form::select('category_id', $category, $data['category_id'], ['class' => 'form-control select2']) !!}
+                            {!! Form::select('project_id', $project, $data['project_id'], ['class' => 'form-control select2']) !!}
                         </div>
                         <div class="col-sm-3">
                             <label>Lokasi</label>
@@ -199,7 +199,7 @@
                 {data: 'id'},
                 {data: 'doc_no', name: 'doc_no'},
                 {data: 'dpm_no', name: 'dpm_no'},
-                {data: 'category', name: 'master_items.name'},
+                {data: 'project', name: 'projects.name'},
                 {data: 'department', name: 'departments.name'},
                 {data: 'type', name: 'type'},
                 {data: 'purchaser', name: 'users.name'},

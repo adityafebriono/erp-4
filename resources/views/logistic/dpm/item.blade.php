@@ -16,7 +16,7 @@
 @section('content')
     {!! Form::open(['method' => 'POST', 'route' => ['purchase_request.store'], 'id'=>'form-dpm', 'files' => true]) !!}
     <input type="hidden" name="location_id" value="{{ $location_id }}" id="location_id">
-    <input type="hidden" name="category_id" value="{{ $category_id }}" id="category_id">
+    <input type="hidden" name="category_id" value="{{ $category }}" id="category_id">
     <input type="hidden" name="department_id" value="{{ $department_id }}" id="department_id">
     <input type="hidden" name="project_id" value="{{ $project_id }}" id="project_id">
     <input type="hidden" name="type" value="{{ $type }}" id="type">
@@ -57,7 +57,7 @@
                     <div class="row">
                         <label  class="col-sm-4">Kategori Produk</label>
                         <div class="col-sm-8">
-                            : {{ getDataByID('master_items',$category_id )->name }}
+                            : {{ implode(', ', $category_name ) }}
                         </div>
                     </div>
                 </div>

@@ -50,13 +50,13 @@ class InventoryController extends Controller
 
         $month = date('m');
         $year = date('Y');
-        $item = DB::table('master_items')->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+        $item = DB::table('master_items')->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
 
         if(isAdministrator() || isAdmin() ){
             $location    = DB::table('locations')
             ->selectRaw("CONCAT (locations.name,' - ', companies.alias) as name, locations.id")
             ->leftjoin('companies','companies.id','=','locations.company_id')
-            ->get()->pluck('name', 'id')->prepend('Choose something…', '');
+            ->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
             return view('logistic.inventory.index',compact('location','item'));
 
         }elseif(isAdministratorCompany()){
@@ -65,7 +65,7 @@ class InventoryController extends Controller
             ->where('year',$year)->first();
 
             if($cek){
-                $location = DB::table('locations')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+                $location = DB::table('locations')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
                 return view('logistic.inventory.index',compact('location','item'));
             } else{
                 $location = Auth::user()->location_id;
@@ -78,7 +78,7 @@ class InventoryController extends Controller
             ->where('year',$year)->first();
 
             if($cek){
-                $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+                $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
                 return view('logistic.inventory.index',compact('location','item'));
             } else{
                 $location = Auth::user()->location_id;
@@ -219,16 +219,16 @@ class InventoryController extends Controller
             $location    = DB::table('locations')
             ->selectRaw("CONCAT (locations.name,' - ', companies.alias) as name, locations.id")
             ->leftjoin('companies','companies.id','=','locations.company_id')
-            ->get()->pluck('name', 'id')->prepend('Choose something…', '');
+            ->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
         }elseif(isAdministratorCompany()){
-            $location = DB::table('locations')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+            $location = DB::table('locations')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
         }elseif(isAdministratorLocation()){
-            $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+            $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
         }else{
-            $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+            $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
         }
 
-        $item       = DB::table('master_items')->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+        $item       = DB::table('master_items')->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
 
         $kind_inv = array('Slow Moving','Fast Moving','Dead Stock');
         $kind = [];
@@ -358,16 +358,16 @@ class InventoryController extends Controller
             $location    = DB::table('locations')
             ->selectRaw("CONCAT (locations.name,' - ', companies.alias) as name, locations.id")
             ->leftjoin('companies','companies.id','=','locations.company_id')
-            ->get()->pluck('name', 'id')->prepend('Choose something…', '');
+            ->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
         }elseif(isAdministratorCompany()){
-            $location = DB::table('locations')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+            $location = DB::table('locations')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
         }elseif(isAdministratorLocation()){
-            $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+            $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
         }else{
-            $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+            $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
         }
 
-        $item   = DB::table('master_items')->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+        $item   = DB::table('master_items')->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
 
         return view('logistic.inventory.search', compact('data','location', 'search','item','query'));
     }
@@ -1352,13 +1352,13 @@ class InventoryController extends Controller
                 $location    = DB::table('locations')
                 ->selectRaw("CONCAT (locations.name,' - ', companies.alias) as name, locations.id")
                 ->leftjoin('companies','companies.id','=','locations.company_id')
-                ->get()->pluck('name', 'id')->prepend('Choose something…', '');
+                ->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
             }elseif(isAdministratorCompany()){
-                $location = DB::table('locations')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+                $location = DB::table('locations')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
             }elseif(isAdministratorLocation()){
-                $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+                $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
             }else{
-                $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+                $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
             }
             return view('logistic.inventory.import', compact('location'));
         }else{

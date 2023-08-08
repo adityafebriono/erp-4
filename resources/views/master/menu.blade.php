@@ -6,8 +6,6 @@
         $dept_active = 'active';
     }elseif($uri =="company"){
         $com_active  = 'active';
-    }elseif($uri =="project"){
-        $pro_active  = 'active';
     }elseif($uri =="workarea"){
         $work_active  = 'active';
     }else{
@@ -25,7 +23,6 @@
             <li><a class="nav-link {{ $com_active }}" href="{{ route('company.edit', Hashids::encode($company->id)) }}"><i class="fa fa-building-o mR-10"></i> Information</a></li>
             <li><a class="nav-link {{ $work_active }}" href="{{ route('workarea.index', ['id' => Hashids::encode($company->id)]) }}"><i class="ti-map-alt mR-10"></i>  Work Area</a></li>
             <li><a class="nav-link {{ $dept_active }}" href="{{ route('department.index', ['id' => Hashids::encode($company->id)]) }}"><i class="fa fa-sitemap mR-10"></i> Kapal/Department</a></li>
-            <li><a class="nav-link {{ $pro_active }}" href="{{ route('project.index', ['id' => Hashids::encode($company->id)]) }}"><i class="fa fa-industry mR-10"></i> Project</a></li>
             <li><a class="nav-link {{ $cost_active }}" href="{{ route('cost_centre.index', ['id' => Hashids::encode($company->id)]) }}"><i class="fa fa-money mR-10"></i> Cost Centre</a></li>
         </ul>
     </div>

@@ -48,8 +48,8 @@ class PoController extends Controller
      */
     public function index()
     {
-        $supplier = DB::table('suppliers')->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
-        $category = DB::table('master_items')->where('status', 1)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+        $supplier = DB::table('suppliers')->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
+        $category = DB::table('master_items')->where('status', 1)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
 
         return view('purchase.po.index',compact('supplier','category'));
     }
@@ -94,7 +94,7 @@ class PoController extends Controller
                             <button class='btn btn-outline text-danger btn-cancel' title='Cancel PO' data-toggle='tooltip'><i class='ti-power-off icon-lg'></i></button>
                         </form>";
 
-            $url_edit       = "<a href='".route('purchasing.po.edit', Hashids::encode($result->id))."' title='".trans('app.edit_title')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-pencil icon-lg'></span> </a>";
+            $url_edit       = "<a href='".route('purchasing.po.edit', Hashids::encode($result->id))."' title='".trans('Edit')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-pencil icon-lg'></span> </a>";
             $url_view       = "<a href='".route('purchasing.po.show', Hashids::encode($result->id))."' title='".trans('app.show_title')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-eye icon-lg'></span> </a>";
             $url_print      = "<a class='btn btn-outline' href='#' title='Print Data' onclick='".$url."' data-toggle='tooltip' ><i class='ti-printer icon-lg'></i></a>";
             $url_delete     = "<form class='delete' action='".route('purchasing.po.delete', ['id' => $result->id])."' method='POST'>
@@ -199,13 +199,13 @@ class PoController extends Controller
                 $discount_type[$key]= $val;
             }
     
-            $currency       = DB::table('currencies')->orderBy('name','ASC')->get()->pluck('name', 'name')->prepend('Choose something…', '');
-            $payment_term   = DB::table('payment_terms')->orderBy('name','ASC')->where('status',1)->get()->pluck('name', 'id')->prepend('Choose something…', '');
-            $po_term        = DB::table('po_terms')->orderBy('name','ASC')->where('status',1)->get()->pluck('name', 'id')->prepend('Choose something…', '');
-            $po_note        = DB::table('po_notes')->orderBy('name','ASC')->where('status',1)->get()->pluck('name', 'id')->prepend('Choose something…', '');
+            $currency       = DB::table('currencies')->orderBy('name','ASC')->get()->pluck('name', 'name')->prepend('Silahkan pilih...', '');
+            $payment_term   = DB::table('payment_terms')->orderBy('name','ASC')->where('status',1)->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
+            $po_term        = DB::table('po_terms')->orderBy('name','ASC')->where('status',1)->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
+            $po_note        = DB::table('po_notes')->orderBy('name','ASC')->where('status',1)->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
             $payment_method = DB::table('payment_methods')->orderBy('name','ASC')->where('status',1)->get()->pluck('name', 'name')->prepend('Tipe Pembayaran', '');
-            $price_term     = DB::table('price_terms')->orderBy('name','ASC')->where('status',1)->get()->pluck('name', 'name')->prepend('Choose something…', '');
-            $price_term_location  = DB::table('cities')->orderBy('name','ASC')->get()->pluck('name', 'name')->prepend('Choose something…', '');
+            $price_term     = DB::table('price_terms')->orderBy('name','ASC')->where('status',1)->get()->pluck('name', 'name')->prepend('Silahkan pilih...', '');
+            $price_term_location  = DB::table('cities')->orderBy('name','ASC')->get()->pluck('name', 'name')->prepend('Silahkan pilih...', '');
     
             return view('purchase.po.create', compact('payment_method','payment_term','price_term','po_term','pr','pr_items','currency','price_term_location','discount_type','po_note'));
         }else{
@@ -477,14 +477,14 @@ class PoController extends Controller
             $notification->update($data);
         }
 
-        $currency       = DB::table('currencies')->orderBy('name','ASC')->get()->pluck('name', 'name')->prepend('Choose something…', '');
-        $payment_term   = DB::table('payment_terms')->orderBy('name','ASC')->where('status',1)->get()->pluck('name', 'id')->prepend('Choose something…', '');
-        $po_term        = DB::table('po_terms')->orderBy('name','ASC')->where('status',1)->get()->pluck('name', 'id')->prepend('Choose something…', '');
-        $payment_method = DB::table('payment_methods')->orderBy('name','ASC')->where('status',1)->get()->pluck('name', 'name')->prepend('Choose something…', '');
-        $price_term     = DB::table('price_terms')->orderBy('name','ASC')->where('status',1)->get()->pluck('name', 'name')->prepend('Choose something…', '');
-        $price_term_location  = DB::table('cities')->orderBy('name','ASC')->get()->pluck('name', 'name')->prepend('Choose something…', '');
+        $currency       = DB::table('currencies')->orderBy('name','ASC')->get()->pluck('name', 'name')->prepend('Silahkan pilih...', '');
+        $payment_term   = DB::table('payment_terms')->orderBy('name','ASC')->where('status',1)->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
+        $po_term        = DB::table('po_terms')->orderBy('name','ASC')->where('status',1)->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
+        $payment_method = DB::table('payment_methods')->orderBy('name','ASC')->where('status',1)->get()->pluck('name', 'name')->prepend('Silahkan pilih...', '');
+        $price_term     = DB::table('price_terms')->orderBy('name','ASC')->where('status',1)->get()->pluck('name', 'name')->prepend('Silahkan pilih...', '');
+        $price_term_location  = DB::table('cities')->orderBy('name','ASC')->get()->pluck('name', 'name')->prepend('Silahkan pilih...', '');
         $measure        = DB::table('measures')->orderBy('name','ASC')->get()->pluck('name', 'name');
-        $po_note        = DB::table('po_notes')->orderBy('name','ASC')->where('status',1)->get()->pluck('name', 'id')->prepend('Choose something…', '');
+        $po_note        = DB::table('po_notes')->orderBy('name','ASC')->where('status',1)->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
 
         $discount_data = array('Currency','Percent');
         $discount_type = array();
@@ -1016,8 +1016,8 @@ class PoController extends Controller
             'end_date'    => $end_date,
         ));
 
-        $supplier = DB::table('suppliers')->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
-        $category = DB::table('master_items')->where('status', 1)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+        $supplier = DB::table('suppliers')->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
+        $category = DB::table('master_items')->where('status', 1)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
 
 
         return view('purchase.po.search', compact('po','supplier','category','search'));

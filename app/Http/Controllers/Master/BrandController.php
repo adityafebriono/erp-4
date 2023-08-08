@@ -25,7 +25,7 @@ class BrandController extends Controller
      */
     public function index()
     {
-        if (! Gate::allows('master_logistic_brand')) {
+        if (! Gate::allows('master_brand')) {
             return abort(401);
         }
         return view('master.brand.index');
@@ -33,14 +33,14 @@ class BrandController extends Controller
 
     public function datatables()
     {
-        if (! Gate::allows('master_logistic_brand')) {
+        if (! Gate::allows('master_brand')) {
             return abort(401);
         }
         $result = DB::table('master_item_brands');
 
        return  DataTables::of($result)
         ->addColumn('action', function ($result) {
-            $url_edit = "<a href='".route('master.brands.edit', $result->id)."' title='".trans('app.edit_title')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-pencil icon-lg'></span> </a>";  
+            $url_edit = "<a href='".route('master.brands.edit', $result->id)."' title='".trans('Edit')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-pencil icon-lg'></span> </a>";  
             $url_delete = "<form class='delete' action='".route('master.brands.delete', ['id' => $result->id])."' method='POST'>
                                  ".csrf_field()."
                                 <button type='submit' class='btn btn-outline text-danger' title='".trans('app.delete_title')."' data-toggle='tooltip'><i class='ti-trash icon-lg'></i></button>
@@ -72,7 +72,7 @@ class BrandController extends Controller
      */
     public function create()
     {
-        if (! Gate::allows('master_logistic_brand')) {
+        if (! Gate::allows('master_brand')) {
             return abort(401);
         }
         return view('master.brand.create');
@@ -86,7 +86,7 @@ class BrandController extends Controller
      */
     public function store(Request $request)
     {
-        if (! Gate::allows('master_logistic_brand')) {
+        if (! Gate::allows('master_brand')) {
             return abort(401);
         }
         $cekItem = MasterBrand::where('name',strtoupper($request->get('name')))->count();
@@ -117,7 +117,7 @@ class BrandController extends Controller
      */
     public function edit($id)
     {
-        if (! Gate::allows('master_logistic_brand')) {
+        if (! Gate::allows('master_brand')) {
             return abort(401);
         }
 
@@ -136,7 +136,7 @@ class BrandController extends Controller
      */
     public function update(Request $request, $id)
     {
-        if (! Gate::allows('master_logistic_brand')) {
+        if (! Gate::allows('master_brand')) {
             return abort(401);
         }
         $cekItem = MasterBrand::where('name',strtoupper($request->get('name')))->where('id','!=',$id)->count();
@@ -167,7 +167,7 @@ class BrandController extends Controller
      */
     public function destroy($id)
     {
-        if (! Gate::allows('master_logistic_brand')) {
+        if (! Gate::allows('master_brand')) {
             return abort(401);
         }
 
@@ -181,7 +181,7 @@ class BrandController extends Controller
     public function delete(Request $request)
     {
 
-        if (! Gate::allows('master_logistic_brand')) {
+        if (! Gate::allows('master_brand')) {
             return abort(401);
         }
 
@@ -221,7 +221,7 @@ class BrandController extends Controller
 
     public function upload()
     {
-        if (! Gate::allows('master_logistic_brand')) {
+        if (! Gate::allows('master_brand')) {
             return abort(401);
         }
         return view('master.brand.upload');

@@ -38,7 +38,7 @@ class ApprovalController extends Controller
 
        return  DataTables::of($result)
         ->addColumn('action', function ($result) {
-            $url_edit = "<a href='".route('purchasing.approval.config', ['id' => $result->id])."' title='".trans('app.edit_title')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-settings icon-lg'></span> </a>";  
+            $url_edit = "<a href='".route('purchasing.approval.config', ['id' => $result->id])."' title='".trans('Edit')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-settings icon-lg'></span> </a>";  
             return
                 '<div class="btn-group">'
                  .$url_edit.

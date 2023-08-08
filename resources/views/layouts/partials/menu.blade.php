@@ -20,13 +20,13 @@
                 'spb',
                 'bpb',
                 'asuransi',
-                'master_logistic_brand',
+                'master_brand',
                 'master.product-action',
-                'master_logistic_measure',
-                'master_logistic_item',
-                'master_logistic_expedition',
-                'master_logistic_approval',
-                'master_logistic_setting'
+                'master_measure',
+                'master_item',
+                'master_expedition',
+                'master_approval',
+                'master_setting'
                 ])
                 <li class="dropdown nav-item">
                     <a class="dropdown-toggle nav-link {{ str_starts_with($route, ADMIN . '.logistic') ? 'active' : '' }}" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
@@ -71,33 +71,37 @@
                         @endif
 
                         @canany([
-                            'master_logistic_brand',
+                            'master_brand',
                             'master.product-view',
-                            'master_logistic_measure',
-                            'master_logistic_item',
-                            'master_logistic_expedition',
-                            'master_logistic_approval',
-                            'master_logistic_setting'
+                            'master_measure',
+                            'master_item',
+                            'master_expedition',
+                            'master_approval',
+                            'master_setting',
+                            'master_project',
                         ])
                             <li class="dropdown-submenu dropdown-item">
                                 <a href="#"  data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Master</a>
                                 <ul class="dropdown-menu">
-                                    @if ( Gate::allows('master_logistic_item'))
+                                    @if ( Gate::allows('master_project'))
+                                        <li class="dropdown-item"><a href="{{ route('master.project.index') }}">Project</a></li>
+                                    @endif
+                                    @if ( Gate::allows('master_item'))
                                         <li class="dropdown-item"><a href="{{ route('master.items.index') }}">Kategori Produk</a></li>
                                     @endif
                                     @if ( Gate::allows('master.product-view'))
                                         <li class="dropdown-item"><a href="{{ route('master.item_products.index') }}">Produk</a></li>
                                     @endif
-                                    @if ( Gate::allows('master_logistic_brand'))
+                                    @if ( Gate::allows('master_brand'))
                                         <li class="dropdown-item"><a href="{{ route('master.brands.index') }}">Merk</a></li>
                                     @endif
-                                    @if ( Gate::allows('master_logistic_measure'))
+                                    @if ( Gate::allows('master_measure'))
                                         <li class="dropdown-item"><a href="{{ route('master.measures.index') }}">Satuan</a></li>
                                     @endif
-                                    @if ( Gate::allows('master_logistic_expedition'))
+                                    @if ( Gate::allows('master_expedition'))
                                         <li class="dropdown-item"><a  href="{{ route('master.expeditions.index') }}">Ekspedisi</a></li>
                                     @endif
-                                    @if ( Gate::allows('master_logistic_setting'))
+                                    @if ( Gate::allows('master_setting'))
                                         <li class="dropdown-item"><a  href="{{ route('master.setting.index') }}"> Setting </a></li>
                                     @endif
                                 </ul>
@@ -195,6 +199,29 @@
                             <li class="dropdown-item"><a href="{{ route('purchasing.payment_terms.index') }}">Master</a></li>
                         @endif
                         <li class="dropdown-item"><a href="{{ route('purchasing.itemslatestprice.index') }}">Daftar Harga Terakhir</a></li>
+                    </ul>
+                </li>
+            @endcanany
+
+            @canany([
+                'asset-list',
+                'asset_category-list',
+                ])
+                <li class="dropdown nav-item">
+                    <a class="dropdown-toggle nav-link {{ str_starts_with($route, ADMIN . '.users') ? 'active' : '' }}" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                        <span class="title">Accounting</span>
+                    </a>
+                    <ul class="dropdown-menu multi-level">
+                        @canany(['asset-list',
+                        'asset_category-list',])
+                            <li class="dropdown-submenu dropdown-item">
+                                <a href="#" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Asset Management</a>
+                                <ul class="dropdown-menu">
+                                    <li class="dropdown-item"><a href="{{ route('accounting.asset.index') }}">Aset</a></li>
+                                    <li class="dropdown-item"><a href="{{ route('accounting.asset_category.index') }}">Category</a></li>
+                                </ul>
+                            </li>
+                        @endcanany
                     </ul>
                 </li>
             @endcanany

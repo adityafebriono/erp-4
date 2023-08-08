@@ -80,8 +80,8 @@
                     <div class="form-group row">
                         <label class="col-sm-3 col-form-label text-right"></label>
                         <div class="col-sm-8">
-	                        <a href="{{ route('purchasing.payment_terms.index') }}" class="btn btn-light">{{ trans('app.cancel_button') }}</a>
-                            {!! Form::submit(trans('global.app_save'), ['class' => 'btn btn-danger']) !!}
+	                        <a href="{{ route('purchasing.payment_terms.index') }}" class="btn btn-light">{{ trans('Cancel') }}</a>
+                            {!! Form::submit(trans('Submit'), ['class' => 'btn btn-danger']) !!}
                         </div>
                     </div>
 

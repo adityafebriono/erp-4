@@ -21,15 +21,21 @@ class PurchaseRequestItem extends Model
     *
     * @var array
     */
-   protected $fillable = ['purchase_id', 'measure','product_id','usage','flag','needed_on_date','notes','position','last_approved','last_approved_at','qty','qty_parsial','reason','status','last_updated','step','pr_status','pr_id','po_status'];
-   
+   protected $guarded    = ['id'];
+
 
    public static function getItem($id){
 
       $query = DB::table('purchase_items')
-      ->select('purchase_items.*','master_item_products.name AS product', 'master_item_products.code AS productCode', 'master_item_products.part_number AS productPartNumber','master_item_brands.name AS productBrand')
+      ->select('purchase_items.*',
+      'users.name AS purchaser',
+      'master_item_products.name AS product', 
+      'master_item_products.code AS productCode', 
+      'master_item_products.part_number AS productPartNumber',
+      'master_item_brands.name AS productBrand')
       ->leftJoin('master_item_products', 'master_item_products.id', '=', 'purchase_items.product_id')
       ->leftJoin('master_item_brands', 'master_item_products.brand_id', '=', 'master_item_brands.id')
+      ->leftJoin('users', 'users.id', '=', 'purchase_items.assigned_id')
       ->where('purchase_items.pr_id', $id)
       ->where('purchase_items.pr_status',1)
       ->get();
@@ -49,5 +55,10 @@ class PurchaseRequestItem extends Model
    public function product(){
       return $this->belongsTo('App\Models\MasterItemProduct','product_id');
    }
+
+   public function purchaser(){
+      return $this->belongsTo('App\User','assigned_id');
+   }
+
 
 }

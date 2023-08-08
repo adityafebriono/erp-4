@@ -35,9 +35,9 @@ class ItemProductController extends Controller
         }
 
         $item       = MasterItem::selectRaw("CONCAT (name,'  (', code,')') as level2,id")
-        ->orderBy('level2','ASC')->get()->pluck('level2', 'id')->prepend('Choose something…', '');
+        ->orderBy('level2','ASC')->get()->pluck('level2', 'id')->prepend('Silahkan pilih...', '');
 
-        $brand   = DB::table('master_item_brands')->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+        $brand   = DB::table('master_item_brands')->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
         $type_data = array('ASSET CONSUMABLE','ASSET NON CONSUMABLE','JASA');
 
         $type = array();
@@ -66,7 +66,7 @@ class ItemProductController extends Controller
             $action = "<a href='".route('master.item_products.show', Hashids::encode($result->id))."' title='Tampilkan' data-toggle='tooltip' class='btn btn-outline'><span class='ti-eye icon-lg'></span> </a>";
             
             if( auth()->user()->can('master.product-action') ){
-                $action .= "<a href='".route('master.item_products.edit', Hashids::encode($result->id))."' title='".trans('app.edit_title')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-pencil icon-lg'></span> </a>";
+                $action .= "<a href='".route('master.item_products.edit', Hashids::encode($result->id))."' title='".trans('Edit')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-pencil icon-lg'></span> </a>";
                 $action .= "<form class='delete' action='".route('master.item_products.delete', ['id' => $result->id])."' method='POST'>
                             ".csrf_field()."
                             <button class='btn btn-outline text-danger' title='".trans('app.delete_title')."' data-toggle='tooltip'><i class='ti-trash icon-lg'></i></button>
@@ -111,10 +111,10 @@ class ItemProductController extends Controller
             return abort(401);
         }
         $item       = MasterItem::selectRaw("CONCAT (name,'  (', code,')') as level2,id")
-        ->orderBy('level2','ASC')->get()->pluck('level2', 'id')->prepend('Choose something…', '');
+        ->orderBy('level2','ASC')->get()->pluck('level2', 'id')->prepend('Silahkan pilih...', '');
 
-        $measure    = DB::table('measures')->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
-        $brand      = DB::table('master_item_brands')->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+        $measure    = DB::table('measures')->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
+        $brand      = DB::table('master_item_brands')->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
 
         return view('master.product.create', compact('item','measure','brand'));
     }
@@ -188,7 +188,7 @@ class ItemProductController extends Controller
         $id = Hashids::decode($id);
 
         $item       = MasterItem::selectRaw("CONCAT (name,'  (', code,')') as level2,id")
-        ->orderBy('level2','ASC')->get()->pluck('level2', 'id')->prepend('Choose something…', '');
+        ->orderBy('level2','ASC')->get()->pluck('level2', 'id')->prepend('Silahkan pilih...', '');
 
         $brand      = DB::table('master_item_brands')->orderBy('name','ASC')->get()->pluck('name', 'id');
         $measure    = DB::table('measures')->orderBy('name','ASC')->get()->pluck('name', 'id');
@@ -354,9 +354,9 @@ class ItemProductController extends Controller
         ));
 
         $item       = MasterItem::selectRaw("CONCAT (name,'  (', code,')') as level2,id")
-        ->orderBy('level2','ASC')->get()->pluck('level2', 'id')->prepend('Choose something…', '');
+        ->orderBy('level2','ASC')->get()->pluck('level2', 'id')->prepend('Silahkan pilih...', '');
 
-        $brand   = DB::table('master_item_brands')->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+        $brand   = DB::table('master_item_brands')->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
         return view('master.product.search', compact('data', 'search','item','brand'));
     }
 
@@ -421,7 +421,7 @@ class ItemProductController extends Controller
         }
 
         $item       = MasterItem::selectRaw("CONCAT (name,'  (', code,')') as level2,id")
-        ->orderBy('level2','ASC')->get()->pluck('level2', 'id')->prepend('Choose something…', '');
+        ->orderBy('level2','ASC')->get()->pluck('level2', 'id')->prepend('Silahkan pilih...', '');
 
         return view('master.product.upload',compact('item'));
     }
@@ -507,6 +507,47 @@ class ItemProductController extends Controller
         }
     }
 
+
+    public function getData(Request $request,$cat_id = null)
+    {
+        $category = explode(',', $cat_id);
+        if ($request->has('q')) {
+
+            $query = DB::table('master_item_products')
+            ->select('master_item_products.*', 'measures.name AS measure','master_item_brands.name AS brand')
+            ->leftJoin('measures', 'master_item_products.measure_id', '=', 'measures.id')
+            ->leftJoin('master_item_brands', 'master_item_products.brand_id', '=', 'master_item_brands.id')
+            ->where('master_item_products.status', 1)
+            ->where('master_item_products.publish', 1)
+            ->where(function ($query) use ($request) {
+                $query
+                ->where('master_item_products.name', 'ilike','%'.$request->q.'%')
+                ->orWhere('master_item_products.code', 'ilike','%'.$request->q.'%')
+                ->orWhere('master_item_products.part_number', 'ilike','%'.$request->q.'%');
+            })
+            ->when(!empty($category), function ($query) use ($category) {
+                return $query->whereIn('master_item_products.item_id', $category);
+            })
+            ->get();
+
+            $result = array();
+            foreach ($query as $val) {
+                if($val->status == 1 && $val->publish == 1){
+                    $result[] = array(
+                        'id' => $val->id, 
+                        'measure' => $val->measure, 
+                        'brand' => ($val->brand) ? $val->brand : '-', 
+                        'name' => $val->name, 
+                        'code' => $val->code,
+                        'item_id' => $val->item_id,
+                        'description' => $val->description,
+                        'part_number' => ($val->part_number) ? $val->part_number : '-', 
+                    );
+                }
+            }
+            return response()->json($result);
+        }
+    }
 
 
     public function getProductbyName(Request $request)

@@ -9,6 +9,8 @@ use App\Models\PurchaseRequestHistory;
 use App\Models\MasterItem;
 use App\Models\Workarea;
 use App\Models\Company;
+use App\Models\Project;
+use App\Models\Department;
 use App\Models\Notification;
 
 use Illuminate\Http\Request;
@@ -50,20 +52,20 @@ class PurchaseRequestController extends Controller
         }
 
         if(isAdministrator() || isAdmin() ){
-            $company  = DB::table('companies')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+            $company  = DB::table('companies')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
             $location = '';
-            $department = DB::table('departments')->where('company_id', Auth::user()->company_id)->where('status',1)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+            $department = DB::table('departments')->where('company_id', Auth::user()->company_id)->where('status',1)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
         }else{
             if(isAdministratorCompany()){
-                $location = DB::table('locations')->where('isDPM', true)->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
-                $department = DB::table('departments')->where('company_id', Auth::user()->company_id)->where('status',1)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+                $location = DB::table('locations')->where('isDPM', true)->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
+                $department = DB::table('departments')->where('company_id', Auth::user()->company_id)->where('status',1)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
             }else{
-                $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
-                $department = DB::table('departments')->where('company_id', Auth::user()->company_id)->where('status',1)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+                $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
+                $department = DB::table('departments')->where('company_id', Auth::user()->company_id)->where('status',1)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
             }
-            $company  = DB::table('companies')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+            $company  = DB::table('companies')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
         }
-        $category = MasterItem::whereNull('deleted_at')->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+        $category = MasterItem::whereNull('deleted_at')->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
         return view('logistic.dpm.index',compact('location','department','company','category'));
     }
 
@@ -106,8 +108,8 @@ class PurchaseRequestController extends Controller
         return  DataTables::of($result)
         ->addColumn('action', function ($result) {
 
-            $url_revision = "<a href='".route('purchase_request.edit', Hashids::encode($result->id))."' title='".trans('app.edit_title')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-pencil-alt icon-lg'> </a>";
-            $url_edit = "<a href='".route('purchase_request.edit', Hashids::encode($result->id))."' title='".trans('app.edit_title')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-pencil icon-lg'></span> </a>";
+            $url_revision = "<a href='".route('purchase_request.edit', Hashids::encode($result->id))."' title='".trans('Edit')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-pencil-alt icon-lg'> </a>";
+            $url_edit = "<a href='".route('purchase_request.edit', Hashids::encode($result->id))."' title='".trans('Edit')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-pencil icon-lg'></span> </a>";
             $url_view = "<a href='".route('purchase_request.show', Hashids::encode($result->id))."' title='".trans('app.show_title')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-eye icon-lg'></span> </a>";
             $url_delete = "<form class='delete' action='".route('purchase_request.delete', ['id' => $result->id])."' method='POST'>
                                 ".csrf_field()."
@@ -151,29 +153,23 @@ class PurchaseRequestController extends Controller
                 ->leftjoin('companies','companies.id','=','locations.company_id')
                 ->where('isDPM', true)
                 ->get()
-                ->pluck('name', 'id')->prepend('Choose something…', '');
+                ->pluck('name', 'id')->prepend('Silahkan pilih...', '');
             $department  = DB::table('departments')
                 ->selectRaw("CONCAT (departments.name,' - ', companies.alias) as name, departments.id")
                 ->leftjoin('companies','companies.id','=','departments.company_id')
                 ->where('status',1)
                 ->get()
-                ->pluck('name', 'id')->prepend('Choose something…', '');
-            $project  = DB::table('projects')
-                ->selectRaw("CONCAT (projects.name,' - ', companies.alias) as name, projects.id")
-                ->leftjoin('companies','companies.id','=','projects.company_id')
-                ->where('status',1)
-                ->get()
-                ->pluck('name', 'id')->prepend('Choose something…', '');
+                ->pluck('name', 'id')->prepend('Silahkan pilih...', '');
+           
                     
         }else{
-            $department = DB::table('departments')->where('company_id', Auth::user()->company_id)->where('status',1)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
-            $project   = DB::table('projects')->where('company_id', Auth::user()->company_id)->where('status',1)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
-            
-            if(isAdministratorCompany()) $location   = DB::table('locations')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
-            else $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+            $department = DB::table('departments')->where('company_id', Auth::user()->company_id)->where('status',1)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
+            if(isAdministratorCompany()) $location   = DB::table('locations')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
+            else $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
         }
        
-        $category = MasterItem::whereNull('deleted_at')->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+        $category = MasterItem::whereNull('deleted_at')->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
+        $project  = DB::table('projects')->where('status',1)->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
 
         return view('logistic.dpm.create', compact('department','location','category','project'));
     }
@@ -190,15 +186,25 @@ class PurchaseRequestController extends Controller
         $location_id    = $request->get('location_id');
         $department_id  = $request->get('department_id');
         $project_id     = $request->get('project_id');
-        $category_id    = $request->get('category_id');
         $type    = $request->get('type');
 
-        $company_location = DB::table('locations')->where('id', $location_id)->first()->company_id;
-        $company_department = DB::table('departments')->where('id', $department_id)->first()->company_id;
-        $company_project   = DB::table('projects')->where('id', $project_id)->first()->company_id;
+        $location = Workarea::findOrFail($location_id);
+        $department = Department::findOrFail($department_id);
+        $project   = Project::findOrFail($project_id);
 
-        if(($company_location ==  $company_department) && ( $company_department== $company_project)){
-            return view('logistic.dpm.item', compact('flag','location_id','department_id','category_id','project_id','type'));
+        if( $project->category == NULL) return redirect()->back()->withInput()->withErrors(['error' => 'Project belum disetting Kategori Produk']);
+        $arr = array($location->company_id, $department->company_id,$project->company_id );
+       
+        if (count(array_unique($arr)) === 1) {
+            $category = implode(',',$project->category);
+            $item = MasterItem::whereIn('id',$project->category)->get();
+            $category_name = [];
+
+            foreach ($item as $val){
+                $category_name []= $val->name;
+            }
+            
+            return view('logistic.dpm.item', compact('flag','location_id','department_id','project_id','type','category','category_name'));
         }else{
             return redirect()->back()->withInput()->withErrors(['error' => 'Perusahaan yang dipilih tidak sama']);
         }
@@ -263,7 +269,6 @@ class PurchaseRequestController extends Controller
             $data['location_id'] = $request->get('location_id');
             $data['department_id'] = $request->get('department_id');
             $data['project_id'] = $request->get('project_id');
-            $data['category_id'] = $request->get('category_id');
             $data['description'] = $request->get('description');
             $data['uuid']  = Str::uuid();
             $data['doc_no'] = $no_dpm;
@@ -383,22 +388,20 @@ class PurchaseRequestController extends Controller
             $department  = DB::table('departments')
                         ->selectRaw("CONCAT (departments.name,' - ', companies.alias) as name, departments.id")
                         ->leftjoin('companies','companies.id','=','departments.company_id')
-                        ->get()->pluck('name', 'id')->prepend('Choose something…', '');
-            $project  = DB::table('projects')
-                        ->selectRaw("CONCAT (projects.name,' - ', companies.alias) as name, projects.id")
-                        ->leftjoin('companies','companies.id','=','projects.company_id')
-                        ->get()->pluck('name', 'id')->prepend('Choose something…', '');
+                        ->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
         }else{
-            $department = DB::table('departments')->where('company_id', Auth::user()->company_id)->where('status',1)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
-            $project    = DB::table('projects')->where('company_id', Auth::user()->company_id)->where('status',1)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+            $department = DB::table('departments')->where('company_id', Auth::user()->company_id)->where('status',1)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
         }
 
-        $category = MasterItem::whereNull('deleted_at')->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+        $category = MasterItem::whereNull('deleted_at')->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
 
         $pr = PurchaseRequest::getByID($id['0']);
+        $project   = Project::findOrFail($pr->project_id);
+        $category = implode(',',$project->category);
+
         $pr_items   = PurchaseRequest::getProductItem($id['0']);
         $pr_history = PurchaseRequestHistory::where('purchase_id',$pr->id)->where('jenis','hold')->latest()->first();
-        return view('logistic.dpm.edit', compact('pr','pr_items','department','category','flag','project','pr_history','type'));
+        return view('logistic.dpm.edit', compact('pr','pr_items','department','category','flag','project','pr_history','type','category'));
     }
 
     /**
@@ -416,7 +419,6 @@ class PurchaseRequestController extends Controller
 
         $pr = PurchaseRequest::findOrFail($id);
 
-        $data = $request->all();
         $approval = getApprovalLogistic($request->get('location_id'), 1);
 
         if($approval){
@@ -450,9 +452,7 @@ class PurchaseRequestController extends Controller
 
             $data['updated_by'] = Auth::user()->id;
             $data['type'] = $request->get('type');
-            $data['location_id'] = $request->get('location_id');
             $data['department_id'] = $request->get('department_id');
-            $data['project_id'] = $request->get('project_id');
             $data['description'] = $request->get('description');
             $data['status'] = $request->get('status');
            
@@ -687,21 +687,21 @@ class PurchaseRequestController extends Controller
 
 
         if(isAdministrator()){
-            $company  = DB::table('companies')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+            $company  = DB::table('companies')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
             $location = '';
-            $department = DB::table('departments')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+            $department = DB::table('departments')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
         }else{
             if(isAdministratorCompany()){
-                $location = DB::table('locations')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
-                $department = DB::table('departments')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+                $location = DB::table('locations')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
+                $department = DB::table('departments')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
             }elseif(isAdministratorLocation()){
-                $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
-                $department = DB::table('departments')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+                $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
+                $department = DB::table('departments')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
             }else{
-                $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
-                $department = DB::table('departments')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+                $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
+                $department = DB::table('departments')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
             }
-            $company  = DB::table('companies')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+            $company  = DB::table('companies')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
         }
 
         return view('logistic.dpm.search', compact('pr','location', 'search','department','company'));
@@ -841,9 +841,9 @@ class PurchaseRequestController extends Controller
 
                         $workarea = Workarea::findOrFail($locationID );
                         
-                        $project   = DB::table('projects')->where('company_id', $workarea->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
-                        $department = DB::table('departments')->where('company_id', $workarea->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
-                        $item   = DB::table('master_items')->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+                        $project   = DB::table('projects')->where('company_id', $workarea->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
+                        $department = DB::table('departments')->where('company_id', $workarea->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
+                        $item   = DB::table('master_items')->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
 
                         return view('logistic.dpm.form', compact('department','item','flag','locationID','locationName', 'inventory','project','itemID','itemName'));
 

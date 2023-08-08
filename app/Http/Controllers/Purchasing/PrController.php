@@ -11,6 +11,7 @@ use App\Models\Notification;
 use App\User;
 use App\Models\Dph;
 use App\Models\Workarea;
+use App\Models\Project;
 use App\Models\Company;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -69,11 +70,11 @@ class PrController extends Controller
         $location    = DB::table('locations')
         ->selectRaw("CONCAT (locations.name,' - ', companies.alias) as name, locations.id")
         ->leftjoin('companies','companies.id','=','locations.company_id')
-        ->get()->pluck('name', 'id')->prepend('Choose something…', '');
+        ->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
         $type = $this->type;
         $status = $this->status;
-        $category = DB::table('master_items')->where('status', 1)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
-        return view('purchase.pr.index',compact('location','category','status','type'));
+        $project = Project::where('status', 1)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
+        return view('purchase.pr.index',compact('location','project','status','type'));
     }
 
     public function datatables(Request $request)
@@ -82,10 +83,10 @@ class PrController extends Controller
             $result = PurchaseRequisition::
             selectRaw('purchase_requisitions.*,
             departments.name AS department, 
-            master_items.name AS category, 
+            projects.name AS project, 
             users.name AS purchaser')
             ->leftJoin('departments', 'departments.id', '=', 'purchase_requisitions.department_id')
-            ->leftJoin('master_items', 'master_items.id', '=', 'purchase_requisitions.category_id')
+            ->leftJoin('projects', 'projects.id', '=', 'purchase_requisitions.project_id')
             ->leftJoin('users', 'users.id', '=', 'purchase_requisitions.assigned_id')
             ->when(!empty($request->get('amp;type')), function ($result) use ($request) {
                 return $result->where('purchase_requisitions.type',$request->get('amp;type'));
@@ -94,8 +95,8 @@ class PrController extends Controller
                 $status = ($request->get('amp;status')=='null') ? 0 : $request->get('amp;status');
                 return $result->where('purchase_requisitions.status',$status);
             })
-            ->when(!empty($request->get('amp;category_id')), function ($result) use ($request) {
-                return $result->where('purchase_requisitions.category_id',$request->get('amp;category_id'));
+            ->when(!empty($request->get('amp;project_id')), function ($result) use ($request) {
+                return $result->where('purchase_requisitions.project_id',$request->get('amp;project_id'));
             })
             ->when(!empty($request->get('amp;location_id')), function ($result) use ($request){
                 return $result->where('purchase_requisitions.location_id',$request->get('amp;location_id'));
@@ -115,10 +116,10 @@ class PrController extends Controller
             $result = PurchaseRequisition::
             selectRaw('purchase_requisitions.*,
             departments.name AS department, 
-            master_items.name AS category, 
+            projects.name AS project, 
             users.name AS purchaser')
             ->leftJoin('departments', 'departments.id', '=', 'purchase_requisitions.department_id')
-            ->leftJoin('master_items', 'master_items.id', '=', 'purchase_requisitions.category_id')
+            ->leftJoin('projects', 'projects.id', '=', 'purchase_requisitions.project_id')
             ->leftJoin('users', 'users.id', '=', 'purchase_requisitions.assigned_id')
             ->where('assigned_id', Auth::user()->id)
             ->when($request->get('mode')!='search', function ($result) use ($request) {
@@ -135,8 +136,8 @@ class PrController extends Controller
                 $status = ($request->get('amp;status')=='null') ? 0 : $request->get('amp;status');
                 return $result->where('purchase_requisitions.status',$status);
             })
-            ->when(!empty($request->get('amp;category_id')), function ($result) use ($request) {
-                return $result->where('purchase_requisitions.category_id',$request->get('amp;category_id'));
+            ->when(!empty($request->get('amp;project_id')), function ($result) use ($request) {
+                return $result->where('purchase_requisitions.project_id',$request->get('amp;project_id'));
             })
             ->when(!empty($request->get('amp;location_id')), function ($result) use ($request){
                 return $result->where('purchase_requisitions.location_id',$request->get('amp;location_id'));
@@ -170,7 +171,8 @@ class PrController extends Controller
             $action = "<a href='".route('purchasing.pr.show', Hashids::encode($result->id))."' title='Detail PR' data-toggle='tooltip' class='btn btn-outline'><span class='ti-eye icon-lg'></span> </a>";
            
             if(auth()->user()->can('purchase_admin') ) {
-                if(Auth::user()->data_access==1 && in_array($result->status, array(null,'1'))) $action .= "<a data-id='".$result->id."' data-toggle='modal' data-target='#modalAssigned' title='Assigned Purchaser' class='btn btn-outline'><span class='ti-user icon-lg'></span> </a>";
+
+                if(Auth::user()->data_access==1 && in_array($result->status, array(null,'1'))) $action .= "<a href='".route('purchasing.pr.assign', ['id' => Hashids::encode($result->id)])."' title='Assigned Purchaser' class='btn btn-outline'><span class='ti-user icon-lg'></span> </a>";
                 if(Auth::user()->data_access==2) $action .= "<a href='".route('purchasing.dph', ['id' => Hashids::encode($result->id)])."' title='DPH' data-toggle='tooltip' class='btn btn-outline'><span class='ti-money icon-lg'></span> </a>";
             
                 if($result->type=='po' ) {
@@ -211,7 +213,7 @@ class PrController extends Controller
             $notification->update($data);
         }
 
-        $pr_items   = PurchaseRequisition::getItem($id['0']);
+        $pr_items   = PurchaseRequestItem::getItem($id['0']);
 
         if($pr->is_seen == NULL && Auth::user()->data_access==2){
             $prUpdate= PurchaseRequisition::findOrFail($id['0']);
@@ -253,13 +255,13 @@ class PrController extends Controller
 
     public function search(Request $request)
     {
-        $query = 'mode='.$request->get('mode').'&type='.$request->get('type').'&status='.$request->get('status').'&category_id='. $request->get('category_id')."&location_id=".$request->get('location_id')."&start_date=".$request->get('start_date')."&end_date=". $request->get('end_date');
+        $query = 'mode='.$request->get('mode').'&type='.$request->get('type').'&status='.$request->get('status').'&project_id='. $request->get('project_id')."&location_id=".$request->get('location_id')."&start_date=".$request->get('start_date')."&end_date=". $request->get('end_date');
         $data = $request->all();
         $search = "Cari Berdasarkan: ";
 
         if($request->input('type')) $search .= "<strong> Tipe : </strong> ".strtoupper($request->input('type'));
         if($request->input('status')) $search .= "<strong> Status : </strong> ".getStatusPR($request->input('status'),'raw');
-        if($request->input('category_id')) $search .= "<strong> Kategori: </strong>".getDataByID('master_items',$request->input('category_id'))->name;
+        if($request->input('project_id')) $search .= "<strong> Project: </strong>".getDataByID('projects',$request->input('project_id'))->name;
         if($request->input('location_id')) $search .= "<strong> Lokasi: </strong>".getDataByID('locations',$request->input('location_id'))->name;
         if($request->input('start_date') || $request->input('end_date')) $search .= "<strong> Periode: </strong>".date('d/m/Y',strtotime( $request->input('start_date'))). " - ". date('d/m/Y',strtotime( $request->input('end_date')));
 
@@ -267,14 +269,14 @@ class PrController extends Controller
             $location    = DB::table('locations')
             ->selectRaw("CONCAT (locations.name,' - ', companies.alias) as name, locations.id")
             ->leftjoin('companies','companies.id','=','locations.company_id')
-            ->get()->pluck('name', 'id')->prepend('Choose something…', '');
+            ->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
         }else{
-            $location = DB::table('locations')->where('company_id', Auth::user()->company_id)->get()->pluck('name', 'id')->prepend('Choose something…', '');
+            $location = DB::table('locations')->where('company_id', Auth::user()->company_id)->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
         }
         $type = $this->type;
         $status = $this->status;
-        $category = DB::table('master_items')->where('status', 1)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
-        return view('purchase.pr.search', compact('location', 'search','category','type','data','query','status'));
+        $project = Project::where('status', 1)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
+        return view('purchase.pr.search', compact('location', 'search','project','type','data','query','status'));
   
     }
 
@@ -285,7 +287,7 @@ class PrController extends Controller
         $id = Hashids::decode($id);
 
         $pr         = PurchaseRequisition::getByID($id['0']);
-        $pr_items   = PurchaseRequisition::getItem($pr->id);
+        $pr_items   = PurchaseRequestItem::getItem($id['0']);
         
         if($pr->is_seen == NULL && Auth::user()->data_access==2){
             $prUpdate= PurchaseRequisition::findOrFail($id['0']);
@@ -354,10 +356,10 @@ class PrController extends Controller
     {
         
         if(isAdministrator()){
-            $company = User::where('status','1')->where('type','company')->whereNull('deleted_at')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+            $company = User::where('status','1')->where('type','company')->whereNull('deleted_at')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
             $data = Inventory::getDistribution();
         }else{
-            $company = User::where('id', Auth::user()->id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+            $company = User::where('id', Auth::user()->id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
             $data = Inventory::getDistribution(Auth::user()->id);
 
         }
@@ -366,30 +368,39 @@ class PrController extends Controller
 
     public function assign(Request $request)
     {
-        $pr  = PurchaseRequisition::findOrFail($request->get('id'));
 
         if($request->isMethod('get')){
+            $id = Hashids::decode($request->get('id'));
+            $pr = PurchaseRequisition::findOrFail($id['0']);
             $type = array(
                 'po' => 'PO',
                 'im'  => 'IM',
                 'petty_cash' => 'Petty Cash'
             );
             $purchaser = User::where('type',4)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Pilih Purchaser…', '');
-            return view('purchase.pr.assign', compact('purchaser','pr','type'))->renderSections()['content'];
+            return view('purchase.pr.assign', compact('purchaser','pr','type'));
         }else{
-            $data['assigned_id'] = $request->get('user_id');
-            $data['type'] = $request->get('type');
-            $data['status'] = 1;
-            $pr->update($data);
 
-            $dataNotification['title']      = "Assigned PR";
-            $dataNotification['link']       = "/purchasing/pr_show/".Hashids::encode($pr->id);
-            $dataNotification['data_id']    = $pr->id;
-            $dataNotification['content']    =  "Terdapat PR dengan nomor: ". $pr->doc_no;
-            $dataNotification['user_id']    = $request->get('user_id');
-            $notifications = Notification::create($dataNotification);
-            if($request->get('route') == 'show') return redirect()->route('purchasing.pr.show', Hashids::encode($pr->id))->with(['success' =>'Assigned PR Berhasil!']);
-            else return redirect()->route('purchasing.pr')->with(['success' =>'Assigned PR Berhasil!']);
+            $assigned =  $request->get('assigned_id');
+
+            for($i=0;$i < count($assigned);$i++) {
+
+                if($request->get('assigned_id')[$i]){
+                    $data['assigned_id'] = $request->get('assigned_id')[$i];
+                    $pr = PurchaseRequestItem::findOrFail($request->get('pr_item_id')[$i]);
+                    $pr->update($data);
+
+                    $dataNotification['title']      = "Assigned PR";
+                    $dataNotification['link']       = "/purchasing/pr_show/".Hashids::encode($pr->id);
+                    $dataNotification['data_id']    = $pr->id;
+                    $dataNotification['content']    =  "Terdapat PR dengan nomor: ". $pr->doc_no;
+                    $dataNotification['user_id']    = $request->get('assigned_id')[$i];
+                    $notifications = Notification::create($dataNotification);
+                }
+            }
+           
+
+            return redirect()->route('purchasing.pr.assign',['id' => Hashids::encode($request->get('pr_id'))])->with(['success' =>'Assigned PR Berhasil!']);
         }
     }
 

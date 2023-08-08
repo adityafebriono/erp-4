@@ -17,7 +17,7 @@
   </head>
   <body class="app">
 
-      @include('admin.partials.spinner')
+      @include('layouts.partials.spinner')
 
       @if(config('app.debug') == 'true')
         <div class="triangle-left"></div>

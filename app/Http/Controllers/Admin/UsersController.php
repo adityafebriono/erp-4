@@ -46,7 +46,7 @@ class UsersController extends Controller
 
        return  DataTables::of($result)
         ->addColumn('action', function ($result) {
-            $url_edit  = "<a href='".route('admin.users.edit', $result->id)."' title='".trans('app.edit_title')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-pencil icon-lg'></span> </a>";
+            $url_edit  = "<a href='".route('admin.users.edit', $result->id)."' title='".trans('Edit')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-pencil icon-lg'></span> </a>";
             $url_reset = "<a href='".route('admin.users.password', ['id' => Hashids::encode($result->id) ])."' title='Reset Password' data-toggle='tooltip' class='btn btn-outline'><span class='ti-lock icon-lg'></span> </a>";
             $url_delete = "<form class='delete' action='".route('admin.users.delete', ['id' => $result->id])."' method='POST'>
                                 ".csrf_field()."

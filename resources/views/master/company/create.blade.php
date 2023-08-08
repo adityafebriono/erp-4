@@ -134,8 +134,8 @@
             </div>  
         </div>
     </div>
-	<a href="{{ route('company.index') }}" class="btn btn-light">{{ trans('app.cancel_button') }}</a>
-    {!! Form::submit(trans('global.app_save'), ['class' => 'btn btn-danger']) !!}
+	<a href="{{ route('company.index') }}" class="btn btn-light">{{ trans('Cancel') }}</a>
+    {!! Form::submit(trans('Submit'), ['class' => 'btn btn-danger']) !!}
     {!! Form::close() !!}
 @stop
 

@@ -24,7 +24,7 @@ class SettingController extends Controller
 
     function __construct()
     {
-        $this->middleware('permission:master_logistic_setting');
+        $this->middleware('permission:master_setting');
     }
 
     // SPB

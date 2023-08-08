@@ -24,7 +24,7 @@
                     <span aria-hidden="true">&times;</span>
                 </button>
                 <h6 class="alert-heading">Informasi</h6>
-                - Pilih Lokasi, Nama Kapal, Kategori Produk terlebih dahulu <br>
+                - Pilih Lokasi, Nama Kapal, Project terlebih dahulu <br>
                 - Untuk tipe IM/PETTY CASH hanya berhenti di PR tidak dilakukan PO-Inventory Control
             </div>
 
@@ -61,18 +61,7 @@
                         </div>
                     </div>
         
-                    <div class="row">
-                        <label  class="col-sm-3">Project  <span class="text-danger">*</span></label>
-                        <div class="col-sm-7">
-                            {!! Form::select('project_id', $project, old('project_id'), ['class' => 'form-control select2', 'required' => '','id' =>'project']) !!}
-                            <p class="help-block"></p>
-                            @if($errors->has('project_id'))
-                                <p class="help-block">
-                                    {{ $errors->first('project_id') }}
-                                </p>
-                            @endif
-                        </div>
-                    </div>
+                    
                 </div>
 
                 <div class="col-lg-6">
@@ -88,14 +77,14 @@
                             @endif
                         </div>
                     </div>
-                     <div class="row">
-                        <label  class="col-sm-3">Kategori Produk <span class="text-danger">*</span></label>
+                    <div class="row">
+                        <label  class="col-sm-3">Project  <span class="text-danger">*</span></label>
                         <div class="col-sm-7">
-                            {!! Form::select('category_id', $category, old('category_id'), ['class' => 'form-control select2', 'required' => '','id' =>'category']) !!}
+                            {!! Form::select('project_id', $project, old('project_id'), ['class' => 'form-control select2', 'required' => '','id' =>'project']) !!}
                             <p class="help-block"></p>
-                            @if($errors->has('category_id'))
+                            @if($errors->has('project_id'))
                                 <p class="help-block">
-                                    {{ $errors->first('category_id') }}
+                                    {{ $errors->first('project_id') }}
                                 </p>
                             @endif
                         </div>
@@ -103,11 +92,9 @@
                 </div>
             </div>
             
-
-            
             <hr>
             <div class="mt-4">
-                <a href="{{ route('purchase_request.index') }}" class="btn btn-light mr-1 text-uppercase fsz-sm fw-600">{{ trans('app.cancel_button') }}</a>
+                <a href="{{ route('purchase_request.index') }}" class="btn btn-light mr-1 text-uppercase fsz-sm fw-600">{{ trans('Cancel') }}</a>
                 <button class="btn btn-danger text-uppercase fsz-sm fw-600" type="submit" >Lanjut</button>
             </div>
         </div>

@@ -1,8 +1,8 @@
 @extends('layouts.app')
 
 @section('page-header')
-View <small>{{ $po->doc_no }}</small>
-@stop
+    Purchase Order 
+@endsection
 
 @section('breadcrumbs')
 <ol class="breadcrumb">

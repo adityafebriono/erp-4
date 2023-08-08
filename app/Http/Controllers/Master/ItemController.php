@@ -21,24 +21,25 @@ class ItemController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
+
+    function __construct()
+    {
+        $this->middleware('permission:master_item', ['only' => ['index','create','store','edit','update','delete']]);
+
+    }
+
     public function index()
     {
-        if (! Gate::allows('master_logistic_item')) {
-            return abort(401);
-        }
         return view('master.item.index');
     }
 
     public function datatables()
     {
-        if (! Gate::allows('master_logistic_item')) {
-            return abort(401);
-        }
         $result = DB::table('master_items');
 
        return  DataTables::of($result)
         ->addColumn('action', function ($result) {
-            $url_edit = "<a href='".route('master.items.edit', Hashids::encode($result->id))."' title='".trans('app.edit_title')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-pencil icon-lg'></span> </a>";  
+            $url_edit = "<a href='".route('master.items.edit', Hashids::encode($result->id))."' title='".trans('Edit')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-pencil icon-lg'></span> </a>";  
           
             
             $url_delete = "<form class='delete' action='".route('master.items.delete', ['id' => $result->id])."' method='POST'>
@@ -76,10 +77,6 @@ class ItemController extends Controller
      */
     public function create()
     {
-        if (! Gate::allows('master_logistic_item')) {
-            return abort(401);
-        }
-
         $type_data = array('ASSET CONSUMABLE','ASSET NON CONSUMABLE','JASA');
 
         $type = array();
@@ -100,9 +97,7 @@ class ItemController extends Controller
      */
     public function store(Request $request)
     {
-        if (! Gate::allows('master_logistic_item')) {
-            return abort(401);
-        }
+      
         $cekItem = MasterItem::where('name',strtoupper($request->get('name')))->count();
         $cekKode = MasterItem::where('code',strtoupper($request->get('code')))->count();
 
@@ -135,9 +130,7 @@ class ItemController extends Controller
      */
     public function edit($id)
     {
-        if (! Gate::allows('master_logistic_item')) {
-            return abort(401);
-        }
+       
         $id = Hashids::decode($id);
 
         $type_data = array('ASSET CONSUMABLE','ASSET NON CONSUMABLE','JASA');
@@ -163,9 +156,7 @@ class ItemController extends Controller
      */
     public function update(Request $request, $id)
     {
-        if (! Gate::allows('master_logistic_item')) {
-            return abort(401);
-        }
+       
         $cekItem = MasterItem::where('name',strtoupper($request->get('name')))->where('id','!=',$id)->count();
         $cekKode = MasterItem::where('code',strtoupper($request->get('code')))->where('id','!=',$id)->count();
 
@@ -197,10 +188,6 @@ class ItemController extends Controller
     public function delete(Request $request)
     {
 
-        if (! Gate::allows('master_logistic_item')) {
-            return abort(401);
-        }
-
         $items  = MasterItem::findOrFail($request->id);
         $items->delete();
       
@@ -215,9 +202,7 @@ class ItemController extends Controller
      */
     public function massDestroy(Request $request)
     {
-        if (! Gate::allows('master_logistic_item')) {
-            return abort(401);
-        }
+       
         if ($request->input('ids')) {
             $entries = MasterItem::whereIn('id', $request->input('ids'))->get();
 

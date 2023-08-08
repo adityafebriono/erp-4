@@ -284,7 +284,7 @@
 
 
         <div class="mt-4">
-            <a href="{{ route('approval.po.index') }}" class="btn btn-light text-uppercase fsz-sm fw-600 mr-1">{{ trans('app.cancel_button') }}</a>
+            <a href="{{ route('approval.po.index') }}" class="btn btn-light text-uppercase fsz-sm fw-600 mr-1">{{ trans('Cancel') }}</a>
             <input class="btn btn-info text-uppercase fsz-sm fw-600 float-right" type="submit" name="save" value="Perbaiki" id="btn-draft">
             <input type="hidden" value="0" name="status">
             <input class="btn btn-danger text-uppercase fsz-sm fw-600" type="submit" name="publish" id="btn-submit" value="Approve">

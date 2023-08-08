@@ -25,7 +25,7 @@ class MeasureController extends Controller
      */
     public function index()
     {
-        if (! Gate::allows('master_logistic_measure')) {
+        if (! Gate::allows('master_measure')) {
             return abort(401);
         }
         return view('master.measure.index');
@@ -33,14 +33,14 @@ class MeasureController extends Controller
 
     public function datatables()
     {
-        if (! Gate::allows('master_logistic_measure')) {
+        if (! Gate::allows('master_measure')) {
             return abort(401);
         }
         $result = DB::table('measures');
 
        return  DataTables::of($result)
         ->addColumn('action', function ($result) {
-            $url_edit = "<a href='".route('master.measures.edit',  $result->id)."' title='".trans('app.edit_title')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-pencil icon-lg'></span> </a>";  
+            $url_edit = "<a href='".route('master.measures.edit',  $result->id)."' title='".trans('Edit')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-pencil icon-lg'></span> </a>";  
             $url_delete = "<form class='delete' action='".route('master.measures.delete', ['id' => $result->id])."' method='POST'>
                                  ".csrf_field()."
                                 <button type='submit' class='btn btn-outline text-danger' title='".trans('app.delete_title')."' data-toggle='tooltip'><i class='ti-trash icon-lg'></i></button>
@@ -72,7 +72,7 @@ class MeasureController extends Controller
      */
     public function create()
     {
-        if (! Gate::allows('master_logistic_measure')) {
+        if (! Gate::allows('master_measure')) {
             return abort(401);
         }
         return view('master.measure.create');
@@ -86,7 +86,7 @@ class MeasureController extends Controller
      */
     public function store(Request $request)
     {
-        if (! Gate::allows('master_logistic_measure')) {
+        if (! Gate::allows('master_measure')) {
             return abort(401);
         }
         $cekItem = MasterMeasure::where('name',strtoupper($request->get('name')))->count();
@@ -114,7 +114,7 @@ class MeasureController extends Controller
      */
     public function edit($id)
     {
-        if (! Gate::allows('master_logistic_measure')) {
+        if (! Gate::allows('master_measure')) {
             return abort(401);
         }
 
@@ -133,7 +133,7 @@ class MeasureController extends Controller
      */
     public function update(Request $request, $id)
     {
-        if (! Gate::allows('master_logistic_measure')) {
+        if (! Gate::allows('master_measure')) {
             return abort(401);
         }
         $cekItem = MasterMeasure::where('name',strtoupper($request->get('name')))->where('id','!=',$id)->count();
@@ -164,7 +164,7 @@ class MeasureController extends Controller
      */
     public function destroy($id)
     {
-        if (! Gate::allows('master_logistic_measure')) {
+        if (! Gate::allows('master_measure')) {
             return abort(401);
         }
 
@@ -178,7 +178,7 @@ class MeasureController extends Controller
     public function delete(Request $request)
     {
 
-        if (! Gate::allows('master_logistic_measure')) {
+        if (! Gate::allows('master_measure')) {
             return abort(401);
         }
 
@@ -219,7 +219,7 @@ class MeasureController extends Controller
 
     public function upload()
     {
-        if (! Gate::allows('master_logistic_measure')) {
+        if (! Gate::allows('master_measure')) {
             return abort(401);
         }
 

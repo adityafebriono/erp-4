@@ -99,7 +99,7 @@
                 </div>  
 
                 <div class="mt-4">
-                    <a href="{{ route('logistic.transfer_out.index') }}" class="btn btn-light text-uppercase fsz-sm fw-600">{{ trans('app.cancel_button') }}</a>
+                    <a href="{{ route('logistic.transfer_out.index') }}" class="btn btn-light text-uppercase fsz-sm fw-600">{{ trans('Cancel') }}</a>
                     <input class="btn btn-success text-uppercase fsz-sm fw-600" type="submit" name="publish" id="btn-submit" value="Approve">
                     <input class="btn btn-danger text-uppercase fsz-sm fw-600 float-right" type="submit" name="reject" id="btn-reject" value="Reject">
                     <input type="hidden" value="2" name="status">

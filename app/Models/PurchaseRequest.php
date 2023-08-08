@@ -21,8 +21,7 @@ class PurchaseRequest extends Model
     *
     * @var array
     */
-   protected $fillable = ['doc_no','status', 'uuid','mr_file','location_id','department_id','created_by','created_at','category_id','publish','project_id','description','type'];
-
+   protected $guarded    = ['id'];
 
    public function scopeSearch($query, $s)
    {

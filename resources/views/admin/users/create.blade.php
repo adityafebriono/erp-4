@@ -123,8 +123,8 @@
             <hr>
             <div class="row form-group">
 				<div class="col-sm-12">
-                    {!! Form::submit(trans('global.app_save'), ['class' => 'btn btn-danger float-right']) !!}
-                    <a href="{{ route('admin.users.index') }}" class="btn btn-light float-right mr-2 ">{{ trans('app.cancel_button') }}</a>
+                    {!! Form::submit(trans('Submit'), ['class' => 'btn btn-danger float-right']) !!}
+                    <a href="{{ route('admin.users.index') }}" class="btn btn-light float-right mr-2 ">{{ trans('Cancel') }}</a>
                 </div>
             </div>
             {!! Form::close() !!}

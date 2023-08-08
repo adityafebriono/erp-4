@@ -42,12 +42,17 @@ Route::group(['prefix' => 'master', 'as' => 'master.', 'middleware'=>['auth']], 
     Route::get('brands_upload', ['uses' => 'Master\BrandController@upload', 'as' => 'brands.upload']);
     Route::post('brands_import', ['uses' => 'Master\BrandController@import', 'as' => 'brands.import']);
 
+    Route::resource('project', 'Master\ProjectController')->except(['show']);
+    Route::get('project_datatables', ['uses' => 'Master\ProjectController@datatables', 'as' => 'project.datatables'] );
+    Route::get('project_export', ['uses' => 'Master\ProjectController@export', 'as' => 'project.export'] );
+
     Route::resource('expeditions', 'Master\ExpeditionController')->except(['show']);
     Route::post('expeditions_delete', ['uses' => 'Master\ExpeditionController@delete', 'as' => 'expeditions.delete']);
     Route::get('expeditions_datatables', ['uses' => 'Master\ExpeditionController@datatables', 'as' => 'expeditions.datatables'] );
  
     Route::get('get_item', ['uses' => 'Master\ItemController@getItem'] );
     Route::get('get_product/{pid?}', ['uses' => 'Master\ItemProductController@loadData','as' => 'get_product' ] );
+    Route::get('get_products/{pid?}', ['uses' => 'Master\ItemProductController@getData','as' => 'get_products' ] );
     Route::get('get_product_name/', ['uses' => 'Master\ItemProductController@getProductByName'] );
     Route::get('get_type/{id}', ['uses' => 'Master\ItemProductController@getType'] );
     Route::get('get_item_detail/{id?}', ['uses' => 'Master\ItemController@getItemDetail', 'as' => 'get_item_detail'] );
@@ -149,16 +154,6 @@ Route::group(['middleware' => ['auth']],  function () {
     Route::get('department/datatables/{company_id}', ['uses' => 'Master\DepartmentController@datatables', 'as' => 'department.datatables'] );
     Route::match(['get', 'post'], 'department_import', ['uses' => 'Master\DepartmentController@import', 'as' => 'department.import']);
     Route::get('department_export', ['uses' => 'Master\DepartmentController@export', 'as' => 'department.export'] );
-
-    Route::resource('project', 'Master\ProjectController', ['parameters' => [
-        'index' => 'id',
-        'create' => 'id',
-        'edit' => 'id',
-        'destroy' => 'id'
-    ]]);
-    Route::get('project/datatables/{company_id}', ['uses' => 'Master\ProjectController@datatables', 'as' => 'project.datatables'] );
-    Route::match(['get', 'post'], 'project_import', ['uses' => 'Master\ProjectController@import', 'as' => 'project.import']);
-    Route::get('project_export', ['uses' => 'Master\ProjectController@export', 'as' => 'project.export'] );
 
     Route::resource('cost_centre', 'Master\CostCentreController', ['parameters' => [
         'index' => 'id',
@@ -491,11 +486,26 @@ Route::group(['prefix' => 'logistic', 'as' => 'logistic.', 'middleware'=>['auth'
 
 
 
-Route::get('/', [
-    'middleware' => 'auth',
-    'uses' => 'DashboardController@index'
-  ]);
+/*
+|------------------------------------------------------------------------------------
+| Accounting
+|------------------------------------------------------------------------------------
+*/
 
+Route::group(['prefix' => 'accounting', 'as' => 'accounting.', 'middleware'=>['auth']], function () {
+
+    Route::resource('asset', 'Accounting\AssetController');
+    Route::get('asset_datatables', ['uses' => 'Accounting\AssetController@datatables', 'as' => 'asset.datatables'] );
+    Route::get('asset_print/{id}/{type}', ['uses' => 'Accounting\AssetController@print', 'as' => 'asset.print'] );
+
+    Route::resource('asset_category', 'Accounting\AssetCategoryController');
+    Route::get('asset_category_datatables', ['uses' => 'Accounting\AssetCategoryController@datatables', 'as' => 'asset_category.datatables'] );
+    Route::get('asset_category_get/{id?}', ['uses' => 'Accounting\AssetCategoryController@get', 'as' => 'asset_category.get'] );
+
+});
+
+
+Route::get('/', [ 'middleware' => 'auth','uses' => 'DashboardController@index']);
 
 Auth::routes();
 

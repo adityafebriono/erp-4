@@ -47,13 +47,13 @@ class InventoryTransferOutController extends Controller
             $location    = DB::table('locations')
                 ->selectRaw("CONCAT (locations.name,' - ', companies.alias) as name, locations.id")
                 ->leftjoin('companies','companies.id','=','locations.company_id')
-                ->get()->pluck('name', 'id')->prepend('Choose something…', '');
+                ->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
         }elseif(isAdministratorCompany()){
-            $location   = DB::table('locations')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+            $location   = DB::table('locations')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
         }elseif(isAdministratorLocation()){
-            $location   = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+            $location   = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
         }else{
-            $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+            $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
         }
         
         return view('logistic.transfer_out.index',compact('location'));
@@ -147,7 +147,7 @@ class InventoryTransferOutController extends Controller
         if(count(array_unique($location)) === 1 ){
             $location  = DB::table('locations')
             ->where('locations.company_id',$companyID)
-            ->where("locations.id",'!=' , $locationID)->get()->pluck('name', 'id')->prepend('Choose something…', '');
+            ->where("locations.id",'!=' , $locationID)->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
             return view('logistic.transfer_out.create', compact('location','inventory','locationName','locationCode','companyCode','locationID'));
         }else{
             return redirect()->back()
@@ -275,7 +275,7 @@ class InventoryTransferOutController extends Controller
 
         $location  = DB::table('locations')
         ->where('locations.company_id',$transfer->companyID)
-        ->where("locations.id",'!=' , $transfer->location_id)->get()->pluck('name', 'id')->prepend('Choose something…', '');
+        ->where("locations.id",'!=' , $transfer->location_id)->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
     
         return view('logistic.transfer_out.edit', compact('transfer','transfer_items','location'));
     }
@@ -489,13 +489,13 @@ class InventoryTransferOutController extends Controller
             $location    = DB::table('locations')
                 ->selectRaw("CONCAT (locations.name,' - ', companies.alias) as name, locations.id")
                 ->leftjoin('companies','companies.id','=','locations.company_id')
-                ->get()->pluck('name', 'id')->prepend('Choose something…', '');
+                ->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
         }elseif(isAdministratorCompany()){
-            $location   = DB::table('locations')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+            $location   = DB::table('locations')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
         }elseif(isAdministratorLocation()){
-            $location   = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+            $location   = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
         }else{
-            $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+            $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
         }
 
         return view('logistic.transfer_out.search', compact('data','location','search'));

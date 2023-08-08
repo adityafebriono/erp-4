@@ -52,10 +52,6 @@
 							<div class="col-sm-8">: {{ $pr->department }}</div>
 						</div>
 						<div class="row">
-							<label class="col-sm-3">Kategori</label>
-							<div class="col-sm-8">: {{ $pr->category }}</div>
-						</div>
-						<div class="row">
 							<label class="col-sm-3">Project</label>
 							<div class="col-sm-8">: {{ $pr->project }}</div>
 						</div>

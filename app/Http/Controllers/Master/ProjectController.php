@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Master;
 
 use App\Models\Company;
+use App\Models\MasterItem;
 use App\Models\Project;
 use Spatie\Permission\Models\Role;
 use Illuminate\Http\Request;
@@ -29,21 +30,16 @@ class ProjectController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index(Request $request)
+    public function index()
     {
-      
-        $id = Hashids::decode($request->id);
-        $company = Company::findOrFail($id['0']);
-        
-        return view('master.project.index', compact('company'));
+        return view('master.project.index');
     }
 
 
-    public function datatables($company_id)
+    public function datatables()
     {
       
-        $result = DB::table('projects')
-        ->where('company_id',$company_id);
+        $result = DB::table('projects');
 
        return  DataTables::of($result)
         ->editColumn('status', function ($result) {
@@ -55,8 +51,8 @@ class ProjectController extends Controller
             return $status;
         }) 
         ->addColumn('action', function ($result) {
-            $url_edit = "<a href='".route('project.edit', [$result->id, 'company_id' => Hashids::encode($result->company_id)])."' title='".trans('app.edit_title')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-pencil icon-lg'></span> </a>";  
-            $url_delete = "<form class='delete' action='".route('project.destroy', [$result->id, 'company_id' => Hashids::encode($result->company_id)])."' method='POST'>
+            $url_edit = "<a href='".route('master.project.edit', $result->id)."' title='".trans('Edit')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-pencil icon-lg'></span> </a>";  
+            $url_delete = "<form class='delete' action='".route('master.project.destroy', $result->id)."' method='POST'>
                             <input name='_method' type='hidden' value='DELETE'>
                             ".csrf_field()."
                                 <button class='btn btn-outline text-danger' title='".trans('app.delete_title')."' data-toggle='tooltip'><i class='ti-trash icon-lg'></i></button>
@@ -66,6 +62,19 @@ class ProjectController extends Controller
                  .$url_edit .$url_delete.
                 '</div>';
         }) 
+        ->editColumn('category', function ($result) {
+            if($result->category != null){
+                $category = json_decode($result->category);
+                $item = MasterItem::whereIn('id',$category)->get();
+                $category_name = [];
+
+                foreach ($item as $val){
+                    $category_name []= $val->name;
+                }
+                return implode(',',$category_name );
+
+            }else return false;
+        })
         ->editColumn('updated_at', function ($result) {
             return $result->updated_at ? with(new Carbon($result->updated_at))->format('m/d/Y') : '';
         })
@@ -81,13 +90,11 @@ class ProjectController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function create(Request $request)
+    public function create()
     {
        
-        $id = Hashids::decode($request->id);
-        $company = Company::findOrFail($id['0']);
-
-        return view('master.project.create', compact('company'));
+        $category = MasterItem::selectRaw("CONCAT (name,'  (', code,')') as level2,id")->orderBy('level2','ASC')->get()->pluck('level2', 'id');
+        return view('master.project.create', compact('category'));
     }
 
     /**
@@ -98,16 +105,14 @@ class ProjectController extends Controller
      */
     public function store(Request $request)
     {
-        if (! Gate::allows('setting_company')) {
-            return abort(401);
-        }
+      
         $data = $request->all();
         if($request->get('status')) $data['status'] = 1;
         else $data['status'] = 0;
         
         $project = Project::create($data);
 
-        return redirect()->route('project.index',['id'=> Hashids::encode($request->company_id)])->with(['success' => 'Add was successful!']);
+        return redirect()->route('master.project.index')->with(['success' => 'Add was successful!']);
     }
 
 
@@ -117,15 +122,13 @@ class ProjectController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function edit($id, Request $request)
+    public function edit($id)
     {
       
-        $company_id = Hashids::decode($request->company_id);
-        $company = Company::findOrFail($company_id['0']);
-
+        $category = MasterItem::selectRaw("CONCAT (name,'  (', code,')') as level2,id")->orderBy('level2','ASC')->get()->pluck('level2', 'id');
         $project = Project::findOrFail($id);
 
-        return view('master.project.edit', compact('project','company'));
+        return view('master.project.edit', compact('project','category'));
     }
 
     /**
@@ -135,7 +138,7 @@ class ProjectController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function update(Request $request, $id)
+    public function update($id,Request $request)
     {
        
         $data = $request->all();
@@ -144,7 +147,7 @@ class ProjectController extends Controller
         else $data['status'] = 0;
         $project->update($data);
 
-        return redirect()->route('project.index',['id'=> Hashids::encode($request->company_id)])->with(['success' => 'Edit was successful!']);
+        return redirect()->route('master.project.index')->with(['success' => 'Edit was successful!']);
         
     }
 
@@ -154,11 +157,11 @@ class ProjectController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function destroy($id, Request $request)
+    public function destroy($id)
     {
         $project  = Project::findOrFail($id);
         $project->delete();
-        return redirect()->route('project.index',['id'=> $request->company_id])->with(['success' => 'Delete was successful!']);
+        return redirect()->route('project.index')->with(['success' => 'Delete was successful!']);
 
     }
 
@@ -176,15 +179,11 @@ class ProjectController extends Controller
     public function export(Request $request)
     {
 
-        $id = Hashids::decode($request->id);
-        $company_id = $id['0'];
-        
-        $query = Project::where('projects.company_id',$company_id)
-        ->orderBy('projects.name','ASC')
+        $query = Project::orderBy('projects.name','ASC')
         ->get();
 
         if( $query->isEmpty() ){
-            return redirect()->route('project.index',['id'=> $request->id])->with(['error' => 'Tidak terdapat data untuk di Export']);
+            return redirect()->route('master.project.index')->with(['error' => 'Tidak terdapat data untuk di Export']);
         }else{
            
 
@@ -202,47 +201,6 @@ class ProjectController extends Controller
 
     }
 
-
-    public function import(Request $request){
-        if($request->isMethod('get')){
-            $id     = Hashids::decode($request->id);
-            $company= Company::findOrFail($id['0']);
-            return view('master.project.upload', compact('company'));
-        }else{
-
-            $this->validate($request, array(
-                'file'      => 'required'
-            ));
-        
-            if($request->hasFile('file')){
-                $extension = File::extension($request->file->getClientOriginalName());
-                if ($extension == "xlsx" || $extension == "xls" || $extension == "csv") {
-                    
-                    $path = $request->file('file')->store('excel-files');
-                    try{
-                        $users = (new FastExcel)->import(storage_path('app/public/' . $path), function ($line) use ($request) {
-                            return Project::firstOrCreate([
-                                'code'          => strtoupper($line['code']),
-                                'name'          => strtoupper($line['name']),
-                                'company_id'    => $request->company_id,
-                                'created_by'    => Auth::user()->id,
-                                'status'        => 1
-                            ]);
-                        });
-                    } catch (\Exception $e) {
-                        return redirect()->back()
-                        ->withInput($request->input())  
-                        ->withErrors(['error' => $e->getMessage()]);
-                    }
-                    return redirect()->route('project.index',['id'=> Hashids::encode($request->company_id)])->with(['success' => 'Success inserting the data..']);
-        
-                } else {
-                    return redirect()->route('project.upload',['id'=> Hashids::encode($request->company_id)])->with(['error' =>' File is a '.$extension.' file.!! Please upload a valid xls/csv file..!!']);
-                }
-            }
-        }
-
-    }
 
 
 }

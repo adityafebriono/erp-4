@@ -53,7 +53,7 @@ class InsuranceCargoController extends Controller
         
        return  DataTables::of($result)
         ->addColumn('action', function ($result) {
-            $url_edit = "<a href='".route('logistic.insurance_cargo.edit',Hashids::encode($result->id))."' title='".trans('app.edit_title')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-pencil icon-lg'></span> </a>";  
+            $url_edit = "<a href='".route('logistic.insurance_cargo.edit',Hashids::encode($result->id))."' title='".trans('Edit')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-pencil icon-lg'></span> </a>";  
             $url_view = "<a href='".route('logistic.insurance_cargo.show',Hashids::encode($result->id))."' title='".trans('app.show_title')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-eye icon-lg'></span> </a>";  
             $url_delete = "<form class='delete' action='".route('logistic.insurance_cargo.delete', ['id' => $result->id])."' method='POST'>
                                 ".csrf_field()."

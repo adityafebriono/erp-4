@@ -132,8 +132,8 @@
                 <div class="form-group row">
                     <label class="col-sm-2 col-form-label text-right"></label>
                     <div class="col-sm-8">
-                        <a href="{{ route('purchasing.suppliers.index') }}" class="btn btn-light">{{ trans('app.cancel_button') }}</a>
-                        {!! Form::submit(trans('global.app_save'), ['class' => 'btn btn-success']) !!}
+                        <a href="{{ route('purchasing.suppliers.index') }}" class="btn btn-light">{{ trans('Cancel') }}</a>
+                        {!! Form::submit(trans('Submit'), ['class' => 'btn btn-success']) !!}
                     </div>
                 </div>
                 

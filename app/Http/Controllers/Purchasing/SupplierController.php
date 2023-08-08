@@ -47,7 +47,7 @@ class SupplierController extends Controller
 
        return  DataTables::of($result)
         ->addColumn('action', function ($result) {
-            $url_edit = "<a href='".route('purchasing.suppliers.edit', Hashids::encode($result->id))."' title='".trans('app.edit_title')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-pencil icon-lg'></span> </a>";  
+            $url_edit = "<a href='".route('purchasing.suppliers.edit', Hashids::encode($result->id))."' title='".trans('Edit')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-pencil icon-lg'></span> </a>";  
             $url_delete = "<form class='delete' action='".route('purchasing.suppliers.delete', ['id' => $result->id])."' method='POST'>
                                  ".csrf_field()."
                                 <button class='btn btn-outline text-danger' title='".trans('app.delete_title')."' data-toggle='tooltip'><i class='ti-trash icon-lg'></i></button>
@@ -97,8 +97,8 @@ class SupplierController extends Controller
         if (! Gate::allows('supplier')) {
             return abort(401);
         }
-        $category  = DB::table('master_items')->get()->pluck('name', 'id')->prepend('Choose something…', '');
-        $payment_term   = DB::table('payment_terms')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+        $category  = DB::table('master_items')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
+        $payment_term   = DB::table('payment_terms')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
 
         return view('purchase.supplier.create', compact('category','payment_term'));
     }
@@ -160,7 +160,7 @@ class SupplierController extends Controller
             return abort(401);
         }
         $category   = DB::table('master_items')->get()->pluck('name', 'id');
-        $payment_term   = DB::table('payment_terms')->get()->pluck('name', 'id')->prepend('Choose something…', '');
+        $payment_term   = DB::table('payment_terms')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
        
         $id = Hashids::decode($id);
 

@@ -20,6 +20,10 @@ class Project extends Model
     protected $primaryKey = 'id';
     protected $guarded    = ['id'];
     
+    protected $casts = [
+        'category' => 'json',
+      ];
+
     /**
      * The attributes that are mass assignable.
      *

@@ -243,7 +243,7 @@
         
     </div>
     <div class="mt-4">
-        <a href="{{ route('purchasing.po.index') }}" class="btn btn-light text-uppercase fsz-sm fw-600">{{ trans('app.cancel_button') }}</a>
+        <a href="{{ route('purchasing.po.index') }}" class="btn btn-light text-uppercase fsz-sm fw-600">{{ trans('Cancel') }}</a>
         <input class="btn btn-info text-uppercase fsz-sm fw-600" type="submit" name="save" value="Save as Draft" id="btn-draft-po" >
         <input type="hidden" value="0" name="status">
         <input class="btn btn-danger text-uppercase fsz-sm fw-600" type="submit" name="publish" id="btn-submit-po" value="Publish">
@@ -352,7 +352,6 @@
         $('#discount_item').on('ifUnchecked', function(){
             $("#discount_item" ).attr('value', '0');
         });
-
 
         $("#is_item_ppn").change(function(){
                 

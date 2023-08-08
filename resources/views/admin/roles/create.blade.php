@@ -32,7 +32,7 @@
             
         </div>
 
-    {!! Form::submit(trans('global.app_save'), ['class' => 'btn btn-danger']) !!}
+    {!! Form::submit(trans('Submit'), ['class' => 'btn btn-danger']) !!}
     {!! Form::close() !!}
 @stop
 

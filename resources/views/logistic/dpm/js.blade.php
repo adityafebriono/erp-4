@@ -35,7 +35,7 @@ $(document).ready(function() {
         placeholder: 'Cari produk dengan mengetik Nama Produk...',
         minimumInputLength: 2,
         ajax: {
-            url: "{{ route('master.get_product') }}/" + $('#category_id').val(),
+            url: "{{ route('master.get_products') }}/" + $('#category_id').val(),
             dataType: 'json',
             delay: 250,
             processResults: function(data) {
