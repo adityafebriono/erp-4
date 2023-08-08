@@ -664,9 +664,15 @@ function getPRItem($id)
 {
 
 	$query = DB::table('purchase_items')
-		->select('purchase_items.*', 'master_item_products.name AS product', 'master_item_products.code AS productCode', 'master_item_products.part_number AS productPartNumber', 'master_item_brands.name AS productBrand')
+		->select('purchase_items.*', 
+		'users.name AS purchaser',
+		'master_item_products.name AS product', 
+		'master_item_products.code AS productCode',
+		'master_item_products.part_number AS productPartNumber', 
+		'master_item_brands.name AS productBrand')
 		->leftJoin('master_item_products', 'master_item_products.id', '=', 'purchase_items.product_id')
 		->leftJoin('master_item_brands', 'master_item_products.brand_id', '=', 'master_item_brands.id')
+		->leftJoin('users', 'users.id', '=', 'purchase_items.assigned_id')
 		->where('purchase_items.pr_id', $id)
 		->where('purchase_items.pr_status', 1)
         ->orderBy('id','ASC')

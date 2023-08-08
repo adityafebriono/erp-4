@@ -203,15 +203,6 @@
 						<div class="row">
 							<div class="col-sm-6">
 								<div class="row">
-									<label class="col-sm-4">Nama Purchaser </label>
-									@php 
-										$purchaser = getDataByID('users',$pr_item->assigned_id);
-									@endphp
-									<div class="col-sm-7">: {{ ($purchaser) ? $purchaser->name : 'Belum dilakukan Assign Purchaser' }}</div>
-								</div>
-							</div>
-							<div class="col-sm-6">
-								<div class="row">
 									<label class="col-sm-4">Tanggal Terbit PR </label>
 									<div class="col-sm-7">: {{ date('d/m/Y',strtotime( $pr_item->created_at)) }}</div>
 								</div>
@@ -227,6 +218,7 @@
 									<th>Flag / Tujuan<br>Penggunaan</th>
 									<th>Tgl Dibutuhkan</th>
 									<th>Keterangan</th>
+									<th>Purchaser</th>
 									<th></th>
 								</thead>
 							<tbody>
@@ -266,6 +258,7 @@
 												{{ $pr_item->notes }}
 											@endif
 										</td>
+										<td>{{ ($item->purchaser) ? $item->purchaser : '-'}}</td>
 										<td>
 											<a href="#" value="{{ action('Logistic\PurchaseRequestController@getPrItemNotes',['id'=>$item->id]) }}" class="icon-lg modalMd" title="Show Data" data-toggle="modal" data-target="#modalMd"><span class="ti-eye"></span></a>
 										</td>

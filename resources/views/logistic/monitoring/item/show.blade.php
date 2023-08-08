@@ -214,6 +214,7 @@
 									<th>Flag / Tujuan<br>Penggunaan</th>
 									<th>Tgl Dibutuhkan</th>
 									<th>Keterangan</th>
+									<th>Purchaser</th>
 									<th></th>
 								</thead>
 							<tbody>
@@ -253,6 +254,7 @@
 												{{ $pr_item->notes }}
 											@endif
 										</td>
+										<td>{{ ($item->purchaser) ? $item->purchaser : '-'}}</td>
 										<td>
 											<a href="#" value="{{ action('Logistic\PurchaseRequestController@getPrItemNotes',['id'=>$item->id]) }}" class="icon-lg modalMd" title="Show Data" data-toggle="modal" data-target="#modalMd"><span class="ti-eye"></span></a>
 										</td>
