@@ -30,6 +30,13 @@
                            {{$item->product->code}} - {{$item->product->name}} [{{$item->product->part_number}}]   
                         </div>
                     </div>
+
+                    <div class="row">
+                        <label  class="col-sm-3">Tanggal Pembukuan</label>
+                        <div class="col-sm-8">
+                            {{ date('d/m/Y',strtotime( $item->date_input)) }}
+                        </div>
+                    </div>
             
                     <div class="row">
                         <label  class="col-sm-3">Kategori</label>
@@ -82,7 +89,7 @@
             
             </div>
             
-            <ul class="nav nav-tabs" id="myTab" role="tablist">
+            <ul class="nav nav-tabs mt-4" id="myTab" role="tablist">
                 <li class="nav-item" role="presentation">
                   <button class="nav-link active" id="home-tab" data-toggle="tab" data-target="#home" type="button" role="tab" aria-controls="home" aria-selected="true">Depresiasi</button>
                 </li>
@@ -104,7 +111,28 @@
                                 </tr>
                             </thead>
                             <tbody>
-
+                                @if(count($item->depreciation))
+                                    @php
+                                        $cumulative = 0;
+                                        $no = 0;
+                                    @endphp
+                                    @foreach ($item->depreciation as $val)
+                                        @php
+                                            $cumulative += $val->depreciation;
+                                            $residual = $item->gross_value - $cumulative;
+                                            $no++;
+                                        @endphp
+                                        <tr>
+                                            <td>{{ $no }}</td>
+                                            <td>{{ date('d/m/Y',strtotime( $val->date)) }}</td>
+                                            <td>{{ format_number($val->depreciation) }}</td>
+                                            <td>{{ format_number($cumulative) }}</td>
+                                            <td>{{ format_number($residual) }}</td>
+                                        </tr> 
+                                    @endforeach
+                                @else
+                                    <tr><td colspan="5" class="text-center">Tidak ditemukan data</td></tr>
+                                @endif
                             </tbody>
                         </table>
                     </div>
@@ -121,14 +149,14 @@
                                 </div>
                             </div>
                             
-                            <div class="row" id='number_entry_field'>
+                            <div class="row">
                                 <label class="col-sm-3"> {{ ($item->time_method == 'number') ? "Jumlah Entri" : "Tanggal berakhir" }}</label>
                                 <div class="col-sm-5">
                                     {{ ($item->time_method == 'number') ? $item->number_entry : $item->ending_date }}
                                 </div>
                             </div>
 
-                            <div class="row" id='number_entry_field'>
+                            <div class="row">
                                 <label class="col-sm-3">Lama Periode</label>
                                 <div class="col-sm-5">
                                     {{ $item->number_sequence }}
@@ -160,8 +188,6 @@
                 </div>
               </div>
 
-            <hr>
-            
            
                 
 		</div>  

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Accounting;
 use App\Models\Accounting\Asset;
 use App\Models\Currencies;
 use App\Models\Accounting\AssetCategory;
+use App\Models\Accounting\AssetDepreciationBoard;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use App\Http\Controllers\Controller;
@@ -97,13 +98,58 @@ class AssetController extends Controller
     public function store(Request $request)
     {
 
-        $data = $request->all();
-        $data['gross_value'] = str_replace(",", "", $request->get('gross_value'));
-        $data['salvage_value'] = ($request->get('salvage_value')) ? str_replace(",", "", $request->get('salvage_value')) : '0.00';
-        $data['created_by'] = Auth::user()->id;
-        Asset::create($data);
+        DB::beginTransaction();
 
-        return redirect()->route('accounting.asset.index')->with(['success' => 'Add was successful!']);
+        try {
+
+            $data = $request->all();
+            $data['gross_value'] = str_replace(",", "", $request->get('gross_value'));
+            $data['salvage_value'] = ($request->get('salvage_value')) ? str_replace(",", "", $request->get('salvage_value')) : '0.00';
+            $data['created_by'] = Auth::user()->id;
+
+            $asset = Asset::create($data);
+
+            $depreciation = [];
+            $increment = $cumulative = 0;
+            if($request->get('time_method')=='number') $loop = $request->get('number_entry');
+            else $loop = get_interval_in_month($request->get('ending_date'),$request->get('date_input'),'month') / $request->get('number_sequence');
+
+            $gross_value = str_replace(",", "", $request->get('gross_value')) - str_replace(",", "", $request->get('salvage_value'));
+            if($request->get('compute_method')=='linier') $depreciation_val =  $gross_value/$loop;
+            else $depreciation_val =  $gross_value;
+
+            for($i=0;$i < $loop ;$i++) {
+                if($request->get('compute_method')=='degressive'){
+                    if($loop - $i == 1) $depreciation_value = $depreciation_val - $cumulative;
+                    else{
+                        $residual = $depreciation_val - $cumulative;
+                        $depreciation_value = $residual*$request->get('degressive_factor');
+                    } 
+                    $depreciation [] = array(
+                        'asset_id' => $asset->id,
+                        'date' => date('Y-m-d', strtotime( $request->get('date_input').' + '.$increment.' months')),
+                        'depreciation' => $depreciation_value,
+                    );
+                    $cumulative += $residual*$request->get('degressive_factor');
+                }else{
+                    $depreciation [] = array(
+                        'asset_id' => $asset->id,
+                        'date' => date('Y-m-d', strtotime( $request->get('date_input').' + '.$increment.' months')),
+                        'depreciation' => $depreciation_val,
+                    );
+                }
+                $increment += $request->get('number_sequence');
+            }
+
+            AssetDepreciationBoard::insert($depreciation);
+
+            DB::commit();
+            return redirect()->route('accounting.asset.index')->with(['success' => 'Add was successful!']);
+
+        } catch (\Exception $e) {
+            DB::rollback();
+            return redirect()->back()->withErrors(['error' => $e->getMessage()]);
+        }
     }
 
 
@@ -140,14 +186,61 @@ class AssetController extends Controller
     public function update(Request $request, $id)
     {
        
-        $data = $request->all();
-        $data['gross_value'] = str_replace(",", "", $request->get('gross_value'));
-        $data['salvage_value'] = str_replace(",", "", $request->get('salvage_value'));
-        $data['updated_by'] = Auth::user()->id;
-        $items = Asset::findOrFail($id);
-        $items->update($data);
-        return redirect()->route('accounting.asset.index')->with(['success' => 'Edit was successful!']);
-        
+        $asset = Asset::findOrFail($id);
+
+        DB::beginTransaction();
+
+        try {
+
+            $data = $request->all();
+            $data['gross_value'] = str_replace(",", "", $request->get('gross_value'));
+            $data['salvage_value'] = str_replace(",", "", $request->get('salvage_value'));
+            $data['updated_by'] = Auth::user()->id;
+            $asset->update($data);
+
+            AssetDepreciationBoard::where('asset_id',$id)->delete();
+
+            $depreciation = [];
+            $increment = $cumulative = 0;
+            if($request->get('time_method')=='number') $loop = $request->get('number_entry');
+            else $loop = get_interval_in_month($request->get('ending_date'),$request->get('date_input'),'month') / $request->get('number_sequence');
+
+            $gross_value = str_replace(",", "", $request->get('gross_value')) - str_replace(",", "", $request->get('salvage_value'));
+            if($request->get('compute_method')=='linier') $depreciation_val =  $gross_value/$loop;
+            else $depreciation_val =  $gross_value;
+
+            for($i=0;$i < $loop ;$i++) {
+                if($request->get('compute_method')=='degressive'){
+                    if($loop - $i == 1) $depreciation_value = $depreciation_val - $cumulative;
+                    else{
+                        $residual = $depreciation_val - $cumulative;
+                        $depreciation_value = $residual*$request->get('degressive_factor');
+                    } 
+                    $depreciation [] = array(
+                        'asset_id' => $asset->id,
+                        'date' => date('Y-m-d', strtotime( $request->get('date_input').' + '.$increment.' months')),
+                        'depreciation' => $depreciation_value,
+                    );
+                    $cumulative += $residual*$request->get('degressive_factor');
+                }else{
+                    $depreciation [] = array(
+                        'asset_id' => $asset->id,
+                        'date' => date('Y-m-d', strtotime( $request->get('date_input').' + '.$increment.' months')),
+                        'depreciation' => $depreciation_val,
+                    );
+                }
+                $increment += $request->get('number_sequence');
+            }
+
+            AssetDepreciationBoard::insert($depreciation);
+
+            DB::commit();
+            return redirect()->route('accounting.asset.index')->with(['success' => 'Edit was successful!']);
+
+        } catch (\Exception $e) {
+            DB::rollback();
+            return redirect()->back()->withErrors(['error' => $e->getMessage()]);
+        }
     }
 
 

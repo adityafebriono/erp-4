@@ -24,7 +24,7 @@ class PurchaseRequestItem extends Model
    protected $guarded    = ['id'];
 
 
-   public static function getItem($id){
+   public static function getItem($id, $purchaser_id = null){
 
       $query = DB::table('purchase_items')
       ->select('purchase_items.*',
@@ -36,6 +36,9 @@ class PurchaseRequestItem extends Model
       ->leftJoin('master_item_products', 'master_item_products.id', '=', 'purchase_items.product_id')
       ->leftJoin('master_item_brands', 'master_item_products.brand_id', '=', 'master_item_brands.id')
       ->leftJoin('users', 'users.id', '=', 'purchase_items.assigned_id')
+      ->when(isset($purchaser_id), function ($result) use ($purchaser_id) {
+         return $result->where('purchase_items.assigned_id',$purchaser_id);
+      })
       ->where('purchase_items.pr_id', $id)
       ->where('purchase_items.pr_status',1)
       ->get();

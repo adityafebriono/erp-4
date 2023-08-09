@@ -89,7 +89,7 @@
 				@endif
                 
                 {!! Form::open(['method' => 'POST', 'route' => ['purchasing.pr.assign'], 'id' => 'form-pr']) !!}
-                    <input name="pr_id" type="hidden" value="{{ $pr->id }}">
+                    <input name="id" type="hidden" value="{{ $pr->id }}">
                     
                     <h6 class="mT-30">Daftar Item</h6>
                     <table class="table table-bordered">
@@ -151,7 +151,7 @@
                     
                     <div class="mt-4">
                         <a href="{{ route('purchasing.pr') }}" class="btn btn-light text-uppercase fsz-sm fw-600">{{ trans('Cancel') }}</a>
-                        <input class="btn btn-danger text-uppercase fsz-sm fw-600" type="submit" name="publish" id="btn-submit-po" value="Publish">
+                        <input class="btn btn-danger text-uppercase fsz-sm fw-600" type="submit" name="publish" id="btn-submit" value="Publish">
                     </div>
                 {!! Form::close() !!}
 

@@ -529,3 +529,15 @@ if (!function_exists('format_datetime')) {
         }
     }
 }
+
+
+function get_interval_in_month($from, $to, $type) {
+
+    $toDate = Carbon::parse($to);
+    $fromDate = Carbon::parse($from);
+
+    if($type=='day') return $toDate->diffInDays($fromDate);
+    elseif($type=='month') return  $toDate->diffInMonths($fromDate);
+    else $toDate->diffInYears($fromDate);
+
+}

@@ -28,7 +28,7 @@
                 ]);
             !!}
             
-                @include('accounting.asset.form');
+                @include('accounting.asset.form')
                 
             {!! Form::close() !!}
      

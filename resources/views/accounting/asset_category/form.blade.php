@@ -52,7 +52,7 @@
         </div>
 
         <div class="form-group row">
-            <label class="col-sm-3">Lama Periode<span class="text-danger">*</span></label>
+            <label class="col-sm-3">Jumlah Bulan dalam Suatu Periode<span class="text-danger">*</span></label>
             <div class="col-sm-5">
                 <div class="input-group ">
                     {!! Form::number('number_sequence', old('number_sequence'), ['class' => 'form-control', 'placeholder' => '', 'required' => '','id' => 'number_sequence']) !!}

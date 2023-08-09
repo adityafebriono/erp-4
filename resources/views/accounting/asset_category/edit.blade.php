@@ -28,7 +28,7 @@
                 ]);
             !!}
             
-                @include('accounting.asset_category.form');
+                @include('accounting.asset_category.form')
                 
             {!! Form::close() !!}
      

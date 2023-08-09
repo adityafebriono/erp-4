@@ -121,11 +121,11 @@ class PrController extends Controller
             ->leftJoin('departments', 'departments.id', '=', 'purchase_requisitions.department_id')
             ->leftJoin('projects', 'projects.id', '=', 'purchase_requisitions.project_id')
             ->leftJoin('users', 'users.id', '=', 'purchase_requisitions.assigned_id')
-            ->where('assigned_id', Auth::user()->id)
             ->when($request->get('mode')!='search', function ($result) use ($request) {
                  return $result->whereHas('PurchaseRequestItem', function($q){
                     $q->where('pr_status', 1)
                     ->where('status', 4)
+                    ->where('assigned_id', Auth::user()->id)
                     ->whereIn('po_status', [0,2]);
                 });
             })
@@ -212,9 +212,11 @@ class PrController extends Controller
             $data['status'] = 1;
             $notification->update($data);
         }
-
-        $pr_items   = PurchaseRequestItem::getItem($id['0']);
-
+        if(Auth::user()->data_access==2){
+            $pr_items   = PurchaseRequestItem::getItem($id['0'], Auth::user()->id);
+        }else{
+            $pr_items   = PurchaseRequestItem::getItem($id['0']);
+        }
         if($pr->is_seen == NULL && Auth::user()->data_access==2){
             $prUpdate= PurchaseRequisition::findOrFail($id['0']);
             $data['is_seen'] = true;
@@ -368,10 +370,11 @@ class PrController extends Controller
 
     public function assign(Request $request)
     {
-
+       
         if($request->isMethod('get')){
             $id = Hashids::decode($request->get('id'));
             $pr = PurchaseRequisition::findOrFail($id['0']);
+
             $type = array(
                 'po' => 'PO',
                 'im'  => 'IM',
@@ -380,27 +383,30 @@ class PrController extends Controller
             $purchaser = User::where('type',4)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Pilih Purchaser…', '');
             return view('purchase.pr.assign', compact('purchaser','pr','type'));
         }else{
+            $pr = PurchaseRequisition::findOrFail($request->get('id'));
 
             $assigned =  $request->get('assigned_id');
-
+            $purchaser = [];
             for($i=0;$i < count($assigned);$i++) {
 
                 if($request->get('assigned_id')[$i]){
                     $data['assigned_id'] = $request->get('assigned_id')[$i];
-                    $pr = PurchaseRequestItem::findOrFail($request->get('pr_item_id')[$i]);
-                    $pr->update($data);
-
-                    $dataNotification['title']      = "Assigned PR";
-                    $dataNotification['link']       = "/purchasing/pr_show/".Hashids::encode($pr->id);
-                    $dataNotification['data_id']    = $pr->id;
-                    $dataNotification['content']    =  "Terdapat PR dengan nomor: ". $pr->doc_no;
-                    $dataNotification['user_id']    = $request->get('assigned_id')[$i];
-                    $notifications = Notification::create($dataNotification);
+                    $pr_items = PurchaseRequestItem::findOrFail($request->get('pr_item_id')[$i]);
+                    $pr_items->update($data);
+                    $purchaser[] = $request->get('assigned_id')[$i];
                 }
             }
-           
 
-            return redirect()->route('purchasing.pr.assign',['id' => Hashids::encode($request->get('pr_id'))])->with(['success' =>'Assigned PR Berhasil!']);
+            foreach (array_unique($purchaser) as $item){
+                $dataNotification['title']      = "Assigned PR";
+                $dataNotification['link']       = "/purchasing/pr_show/".Hashids::encode($pr->id);
+                $dataNotification['data_id']    = $pr->id;
+                $dataNotification['content']    =  "Terdapat PR dengan nomor: ". $pr->doc_no;
+                $dataNotification['user_id']    = $item;
+                $notifications = Notification::create($dataNotification);
+            }
+           
+            return redirect()->route('purchasing.pr.assign',['id' => Hashids::encode($request->get('id'))])->with(['success' =>'Assigned PR Berhasil!']);
         }
     }
 

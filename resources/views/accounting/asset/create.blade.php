@@ -24,7 +24,7 @@
 
                 {!! Form::open(['method' => 'POST', 'route' => ['accounting.asset.store']]) !!}
 
-                    @include('accounting.asset.form');
+                    @include('accounting.asset.form')
 
                 {!! Form::close() !!}       
             </div>  

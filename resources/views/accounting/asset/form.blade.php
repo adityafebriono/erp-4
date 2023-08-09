@@ -31,6 +31,18 @@
         </div>
 
         <div class="form-group row">
+            <label class="col-sm-3">Tanggal Pembukuan</label>
+            <div class="col-sm-8">
+                {!! Form::date('date_input', old('date_input'), ['class' => 'form-control', 'placeholder' => '']) !!}
+                @if($errors->has('date_input'))
+                    <p class="help-block">
+                        {{ $errors->first('date_input') }}
+                    </p>
+                @endif
+            </div>
+        </div>
+
+        <div class="form-group row">
             <label class="col-sm-3">Referensi</label>
             <div class="col-sm-8">
                 {!! Form::text('reference', old('reference'), ['class' => 'form-control', 'placeholder' => '']) !!}
@@ -100,7 +112,7 @@
 </div>
 
 
-<h6 class="font-weight-bold">Informasi Depresiasi</h6>
+<h6 class="font-weight-bold mt-4">Informasi Depresiasi</h6>
 <hr>
 
 <div class="row mt-4">
@@ -143,7 +155,7 @@
         </div>
 
         <div class="form-group row">
-            <label class="col-sm-3">Lama Periode<span class="text-danger">*</span></label>
+            <label class="col-sm-3">Jumlah Bulan dalam Suatu Periode<span class="text-danger">*</span></label>
             <div class="col-sm-5">
                 <div class="input-group ">
                     {!! Form::number('number_sequence', old('number_sequence'), ['class' => 'form-control', 'placeholder' => '', 'required' => '','id' => 'number_sequence']) !!}

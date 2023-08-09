@@ -52,6 +52,10 @@ class Asset extends Model
         return $this->belongsTo(AssetCategory::class,'asset_category_id');
     }
 
+    public function depreciation(){
+        return $this->hasMany(AssetDepreciationBoard::class,'asset_id');
+    }
+
     public function searchableAs()
     {
         return 'assets';
