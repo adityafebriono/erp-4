@@ -198,7 +198,7 @@ class AssetController extends Controller
             $data['updated_by'] = Auth::user()->id;
             $asset->update($data);
 
-            AssetDepreciationBoard::where('asset_id',$id)->delete();
+            if(count($asset->depreciation)) AssetDepreciationBoard::where('asset_id',$id)->delete();
 
             $depreciation = [];
             $increment = $cumulative = 0;
