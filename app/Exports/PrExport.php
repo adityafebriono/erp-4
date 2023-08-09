@@ -58,7 +58,7 @@ class PrExport implements FromView
             return $result->whereBetween('purchase_requisitions.created_at', [$start , $end]);
         })
         ->when(Auth::user()->data_access!=1, function ($result) {
-            return $result->where('assigned_id', Auth::user()->id);
+            return $result->where('purchase_items.assigned_id', Auth::user()->id);
         })
         ->orderBy('purchase_requisitions.created_at','DESC')
         ->get();
