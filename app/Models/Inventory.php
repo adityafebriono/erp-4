@@ -29,26 +29,8 @@ class Inventory extends Model
      *
      * @var array
      */
-    protected $fillable = [
-        'product_id', 
-        'uuid',
-        'code_rack',
-        'stock_min',
-        'stock_max',
-        'stock_onhand',
-        'location_id',
-        'created_by',
-        'in',
-        'out', 
-        'initial',
-        'stock_status',
-        'kind',
-        'price',
-        'price_after_discount',
-        'is_local',
-        'status',
-        'notes'
-    ];
+    protected $guarded  = ['id'];
+
 
     public function searchableAs()
     {
@@ -81,7 +63,7 @@ class Inventory extends Model
         'measures.name AS unit')
         ->leftJoin('locations', 'locations.id', '=', 'inventories.location_id')
         ->leftJoin('master_item_products', 'master_item_products.id', '=', 'inventories.product_id')
-        ->leftJoin('measures', 'measures.id', '=', 'master_item_products.measure_id')
+        ->leftJoin('measures', 'measures.id', '=', 'master_item_products.measure_inventory')
         ->where('inventories.id', $id)
         ->first();
 
@@ -171,7 +153,7 @@ class Inventory extends Model
         LEFT JOIN locations ON locations.id = t1.location_id 
         LEFT JOIN master_item_products ON master_item_products.id = t1.product_id 
         LEFT JOIN master_items ON master_items.id = master_item_products.item_id 
-        LEFT JOIN measures ON measures.id = master_item_products.measure_id 
+        LEFT JOIN measures ON measures.id = master_item_products.measure_inventory 
         $where
         ORDER BY master_item_products.name ASC
         ";
@@ -221,7 +203,7 @@ class Inventory extends Model
         LEFT JOIN inventories ON inventories.id = inventory_histories.inventory_id
         LEFT JOIN master_item_products ON master_item_products.id = inventories.product_id
         LEFT JOIN master_item_brands ON master_item_brands.id = master_item_products.brand_id
-        LEFT JOIN measures ON measures.id = master_item_products.measure_id
+        LEFT JOIN measures ON measures.id = master_item_products.measure_inventory 
         $where
         ORDER BY master_item_products.code, inventory_histories.created_at DESC
         ";
@@ -279,7 +261,7 @@ class Inventory extends Model
         LEFT JOIN locations ON locations.id = t1.location_id 
         LEFT JOIN master_item_products ON master_item_products.id = t1.product_id 
         LEFT JOIN master_items ON master_items.id = master_item_products.item_id 
-        LEFT JOIN measures ON measures.id = master_item_products.measure_id 
+        LEFT JOIN measures ON measures.id = master_item_products.measure_inventory 
         $where
         ORDER BY master_item_products.name ASC
 
@@ -325,7 +307,7 @@ class Inventory extends Model
         LEFT JOIN inventories ON inventories.id = inventory_stock_opname.inventory_id
         LEFT JOIN master_item_products ON master_item_products.id = inventories.product_id
         LEFT JOIN master_item_brands ON master_item_brands.id = master_item_products.brand_id
-        LEFT JOIN measures ON measures.id = master_item_products.measure_id
+        LEFT JOIN measures ON measures.id = master_item_products.measure_inventory 
         LEFT JOIN users ON users.id = inventory_stock_opname.created_by
         $date
         $loc
@@ -377,7 +359,7 @@ class Inventory extends Model
         LEFT JOIN inventories ON inventories.id = inventory_histories.inventory_id
         LEFT JOIN master_item_products ON master_item_products.id = inventories.product_id
         LEFT JOIN master_item_brands ON master_item_brands.id = master_item_products.brand_id
-        LEFT JOIN measures ON measures.id = master_item_products.measure_id
+        LEFT JOIN measures ON measures.id = master_item_products.measure_inventory 
         $where
         ORDER BY master_item_products.code, inventory_histories.created_at DESC
         ";

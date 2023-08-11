@@ -69,7 +69,7 @@ class InventoryTransferOutItem extends Model
         LEFT JOIN inventory_transfer_out ON inventory_transfer_out.id =  t1.inventory_transfer_id
         LEFT JOIN inventories ON inventories.id =  t1.inventory_id
         LEFT JOIN master_item_products ON master_item_products.id =  inventories.product_id
-        LEFT JOIN measures ON measures.id = master_item_products.measure_id
+        LEFT JOIN measures ON measures.id = master_item_products.measure_inventory
         WHERE t1.inventory_transfer_id = $id
         $where 
         ";

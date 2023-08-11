@@ -117,14 +117,9 @@
 
                     </div>
                 </div>
-        
-
-               
-
                 <hr>
                 <div class="form-group row">
-                    <label class="col-sm-2"></label>
-                    <div class="col-sm-8">
+                    <div class="col-sm-12 text-right">
                         <a href="{{ route('logistic.inventory.index') }}" class="btn btn-light text-uppercase fsz-sm fw-600">{{ trans('Cancel') }}</a>
                         <input class="btn btn-success text-uppercase fsz-sm fw-600" type="submit" name="publish" id="btn-submit" value="Submit">
                     </div>

@@ -58,7 +58,7 @@ class ItemProductController extends Controller
         ->leftJoin('measures', 'measures.id', '=', 'master_item_products.measure_id')
         ->leftJoin('master_item_brands', 'master_item_brands.id', '=', 'master_item_products.brand_id')
         ->leftJoin('users', 'users.id', '=', 'master_item_products.created_by')
-        ->where('master_item_products.publish', 1);
+        ->whereNull('deleted_at');
 
 
        return  DataTables::of($result)
@@ -164,7 +164,9 @@ class ItemProductController extends Controller
             $data['created_by'] = Auth::user()->id;
             $data['code']       = $code;
             $data['name']       = strtoupper($request->get('name'));
-            $data['publish']    = 1;
+            if ($request->get('status')=='1') $data['status'] = 1;
+            else  $data['status'] = 0;
+
             MasterItemProduct::create($data);
 
             return redirect()->route('master.item_products.index')->with(['success' => 'Add was successful!']);
@@ -207,14 +209,7 @@ class ItemProductController extends Controller
     {
        
         $id = Hashids::decode($id);
-
-        $product = DB::table('master_item_products')
-        ->select('master_item_products.*', 'master_items.name AS item','master_items.type AS type', 'master_item_brands.name AS brand','measures.name AS measure')
-        ->leftJoin('master_items', 'master_items.id', '=', 'master_item_products.item_id')
-        ->leftJoin('master_item_brands', 'master_item_brands.id', '=', 'master_item_products.brand_id')
-        ->leftJoin('measures', 'measures.id', '=', 'master_item_products.measure_id')
-        ->where('master_item_products.id',$id['0'])
-        ->first();
+        $product = MasterItemProduct::findOrFail($id['0']);
 
         return view('master.product.show', compact('product'));
     }
@@ -271,12 +266,8 @@ class ItemProductController extends Controller
                 $data['code']       = $code;
             }
 
-
-            if ($request->get('status')) {
-                $data['status'] = 1;
-            } else {
-                $data['status'] = 0;
-            }
+            if ($request->get('status')) $data['status'] = 1;
+            else  $data['status'] = 0;
 
             $data['updated_by'] = Auth::user()->id;
             $data['name']       = strtoupper($request->get('name'));
@@ -295,7 +286,8 @@ class ItemProductController extends Controller
         }
 
         $items  = MasterItemProduct::findOrFail($request->id);
-        $data['publish'] = 0;
+        $data['updated_by'] = Auth::user()->id;
+        $data['deleted_at'] = date('Y-m-d H:i:s');
         $items->update($data);
 
         return redirect()->route('master.item_products.index')->with(['success' => 'Delete was successful!']);
@@ -375,7 +367,7 @@ class ItemProductController extends Controller
         ->leftJoin('master_items', 'master_items.id', '=', 'master_item_products.item_id')
         ->leftJoin('measures', 'measures.id', '=', 'master_item_products.measure_id')
         ->leftJoin('users', 'users.id', '=', 'master_item_products.created_by')
-        ->where('master_item_products.publish', 1)
+        ->whereNull('master_item_products.deleted_at')
         ->when(!empty($data['item_id']), function ($query) use ($data) {
             return $query->where('master_items.id',$data['item_id']);
         })
@@ -476,7 +468,7 @@ class ItemProductController extends Controller
             ->leftJoin('measures', 'master_item_products.measure_id', '=', 'measures.id')
             ->leftJoin('master_item_brands', 'master_item_products.brand_id', '=', 'master_item_brands.id')
             ->where('master_item_products.status', 1)
-            ->where('master_item_products.publish', 1)
+            ->whereNull('master_item_products.deleted_at')
             ->where(function ($query) use ($request) {
                 $query
                 ->where('master_item_products.name', 'ilike','%'.$request->q.'%')
@@ -490,7 +482,7 @@ class ItemProductController extends Controller
 
             $result = array();
             foreach ($query as $val) {
-                if($val->status == 1 && $val->publish == 1){
+                if($val->status == 1){
                     $result[] = array(
                         'id' => $val->id, 
                         'measure' => $val->measure, 
@@ -518,7 +510,7 @@ class ItemProductController extends Controller
             ->leftJoin('measures', 'master_item_products.measure_id', '=', 'measures.id')
             ->leftJoin('master_item_brands', 'master_item_products.brand_id', '=', 'master_item_brands.id')
             ->where('master_item_products.status', 1)
-            ->where('master_item_products.publish', 1)
+            ->whereNull('master_item_products.deleted_at')
             ->where(function ($query) use ($request) {
                 $query
                 ->where('master_item_products.name', 'ilike','%'.$request->q.'%')
@@ -532,7 +524,7 @@ class ItemProductController extends Controller
 
             $result = array();
             foreach ($query as $val) {
-                if($val->status == 1 && $val->publish == 1){
+                if($val->status == 1){
                     $result[] = array(
                         'id' => $val->id, 
                         'measure' => $val->measure, 
@@ -556,7 +548,7 @@ class ItemProductController extends Controller
         $q = strlen($request->q);
 
         $result='';
-        if ($request->has('q') && $q > 5) {
+        if ($request->has('q') && $q > 3) {
 
             $query = DB::table('master_item_products')
             ->select('master_item_products.*', 'measures.name AS measure','master_items.name AS item')
@@ -564,7 +556,7 @@ class ItemProductController extends Controller
             ->leftJoin('measures', 'master_item_products.measure_id', '=', 'measures.id')
             ->where('master_item_products.name', 'ilike','%'.$request->q.'%')
             ->where('master_item_products.status', 1)
-            ->where('master_item_products.publish', 1)
+            ->whereNull('master_item_products.deleted_at')
             ->get();
 
             if(count($query) > 0){

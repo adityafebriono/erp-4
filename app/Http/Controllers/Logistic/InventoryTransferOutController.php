@@ -130,7 +130,7 @@ class InventoryTransferOutController extends Controller
         ->leftJoin('master_item_products', 'master_item_products.id', '=', 'inventories.product_id')
         ->leftJoin('locations', 'locations.id', '=', 'inventories.location_id')
         ->leftJoin('companies', 'companies.id', '=', 'locations.company_id')
-        ->leftJoin('measures', 'measures.id', '=', 'master_item_products.measure_id')
+        ->leftJoin('measures', 'measures.id', '=', 'master_item_products.measure_inventory')
         ->whereIn('inventories.id',$invID)
         ->get();  
 

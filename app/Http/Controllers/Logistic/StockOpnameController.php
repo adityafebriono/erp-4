@@ -72,7 +72,7 @@ class StockOpnameController extends Controller
         ->leftJoin('inventories', 'inventories.id', '=', 'inventory_stock_opname.inventory_id')
         ->leftJoin('locations', 'locations.id', '=', 'inventories.location_id')
         ->leftJoin('master_item_products', 'master_item_products.id', '=', 'inventories.product_id')
-        ->leftJoin('measures', 'measures.id', '=', 'master_item_products.measure_id')
+        ->leftJoin('measures', 'measures.id', '=', 'master_item_products.measure_inventory')
         ->leftJoin('users', 'users.id', '=', 'inventory_stock_opname.created_by')
         ->where('inventory_stock_opname.created_at', '>', (new \Carbon\Carbon)->submonths(3) );
 

@@ -45,7 +45,7 @@ class InventoryReturnOutItem extends Model
         )
         ->leftJoin('inventories', 'inventories.id', '=', 'inventory_return_items.inventory_id')
         ->leftJoin('master_item_products', 'master_item_products.id', '=', 'inventories.product_id')
-        ->leftJoin('measures', 'measures.id', '=', 'master_item_products.measure_id')
+        ->leftJoin('measures', 'measures.id', '=', 'master_item_products.measure_inventory')
         ->where('inventory_return_items.inventory_return_out_id', $id)
         ->when(!empty($status), function ($query)  {
             return $query->where('inventory_return_items.status',0);

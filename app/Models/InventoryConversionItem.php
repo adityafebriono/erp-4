@@ -65,13 +65,13 @@ class InventoryConversionItem extends Model
             LEFT JOIN inventory_conversions ON inventory_conversions.id =  t2.inventory_conversion_id
             LEFT JOIN inventories ON inventories.id = t2.inventory_id_to
             LEFT JOIN master_item_products ON master_item_products.id =  inventories.product_id
-            LEFT JOIN measures ON measures.id = master_item_products.measure_id
+            LEFT JOIN measures ON measures.id = master_item_products.measure_inventory
         ) AS t2 ON t2.inventory_conversion_id = t1.inventory_conversion_id 
         
         LEFT JOIN inventory_conversions ON inventory_conversions.id =  t1.inventory_conversion_id
         LEFT JOIN inventories ON inventories.id =  t1.inventory_id_from
         LEFT JOIN master_item_products ON master_item_products.id =  inventories.product_id
-        LEFT JOIN measures ON measures.id = master_item_products.measure_id
+        LEFT JOIN measures ON measures.id = master_item_products.measure_inventory
         WHERE t1.inventory_conversion_id = $id
         ";
         return DB::select( $sql);

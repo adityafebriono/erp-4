@@ -60,7 +60,7 @@ class InventoryTtbItem extends Model
         ->leftJoin('master_item_products', 'master_item_products.id', '=', 'inventories.product_id')
         ->leftJoin('master_items', 'master_items.id', '=', 'master_item_products.item_id')
         ->leftJoin('cost_centre', 'cost_centre.id', '=', 'inventory_ttb_items.cost_center')
-        ->leftJoin('measures', 'measures.id', '=', 'master_item_products.measure_id')
+        ->leftJoin('measures', 'measures.id', '=', 'master_item_products.measure_inventory')
         ->where('inventory_ttb_items.inventory_ttb_id', $id)
         ->get();
         

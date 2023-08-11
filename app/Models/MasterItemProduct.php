@@ -29,7 +29,8 @@ class MasterItemProduct extends Model
      *
      * @var array
      */
-    protected $fillable = ['name', 'status','category_id','item_id','code','part_number','description','satuan','brand_id','measure_id','created_by','updated_by','publish','flag'];
+
+    protected $guarded  = ['id'];
 
     public function searchableAs()
     {
@@ -59,9 +60,20 @@ class MasterItemProduct extends Model
         return $query;
      }
      
+     public function item(){
+        return $this->belongsTo('App\Models\MasterItem','item_id');
+     }
 
      public function brand(){
         return $this->belongsTo('App\Models\MasterBrand','brand_id');
+     }
+
+     public function measure(){
+        return $this->belongsTo('App\Models\MasterMeasure','measure_id');
+     }
+
+     public function measureInventory(){
+        return $this->belongsTo('App\Models\MasterMeasure','measure_inventory');
      }
 
 }
