@@ -396,7 +396,7 @@ class PrController extends Controller
                     $purchaser[] = $request->get('assigned_id')[$i];
                 }
             }
-
+            
             foreach (array_unique($purchaser) as $item){
                 $dataNotification['title']      = "Assigned PR";
                 $dataNotification['link']       = "/purchasing/pr_show/".Hashids::encode($pr->id);
@@ -405,7 +405,8 @@ class PrController extends Controller
                 $dataNotification['user_id']    = $item;
                 $notifications = Notification::create($dataNotification);
             }
-           
+            
+            $pr->update(array('status' => 1));
             return redirect()->route('purchasing.pr.assign',['id' => Hashids::encode($request->get('id'))])->with(['success' =>'Assigned PR Berhasil!']);
         }
     }

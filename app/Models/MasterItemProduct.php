@@ -54,7 +54,7 @@ class MasterItemProduct extends Model
             return $query->where('id','!=',$id);
         })
         ->where('name', $name)
-        ->where('publish',1)
+        ->whereNull('deleted_at')
         ->get();
   
         return $query;

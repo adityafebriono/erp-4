@@ -55,29 +55,21 @@
 							<th>Nama Barang</th>
 							<th style="width:200px" >Spesifikasi</th>
 							<th class="text-center">No. Koli</th>
-							<th class="text-center" >QTY</th>
-							<th class="text-center">SATUAN</th>
-							<th class="text-center">Supplier</th>
-							<th class="text-center">{{ 'DPM-'.$no['1'].'-'.$no['2'] }}</th>
+							<th class="text-center" style="min-width:100px">QTY </th>
+                            <th class="text-center">SATUAN</th>
+                            <th class="text-center">Supplier</th>
+							<th class="text-center">Nomor DPM</th>
 							<th class="text-center">Nomor PO</th>
 							<th style="min-width:100px" class="text-center">QTY <br> Diterima</th>
 							<th class="text-center">Keterangan</th>
 						</tr>
 					</thead>
 					<tbody>
-							<?php
-							$array = $spb_items;
-							?>
-
+							
 							@php
 								$no = 1;
 							@endphp
 							@foreach ($spb_items as $data)
-                                <?php
-                                    $dpm =  explode('-',$data->noDPM );
-                                    $noDPM = $dpm['3'].'-'.$dpm['4'];
-
-                                ?>
 								<tr>
                                     <input name="spb_item_id[]" type="hidden" value="{{ $data->idKoli }}">
                                     <input name="pr_item_id[]" type="hidden" value="{{ $data->pr_item_id }}">
@@ -85,6 +77,7 @@
                                     <input name="price[]" type="hidden" value="{{ $data->price }}">
                                     <input name="price_after_discount[]" type="hidden" value="{{ ($data->price_after_discount!='0') ? $data->price_after_discount : $data->price }}">
                                     <input name="discount[]" type="hidden" value="{{ $data->price_discount }}">
+                                    <input name="conversion[]" type="hidden" value="{{ $data->productConversion }}">
 							        <td class="text-center">{{ $no }}</td>
                                     <td class="text-center"><input type="checkbox" name="iscreateBPB[]" class="checkSingle form-control magic-checkbox"  value="{{ $data->idKoli }}" id="checkbox_{{ $data->idKoli }}"><label for="checkbox_{{ $data->idKoli }}"></label></td>
 									<td>[{{ $data->productCode }}] - {{ $data->product }} <br>
@@ -110,12 +103,18 @@
                                             {{$data->qtyKoli}}
                                             <input name="qty_spb[]" type="hidden" value="{{$data->qtyKoli}}"  id='qty_spb_{{$data->idKoli}}'>
                                         @endif
-                                    </td>
-									<td>{{ $data->measure }}</td>
+                                    </td> 
+                                    <td>{{ $data->measure }}</td>
 									<td>{{ $data->supplier }}</td>
-									<td>{{ $noDPM }}</td>
+									<td>{{ $data->noDPM }}</td>
 									<td>{{ $data->noPO }}</td>
-                                    <td><input type='number' name="qty_bpb[]" class="form-control text-center" id='qty_bpb_{{$data->idKoli}}' required  oninput="this.value = Math.abs(this.value)"  value="0"></input></td>
+                                    <td>
+                                        @if ($data->bpb_status == 2)
+                                            <input type='number' name="qty_bpb[]" class="form-control text-center" id='qty_bpb_{{$data->idKoli}}' required  oninput="this.value = Math.abs(this.value)"  value="{{$data->qty_parsial}}">
+                                        @else
+                                            <input type='number' name="qty_bpb[]" class="form-control text-center" id='qty_bpb_{{$data->idKoli}}' required  oninput="this.value = Math.abs(this.value)"  value="{{$data->qtyKoli}}">
+                                        @endif
+                                    </td>
                                     <td><textarea name="description[]" class="form-control"></textarea></td>
 								</tr>
 								@php

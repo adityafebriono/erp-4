@@ -174,13 +174,7 @@ class BpbController extends Controller
 
             $bpb = Bpb::create($data);
 
-            $dataBPB = [];
-            $cases  = [];
-            $parsial = [];
-            $parsialItem = [];
-            $qty_parsial = [];
-            $ids = [];
-
+            $dataBPB = $cases =  $parsial = $parsialItem =  $qty_parsial =  $ids = [];
             $item = $request->get('spb_item_id');
 
             for($i=0;$i < count($item);$i++) {
@@ -217,7 +211,9 @@ class BpbController extends Controller
             $cases      = implode(' ', $cases);
             $qty_parsial= implode(' ', $qty_parsial);
 
-            \DB::update("UPDATE spb_kolis SET bpb_status = CASE {$cases} END, qty_parsial = CASE {$qty_parsial} END WHERE id in ({$ids})");
+            if ($request->get('status')==1) {
+                \DB::update("UPDATE spb_kolis SET bpb_status = CASE {$cases} END, qty_parsial = CASE {$qty_parsial} END WHERE id in ({$ids})");
+            }
 
             if (in_array('2', $parsial) || in_array('2', $parsialItem)) {
                 $dataSPB['status'] = '2';
@@ -231,9 +227,7 @@ class BpbController extends Controller
             $spb->update($dataSPB);
 
             if ($request->get('status')==1) {
-                $dataInv = [];
-                $dataInvMutation = [];
-                $invHistory = [];
+                $dataInv =  $dataInvMutation = $invHistory = [];
                 for($i=0;$i < count($item);$i++) {
                     if (in_array($request->get('spb_item_id')[$i], $request->get('iscreateBPB'))) {
 
@@ -250,10 +244,12 @@ class BpbController extends Controller
                             'price_after_discount' => $price_after_discount,
                         );
 
+                        $qtyConversion = $request->get('qty_bpb')[$i]*$request->get('conversion')[$i];
+
                         if($inv){
                             $invHistory = [
                                 'inventory_id'  => $inv->id,
-                                'qty_in'        => $request->get('qty_bpb')[$i],
+                                'qty_in'        => $qtyConversion,
                                 'qty_awal'      => $inv->stock_onhand,
                                 'message'       => $no_bpb,
                                 'notes'         => json_encode($notes)
@@ -263,8 +259,8 @@ class BpbController extends Controller
 
                             $data['price'] = $price_item;
                             $data['price_after_discount'] = $request->get('price_after_discount')[$i];
-                            $data['in']           = $inv->in + $request->get('qty_bpb')[$i];
-                            $stock_onhand         = $inv->stock_onhand + $request->get('qty_bpb')[$i];
+                            $data['in']           = $inv->in + $qtyConversion;
+                            $stock_onhand         = $inv->stock_onhand + $qtyConversion;
                             $data['stock_onhand'] = $stock_onhand;
                             $data['stock_status'] = getStatusInventory($inv->stock_max, $inv->stock_min, $stock_onhand,'raw');
                             $inv->update($data);
@@ -273,9 +269,9 @@ class BpbController extends Controller
                             $dataInv = [
                                 'product_id'    => $request->get('product_id')[$i],
                                 'location_id'   => $request->get('locationID'),
-                                'stock_onhand'  => $request->get('qty_bpb')[$i],
+                                'stock_onhand'  => $qtyConversion,
                                 'initial'       => 0,
-                                'in'            => $request->get('qty_bpb')[$i],
+                                'in'            => $qtyConversion,
                                 'stock_status'  => 'Over Stock',
                                 'uuid'          => Str::uuid(),
                                 'price'         => $price_item,
@@ -285,13 +281,12 @@ class BpbController extends Controller
 
                             $invHistory = [
                                 'inventory_id'  => $inv->id,
-                                'qty_in'        => $request->get('qty_bpb')[$i],
+                                'qty_in'        => $qtyConversion,
                                 'qty_awal'      => 0,
                                 'message'       => $no_bpb,
                                 'notes'         => json_encode($notes)
                             ];
                             InventoryHistory::insert($invHistory);
-
                         }
 
                     }
@@ -433,8 +428,10 @@ class BpbController extends Controller
         $cases      = implode(' ', $cases);
         $qty_parsial= implode(' ', $qty_parsial);
 
-        \DB::update("UPDATE spb_kolis SET bpb_status = CASE {$cases} END, qty_parsial = CASE {$qty_parsial} END WHERE id in ({$ids})");
-
+        if ($request->get('status')==1) {
+            \DB::update("UPDATE spb_kolis SET bpb_status = CASE {$cases} END, qty_parsial = CASE {$qty_parsial} END WHERE id in ({$ids})");
+        }
+        
         BpbItem::insert($dataBPB);
 
         if (in_array('2', $parsial)) {
@@ -447,8 +444,7 @@ class BpbController extends Controller
 
 
         if ($request->get('status')==1) {
-            $dataInv = [];
-            $invHistory = [];
+            $dataInv = $invHistory = [];
 
             for($i=0;$i < count($item);$i++) {
                 $inv  = Inventory::where('location_id',$request->get('locationID'))
@@ -461,10 +457,12 @@ class BpbController extends Controller
                     'price' => $price_item,
                 );
 
+                $qtyConversion = $request->get('qty_bpb')[$i]*$request->get('conversion')[$i];
+
                 if($inv){
                     $invHistory[] = [
                         'inventory_id'  => $inv->id,
-                        'qty_in'        => $request->get('qty_bpb')[$i],
+                        'qty_in'        => $qtyConversion,
                         'qty_awal'      => $inv->stock_onhand,
                         'message'       => $no_bpb,
                         'notes'         => json_encode($notes)
@@ -476,8 +474,8 @@ class BpbController extends Controller
                         $dataInvExist['price'] = ($price_item + $inv->price) / 2;
                     }
 
-                    $dataInvExist['in']           = $inv->in + $request->get('qty_bpb')[$i];
-                    $stock_onhand                 = $inv->stock_onhand + $request->get('qty_bpb')[$i];
+                    $dataInvExist['in']           = $inv->in + $qtyConversion;
+                    $stock_onhand                 = $inv->stock_onhand + $qtyConversion;
                     $dataInvExist['stock_onhand'] = $stock_onhand;
                     $dataInvExist['stock_status'] = getStatusInventory($inv->stock_max, $inv->stock_min, $stock_onhand,'raw');
 
@@ -487,9 +485,9 @@ class BpbController extends Controller
                     $dataInv = [
                         'product_id'    => $request->get('product_id')[$i],
                         'location_id'   => $request->get('locationID'),
-                        'stock_onhand'  => $request->get('qty_bpb')[$i],
+                        'stock_onhand'  => $qtyConversion,
                         'initial'       => 0,
-                        'in'            => $request->get('qty_bpb')[$i],
+                        'in'            => $qtyConversion,
                         'stock_status'  => 'Over Stock',
                         'uuid'          => Str::uuid(),
                         'price'         => $request->get('price')[$i]
@@ -498,7 +496,7 @@ class BpbController extends Controller
 
                     $invHistory[] = [
                         'inventory_id'  => $inv->id,
-                        'qty_in'        => $request->get('qty_bpb')[$i],
+                        'qty_in'        => $qtyConversion,
                         'qty_awal'      => 0,
                         'message'       => $no_bpb,
                         'notes'         => json_encode($notes)

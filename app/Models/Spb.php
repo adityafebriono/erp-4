@@ -128,35 +128,37 @@ class Spb extends Model
       $query = DB::table('spb_kolis')
         ->select(
         DB::raw('cast(spb_kolis.no AS INT) as no_koli'),
-        'spb_kolis.id AS idKoli', 'spb_kolis.qty AS qtyKoli',
-        'spb_kolis.annotation',
-        'spb_kolis.qty_parsial',
-        'spb_kolis.uuid AS uuid',
-        'spb_kolis.bpb_status',
-        'spb_kolis.pr_item_id',
-        'suppliers.name AS supplier',
-        'po.doc_no AS noPO',
-        'purchase_requisitions.dpm_no AS noDPM',
-        'lpb_items.qty AS qty',
-        'po_items.price as price',
-        'po_items.price_discount AS price_after_discount',
-        'po_items.discount AS price_discount',
-        'master_item_products.name AS product', 'master_item_products.id AS productID',
-        'departments.name AS department',
-        'po_items.specification',
-        'master_item_products.code AS productCode', 'master_item_products.part_number AS productPartNumber', 'master_item_brands.name AS productBrand',  'po_items.measure')
-        ->leftJoin('lpb_items', 'lpb_items.id', '=', 'spb_kolis.spb_item_id')
-        ->leftJoin('po_items', 'po_items.id', '=', 'lpb_items.po_item_id')
+         'spb_kolis.id AS idKoli', 'spb_kolis.qty AS qtyKoli',
+         'spb_kolis.annotation',
+         'spb_kolis.qty_parsial',
+         'spb_kolis.uuid AS uuid',
+         'spb_kolis.bpb_status',
+         'spb_kolis.pr_item_id',
+         'suppliers.name AS supplier',
+         'po.doc_no AS noPO',
+         'purchase_requisitions.dpm_no AS noDPM',
+         'po_items.price as price',
+         'po_items.price_discount AS price_after_discount',
+         'po_items.discount AS price_discount',
+         'master_item_products.name AS product', 'master_item_products.id AS productID',
+         'po_items.specification',
+         'po_items.measure',
+         'measures.name AS measureInventory',
+         'master_item_products.code AS productCode', 
+         'master_item_products.conversion AS productConversion', 
+         'master_item_products.part_number AS productPartNumber', 
+         'master_item_brands.name AS productBrand',  
+        )
+        ->leftJoin('po_items', 'po_items.pr_item_id', '=', 'spb_kolis.pr_item_id')
         ->leftJoin('purchase_items', 'purchase_items.id', '=', 'po_items.pr_item_id')
         ->leftJoin('po', 'po_items.po_id', '=', 'po.id')
         ->leftJoin('purchase_requisitions', 'purchase_requisitions.id', '=', 'po.purchase_id')
-        ->leftJoin('master_item_products', 'master_item_products.id', '=', 'lpb_items.product_id')
+        ->leftJoin('master_item_products', 'master_item_products.id', '=', 'po_items.product_id')
         ->leftJoin('master_item_brands', 'master_item_brands.id', '=', 'master_item_products.brand_id')
+        ->leftJoin('measures', 'measures.id', '=', 'master_item_products.measure_inventory')
 	     ->leftJoin('suppliers', 'suppliers.id', '=', 'po.supplier_id')
-        ->leftJoin('departments', 'departments.id', '=', 'purchase_requisitions.department_id')
         ->where('spb_kolis.spb_id', $id)
         ->whereIn('spb_kolis.bpb_status', [0,2])
-        ->orderBy('lpb_items.id', 'ASC')
         ->orderBy('no_koli', 'ASC')
         ->get();
       return $query;

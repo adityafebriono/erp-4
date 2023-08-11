@@ -2,7 +2,6 @@
     <label class="col-sm-3 col-form-label text-right">Nama Produk<span class="text-danger">*</span></label>
     <div class="col-sm-8">
         {!! Form::text('name', old('name'), ['class' => 'form-control', 'placeholder' => '', 'required' => '' ,'id'=>'productName']) !!}
-        <p class="help-block"></p>
         @if($errors->has('name'))
             <p class="help-block">
                 {{ $errors->first('name') }}
@@ -17,7 +16,6 @@
     <label class="col-sm-3 col-form-label text-right">PN/SPEC<span class="text-danger">*</span></label>
     <div class="col-sm-8">
         {!! Form::text('part_number', old('part_number'), ['class' => 'form-control', 'placeholder' => '']) !!}
-        <p class="help-block"></p>
         @if($errors->has('part_number'))
             <p class="help-block">
                 {{ $errors->first('part_number') }}
@@ -31,7 +29,6 @@
         <div class="col-sm-4">
             <label>Kategori<span class="text-danger">*</span></label>
             {!! Form::select('item_id', $item, old('item_id'), ['class' => 'form-control select2 item', 'required' => '']) !!}
-            <p class="help-block"></p>
             @if($errors->has('item_id'))
                 <p class="help-block">
                     {{ $errors->first('item_id') }}
@@ -41,7 +38,6 @@
         <div class="col-sm-4">
             <label> Brand </label>
             {!! Form::select('brand_id', $brand, old('brand_id'), ['class' => 'form-control select2','id' =>'merk']) !!}
-            <p class="help-block"></p>
             @if($errors->has('brand_id'))
             <p class="help-block">
                 {{ $errors->first('brand_id') }}
@@ -52,24 +48,31 @@
 
     <div class="form-group row">
         <label class="col-sm-3 col-form-label text-right"> Satuan</label>
-        <div class="col-sm-4">
+        <div class="col-sm-3">
             <label> Pembelian </label>
             {!! Form::select('measure_id', $measure, old('measure_id'), ['class' => 'form-control measure', 'required' => '']) !!}
-            <p class="help-block"></p>
             @if($errors->has('measure_id'))
             <p class="help-block">
                 {{ $errors->first('measure_id') }}
             </p>
             @endif
         </div>
-        <div class="col-sm-4">
+        <div class="col-sm-3">
             <label> Inventory <span class="text-danger">*</span> </label>
             {!! Form::select('measure_inventory', $measure, old('measure_inventory'), ['class' => 'form-control measure', 'required' => '']) !!}
-            <p class="help-block"></p>
             @if($errors->has('measure_inventory'))
             <p class="help-block">
                 {{ $errors->first('measure_inventory') }}
             </p>
+            @endif
+        </div>
+        <div class="col-sm-2">
+            <label>Konversi <span class="text-danger">*</span> </label>
+            {!! Form::number('conversion', old('conversion'), ['class' => 'form-control', 'placeholder' => '']) !!}
+            @if($errors->has('conversion'))
+                <p class="help-block">
+                    {{ $errors->first('conversion') }}
+                </p>
             @endif
         </div>
     </div>
@@ -78,7 +81,6 @@
         <label class="col-sm-3 col-form-label text-right">Deskripsi</label>
         <div class="col-sm-8">
             {!! Form::textarea('description', old('description'), ['class' => 'form-control', 'rows' => 3, 'placeholder' => '']) !!}
-            <p class="help-block"></p>
             @if($errors->has('description'))
                 <p class="help-block">
                     {{ $errors->first('description') }}
@@ -91,7 +93,6 @@
     <label class="col-sm-3 col-form-label text-right">Status <span class="text-danger">*</span></label>
     <div class="col-sm-6">
         <input type="checkbox" name="status" class="switch switch-info" id="status" value="{{ isset($product) ? $product->status : '0'}}">
-        <p class="help-block"></p>
         @if($errors->has('status'))
             <p class="help-block">
                 {{ $errors->first('status') }}

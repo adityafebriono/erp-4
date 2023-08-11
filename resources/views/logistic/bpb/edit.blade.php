@@ -92,11 +92,12 @@
 								<input name="no_po[]" type="hidden" value="{{ $item->noPO }}">
 								<input name="price[]" type="hidden" value="{{ $item->price }}">
 								<input name="discount[]" type="hidden" value="{{ $item->price_discount }}">
+                                <input name="conversion[]" type="hidden" value="{{ $item->productConversion }}">
+                                <input name="product_id[]" type="hidden" value="{{ $item->product_id }}" >
+								<input name="qty[]" type="hidden" value="{{ $item->qtyKoli }}" >
 
 								[{{ $item->productCode }}] {{ $item->product }} {!! $item->productPartNumber != NULL ? '<br><small> PN: '.$item->productPartNumber.'</small>' : '' !!}
                                 {!! $item->productBrand != NULL ? '<small>Brand: '.$item->productBrand.'</small>' : '' !!}
-								<input name="product_id[]" type="hidden" value="{{ $item->product_id }}" >
-								<input name="qty[]" type="hidden" value="{{ $item->qtyKoli }}" >
 							</td>
 							<td>{{ $item->specification }}</td>
 							<td>{{ $item->no_koli }}</td>

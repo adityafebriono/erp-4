@@ -65,9 +65,14 @@ class Bpb extends Model
       $query = DB::table('bpb_items')
         ->select('bpb_items.*',
         DB::raw('cast(spb_kolis.no AS INT) as no_koli'),
-        'spb_kolis.id AS idKoli', 'spb_kolis.qty AS qtyKoli','spb_kolis.bpb_status','spb_kolis.qty_parsial',
+        'spb_kolis.id AS idKoli', 
+        'spb_kolis.qty AS qtyKoli',
+        'spb_kolis.bpb_status',
+        'spb_kolis.qty_parsial',
         'po.doc_no AS noPO',
-        'po_items.price', 'po_items.discount AS price_discount',
+        'po_items.price', 
+        'po_items.discount AS price_discount',
+        'po_items.measure',
         'suppliers.name AS supplier',
         'purchase_requisitions.doc_no AS noPR',
         'purchase_requisitions.dpm_no AS noDPM',
@@ -78,7 +83,9 @@ class Bpb extends Model
         'master_item_products.name AS product',
         'master_item_products.code AS productCode',
         'master_item_products.part_number AS productPartNumber', 
-        'master_item_brands.name AS productBrand', 'po_items.measure')
+        'master_item_products.conversion AS productConversion', 
+        'master_item_brands.name AS productBrand'
+        )
         ->leftJoin('spb_kolis', 'bpb_items.spb_item_id', '=', 'spb_kolis.id')
         ->leftJoin('lpb_items', 'lpb_items.id', '=', 'spb_kolis.spb_item_id')
         ->leftJoin('po_items', 'po_items.id', '=', 'lpb_items.po_item_id')

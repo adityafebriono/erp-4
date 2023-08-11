@@ -65,6 +65,12 @@
                     </div>
                 </div>
 
+                <div class="row">
+                    <label class="col-sm-2">Konversi</label>
+                    <div class="col-sm-8">
+                        : {{ $product->conversion }}
+                    </div>
+                </div>
                 
                 <div class="row">
                     <label class="col-sm-2">Deskripsi</label>

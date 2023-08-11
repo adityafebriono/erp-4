@@ -168,7 +168,7 @@
 									}
 								}
 								if($pr->status !=2 && Auth::user()->data_access==1){
-									echo "<a href='#' data-id='".$pr->id."' data-toggle='modal' data-target='#modalAssigned' class='btn ml-2 btn-info'><span class='ti-user icon-lg'></span> ASSIGN PR</a>";
+									echo "<a href='".route('purchasing.pr.assign', ['id' => Hashids::encode($pr->id)])."' title='Assigned to Purchaser' data-toggle='tooltip' class='btn ml-2 btn-info'><span class='ti-user icon-lg'></span>  ASSIGN PR</a>";
 								}
 							}
 						?>
@@ -188,20 +188,6 @@
 		</div>
 
 	</div>
-</div>
-
-<div class="modal fade" tabindex="-1" role="dialog" id="modalAssigned">
-    <div class="modal-dialog" role="document">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">Assigned PR</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-            </div>
-            <div class="modal-body">
-                <div id="modalAssignedContent"></div>
-            </div>
-        </div>
-    </div>
 </div>
 
 <div class="modal fade" id="modalMd" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
