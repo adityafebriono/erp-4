@@ -48,23 +48,26 @@ class DashboardController extends Controller
                 return view('admin.dashboard.purchasing_approval',compact('loc','countPR','countPO','countSupplier','countApproval','po'));
 
             }else{
-                $countPR  = DB::table('purchase_requisitions')->where('assigned_id', Auth::user()->id)->count();
+                $countPR  = PurchaseRequisition::whereHas('PurchaseRequestItem', function($q){
+                    $q->where('assigned_id', Auth::user()->id);
+                })->count();
+
                 $countPO  = DB::table('po')->where('created_by', Auth::user()->id)->whereIn('status',[1,2,3,4,5])->count();
                 $pr = PurchaseRequisition::
                 selectRaw('purchase_requisitions.*, 
                 departments.name AS department, 
                 purchases.type,
-                master_items.name AS category'
+                projects.name AS project'
                 )
                 ->leftJoin('purchases', 'purchases.id', '=', 'purchase_requisitions.purchase_id')
                 ->leftJoin('departments', 'departments.id', '=', 'purchase_requisitions.department_id')
-                ->leftJoin('master_items', 'master_items.id', '=', 'purchase_requisitions.category_id')
+                ->leftJoin('projects', 'projects.id', '=', 'purchase_requisitions.project_id')
                 ->whereHas('PurchaseRequestItem', function($q){
                     $q->where('pr_status', 1)
                     ->where('status', 4)
+                    ->where('assigned_id', Auth::user()->id)
                     ->whereIn('po_status', [0,2]);
                 })
-                ->where('assigned_id', Auth::user()->id)
                 ->distinct('purchase_requisitions.id')
                 ->orderBy('purchase_requisitions.id','DESC')
                 ->paginate(10);

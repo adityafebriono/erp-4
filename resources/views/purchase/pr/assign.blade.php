@@ -87,31 +87,42 @@
 						<br>{{ $pr->notes }}
 					</div>
 				@endif
-                
+                <hr>
                 {!! Form::open(['method' => 'POST', 'route' => ['purchasing.pr.assign'], 'id' => 'form-pr']) !!}
                     <input name="id" type="hidden" value="{{ $pr->id }}">
                     
-                    <h6 class="mT-30">Daftar Item</h6>
+					<div class="row mt-4">
+						<label class="col-lg-2">Purchaser</label>
+						<div class="col-lg-4">
+							{!! Form::select('assigned_id', $purchaser, '', ['class' => 'form-control select2']) !!}
+						</div>
+					</div>
+					<div class="alert alert-info my-4">
+						<p class="m-0">Silahkan Checklist Item PR yang akan di assign</p>
+					 </div>
                     <table class="table table-bordered">
                         <thead>
-                            <th>No</th>
+							<th style="width:50px">
+								<input class="magic-checkbox" name="checkedAll" id="checkedAll" type="checkbox"> <label for="checkedAll">ALL</label>
+							</th>
                             <th style="width:300px">Nama Barang</th>
                             <th>Catatan</th>
                             <th style="min-width:100px">QTY</th>
                             <th>Flag </th>
                             <th>Status</th>
                             <th>Tgl Dibutuhkan</th>
-                            <th>Purchaser</th>
                         </thead>
                         <tbody>
-                            @if (count($pr->AssignItem) > 0)
+                            @if (count($pr->assignItem) > 0)
                                 @php
                                     $no = 1
                                 @endphp
-                                @foreach ($pr->AssignItem as $item)
+                                @foreach ($pr->assignItem as $item)
                                         <tr data-entry-id="{{ $item->id }}">
                                             <input name="pr_item_id[]" type="hidden" value="{{ $item->id }}">
-                                            <td>{{ $no }}</td>
+											<td>
+												<input type="checkbox" name="isPR[]"  class="checkSingle magic-checkbox"  value="{{ $item->id }}" id="checkbox_{{ $item->id }}"><label for="checkbox_{{ $item->id }}"></label>
+											</td>
                                             <td>
                                                 [{{ $item->product->code }}] 
                                                 {{ $item->product->name }} {!! ($item->product->part_number) ? '<br> PN/Spec: '.$item->product->part_number : '' !!}
@@ -131,9 +142,6 @@
                                             <td>{{ $item->flag == "normal" ? "Normal" : "Urgent" }} </td>
                                             <td>{!! getStatusItemPR($item->pr_status, $item->po_status, $item->qty_parsial,$pr->type) !!} </td>
                                             <td>{{ date('d/m/Y',strtotime( $item->needed_on_date)) }}</td>
-                                            <td>
-                                                {!! Form::select('assigned_id[]', $purchaser, $item->assigned_id, ['class' => 'form-control select2']) !!}
-                                            </td>
                                         </tr>
                                         @php
                                             $no++
@@ -179,88 +187,52 @@
 @section('js')
 
 
-<script  type='text/javascript'>
+<script type='text/javascript'>
     $(document).ready(function() {
+	
 
-	  $("#checkedAll").change(function(){
-        if(this.checked){
+        $("#checkedAll").change(function(){
+            if(this.checked){
+                $(".checkSingle").each(function(){
+                    this.checked=true;
+                })              
+            }else{
+                $(".checkSingle").each(function(){
+                    this.checked=false;
+                })              
+            }
+        });
+
+        $(".checkSingle").click(function () {
+            if ($(this).is(":checked")){
+            var isAllChecked = 0;
             $(".checkSingle").each(function(){
-                this.checked=true;
+                if(!this.checked)
+                isAllChecked = 1;
             })              
-        }else{
-            $(".checkSingle").each(function(){
-                this.checked=false;
-            })              
-        }
-    });
+            if(isAllChecked == 0){
+                 $("#checkedAll").prop("checked", true); 
+            }     
+            }else {
+                $("#checkedAll").prop("checked", false);
+            }
+        });
+	 
 
-    $(".checkSingle").click(function () {
-        if ($(this).is(":checked")){
-        var isAllChecked = 0;
-        $(".checkSingle").each(function(){
-            if(!this.checked)
-            isAllChecked = 1;
-        })              
-        if(isAllChecked == 0){
-                $("#checkedAll").prop("checked", true); 
-        }     
-        }else {
-            $("#checkedAll").prop("checked", false);
-        }
-    });
-
-	$('.modalMdPO').off('click').on('click', function () {
-		$('#modalMdContentPO').load($(this).attr('value'));
-	});
-
-	$('#modalBlock').on('show.bs.modal', function (event) {
-		var button = $(event.relatedTarget);
-		var id = button.data('id');
-		$('#blockForm').attr("action", "{{ route('purchasing.pr.close') }}");
-		$('#pr_id').attr("value",id);
-	});
-
-	$(document).on('click', "#btn-close", function(e) {
-		var _this = $(this);
-		e.preventDefault();
-		Swal.fire({
-			title: 'Konfirmasi', // Opération Dangereuse
-			text: 'Apakah anda yakin untuk menutup PR ini?', // Êtes-vous sûr de continuer ?
-			type: 'error',
-			showCancelButton: true,
-			confirmButtonColor: 'null',
-			cancelButtonColor: 'null',
-			confirmButtonClass: 'btn btn-danger',
-			cancelButtonClass: 'btn btn-primary',
-			confirmButtonText: 'Ya, tutup!', // Oui, sûr
-			cancelButtonText: 'Batal', // Annuler
-		}).then(res => {
-			if (res.value) {
-				_this.closest("form").submit();
-			}
+		$('.modalMdPO').off('click').on('click', function () {
+			$('#modalMdContentPO').load($(this).attr('value'));
 		});
+
+		$('#modalBlock').on('show.bs.modal', function (event) {
+			var button = $(event.relatedTarget);
+			var id = button.data('id');
+			$('#blockForm').attr("action", "{{ route('purchasing.pr.close') }}");
+			$('#pr_id').attr("value",id);
+		});
+		
 	});
 
-	$(document).on('click', "#btn-done", function(e) {
-		var _this = $(this);
-		e.preventDefault();
-		Swal.fire({
-			title: 'Konfirmasi', // Opération Dangereuse
-			text: 'Apakah anda yakin untuk menyelesaikan PR ini ?', // Êtes-vous sûr de continuer ?
-			type: 'error',
-			showCancelButton: true,
-			confirmButtonColor: 'null',
-			cancelButtonColor: 'null',
-			confirmButtonClass: 'btn btn-danger',
-			cancelButtonClass: 'btn btn-primary',
-			confirmButtonText: 'Ya, tutup!', // Oui, sûr
-			cancelButtonText: 'Batal', // Annuler
-		}).then(res => {
-			if (res.value) {
-				_this.closest("form").submit();
-			}
-		});
-	});
+	
 
     function printExternal(url) {
         var printWindow = window.open(url, 'Print', 'left=200, top=200, width=950, height=800, toolbar=0, resizable=0');

@@ -191,7 +191,8 @@ class PoController extends Controller
         $approval = getApprovalPurchasing($workarea->company_id,1);
 
         if ($approval) {
-            $pr_items = PurchaseRequisition::getProductItem($pr->id);
+            if(Auth::user()->data_access==1) $pr_items = PurchaseRequisition::getProductItem($pr->id);
+            else $pr_items = PurchaseRequisition::getProductItem($pr->id,Auth::user()->id);
             $discount_data = array('Currency','Percent');
             $discount_type = array();
     

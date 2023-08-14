@@ -168,21 +168,28 @@ class PrController extends Controller
         })
         ->addColumn('action', function ($result) {
 
-            $action = "<a href='".route('purchasing.pr.show', Hashids::encode($result->id))."' title='Detail PR' data-toggle='tooltip' class='btn btn-outline'><span class='ti-eye icon-lg'></span> </a>";
+            $action = "<a href='".route('purchasing.pr.show', Hashids::encode($result->id))."' data-toggle='tooltip' class='dropdown-item'><span class='ti-eye icon-lg'></span> Detail </a>";
            
             if(auth()->user()->can('purchase_admin') ) {
 
-                if(Auth::user()->data_access==1 && in_array($result->status, array(null,'1'))) $action .= "<a href='".route('purchasing.pr.assign', ['id' => Hashids::encode($result->id)])."' title='Assigned Purchaser' class='btn btn-outline'><span class='ti-user icon-lg'></span> </a>";
-                if(Auth::user()->data_access==2) $action .= "<a href='".route('purchasing.dph', ['id' => Hashids::encode($result->id)])."' title='DPH' data-toggle='tooltip' class='btn btn-outline'><span class='ti-money icon-lg'></span> </a>";
-            
-                if($result->type=='po' ) {
-                    $action .= "<a data-id='$result->id' data-toggle='modal' data-target='#modalBlock' title='Tutup PR' class='btn btn-outline'><span class='ti-power-off text-danger icon-lg'></span> </a>";
-                    if(in_array($result->status, array('1','2'))) $action .= " <a href='".route('purchasing.po.create', ['id' => Hashids::encode($result->id)])."' title='Pembuatan PO' data-toggle='tooltip' class='btn btn-outline'><span class='ti-file icon-lg'></span> </a>";
+                if(Auth::user()->data_access==1 && in_array($result->status, array(null,'0'))) $action .= "<a href='".route('purchasing.pr.assign', ['id' => Hashids::encode($result->id)])."' class='dropdown-item'><span class='ti-user icon-lg'></span> Assign Purchaser</a>";
+                if(Auth::user()->data_access==2) $action .= "<a href='".route('purchasing.dph', ['id' => Hashids::encode($result->id)])."' class='dropdown-item'><span class='ti-money icon-lg'></span> DPH</a>";
+              
+                if($result->type=='po') {
+                    $action .= "<a data-id='$result->id' data-toggle='modal' data-target='#modalClose' class='dropdown-item'><span class='ti-power-off text-danger icon-lg'></span> Tutup PR</a>";
+                    if(in_array($result->status, array('1','2'))) $action .= " <a href='".route('purchasing.po.create', ['id' => Hashids::encode($result->id)])."' data-toggle='tooltip' class='dropdown-item'><span class='ti-file icon-lg'></span> Buat PO</a>";
                 }
             }
-            return "<div class='btn-group'>
-                        ". $action ."
-                    </div>";
+
+            return
+            '<div class="dropdown">
+                <a class="btn btn-outline bd dropdown-toggle" id="dropdownMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                Aksi
+                </a>
+                <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">'
+                    .$action.
+                '</div>
+            </div>';
         })
         ->editColumn('status', function ($result) {
             return getStatusPR($result->status);
@@ -372,8 +379,10 @@ class PrController extends Controller
     {
        
         if($request->isMethod('get')){
+
             $id = Hashids::decode($request->get('id'));
             $pr = PurchaseRequisition::findOrFail($id['0']);
+            if(count($pr->assignItem) == 0) return redirect()->route('purchasing.pr')->with(['success' =>'Seluruh Item PR telah berhasil di assign']);
 
             $type = array(
                 'po' => 'PO',
@@ -382,29 +391,26 @@ class PrController extends Controller
             );
             $purchaser = User::where('type',4)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Pilih Purchaser…', '');
             return view('purchase.pr.assign', compact('purchaser','pr','type'));
+
         }else{
             $pr = PurchaseRequisition::findOrFail($request->get('id'));
 
-            $assigned =  $request->get('assigned_id');
-            $purchaser = [];
-            for($i=0;$i < count($assigned);$i++) {
+            $items = $request->get('pr_item_id');
 
-                if($request->get('assigned_id')[$i]){
-                    $data['assigned_id'] = $request->get('assigned_id')[$i];
+            for($i=0;$i < count($items);$i++) {
+                if (in_array($request->get('pr_item_id')[$i], $request->get('isPR'))) {
+                    $data['assigned_id'] = $request->get('assigned_id');
                     $pr_items = PurchaseRequestItem::findOrFail($request->get('pr_item_id')[$i]);
                     $pr_items->update($data);
-                    $purchaser[] = $request->get('assigned_id')[$i];
                 }
             }
             
-            foreach (array_unique($purchaser) as $item){
-                $dataNotification['title']      = "Assigned PR";
-                $dataNotification['link']       = "/purchasing/pr_show/".Hashids::encode($pr->id);
-                $dataNotification['data_id']    = $pr->id;
-                $dataNotification['content']    =  "Terdapat PR dengan nomor: ". $pr->doc_no;
-                $dataNotification['user_id']    = $item;
-                $notifications = Notification::create($dataNotification);
-            }
+            $dataNotification['title']      = "Assigned PR";
+            $dataNotification['link']       = "/purchasing/pr_show/".Hashids::encode($pr->id);
+            $dataNotification['data_id']    = $pr->id;
+            $dataNotification['content']    =  "Terdapat PR dengan nomor: ". $pr->doc_no;
+            $dataNotification['user_id']    = $request->get('assigned_id');
+            $notifications = Notification::create($dataNotification);
             
             $pr->update(array('status' => 1));
             return redirect()->route('purchasing.pr.assign',['id' => Hashids::encode($request->get('id'))])->with(['success' =>'Assigned PR Berhasil!']);
@@ -419,6 +425,24 @@ class PrController extends Controller
         $pr->update($data);
         PurchaseRequestItem::where('purchase_id', $pr->purchase_id)->update(['po_status' => 1]);
         return redirect()->route('purchasing.pr')->with(['success' =>'PR Berhasil di Set Selesai!']);
+
+    }
+
+
+    public function revision(Request $request)
+    {
+        $pr = PurchaseRequisition::findOrFail($request->get('pr_id'));
+        $data['status'] = 6;
+        $pr->update($data);
+
+        $dataHistory['purchase_id'] = $pr->purchase_id;
+        $dataHistory['user_id'] = Auth::user()->id;
+        $dataHistory['jenis'] = 'revisi-pr';
+        $dataHistory['message'] = $request->get('reason');
+
+        PurchaseRequestHistory::create($dataHistory);
+
+        return redirect()->route('purchasing.pr')->with(['success' =>'Berhasil melakukan permintaan Revisi PR']);
 
     }
 

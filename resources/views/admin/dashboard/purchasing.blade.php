@@ -130,7 +130,7 @@
                                             @endif
                                             <tr class="{{ $class_seen }}">
                                                 <td>{{ $item->doc_no }}</td>
-                                                <td>{{ $item->category }}</td>
+                                                <td>{{ $item->project }}</td>
                                                 <td>{{ $item->department }}</td>
                                                 <td>{{ strtoupper($item->type) }}</td>
                                                 <td>{{ date('d/m/Y',strtotime( $item->created_at)) }}</td>

@@ -230,7 +230,7 @@
                             '<input type="text" name="needed_on_date[]" class="form-control dateItem" required id="datepicker_'+i+'" onchage="checkDate(this.value)" value="{{ date("m/d/Y") }}" >' +
                         '</td>' +
                         '<td>' +
-                            '<a class="remove_item text-white btn btn-danger btn-md pull-right"><i class="ti-trash"></i></a>' +
+                            '<a class="remove_item text-white btn btn-danger btn-md"><i class="ti-trash"></i></a>' +
                             '<div id="js_'+i+'" ></div>'+
                         '</td>' +
                     '</tr>'

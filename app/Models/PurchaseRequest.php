@@ -95,13 +95,21 @@ class PurchaseRequest extends Model
    public function category(){
       return $this->belongsTo('App\Models\MasterItem','category_id');
    }
+
+   public function purchaseRequest(){
+      return $this->hasOne(PurchaseRequisition::class,'purchase_id','id');
+   }
    
    public function project(){
       return $this->belongsTo('App\Models\Project','project_id');
    }
 
    public function history(){
-      return $this->belongsTo('App\Models\PurchaseRequestHistory','purchase_id');
+      return $this->hasMany('App\Models\PurchaseRequestHistory','purchase_id');
+   }
+
+   public function lastHistory(){
+      return $this->hasMany('App\Models\PurchaseRequestHistory','purchase_id')->latest()->limit(1);
    }
 
 

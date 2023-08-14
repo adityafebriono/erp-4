@@ -103,12 +103,13 @@
         </table>
     </div>
 
-<div class="modal fade" tabindex="-1" role="dialog" id="modalBlock">
+<div class="modal fade" tabindex="-1" role="dialog" id="modalClose">
     <div class="modal-dialog" role="document">
         <div class="modal-content">
-            <form id="blockForm" action="" method="post">
+            <form id="closeForm" action="" method="post">
                  @csrf
-                <div class="modal-header">
+                 <input type="hidden" name="pr_id" id="pr_id_close">
+                 <div class="modal-header">
                     <h5 class="modal-title">Alasan Penutupan PR</h5>
                     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
@@ -118,29 +119,14 @@
                     <textarea name="reason" class="form-control" required></textarea>
                 </div>
                 <div class="modal-footer">
-                    <input type="hidden" name="pr_id" id="pr_id">
                     <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
-                    <button type="submit" class="btn btn-danger">Submit</button>
+                    <button type="submit" class="btn btn-danger" id="btn-submit">Submit</button>
                 </div>
             </form>
         </div>
     </div>
 </div>
 
-
-<div class="modal fade" tabindex="-1" role="dialog" id="modalAssigned">
-    <div class="modal-dialog" role="document">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">Assigned PR</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-            </div>
-            <div class="modal-body">
-                <div id="modalAssignedContent"></div>
-            </div>
-        </div>
-    </div>
-</div>
 
 @endsection
 
@@ -154,21 +140,18 @@
         var $chkbox_checked    = $('tbody input[type="checkbox"]:checked', $table);
         var chkbox_select_all  = $('thead input[name="select_all"]', $table).get(0);
 
-        // If none of the checkboxes are checked
         if($chkbox_checked.length === 0){
             chkbox_select_all.checked = false;
             if('indeterminate' in chkbox_select_all){
                 chkbox_select_all.indeterminate = false;
             }
 
-        // If all of the checkboxes are checked
         } else if ($chkbox_checked.length === $chkbox_all.length){
             chkbox_select_all.checked = true;
             if('indeterminate' in chkbox_select_all){
                 chkbox_select_all.indeterminate = false;
             }
 
-        // If some of the checkboxes are checked
         } else {
             chkbox_select_all.checked = true;
             if('indeterminate' in chkbox_select_all){
@@ -194,34 +177,13 @@
             }
         });
 
-
-        $('#modalBlock').on('show.bs.modal', function (event) {
+        $('#modalClose').on('show.bs.modal', function (event) {
             var button = $(event.relatedTarget);
             var id = button.data('id');
-            $('#blockForm').attr("action", "{{ route('purchasing.pr.close') }}");
-            $('#pr_id').attr("value",id);
+            $('#closeForm').attr("action", "{{ route('purchasing.pr.close') }}");
+            $('#pr_id_close').attr("value",id);
         });
 
-        $('#modalAssigned').on('show.bs.modal', function (e) {
-            var id = $(e.relatedTarget).data('id');
-            $('#modalAssignedContent').load("{{ route('purchasing.pr.assign') }}?id="+ id);
-        });
-
-        $('#tag-form-submit').on('click', function(e) {
-            e.preventDefault();
-            $.ajax({
-                type: "POST",
-                url: "{{ route('purchasing.pr.assign') }}",
-                data: $('form.tagForm').serialize(),
-                success: function(response) {
-                    alert(response['response']);
-                },
-                error: function() {
-                    alert('Error');
-                }
-            });
-            return false;
-        });
 
         var rows_selected = [];
 
@@ -299,33 +261,6 @@
         table.on('draw', function(){
             updateDataTableSelectAllCtrl(table);
         });
-
-        $(document).on('click', "form.close button", function(e) {
-            var _this = $(this);
-            e.preventDefault();
-            Swal.fire({
-                title: 'Konfirmasi', // Opération Dangereuse
-                text: 'Apakah anda yakin untuk menutup PR ini?', // Êtes-vous sûr de continuer ?
-                type: 'error',
-                showCancelButton: true,
-                confirmButtonColor: 'null',
-                cancelButtonColor: 'null',
-                confirmButtonClass: 'btn btn-danger',
-                cancelButtonClass: 'btn btn-primary',
-                confirmButtonText: 'Ya, tutup!', // Oui, sûr
-                cancelButtonText: 'Batal', // Annuler
-                input: 'textarea',
-                inputPlaceholder: 'Type your message here...',
-                inputAttributes: {
-                    'aria-label': 'Type your message here'
-                },
-            }).then(res => {
-                if (res.value) {
-                    _this.closest("form").submit();
-                }
-            });
-        });
-
 
         $(document).on("click", "#btnPrint", function(e) {
             var form = this;

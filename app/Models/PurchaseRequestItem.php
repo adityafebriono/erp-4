@@ -41,7 +41,9 @@ class PurchaseRequestItem extends Model
       })
       ->where('purchase_items.pr_id', $id)
       ->where('purchase_items.pr_status',1)
+      ->orderBy('purchase_items.id', 'ASC')
       ->get();
+
 
       return $query;
    }

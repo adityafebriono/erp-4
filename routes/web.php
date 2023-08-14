@@ -133,6 +133,11 @@ Route::group(['middleware' => ['auth']],  function () {
 
     Route::get('purchase_order/{id}', ['uses' => 'Logistic\PurchaseOrderController@show', 'as' => 'purchase_order.show'] );
 
+    Route::get('purchase_revision', ['uses' => 'Logistic\PurchaseRequestRevisionController@index', 'as' => 'purchase_revision.index'] );
+    Route::get('purchase_revision_datatables', ['uses' => 'Logistic\PurchaseRequestRevisionController@datatables', 'as' => 'purchase_revision.datatables'] );
+    Route::get('purchase_revision_edit/{id}', ['uses' => 'Logistic\PurchaseRequestRevisionController@edit', 'as' => 'purchase_revision.edit'] );
+    Route::post('purchase_revision_publish', ['uses' => 'Logistic\PurchaseRequestRevisionController@publish', 'as' => 'purchase_revision.publish'] );
+
     //Master Company
     Route::resource('company', 'Master\CompanyController');
     Route::resource('workarea', 'Master\WorkareaController', ['parameters' => [
@@ -211,6 +216,7 @@ Route::group(['prefix' => 'purchasing', 'as' => 'purchasing.', 'middleware'=>['a
     Route::get('pr_print/{id}/{type}', ['uses' => 'Purchasing\PrController@print', 'as' => 'pr.print'] );
     Route::post('pr_print_merge', ['uses' => 'Purchasing\PrController@print_merge', 'as' => 'pr.print.merge'] );
     Route::get('pr_export', ['uses' => 'Purchasing\PrController@export', 'as' => 'pr.export'] );
+    Route::post('pr_revision', ['uses' => 'Purchasing\PrController@revision', 'as' => 'pr.revision'] );
     Route::post('pr_close', ['uses' => 'Purchasing\PrController@close', 'as' => 'pr.close'] );
     Route::match(['get', 'post'],'pr_assign', ['uses' => 'Purchasing\PrController@assign', 'as' => 'pr.assign'] );
     Route::post('pr_done', ['uses' => 'Purchasing\PrController@done', 'as' => 'pr.done'] );

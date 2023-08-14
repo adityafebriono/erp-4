@@ -1,13 +1,13 @@
 @extends('layouts.app')
 
 @section('page-header')
-    Monitoring PR
-@stop
+    Purchase Requisition
+@endsection
 
 @section('breadcrumbs')
     <ol class="breadcrumb">
         <li class="breadcrumb-item"><a href="{{ route(ADMIN . '.dashboard') }}">Home</a></li>
-        <li class="breadcrumb-item"><a href="{{ route('purchasing.pr') }}">Monitoring PR</a></li>
+        <li class="breadcrumb-item"><a href="{{ route('purchasing.pr') }}">Purchase Requisition</a></li>
         <li class="breadcrumb-item active" aria-current="page">Pembuatan PO</li>
     </ol>
 @endsection
@@ -173,7 +173,8 @@
             <table class="table table-bordered">
                 <thead>
                     <th style="width:50px">
-                    <input class="magic-checkbox" name="checkedAll" id="checkedAll" type="checkbox"> <label for="checkedAll"></label></th>
+                        <input class="magic-checkbox" name="checkedAll" id="checkedAll" type="checkbox"> <label for="checkedAll"></label>
+                    </th>
                     <th style="width:400px" colspan="2">ITEM</th>
                     <th style="min-width:300px">SPESIFIKASI</th>
                     <th style="width:120px">QTY</th>

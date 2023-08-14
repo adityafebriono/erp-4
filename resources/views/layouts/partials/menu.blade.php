@@ -33,15 +33,32 @@
                         <span class="title">Supply Chain</span>
                     </a>
                     <ul class="dropdown-menu multi-level">
-                        @if ( Gate::allows('dpm'))
-                            <li class="dropdown-item"><a href="{{ route('purchase_request.index') }}">DPM</a></li>
-                        @endif
-                        @if ( Gate::allows('dpm_monitoring'))
-                            <li class="dropdown-item"><a href="{{ route('logistic.monitoring.dpm') }}">Monitoring DPM</a></li>
-                        @endif
-                        @if ( Gate::allows('dpm_monitoring_item'))
-                            <li class="dropdown-item"><a href="{{ route('logistic.monitoring.item') }}">Monitoring Item DPM</a></li>
-                        @endif
+                        @canany(['dpm'])
+                            <li class="dropdown-submenu dropdown-item">
+                                <a href="#"  data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">DPM </a>
+                                <ul class="dropdown-menu">
+                                    @if ( Gate::allows('dpm'))
+                                        <li class="dropdown-item"><a href="{{ route('purchase_request.index') }}">DPM</a></li>
+                                        <li class="dropdown-item"><a href="{{ route('purchase_revision.index') }}">Revisi DPM</a></li>
+                                    @endif
+                                </ul>
+                            </li>
+                        @endcanany
+
+                        @canany(['dpm_monitoring','dpm_monitoring_item','bpb'])
+                            <li class="dropdown-submenu dropdown-item">
+                                <a href="#"  data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Monitoring </a>
+                                <ul class="dropdown-menu">
+                                    @if ( Gate::allows('dpm_monitoring'))
+                                        <li class="dropdown-item"><a href="{{ route('logistic.monitoring.dpm') }}">DPM</a></li>
+                                    @endif
+                                    @if ( Gate::allows('dpm_monitoring_item'))
+                                        <li class="dropdown-item"><a href="{{ route('logistic.monitoring.item') }}">Item DPM</a></li>
+                                    @endif
+                                </ul>
+                            </li>
+                        @endcanany
+
                         @canany([ 'lpb','spb','bpb'])
                             <li class="dropdown-submenu dropdown-item">
                                 <a href="#"  data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Delivery</a>

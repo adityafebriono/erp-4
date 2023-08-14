@@ -171,7 +171,7 @@
                                                 <input type="text" name="needed_on_date[]" class="form-control datepicker dateItem" id="datepicker_{{$no}}" value="{{ date('m/d/Y',strtotime( $item->needed_on_date)) }}" >
                                             </td>
                                             <td>
-                                                <a href="{{ route('purchase_request.remove_item',['dpm_id'=>$item->id ]) }}" onclick="deleteItem({{ $item->id }})" title="Hapus Item" data-toggle='tooltip' class='btn btn-danger' id="btn-remove"><span class='ti-trash icon-lg'></span> </button>
+                                                <a href="{{ route('purchase_request.remove_item',['dpm_id'=>$item->id ]) }}"  title="Hapus Item" data-toggle='tooltip' class='btn btn-danger' id="btn-remove"><span class='ti-trash icon-lg'></span> </button>
                                             </td>
                                     </tr>
                                     @php
@@ -258,7 +258,7 @@
                                 '<input type="text" name="needed_on_date_new[]" class="form-control dateItem" required id="datepicker_'+i+'" value="{{ date("m/d/Y") }}">' +
                             '</td>' +
                             '<td>' +
-                                '<a class="text-white remove_item btn btn-danger btn-md pull-right"><i class="ti-trash"></i></a>' +
+                                '<a class="text-white remove_item btn btn-danger btn-md"><i class="ti-trash"></i></a>' +
                                 '<div id="js_'+i+'" ></div>'+
                             '</td>' +
                         '</tr>'

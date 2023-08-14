@@ -56,12 +56,19 @@ class PurchaseRequisition extends Model
    }
 
 
-   public static function getProductItem($id){
+   public static function getProductItem($id, $purchaser_id = null){
 
       $query = DB::table('purchase_items')
-      ->select('purchase_items.*','master_item_products.name AS product', 'master_item_products.code AS productCode', 'master_item_products.part_number AS productPartNumber','master_item_brands.name AS productBrand')
+      ->select('purchase_items.*',
+      'master_item_products.name AS product', 
+      'master_item_products.code AS productCode', 
+      'master_item_products.part_number AS productPartNumber',
+      'master_item_brands.name AS productBrand')
       ->leftJoin('master_item_products', 'master_item_products.id', '=', 'purchase_items.product_id')
       ->leftJoin('master_item_brands', 'master_item_products.brand_id', '=', 'master_item_brands.id')
+      ->when(isset($purchaser_id), function ($result) use ($purchaser_id) {
+         return $result->where('purchase_items.assigned_id',$purchaser_id);
+      })
       ->where('purchase_items.pr_id', $id)
       ->where('purchase_items.pr_status', 1)
       ->where('purchase_items.po_status','!=', 1)
@@ -154,7 +161,7 @@ class PurchaseRequisition extends Model
    }
 
    public function PurchaseRequestItem(){
-      return $this->hasMany('App\Models\PurchaseRequestItem','pr_id')->orderBy('pr_id','ASC');
+      return $this->hasMany('App\Models\PurchaseRequestItem','pr_id')->orderBy('id','ASC');
    }
 
    public function location(){
@@ -162,8 +169,9 @@ class PurchaseRequisition extends Model
    }
 
 
-   public function AssignItem(){
-      return $this->hasMany('App\Models\PurchaseRequestItem','pr_id')->whereIn('po_status',array('0','2'))->orderBy('pr_id','ASC');
+   public function assignItem(){
+      return $this->hasMany('App\Models\PurchaseRequestItem','pr_id')->whereIn('po_status',array('0','2'))->whereNull('assigned_id')->orderBy('id','ASC');
    }
 
+  
 }

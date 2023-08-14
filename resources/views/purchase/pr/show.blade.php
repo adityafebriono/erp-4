@@ -156,7 +156,7 @@
 								if(auth()->user()->can('purchase_admin') ){
 									if($pr->type =='po'){
 										echo "<a href='".route('purchasing.po.create', ['id' => Hashids::encode($pr->id)])."' title='Pembuatan PO' data-toggle='tooltip' class='btn btn-sm btn-success mr-2 text-uppercase fsz-sm fw-600'><span class='ti-file icon-lg'></span> BUAT PO</a>
-										<a href='#' data-id='".$pr->id."' data-toggle='modal' data-target='#modalBlock' title='Tutup PR' class='btn btn-danger'><span class='ti-power-off icon-lg'></span> TUTUP PR</a>";
+										<a href='#' data-toggle='modal' data-target='#modalPR' title='Tutup PR' class='btn btn-danger modalClose'><span class='ti-power-off icon-lg'></span> TUTUP PR</a>";
 									}
 									else {
 										echo "<form method='POST' action='".route('purchasing.pr.done')."'>".
@@ -167,8 +167,11 @@
 										</form>";
 									}
 								}
-								if($pr->status !=2 && Auth::user()->data_access==1){
+								if(in_array($pr->status, array(null,'0')) && Auth::user()->data_access==1){
 									echo "<a href='".route('purchasing.pr.assign', ['id' => Hashids::encode($pr->id)])."' title='Assigned to Purchaser' data-toggle='tooltip' class='btn ml-2 btn-info'><span class='ti-user icon-lg'></span>  ASSIGN PR</a>";
+								}
+								if($pr->status == 0 && Auth::user()->data_access==1){
+									echo "<a href='#' data-toggle='modal' data-target='#modalPR' title='Revisi' data-toggle='tooltip' class='btn ml-2 btn-warning modalRevision'><span class='ti-pencil icon-lg'></span> Revisi PR</a>";
 								}
 							}
 						?>
@@ -222,13 +225,14 @@
 </div>
 
 
-<div class="modal fade" tabindex="-1" role="dialog" id="modalBlock">
+<div class="modal fade" tabindex="-1" role="dialog" id="modalPR">
 	<div class="modal-dialog" role="document">
 		<div class="modal-content">
-			<form id="blockForm" action="" method="post">
+			<form id="prForm" action="" method="post">
+				<input type="hidden" name="pr_id" value="{{ $pr->id }}">
 				@csrf
 				<div class="modal-header">
-					<h5 class="modal-title">Alasan Penutupan PR</h5>
+					<h5 class="modal-title">Alasan</h5>
 					<button type="button" class="close" data-dismiss="modal" aria-label="Close">
 					<span aria-hidden="true">&times;</span>
 					</button>
@@ -237,14 +241,14 @@
 					<textarea name="reason" class="form-control" required></textarea>
 				</div>
 				<div class="modal-footer">
-					<input type="hidden" name="pr_id" id="pr_id">
 					<button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
-					<button type="submit" class="btn btn-danger" id="btn-close">Submit</button>
+					<button type="submit" class="btn btn-danger" id="btn-submit">Submit</button>
 				</div>
 			</form>
 		</div>
 	</div>
 </div>
+
 
 @stop
 
@@ -269,33 +273,14 @@
 		$('#modalMdContentPO').load($(this).attr('value'));
 	});
 
-	$('#modalBlock').on('show.bs.modal', function (event) {
-		var button = $(event.relatedTarget);
-		var id = button.data('id');
-		$('#blockForm').attr("action", "{{ route('purchasing.pr.close') }}");
-		$('#pr_id').attr("value",id);
+	$('.modalRevision').on('click', function () {
+		$('#prForm').attr("action", "{{ route('purchasing.pr.revision') }}");
 	});
 
-	$(document).on('click', "#btn-close", function(e) {
-		var _this = $(this);
-		e.preventDefault();
-		Swal.fire({
-			title: 'Konfirmasi', // Opération Dangereuse
-			text: 'Apakah anda yakin untuk menutup PR ini?', // Êtes-vous sûr de continuer ?
-			type: 'error',
-			showCancelButton: true,
-			confirmButtonColor: 'null',
-			cancelButtonColor: 'null',
-			confirmButtonClass: 'btn btn-danger',
-			cancelButtonClass: 'btn btn-primary',
-			confirmButtonText: 'Ya, tutup!', // Oui, sûr
-			cancelButtonText: 'Batal', // Annuler
-		}).then(res => {
-			if (res.value) {
-				_this.closest("form").submit();
-			}
-		});
+	$('.modalClose').on('click', function () {
+		$('#prForm').attr("action", "{{ route('purchasing.pr.close') }}");
 	});
+
 
 	$(document).on('click', "#btn-done", function(e) {
 		var _this = $(this);

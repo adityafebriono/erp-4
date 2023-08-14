@@ -233,6 +233,12 @@ function getStatusPR($status, $raw = null)
 		} else {
 			return "Closed";
 		}
+	}else if ($status == 6) {
+		if ($raw == null) {
+			return "<span class='badge badge-danger'>Revisi</span>";
+		} else {
+			return "Revisi";
+		}
 	} else {
 		if ($raw == null) {
 			return "<span class='badge badge-warning'>Elevated to PO</span>";
