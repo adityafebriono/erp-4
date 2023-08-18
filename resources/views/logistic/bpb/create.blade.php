@@ -78,6 +78,8 @@
                                     <input name="price_after_discount[]" type="hidden" value="{{ ($data->price_after_discount!='0') ? $data->price_after_discount : $data->price }}">
                                     <input name="discount[]" type="hidden" value="{{ $data->price_discount }}">
                                     <input name="conversion[]" type="hidden" value="{{ $data->productConversion }}">
+                                    <input name="measure_id[]" type="hidden" value="{{ $data->productMeasure }}">
+
 							        <td class="text-center">{{ $no }}</td>
                                     <td class="text-center"><input type="checkbox" name="iscreateBPB[]" class="checkSingle form-control magic-checkbox"  value="{{ $data->idKoli }}" id="checkbox_{{ $data->idKoli }}"><label for="checkbox_{{ $data->idKoli }}"></label></td>
 									<td>[{{ $data->productCode }}] - {{ $data->product }} <br>

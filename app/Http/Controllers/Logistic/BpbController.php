@@ -233,6 +233,7 @@ class BpbController extends Controller
 
                         $inv  = Inventory::where('location_id',$request->get('locationID'))
                                 ->where('product_id',$request->get('product_id')[$i])
+                                ->where('measure_id',$request->get('measure_id')[$i])
                                 ->first();
 
                         $price_item = $request->get('price')[$i] - ($request->get('price')[$i] * $request->get('discount')[$i]/100);
@@ -268,6 +269,7 @@ class BpbController extends Controller
                         }else{
                             $dataInv = [
                                 'product_id'    => $request->get('product_id')[$i],
+                                'measure_id'    => $request->get('measure_id')[$i],
                                 'location_id'   => $request->get('locationID'),
                                 'stock_onhand'  => $qtyConversion,
                                 'initial'       => 0,
@@ -448,7 +450,9 @@ class BpbController extends Controller
 
             for($i=0;$i < count($item);$i++) {
                 $inv  = Inventory::where('location_id',$request->get('locationID'))
-                        ->where('product_id',$request->get('product_id')[$i])->first();
+                        ->where('product_id',$request->get('product_id')[$i])
+                        ->where('measure_id',$request->get('measure_id')[$i])
+                        ->first();
 
                 $price_item = $request->get('price')[$i] - ($request->get('price')[$i] * $request->get('discount')[$i]/100);
 
@@ -484,6 +488,7 @@ class BpbController extends Controller
                 }else{
                     $dataInv = [
                         'product_id'    => $request->get('product_id')[$i],
+                        'measure_id'    => $request->get('measure_id')[$i],
                         'location_id'   => $request->get('locationID'),
                         'stock_onhand'  => $qtyConversion,
                         'initial'       => 0,

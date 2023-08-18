@@ -119,7 +119,7 @@ class InventoryController extends Controller
         ->leftJoin('locations', 'locations.id', '=', 'inventories.location_id')
         ->leftJoin('master_item_products', 'master_item_products.id', '=', 'inventories.product_id')
         ->leftJoin('master_item_brands', 'master_item_brands.id', '=', 'master_item_products.brand_id')
-        ->leftJoin('measures', 'measures.id', '=', 'master_item_products.measure_inventory')
+        ->leftJoin('measures', 'measures.id', '=', 'inventories.measure_id')
         ->when(!empty($request->get('amp;location_id')), function ($query) use ($request) {
             return $query->where('inventories.location_id',$request->get('amp;location_id'));
         })
@@ -301,11 +301,15 @@ class InventoryController extends Controller
 
         $inventory = DB::table('inventories')
         ->select('inventories.*',
-        'master_item_products.name AS productName', 'master_item_products.code AS productCode', 'master_item_products.part_number AS productPartNumber',
-        'locations.id AS locationID','locations.name AS location','measures.name AS unit')
+        'master_item_products.name AS productName', 
+        'master_item_products.code AS productCode',
+        'master_item_products.part_number AS productPartNumber',
+        'locations.id AS locationID',
+        'locations.name AS location',
+        'measures.name AS unit')
         ->leftJoin('locations', 'locations.id', '=', 'inventories.location_id')
         ->leftJoin('master_item_products', 'master_item_products.id', '=', 'inventories.product_id')
-        ->leftJoin('measures', 'measures.id', '=', 'master_item_products.measure_inventory')
+        ->leftJoin('measures', 'measures.id', '=', 'inventories.measure_id')
         ->where('inventories.id', $id['0'])
         ->first();
 
@@ -378,13 +382,18 @@ class InventoryController extends Controller
         $data = $request->all();
 
         $query = DB::table('inventories')
-        ->select('inventories.*','master_item_products.name AS productName', 'master_item_products.code AS productCode', 'master_item_products.part_number AS productPartNumber','master_item_brands.name AS productBrand','measures.name AS unit',
+        ->select('inventories.*',
+        'master_item_products.name AS productName', 
+        'master_item_products.code AS productCode', 
+        'master_item_products.part_number AS productPartNumber',
+        'master_item_brands.name AS productBrand',
+        'measures.name AS unit',
         'locations.name AS location',
         DB::raw('ROW_NUMBER () OVER (ORDER BY inventories.id) as number'))
         ->leftJoin('master_item_products', 'master_item_products.id', '=', 'inventories.product_id')
         ->leftJoin('master_item_brands', 'master_item_brands.id', '=', 'master_item_products.brand_id')
         ->leftJoin('locations', 'locations.id', '=', 'inventories.location_id')
-        ->leftJoin('measures', 'measures.id', '=', 'master_item_products.measure_inventory')
+        ->leftJoin('measures', 'measures.id', '=', 'inventories.measure_id')
         ->when(!empty($data['location_id']), function ($query) use ($data) {
             return $query->where('inventories.location_id',$data['location_id']);
         })
@@ -439,18 +448,19 @@ class InventoryController extends Controller
 
         $query = DB::table('inventories')
         ->select('inventories.*',
-        'master_item_products.name AS productName',
-         'master_item_products.code AS productCode', 
-         'master_item_products.part_number AS productPartNumber',
-         'master_item_brands.name AS productBrand','measures.name AS unit',
-        'locations.name AS location',
-         'inventory_histories.message as inventory_history_doc_no',
-          'inventory_histories.created_at as inventory_history_created',
+            'master_item_products.name AS productName',
+            'master_item_products.code AS productCode', 
+            'master_item_products.part_number AS productPartNumber',
+            'master_item_brands.name AS productBrand',
+            'measures.name AS unit',
+            'locations.name AS location',
+            'inventory_histories.message as inventory_history_doc_no',
+            'inventory_histories.created_at as inventory_history_created',
         DB::raw('ROW_NUMBER () OVER (ORDER BY inventories.id) as number'))
         ->leftJoin('master_item_products', 'master_item_products.id', '=', 'inventories.product_id')
         ->leftJoin('master_item_brands', 'master_item_brands.id', '=', 'master_item_products.brand_id')
         ->leftJoin('locations', 'locations.id', '=', 'inventories.location_id')
-        ->leftJoin('measures', 'measures.id', '=', 'master_item_products.measure_inventory')
+        ->leftJoin('measures', 'measures.id', '=', 'inventories.measure_id')
         ->leftJoin('inventory_histories', function($query) {
             $query->on('inventory_histories.inventory_id','=','inventories.id')
                 ->whereRaw("inventory_histories.id IN (select MAX(ih.id) from inventory_histories as ih join inventories as inv on inv.id = ih.inventory_id where substring(ih.message,1,3)='BPB' group by inv.id)");
@@ -511,15 +521,18 @@ class InventoryController extends Controller
         $data = $request->all();
 
         $query = DB::table('inventories')
-        ->select('inventories.*','master_item_products.name AS productname', 
-        'master_item_products.code AS productcode', 
-        'master_item_products.part_number AS productpartnumber',
-        'master_item_brands.name AS productbrand','measures.name AS unit',
-        'master_items.code AS item_code','master_items.name AS item_name')
+        ->select('inventories.*',
+            'master_item_products.name AS productname', 
+            'master_item_products.code AS productcode', 
+            'master_item_products.part_number AS productpartnumber',
+            'master_item_brands.name AS productbrand',
+            'measures.name AS unit',
+            'master_items.code AS item_code',
+            'master_items.name AS item_name')
         ->leftJoin('master_item_products', 'master_item_products.id', '=', 'inventories.product_id')
         ->leftJoin('master_item_brands', 'master_item_brands.id', '=', 'master_item_products.brand_id')
         ->leftJoin('master_items', 'master_items.id', '=', 'master_item_products.item_id')
-        ->leftJoin('measures', 'measures.id', '=', 'master_item_products.measure_inventory')
+        ->leftJoin('measures', 'measures.id', '=', 'inventories.measure_id')
         ->when(!empty($data['location_id']), function ($query) use ($data) {
             return $query->where('inventories.location_id',$data['location_id']);
         })
@@ -733,11 +746,15 @@ class InventoryController extends Controller
 
         $inventory = DB::table('inventories')
         ->select('inventories.*',
-        'master_item_products.name AS productName', 'master_item_products.code AS productCode', 'master_item_products.part_number AS productPartNumber',
-        'locations.id AS locationID','locations.name AS location','measures.name AS unit')
+        'master_item_products.name AS productName', 
+        'master_item_products.code AS productCode', 
+        'master_item_products.part_number AS productPartNumber',
+        'locations.id AS locationID',
+        'locations.name AS location',
+        'measures.name AS unit')
         ->leftJoin('locations', 'locations.id', '=', 'inventories.location_id')
         ->leftJoin('master_item_products', 'master_item_products.id', '=', 'inventories.product_id')
-        ->leftJoin('measures', 'measures.id', '=', 'master_item_products.measure_inventory')
+        ->leftJoin('measures', 'measures.id', '=', 'inventories.measure_id')
         ->where('inventories.id', $id['0'])
         ->first();
 
@@ -788,7 +805,7 @@ class InventoryController extends Controller
         'locations.id AS locationID','locations.name AS location','measures.name AS unit')
         ->leftJoin('locations', 'locations.id', '=', 'inventories.location_id')
         ->leftJoin('master_item_products', 'master_item_products.id', '=', 'inventories.product_id')
-        ->leftJoin('measures', 'measures.id', '=', 'master_item_products.measure_inventory')
+        ->leftJoin('measures', 'measures.id', '=', 'inventories.measure_id')
         ->where('inventories.id', $id['0'])
         ->first();
 
@@ -889,7 +906,7 @@ class InventoryController extends Controller
         'locations.name AS location','locations.address AS locationAddress','locations.telp AS locationTelp','companies.name AS company','companies.logo AS companyLogo')
         ->leftJoin('inventories', 'inventories.id', '=', 'inventory_adjustments.inventory_id')
         ->leftJoin('master_item_products', 'master_item_products.id', '=', 'inventories.product_id')
-        ->leftJoin('measures', 'measures.id', '=', 'master_item_products.measure_inventory')
+        ->leftJoin('measures', 'measures.id', '=', 'inventories.measure_id')
         ->leftJoin('locations', 'locations.id', '=', 'inventories.location_id')
         ->leftJoin('companies', 'companies.id', '=', 'locations.company_id')
         ->where('inventory_adjustments.id', $id['0'])
@@ -913,7 +930,7 @@ class InventoryController extends Controller
         'locations.id AS locationID','locations.name AS location','measures.name AS unit')
         ->leftJoin('locations', 'locations.id', '=', 'inventories.location_id')
         ->leftJoin('master_item_products', 'master_item_products.id', '=', 'inventories.product_id')
-        ->leftJoin('measures', 'measures.id', '=', 'master_item_products.measure_inventory')
+        ->leftJoin('measures', 'measures.id', '=', 'inventories.measure_id')
         ->where('inventories.id', $id['0'])
         ->first();
 
@@ -1009,7 +1026,7 @@ class InventoryController extends Controller
         'locations.name AS location','locations.address AS locationAddress','locations.telp AS locationTelp','companies.name AS company','companies.logo AS companyLogo')
         ->leftJoin('inventories', 'inventories.id', '=', 'inventory_writeoffs.inventory_id')
         ->leftJoin('master_item_products', 'master_item_products.id', '=', 'inventories.product_id')
-        ->leftJoin('measures', 'measures.id', '=', 'master_item_products.measure_inventory')
+        ->leftJoin('measures', 'measures.id', '=', 'inventories.measure_id')
         ->leftJoin('locations', 'locations.id', '=', 'inventories.location_id')
         ->leftJoin('companies', 'companies.id', '=', 'locations.company_id')
         ->where('inventory_writeoffs.id', $id['0'])
@@ -1040,7 +1057,7 @@ class InventoryController extends Controller
         ->leftJoin('locations', 'locations.id', '=', 'inventories.location_id')
         ->leftJoin('companies', 'companies.id', '=', 'locations.company_id')
         ->leftJoin('master_item_products', 'master_item_products.id', '=', 'inventories.product_id')
-        ->leftJoin('measures', 'measures.id', '=', 'master_item_products.measure_inventory')
+        ->leftJoin('measures', 'measures.id', '=', 'inventories.measure_id')
         ->where('inventories.id', $id['0'])
         ->first();
 
@@ -1086,7 +1103,7 @@ class InventoryController extends Controller
         'locations.id AS locationID','locations.name AS location','measures.name AS unit')
         ->leftJoin('locations', 'locations.id', '=', 'inventories.location_id')
         ->leftJoin('master_item_products', 'master_item_products.id', '=', 'inventories.product_id')
-        ->leftJoin('measures', 'measures.id', '=', 'master_item_products.measure_inventory')
+        ->leftJoin('measures', 'measures.id', '=', 'inventories.measure_id')
         ->where('inventories.id', $id)
         ->first();
 
@@ -1253,7 +1270,7 @@ class InventoryController extends Controller
         ->select('inventories.*',
         'master_item_products.name AS productName', 'master_item_products.code AS productCode', 'master_item_products.part_number AS productPartNumber','measures.name AS unit')
         ->leftJoin('master_item_products', 'master_item_products.id', '=', 'inventories.product_id')
-        ->leftJoin('measures', 'measures.id', '=', 'master_item_products.measure_inventory')
+        ->leftJoin('measures', 'measures.id', '=', 'inventories.measure_id')
         ->where('master_item_products.name', 'ilike','%'.$request->q.'%')
         ->where('location_id', $location_id)
         ->orWhere(function ($query) use ($request) {

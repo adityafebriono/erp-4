@@ -35,4 +35,9 @@ class InventoryAdjustment extends Model
         return 'inventory_adjustments';
     }
 
+    public function inventory(){
+        return $this->hasOne(Inventory::class,'id','inventory_id');
+     }
+  
+
 }

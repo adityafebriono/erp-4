@@ -393,7 +393,7 @@ Route::group(['prefix' => 'logistic', 'as' => 'logistic.', 'middleware'=>['auth'
     Route::post('adjustment_store', ['uses' => 'Logistic\InventoryController@storeAdjustment','as' => 'inventory.adjustment.store']);
     Route::get('adjustment_print/{id}', ['uses' => 'Logistic\InventoryController@getPrintAdjustment', 'as' => 'inventory.adjustment.print'] );
 
-    Route::resource('adjustment_stock', 'Logistic\AdjustmentStockController')->except(['show']);
+    Route::resource('adjustment_stock', 'Logistic\AdjustmentStockController');
     Route::get('adjustment_stock_datatables', ['uses' => 'Logistic\AdjustmentStockController@datatables', 'as' => 'adjustment_stock.datatables'] );
     Route::get('adjustment_stock_search', ['uses' => 'Logistic\AdjustmentStockController@search', 'as' => 'adjustment_stock.search'] );
     Route::get('adjustment_stock_export', ['uses' => 'Logistic\AdjustmentStockController@export', 'as' => 'adjustment_stock.export'] );

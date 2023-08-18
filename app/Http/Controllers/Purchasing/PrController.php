@@ -375,6 +375,7 @@ class PrController extends Controller
         return view('module.inventory.list', compact('company','data'))->renderSections()['content'];
     }
 
+    
     public function assign(Request $request)
     {
        

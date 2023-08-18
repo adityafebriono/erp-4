@@ -50,10 +50,16 @@ class AdjustmentStockController extends Controller
     {
 
         $result  = DB::table('inventory_adjustments')
-        ->select('inventory_adjustments.*', 'users.name AS created',
-        'inventories.code_rack','master_item_products.name AS productName', 'master_item_products.code AS productCode', 'master_item_products.part_number AS productPartNumber')
+        ->select('inventory_adjustments.*', 
+        'users.name AS created',
+        'inventories.code_rack',
+        'measures.name as measure',
+        'master_item_products.name AS productName', 
+        'master_item_products.code AS productCode', 
+        'master_item_products.part_number AS productPartNumber')
         ->leftJoin('inventories', 'inventories.id', '=', 'inventory_adjustments.inventory_id')
         ->leftJoin('master_item_products', 'master_item_products.id', '=', 'inventories.product_id')
+        ->leftJoin('measures', 'measures.id', '=', 'inventories.measure_id')
         ->leftJoin('users', 'users.id', '=', 'inventory_adjustments.created_by');
 
         if (isAdministratorCompany()) {
@@ -71,13 +77,21 @@ class AdjustmentStockController extends Controller
         }
 
        return  DataTables::of($result)
+
+       ->addColumn('action', function ($result) {
+            $url = 'printExternal("/logistic/adjustment_print/'.Hashids::encode($result->id).'")';
+            $action = "<a onclick='".$url."' data-toggle='Print' class='btn btn-outline'><span class='ti-printer icon-lg'></span> </a>";  
+            $action .= "<a href='".route('logistic.adjustment_stock.show',Hashids::encode($result->id))."' class='btn btn-outline'><span class='ti-eye icon-lg'></span> </a>";  
+        
+            return $action;
+        })
         ->editColumn('created_at', function ($result) {
             return $result->created_at ? with(new Carbon($result->created_at))->format('d/m/Y') : '';
         })
         ->editColumn('productName', function ($result) {
             return $result->productName."<br> <small>Kode: ".$result->productCode."</small>";
         })
-        ->rawColumns(['productName'])
+        ->rawColumns(['productName','action'])
         ->make(true);
 
     }
@@ -249,5 +263,12 @@ class AdjustmentStockController extends Controller
         }
     }
 
+
+    public function show($id)
+    { 
+        $id = Hashids::decode($id);
+        $data = InventoryAdjustment::findOrFail($id['0']);
+        return view('logistic.adjustment_stock.show', compact('data'));
+    }
 
 }

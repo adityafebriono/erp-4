@@ -146,8 +146,9 @@ class Spb extends Model
          'measures.name AS measureInventory',
          'master_item_products.code AS productCode', 
          'master_item_products.conversion AS productConversion', 
+         'master_item_products.measure_inventory AS productMeasure',  
          'master_item_products.part_number AS productPartNumber', 
-         'master_item_brands.name AS productBrand',  
+         'master_item_brands.name AS productBrand'
         )
         ->leftJoin('po_items', 'po_items.pr_item_id', '=', 'spb_kolis.pr_item_id')
         ->leftJoin('purchase_items', 'purchase_items.id', '=', 'po_items.pr_item_id')

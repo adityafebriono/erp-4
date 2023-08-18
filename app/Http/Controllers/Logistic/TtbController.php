@@ -156,7 +156,7 @@ class TtbController extends Controller
             'measures.name AS unit')
             ->leftJoin('master_item_products', 'master_item_products.id', '=', 'inventories.product_id')
             ->leftJoin('locations', 'locations.id', '=', 'inventories.location_id')
-            ->leftJoin('measures', 'measures.id', '=', 'master_item_products.measure_inventory')
+            ->leftJoin('measures', 'measures.id', '=', 'inventories.measure_id')
             ->leftJoin('master_item_brands', 'master_item_products.brand_id', '=', 'master_item_brands.id')
             ->whereIn('inventories.id',$invID)
             ->get();  

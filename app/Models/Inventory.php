@@ -42,6 +42,11 @@ class Inventory extends Model
         return $this->belongsTo(MasterItemProduct::class,'product_id');
     }
 
+    public function measure(){
+        return $this->belongsTo(MasterMeasure::class,'measure_id');
+    }
+
+
     public function location(){
         return $this->belongsTo(Workarea::class,'location_id');
     }
@@ -63,7 +68,7 @@ class Inventory extends Model
         'measures.name AS unit')
         ->leftJoin('locations', 'locations.id', '=', 'inventories.location_id')
         ->leftJoin('master_item_products', 'master_item_products.id', '=', 'inventories.product_id')
-        ->leftJoin('measures', 'measures.id', '=', 'master_item_products.measure_inventory')
+        ->leftJoin('measures', 'measures.id', '=', 'inventories.measure_id')
         ->where('inventories.id', $id)
         ->first();
 

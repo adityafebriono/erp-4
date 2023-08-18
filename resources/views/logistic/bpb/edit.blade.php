@@ -93,6 +93,7 @@
 								<input name="price[]" type="hidden" value="{{ $item->price }}">
 								<input name="discount[]" type="hidden" value="{{ $item->price_discount }}">
                                 <input name="conversion[]" type="hidden" value="{{ $item->productConversion }}">
+                                <input name="measure_id[]" type="hidden" value="{{ $item->productMeasure }}">
                                 <input name="product_id[]" type="hidden" value="{{ $item->product_id }}" >
 								<input name="qty[]" type="hidden" value="{{ $item->qtyKoli }}" >
 

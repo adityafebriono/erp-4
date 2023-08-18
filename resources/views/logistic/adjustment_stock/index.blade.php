@@ -77,9 +77,10 @@
                         <th>Produk</th>
                         <th>Qty Awal</th>
                         <th>Qty Fisik</th>
-                        <th style="width:300px">Reason</th>
+                        <th>Satuan</th>
                         <th>Tanggal Input</th>
                         <th>Input Oleh</th>
+                        <th>Aksi</th>
                     </tr>
                 </thead>
             </table>
@@ -102,9 +103,10 @@
                     {data: 'productName', name: 'master_item_products.name'},
                     {data: 'qty_awal', name: 'qty_awal', searchable: false},
                     {data: 'qty_fisik', name: 'qty_fisik', searchable: false},
-                    {data: 'reason', name: 'reason', searchable: false},
+                    {data: 'measure', name: 'measure', searchable: false},
                     {data: 'created_at', name: 'created_at', searchable: false},
                     {data: 'created', name: 'created', searchable: false},
+                    {data: 'action', name: 'action', searchable: false},
                 ],
                 "order": [[ 6, "desc" ]]
             });
@@ -125,5 +127,13 @@
             });
 
         });
+
+        function printExternal(url) {
+			var printWindow = window.open(url, 'Print', 'left=200, top=200, width=950, height=800, toolbar=0, resizable=0');
+			printWindow.addEventListener('load', function() {
+				printWindow.print();
+			}, true);
+		}
+
     </script>
 @stop
