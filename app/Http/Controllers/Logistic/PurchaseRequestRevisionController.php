@@ -146,9 +146,11 @@ class PurchaseRequestRevisionController extends Controller
         $project   = Project::findOrFail($pr->project_id);
         $category = implode(',',$project->category);
       
-        $pr_items   = PurchaseRequest::getProductItem($id['0']);
+        $pr_items   = PurchaseRequest::getProductItemRevisi($id['0']);
         $pr_history = PurchaseRequestHistory::where('purchase_id',$pr->id)->where('jenis','hold')->latest()->first();
-        return view('logistic.dpm_revision.edit', compact('pr','pr_items','flag','pr_history','type','category'));
+        $statusPR = 'full';
+        if(count($pr->PurchaseRequestItem) != count($pr_items)) $statusPR = 'parsial';
+        return view('logistic.dpm_revision.edit', compact('pr','pr_items','flag','pr_history','type','category','statusPR'));
     }
 
     /**
@@ -251,9 +253,8 @@ class PurchaseRequestRevisionController extends Controller
 
         PurchaseRequestHistory::create($dataHistory);
 
-        $purchase_requisitions->update([
-            'status' => null
-        ]);
+        if($request->get('statusPR') == 'parsial') $purchase_requisitions->update([ 'status' => 2]);
+        else $purchase_requisitions->update([ 'status' => null]);
 
         if ($request->get('status')==1 || $request->get('revision')==1 ) {
             $content = "Terdapat pengajuan DPM dengan Nomor: ". $pr->doc_no. " yang menunggu approval anda. Mohon segara untuk melakukan approval dengan login kedalam aplikasi ERP Shipping.";

@@ -170,9 +170,10 @@
 								if(in_array($pr->status, array(null,'0')) && Auth::user()->data_access==1){
 									echo "<a href='".route('purchasing.pr.assign', ['id' => Hashids::encode($pr->id)])."' title='Assigned to Purchaser' data-toggle='tooltip' class='btn ml-2 btn-info'><span class='ti-user icon-lg'></span>  ASSIGN PR</a>";
 								}
-								if($pr->status == 0 && Auth::user()->data_access==1){
-									echo "<a href='#' data-toggle='modal' data-target='#modalPR' title='Revisi' data-toggle='tooltip' class='btn ml-2 btn-warning modalRevision'><span class='ti-pencil icon-lg'></span> Revisi PR</a>";
-								}
+								
+							}
+							if(in_array($pr->status, array(null,'0','1','2')) && Auth::user()->data_access==1){
+								echo "<a href='#' data-toggle='modal' data-target='#modalPR' title='Revisi' data-toggle='tooltip' class='btn ml-2 btn-warning modalRevision'><span class='ti-pencil icon-lg'></span> Revisi PR</a>";
 							}
 						?>
 					</div>
