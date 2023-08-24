@@ -624,6 +624,7 @@ class LpbController extends Controller
             ->leftJoin('departments', 'departments.id', '=', 'purchase_requisitions.department_id')
             ->where('locations.company_id', Auth::user()->company_id)
             ->whereIn('po.status', ['2','4'])
+            ->where('po.type','lpb')
             ->orderBy('po.created_at', 'DESC')
             ->get();
         }elseif(isAdministratorLocation()){
@@ -633,6 +634,7 @@ class LpbController extends Controller
             ->leftJoin('departments', 'departments.id', '=', 'purchase_requisitions.department_id')
             ->where('purchase_requisitions.location_id', Auth::user()->location_id)
             ->whereIn('po.status', ['2','4'])
+            ->where('po.type','lpb')
             ->orderBy('po.created_at', 'DESC')
             ->get();
         }
@@ -642,6 +644,7 @@ class LpbController extends Controller
             ->leftJoin('purchase_requisitions', 'po.purchase_id', '=', 'purchase_requisitions.id')
             ->leftJoin('departments', 'departments.id', '=', 'purchase_requisitions.department_id')
             ->whereIn('po.status', ['2','4'])
+            ->where('po.type','lpb')
             ->orderBy('po.created_at', 'DESC')
             ->get();
         }

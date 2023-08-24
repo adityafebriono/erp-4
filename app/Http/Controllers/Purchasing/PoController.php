@@ -273,6 +273,10 @@ class PoController extends Controller
         $data['discount_type']      = $request->get('discount_type');
         $data['discount_item']      = $request->get('discount_item');
 
+        if($request->get('price_term') == 'FRANCO' && $request->get('price_term_location') != 'JAKARTA') $data['type'] = 'non_lpb';
+        else $data['type'] = 'lpb';
+
+
         $payment_amount     = 0;
         $product            = $request->get('product_id');
 
@@ -585,6 +589,9 @@ class PoController extends Controller
             $data['discount_amount']      = $discount_amount;
             $data['discount_type']        = $request->get('discount_type');
             $data['discount_item']        = $request->get('discount_item');
+
+            if($request->get('price_term') == 'FRANCO' && $request->get('price_term_location') != 'JAKARTA') $data['type'] = 'non_lpb';
+            else $data['type'] = 'lpb';
 
             $payment_amount     = 0;
             $product            = $request->get('product_id');

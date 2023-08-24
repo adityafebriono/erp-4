@@ -15,40 +15,15 @@ class PurchaseOrder extends Model
      *
      * @var string
      */
-    protected $table = 'po';
+   protected $table = 'po';
 
     /**
     * The attributes that are mass assignable.
     *
     * @var array
     */
-   protected $fillable = ['doc_no',
-   'company_id',
-   'purchase_id',
-   'currency',
-   'payment_term_id',
-   'payment_method',
-   'po_term_id',
-   'price_term',
-   'price_term_location',
-   'notes',
-   'payment_amount',
-   'discount_amount',
-   'due_date_payment',
-   'delivery_date',
-   'send_expense','send_expense_ppn',
-   'discount_type',
-   'discount_item',
-   'approved_by',
-   'approved','po_note',
-   'ppn','pph','dp_percentage',
-   'supplier_id',
-   'supplier_contact_id',
-   'down_payment',
-   'created_by',
-   'created_at',
-   'position',
-   'step','status','lpb_status','publish', 'last_print'];
+   protected $guarded    = ['id'];
+
 
    public function scopeSearch($query, $s)
    {
