@@ -57,6 +57,7 @@ class BpbExport implements FromView
         ->leftJoin('po', 'po_items.po_id', '=', 'po.id')
         ->leftJoin('purchase_requisitions', 'purchase_requisitions.id', '=', 'po.purchase_id')
         ->leftJoin('departments', 'departments.id', '=', 'purchase_requisitions.department_id')
+        ->whereNotNull('spb_id')
         ->when(!empty($this->doc_no), function ($query) {
             return $query->where('bpb.doc_no',$this->doc_no);
         })->when(!empty($this->location_id), function ($query) {

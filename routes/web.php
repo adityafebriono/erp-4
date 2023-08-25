@@ -359,6 +359,16 @@ Route::group(['prefix' => 'logistic', 'as' => 'logistic.', 'middleware'=>['auth'
     Route::get('bpb_export/', ['uses' => 'Logistic\BpbController@export', 'as' => 'bpb.export'] );
     Route::post('bpb_publish/{id}', ['uses' => 'Logistic\BpbController@publish', 'as' => 'bpb.publish'] );
 
+    Route::resource('bpb_franco', 'Logistic\BpbFrancoController', ['parameters' => ['create' => 'id']]);
+    Route::get('bpb_franco_datatables', ['uses' => 'Logistic\BpbFrancoController@datatables', 'as' => 'bpb_franco.datatables'] );
+    Route::get('bpb_franco_spb', ['uses' => 'Logistic\BpbFrancoController@list', 'as' => 'bpb_franco.list'] );
+    Route::get('bpb_franco_spb_datatables', ['uses' => 'Logistic\BpbFrancoController@listDatatables', 'as' => 'bpb_franco.list.datatables'] );
+    Route::get('bpb_franco_search', ['uses' => 'Logistic\BpbFrancoController@search', 'as' => 'bpb_franco.search'] );
+    Route::post('bpb_franco_delete', ['uses' => 'Logistic\BpbFrancoController@delete', 'as' => 'bpb_franco.delete']);
+    Route::get('bpb_franco_print/{id}/{type}', ['uses' => 'Logistic\BpbFrancoController@print', 'as' => 'bpb_franco.print'] );
+    Route::get('bpb_franco_export/', ['uses' => 'Logistic\BpbFrancoController@export', 'as' => 'bpb_franco.export'] );
+    Route::post('bpb_franco_publish/{id}', ['uses' => 'Logistic\BpbFrancoController@publish', 'as' => 'bpb.publish'] );
+
     Route::resource('inventory', 'Logistic\InventoryController');
     Route::get('inventory_datatables', ['uses' => 'Logistic\InventoryController@datatables', 'as' => 'inventory.datatables'] );
     Route::get('inventory_search', ['uses' => 'Logistic\InventoryController@search', 'as' => 'inventory.search'] );

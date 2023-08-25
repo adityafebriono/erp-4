@@ -68,18 +68,21 @@ class BpbController extends Controller
             ->leftJoin('spb', 'spb.id', '=', 'bpb.spb_id')
             ->leftJoin('locations', 'locations.id', '=', 'bpb.location_id')
             ->where('locations.company_id', Auth::user()->company_id)
+            ->whereNotNull('spb_id')
             ->orderBy('bpb.created_at', 'DESC');
         }elseif(isAdministratorLocation()){
             $result = DB::table('bpb')
             ->select('bpb.*','spb.doc_no AS noSPB')
             ->leftJoin('spb', 'spb.id', '=', 'bpb.spb_id')
             ->where('bpb.location_id', Auth::user()->location_id)
+            ->whereNotNull('spb_id')
             ->orderBy('bpb.publish', 'DESC');
         }
         else{
             $result = DB::table('bpb')
             ->select('bpb.*','spb.doc_no AS noSPB')
             ->leftJoin('spb', 'spb.id', '=', 'bpb.spb_id')
+            ->whereNotNull('spb_id')
             ->orderBy('bpb.created_at', 'DESC');
         }
 

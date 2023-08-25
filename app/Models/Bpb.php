@@ -24,7 +24,8 @@ class Bpb extends Model
     *
     * @var array
     */
-   protected $fillable = ['doc_no','created_by','received_by','location_id','status','notes','spb_id','publish'];
+
+   protected $guarded  = ['id'];
 
    public function scopeSearch($query, $s)
    {
@@ -106,6 +107,39 @@ class Bpb extends Model
 
    }
 
+
+   public static function getProductFrancoItem($id){
+
+      $query = DB::table('bpb_items')
+        ->select('bpb_items.*',
+         'po_items.id AS idPO', 
+         'po_items.qty AS qtyPO',
+         'po_items.lpb_status',
+         'po_items.qty_parsial',
+         'po_items.price', 
+         'po_items.discount AS price_discount',
+         'po_items.measure',
+         'master_item_products.id AS product_id',
+         'po_items.specification',
+         'master_item_products.name AS product',
+         'master_item_products.code AS productCode',
+         'master_item_products.part_number AS productPartNumber', 
+         'master_item_products.measure_inventory AS productMeasure',  
+         'master_item_products.conversion AS productConversion', 
+         'master_item_brands.name AS productBrand'
+        )
+        ->leftJoin('po_items', 'po_items.id', '=', 'bpb_items.spb_item_id')
+        ->leftJoin('purchase_items', 'purchase_items.id', '=', 'po_items.pr_item_id')
+        ->leftJoin('master_item_products', 'master_item_products.id', '=', 'purchase_items.product_id')
+        ->leftJoin('master_item_brands', 'master_item_brands.id', '=', 'master_item_products.brand_id')
+        ->where('bpb_items.bpb_id', $id)
+        ->orderBy('idPO', 'ASC')
+        ->get();
+       return $query;
+      
+
+   }
+
    public static function getByLPBItem($id){
       $query = DB::table('bpb_items')
       ->select('bpb.doc_no',
@@ -155,6 +189,9 @@ class Bpb extends Model
       return $this->hasMany('App\Models\BpbItem','bpb_id');
    }
 
+   public function purchaseOrder(){
+      return $this->belongsTo(PurchaseOrder::class,'po_id');
+   }
 
    public function searchableAs()
    {

@@ -169,10 +169,19 @@ class PurchaseOrder extends Model
    public static function getProductItemLPB($id){
 
       $query = DB::table('po_items')
-        ->select('po_items.*','master_item_products.name AS product',
+        ->select(
+         'po_items.*',
+         'po_items.price as price',
+         'po_items.price_discount AS price_after_discount',
+         'po_items.discount AS price_discount',
+         'master_item_products.name AS product',
+         'master_item_products.id AS productID',
          'master_item_products.code AS productCode',
+         'master_item_products.conversion AS productConversion', 
          'master_item_products.part_number AS productPartNumber',
-         'master_item_brands.name AS productBrand')
+         'master_item_products.measure_inventory AS productMeasure',  
+         'master_item_brands.name AS productBrand'
+         )
         ->leftJoin('master_item_products', 'master_item_products.id', '=', 'po_items.product_id')
         ->leftJoin('master_item_brands', 'master_item_products.brand_id', '=', 'master_item_brands.id')
         ->leftJoin('purchase_items', 'purchase_items.id', '=', 'po_items.pr_item_id')
