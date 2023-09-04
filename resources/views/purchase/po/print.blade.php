@@ -250,11 +250,7 @@
 								<th class="text-center text-uppercase" style="width:350px">{{ $t_spesifikasi }}</th>
 								<th colspan="2" class="text-center text-uppercase" >QTY</th>
 								<th class="text-center text-uppercase" style="min-width:150px">{{ $t_harga }} </th>
-								<th class="text-center text-uppercase" style="min-width:30px">DISC 
-									@if($po->discount_type == 1 && $po->discount_item == true ) 
-										(%)
-									@endif
-								</th>
+								<th class="text-center text-uppercase" style="min-width:30px">DISC (%) </th>
 								<th class="text-center text-uppercase" style="min-width:150px">{{ $t_total }}</th>
 							</tr>
 						</thead>
@@ -285,8 +281,7 @@
 								<td class="text-right">
 									<div class="currency" data-content="{{ getCurrencySymbol($po->currency) }}">
 										<?php
-											if($po->discount_type == 1) $total = $item->price * $item->qty - (($item->price * $item->qty) *  $item->discount / 100);
-											else $total = ($item->price - $item->discount) * $item->qty;
+											$total = $item->price * $item->qty - (($item->price * $item->qty) *  $item->discount / 100);
 											echo format_number($total) 
 										?>
 									</div>
