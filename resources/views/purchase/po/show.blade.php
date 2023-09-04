@@ -99,7 +99,7 @@
 						<th style="width:100px">Jumlah</th>
 						<th style="min-width:150px">Harga Satuan</th>
 						<th style="min-width:80px" class="text-center">Disc
-							@if($po->discount_amount == 0 && $po->discount_type == 1) 
+							@if($po->discount_type == 1 && $po->discount_item == true ) 
 								(%)
 							@endif
 						</th>
@@ -126,7 +126,7 @@
 									@if($po->discount_amount == 0 && $po->discount_type == 0) 
 										<div class="currency" data-content="{{ getCurrencySymbol($po->currency) }}"> </div>
 									@endif
-									{{ $item->discount }}
+									{{ format_number($item->discount) }}
 								</td>
 								<td class="text-right">
 									<div class="currency" data-content="{{ getCurrencySymbol($po->currency) }}">
@@ -218,7 +218,7 @@
 									(<?php
 										$pph = 	($po->pph / 100) * $netto;
 										echo ($po->currency=='IDR') ? format_number(numberPrecision($pph)) : format_number($pph);
-										?>)
+									?>)
 								</div>
 							</td>
 						</tr>

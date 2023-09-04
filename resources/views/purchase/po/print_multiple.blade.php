@@ -245,7 +245,7 @@
 									<th colspan="2" class="text-center text-uppercase">QTY</th>
 									<th class="text-center text-uppercase" style="min-width:150px">{{ $t_harga }} </th>
 									<th class="text-center text-uppercase" style="min-width:30px">DISC 	
-										@if($po->discount_amount == 0 && $po->discount_type == 1) 
+										@if($po->discount_type == 1 && $po->discount_item == true ) 
 											(%)
 										@endif
 									</th>
@@ -279,7 +279,7 @@
 											@if($po->discount_amount == 0 && $po->discount_type == 0) 
 												<div class="currency" data-content="{{ getCurrencySymbol($po->currency) }}"> </div>
 											@endif
-											{{ $item->discount }}
+											{{ format_number($item->discount) }}
 										</td>
 										<td class="text-right">
 											<div class="currency" data-content="{{ getCurrencySymbol($po->currency) }}">
