@@ -76,19 +76,17 @@
 							</div>
 						</div>
 						@if ($po->delivery_date != NULL)
-						<div class="row">
-							<label class="col-sm-3">Tgl Pengiriman</label>
-							<div class="col-sm-8">: {{ date('d M Y',strtotime( $po->delivery_date)) }}</div>
-						</div>
+							<div class="row  mt-2">
+								<label class="col-sm-3">Tgl Pengiriman</label>
+								<div class="col-sm-8">: {{ date('d M Y',strtotime( $po->delivery_date)) }}</div>
+							</div>
 						@endif
+					
 						<div class="row">
 							<label class="col-sm-3">Status</label>
 							<div class="col-sm-8">: {!! getStatusPO($po->status) !!}</div>
 						</div>
-						<div class="row">
-							<label class="col-sm-3">Tipe Bahasa</label>
-							<div class="col-sm-8">: {{ $po->po_term_id == 1 ? "IND" : "ENG" }} </div>
-						</div>
+						
 
 					</div>
 				</div>
@@ -100,7 +98,11 @@
 						<th style="min-width:250px">Spesifikasi</th>
 						<th style="width:100px">Jumlah</th>
 						<th style="min-width:150px">Harga Satuan</th>
-						<th style="min-width:80px" class="text-center">Disc (%)</th>
+						<th style="min-width:80px" class="text-center">Disc
+							@if($po->discount_amount == 0 && $po->discount_type == 1) 
+								(%)
+							@endif
+						</th>
 						<th style="min-width:150px">Total</th>
 					</thead>
 					<tbody>
@@ -109,27 +111,33 @@
 						$subtotal = 0;
 						@endphp
 						@foreach ($po_items as $item)
-						<tr>
-							<td class="text-center">{{ $no }}</td>
-							<td style="min-width:300px">{{ $item->product }} {!! $item->productPartNumber != NULL ? '<br> PN/Spec: '.$item->productPartNumber : '' !!}</td>
-							<td style="min-width:150px">
-								{!! $item->specification !!} <br>
-								{{ $item->productBrand != NULL ? 'Brand: '.$item->productBrand : '' }}
-							</td>
-							<td>{{ $item->qty }} {{ $item->measure }}</td>
-							<td>
-								<div class="currency" data-content="{{ getCurrencySymbol($po->currency) }}"> {{ format_number($item->price) }} </div>
-							</td>
-							<td class="text-center">{{ $item->discount }}</td>
-							<td class="text-right">
-								<div class="currency" data-content="{{ getCurrencySymbol($po->currency) }}">
-									<?php
-									$total = $item->price * $item->qty - (($item->price * $item->qty) *  $item->discount / 100);
-									echo format_number($total) 
-									?>
-								</div>
-							</td>
-						</tr>
+							<tr>
+								<td class="text-center">{{ $no }}</td>
+								<td style="min-width:300px">{{ $item->product }} {!! $item->productPartNumber != NULL ? '<br> PN/Spec: '.$item->productPartNumber : '' !!}</td>
+								<td style="min-width:150px">
+									{!! $item->specification !!} <br>
+									{{ $item->productBrand != NULL ? 'Brand: '.$item->productBrand : '' }}
+								</td>
+								<td>{{ $item->qty }} {{ $item->measure }}</td>
+								<td>
+									<div class="currency" data-content="{{ getCurrencySymbol($po->currency) }}"> {{ format_number($item->price) }} </div>
+								</td>
+								<td class="text-center">
+									@if($po->discount_amount == 0 && $po->discount_type == 0) 
+										<div class="currency" data-content="{{ getCurrencySymbol($po->currency) }}"> </div>
+									@endif
+									{{ $item->discount }}
+								</td>
+								<td class="text-right">
+									<div class="currency" data-content="{{ getCurrencySymbol($po->currency) }}">
+										<?php
+											if($po->discount_type == 1) $total = $item->price * $item->qty - (($item->price * $item->qty) *  $item->discount / 100);
+											else $total = ($item->price - $item->discount) * $item->qty;
+											echo format_number($total) 
+										?>
+									</div>
+								</td>
+							</tr>
 						@php
 						$subtotal += $total;
 						$no++;
@@ -159,20 +167,20 @@
 								</table>
 							</td>
 							<td colspan="2">Discount
-								<?php
-								if ($po->discount_type == 1) {
-									echo "<small>" . $po->discount_amount . "%</small>";
-								}
-								?>
+								@if ($po->discount_item == false &&  $po->discount_type == 1 &&  $po->discount_amount != 0) 
+									<small>{{ $po->discount_amount  }}%</small>
+								@endif
 							</td>
 							<td class="text-right">
 								<?php
-								$total_discount = $po->discount_amount;
-								if ($po->discount_type == 1) {
-									$total_discount = $subtotal * ($po->discount_amount / 100);
-								}
+									$total_discount = 0;	
+									if ($po->discount_item == false) {
+										$total_discount = $po->discount_amount;
+										if ($po->discount_type == 1) $total_discount = $subtotal * ($po->discount_amount / 100);
+									}
 								?>
-								<div class="currency" data-content="{{ getCurrencySymbol($po->currency) }}"> {{ format_number($total_discount) }}
+								<div class="currency" data-content="{{ getCurrencySymbol($po->currency) }}"> 
+									{{ format_number($total_discount) }}
 								</div>
 							</td>
 						</tr>
@@ -189,7 +197,6 @@
 							<td class="text-right">
 								<div class="currency" data-content="{{ getCurrencySymbol($po->currency) }}">
 									<?php
-
 									$netto = 	$subtotal - $total_discount;
 									echo format_number($netto);
 									?>
@@ -295,30 +302,29 @@
 						</tr>
 					</tbody>
 				</table>
-				<hr>
 				@if($po->status==0)
 
+					<hr>
+					<div class="mt-4 btn-group">
+						<a href="{{ route('purchasing.po.edit',Hashids::encode($po->id)) }}" class="btn btn-light mr-1 text-uppercase fsz-sm fw-600">Edit Draft</a>
 
-				<div class="mt-4 btn-group">
-					<a href="{{ route('purchasing.po.edit',Hashids::encode($po->id)) }}" class="btn btn-light mr-1 text-uppercase fsz-sm fw-600">Edit Draft</a>
+						<form class='delete' action="{{ route('purchasing.po.delete', ['id' => $po->id]) }}" method='POST'>
+							{{ csrf_field() }}
+							<button class='btn btn-danger  mr-1  text-uppercase fsz-sm fw-600' title='Hapus'>Hapus Draft</button>
+						</form>
 
-					<form class='delete' action="{{ route('purchasing.po.delete', ['id' => $po->id]) }}" method='POST'>
-						{{ csrf_field() }}
-						<button class='btn btn-danger  mr-1  text-uppercase fsz-sm fw-600' title='Hapus'>Hapus Draft</button>
-					</form>
-
-					{!! Form::model($po, [
-					'action' => ['Purchasing\PoController@publish', $po->id],
-					'method' => 'POST',
-					])
-					!!}
-					<input name="pr_id" type="hidden" value="{{ $po->purchase_id }}">
-					<input name="location_id" type="hidden" value="{{ $po->locationID }}">
-					<input name="company_id" type="hidden" value="{{ $po->company_id }}">
-					<input type="hidden" value="1" name="status">
-					<input class="btn btn-success  text-uppercase fsz-sm fw-600" type="submit" name="publish" id="btn-submit" value="Publish">
-					{!! Form::close() !!}
-				</div>
+						{!! Form::model($po, [
+						'action' => ['Purchasing\PoController@publish', $po->id],
+						'method' => 'POST',
+						])
+						!!}
+						<input name="pr_id" type="hidden" value="{{ $po->purchase_id }}">
+						<input name="location_id" type="hidden" value="{{ $po->locationID }}">
+						<input name="company_id" type="hidden" value="{{ $po->company_id }}">
+						<input type="hidden" value="1" name="status">
+						<input class="btn btn-success  text-uppercase fsz-sm fw-600" type="submit" name="publish" id="btn-submit" value="Publish">
+						{!! Form::close() !!}
+					</div>
 
 				@endif
 			</div>

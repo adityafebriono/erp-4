@@ -167,7 +167,7 @@ class SupplierController extends Controller
         $supplier = Supplier::findOrFail($id['0']);
         $pic = SupplierContact::where('supplier_id', $id['0'])->get();
        
-        $title = array('Bapak','Ibu','Bapak/Ibu','Sir','Madam','Sir/Madam');
+        $title = array('Bapak','Ibu','Bapak/Ibu','Mr','Mrs','Mr/Mrs');
         $picTitle = [];
         foreach($title as $val){
             $picTitle[$val]= $val;

@@ -193,12 +193,10 @@ class PoController extends Controller
         if ($approval) {
             if(Auth::user()->data_access==1) $pr_items = PurchaseRequisition::getProductItem($pr->id);
             else $pr_items = PurchaseRequisition::getProductItem($pr->id,Auth::user()->id);
-            $discount_data = array('Currency','Percent');
-            $discount_type = array();
-    
-            foreach($discount_data as $key => $val){
-                $discount_type[$key]= $val;
-            }
+            $discount_type = array(
+                '1' => 'Percent',
+                '0' => 'Currency'
+            );
     
             $currency       = DB::table('currencies')->orderBy('name','ASC')->get()->pluck('name', 'name')->prepend('Silahkan pilih...', '');
             $payment_term   = DB::table('payment_terms')->orderBy('name','ASC')->where('status',1)->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
@@ -491,12 +489,10 @@ class PoController extends Controller
         $measure        = DB::table('measures')->orderBy('name','ASC')->get()->pluck('name', 'name');
         $po_note        = DB::table('po_notes')->orderBy('name','ASC')->where('status',1)->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
 
-        $discount_data = array('Currency','Percent');
-        $discount_type = array();
-
-        foreach($discount_data as $key => $val){
-            $discount_type[$key]= $val;
-        }
+        $discount_type = array(
+            '1' => 'Percent',
+            '0' => 'Currency'
+        );
 
         $po = DB::table('po')
         ->select('po.*','suppliers.name AS supplier','purchase_requisitions.location_id AS locationID',

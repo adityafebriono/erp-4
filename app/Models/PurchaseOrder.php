@@ -82,8 +82,13 @@ class PurchaseOrder extends Model
 
       $query = DB::table('po')
       ->select('po.*',
-          'purchase_requisitions.doc_no AS pr_no','purchase_requisitions.dpm_no AS dpm_no',
-          'suppliers.name AS supplier', 'supplier_contacts.name AS picName','supplier_contacts.telp AS picTelp','supplier_contacts.title AS picTitle','supplier_contacts.email AS picEmail',
+          'purchase_requisitions.doc_no AS pr_no',
+          'purchase_requisitions.dpm_no AS dpm_no',
+          'suppliers.name AS supplier', 
+          'supplier_contacts.name AS picName',
+          'supplier_contacts.telp AS picTelp',
+          'supplier_contacts.title AS picTitle',
+          'supplier_contacts.email AS picEmail',
           'users.name AS created')
       ->leftJoin('suppliers', 'suppliers.id', '=', 'po.supplier_id')
       ->leftJoin('supplier_contacts', 'supplier_contacts.id', '=', 'po.supplier_contact_id')

@@ -147,9 +147,9 @@
                         '<option value="Bapak">Bapak</option>'+
                         '<option value="Ibu">Ibu</option>'+
                         '<option value="Bapak/Ibu">Bapak/Ibu</option>'+
-                        '<option value="Sir">Sir</option>'+
-                        '<option value="Madam">Madam</option>'+
-                        '<option value="Sir/Madam">Sir/Madam</option>'+
+                        '<option value="Mr">Mr</option>'+
+                        '<option value="Mrs">Mrs</option>'+
+                        '<option value="Mr/Mrs">Mr/Mrs</option>'+
                     '<select></td>' +
                     '<td><input type="text" class="form-control" name="picName[]"></td>' +
                     '<td><input type="text" class="form-control" name="picTelp[]"></td>' +

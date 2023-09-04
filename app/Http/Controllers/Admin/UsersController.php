@@ -80,26 +80,22 @@ class UsersController extends Controller
         }
         $roles = Role::get()->pluck('name', 'name');
 
-        $type_data = array('Super Administrator','Company','Warehouse','Purchasing','Employee','Administrator');
+        $type = array(
+            '1' => 'Super Administrator',
+            '2' => 'Company',
+            '3' => 'Warehouse',
+            '4' => 'Purchasing',
+            '5' => 'Employee',
+            '6' => 'Administrator'
+        );
 
-        $data_access = array('Group','Self');
+        $access = array(
+            '1' => 'Group',
+            '2' => 'Self'
+        );
 
-        $type = array();
-        $no   = 1;
-        foreach($type_data as $val){
-            $type[$no]= $val;
-            $no++;
-        }
-
-        $access = array();
-        $no   = 1;
-        foreach($data_access as $val){
-            $access[$no]= $val;
-            $no++;
-        }
 
         $company    = DB::table('companies')->get()->pluck('name', 'id')->prepend('Pilih Perusahaan…', '');
-
         return view('admin.users.create', compact('roles','type','access','company'));
     }
 
@@ -158,28 +154,26 @@ class UsersController extends Controller
         $roles = Role::get()->pluck('name', 'id');
 
         $user = User::findOrFail($id);
-        $type_data = array('Super Administrator','Company','Warehouse','Purchasing','Employee','Administrator');
-        $data_access = array('Group','Self');
 
         $is_mobile  = 'false';
         if($user->is_mobile == TRUE){
             $is_mobile  = 'true';
         }
 
-        $type = array();
-        $no   = 1;
-        foreach($type_data as $val){
-            $type[$no]= $val;
-            $no++;
-        }
+        $type = array(
+            '1' => 'Super Administrator',
+            '2' => 'Company',
+            '3' => 'Warehouse',
+            '4' => 'Purchasing',
+            '5' => 'Employee',
+            '6' => 'Administrator'
+        );
 
-        $access = array();
-        $no   = 1;
-        foreach($data_access as $val){
-            $access[$no]= $val;
-            $no++;
-        }
-
+        $access = array(
+            '1' => 'Group',
+            '2' => 'Self'
+        );
+        
         $company    = DB::table('companies')->get()->pluck('name', 'id')->prepend('Pilih Perusahaan…', '');
         $department = DB::table('departments')->where('company_id',$user->company_id)->get()->pluck('name', 'id');
         $location   = DB::table('locations')->where('company_id',$user->company_id)->get()->pluck('name', 'id');

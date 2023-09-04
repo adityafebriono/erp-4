@@ -70,8 +70,8 @@
                                         <li class="dropdown-item"><a href="{{ route('logistic.spb.index') }}">Surat Pengantar Barang (SPB)</a></li>
                                     @endif
                                     @if ( Gate::allows('bpb'))
-                                        <li class="dropdown-item"><a href="{{ route('logistic.bpb.index') }}">Bukti Penerimaan Barang (BPB)</a></li>
-                                        <li class="dropdown-item"><a href="{{ route('logistic.bpb_franco.index') }}">Bukti Penerimaan Barang Franco</a></li>
+                                        <li class="dropdown-item"><a href="{{ route('logistic.bpb.index') }}">Bukti Penerimaan Barang (BPB) Jakarta</a></li>
+                                        <li class="dropdown-item"><a href="{{ route('logistic.bpb_franco.index') }}">Bukti Penerimaan Barang (BPB) LOKAL</a></li>
                                     @endif
                                 </ul>
                             </li>

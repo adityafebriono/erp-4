@@ -118,23 +118,6 @@
                 </div>
 
                 <div class="form-group row">
-                    <label class="col-sm-3 col-form-label text-right">Jumlah Discount </label>
-                    <div class="col-sm-4">
-                        {!! Form::text('discount_amount', 0, ['class' => 'form-control currency text-right', 'placeholder' => '','id' => 'discountPO']) !!}
-                    </div>
-                    <div class="col-sm-4">
-                        {!! Form::select('discount_type', $discount_type, old('discount_type'), ['class' => 'form-control select2','id' => 'discountType']) !!}
-                    </div>
-                </div>
-
-                <div class="form-group row">
-                    <label class="col-sm-3 col-form-label text-right"></label>
-                    <div class="col-sm-8">
-                        <input type="checkbox" name="discount_item" id="discount_item" class="switch switch-info" value="0"> <label for="discount_item">Diskon Untuk Semua Item</label>
-                    </div>
-                </div>
-
-                <div class="form-group row">
                     <label class="col-sm-3 col-form-label text-right">Bahasa</label>
                     <div class="col-sm-4">
                         <div class="onoffswitch">
@@ -148,11 +131,28 @@
                     </div>
                 </div>
 
+             
+
+            </div>
+        </div>
+
+        <hr class='mB-30'>
+
+            <div class="form-group row">
+                <label class="col-sm-2">Discount </label>
+                <div class="col-sm-2">
+                    {!! Form::select('discount_type', $discount_type, old('discount_type'), ['class' => 'form-control select2','id' => 'discount_type']) !!}
+                </div>
+                <div class="col-sm-2">
+                    {!! Form::text('discount_amount', 0, ['class' => 'form-control currency text-right', 'placeholder' => '','id' => 'discountPO']) !!}
+                </div>
+               
+                <div class="col-sm-3">
+                    <input type="checkbox" name="discount_item" id="discount_item" class="switch switch-info" value="0"> <label for="discount_item">Diskon Untuk Semua Item</label>
+                </div>
             </div>
 
-        </div>
         
-        <h6 class='mT-30'>DAFTAR ITEM</h6>
         <hr>
         <div class="alert alert-info">
            - Checklist Daftar Barang dan Masukan harga pada Item product yang akan diterbitkan Purchase Order (PO) <br>
@@ -163,25 +163,28 @@
         <div class="row mt-4">
             <div class="col-lg-12">
                 <div class="float-right">
-                    <input type="checkbox" name="is_item_ppn" id="is_item_ppn" class="magic-checkbox mt-2" value="0"> 
+                    <input type="checkbox" name="is_item_ppn" id="is_item_ppn" class="magic-checkbox" value="0"> 
                     <label for="is_item_ppn">Checklist jika harga satuan include PPN</label>
                 </div>
+                <h6 class='mT-10'>DAFTAR ITEM</h6>
             </div>
         </div>
 
         <div class="row mt-4">
             <table class="table table-bordered">
                 <thead>
-                    <th style="width:50px">
-                        <input class="magic-checkbox" name="checkedAll" id="checkedAll" type="checkbox"> <label for="checkedAll"></label>
-                    </th>
-                    <th style="width:400px" colspan="2">ITEM</th>
-                    <th style="min-width:300px">SPESIFIKASI</th>
-                    <th style="width:120px">QTY</th>
-                    <th>SATUAN</th>
-                    <th style="width:150px">HARGA SATUAN</th>
-                    <th style="width:80px">DISC (%)</th>
-                    <th style="width:200px">TOTAL</th>
+                    <tr class="bg-grey-custome">
+                        <th style="width:50px">
+                            <input class="magic-checkbox" name="checkedAll" id="checkedAll" type="checkbox"> <label for="checkedAll"></label>
+                        </th>
+                        <th style="width:400px" colspan="2">ITEM</th>
+                        <th style="min-width:300px">SPESIFIKASI</th>
+                        <th style="width:120px">QTY</th>
+                        <th>SATUAN</th>
+                        <th style="width:150px">HARGA SATUAN</th>
+                        <th style="width:150px">DISC</th>
+                        <th style="width:200px">TOTAL</th>
+                    </tr>
                 </thead>
                 <tbody class="item_form">
                     @if (count($pr_items) > 0)
@@ -223,8 +226,8 @@
                                         <input name="measure_id[]" type="hidden" value="{{ $item->measure }}">
                                     </td>
                                     <td>{{ $item->measure }}</td>
-                                    <td><input type="text" name="price[]" class="form-control text-right currency price next_price" value="0"  id="price_{{ $item->id }}"> </td>
-                                    <td><input type="number" name="diskon_item[]" class="form-control text-right diskon" value="0.0" step="0.1" min="0" max="100" id="discount_{{ $item->id }}" onwheel="return false;"  oninput="validity.valid||(value='');"> </td>
+                                    <td><input type="text" name="price[]" class="form-control text-right currency price next_price" value="0"  id="price_{{ $item->id }}" > </td>
+                                    <td><input type="number" name="diskon_item[]" class="form-control text-right diskon" value="0" min="0" id="discount_{{ $item->id }}" data-id="{{ $item->id }}" onwheel="return false;"  oninput="validity.valid||(value='');"> </td>
                                     <td><input type="text" readonly class="form-control text-right totalPrice"  id="totalPrice_{{ $item->id }}" value="0"> </td>
                                 </tr>
                                 @php
@@ -297,16 +300,19 @@
         if(diskon === 0){
             total = (parseFloat(vl) * qty)   ;
         }else{
-            total = (parseFloat(vl) * qty) - (parseFloat(vl) * qty) * diskon/100;
+            if($("#discount_type").val()=='1') total = (parseFloat(vl) * qty) - (parseFloat(vl) * qty) * diskon/100;
+            else total = (parseFloat(vl) - diskon) * qty;
         }
         $("#totalPrice_"+id).val(total.toFixed(2).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ","));
 
     }
 
+
     function calculateSum(){
         var price = $(".totalPrice");
         var discountPO = $("#discountPO").val().replace(/\,/g,'');
-        var discountType = $("#discountType").val();
+        var discount_type = $("#discount_type").val();
+        var discount_item = $("#discount_item").val();
         var total = 0 ;
 
         for(var i=0;i<price.length;i++){
@@ -315,13 +321,16 @@
                 total +=parseFloat(vl);
             }
         }
-        if(discountType == 0){
-             var totalAll = total-parseInt(discountPO);
+        if(discount_type == 0){
+            if(discount_item == 0) var totalAll = total-parseInt(discountPO);
+            else var totalAll = total;
         }else{
-            var totalAll = total-(total * parseInt(discountPO)/100);
+            if(discount_item == 0) var totalAll = total-(total * parseInt(discountPO)/100);
+            else var totalAll = total;
         }
         $("#total").html(totalAll.toFixed(2).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ","));
     }
+
 
 	$(document).ready(function() {
 
@@ -344,15 +353,54 @@
 
         <?php } ?>
 
+        if($('#discount_type').val()=='1'){
+            $("#discount_item" ).attr('max', '100');
+        }
+
+        $("#discount_type").select2().on('change', function() {
+            var discountPO = $("#discountPO").val().replace(/\,/g,'');
+            if($("#discount_type").val()=='1' && discountPO > 100) {
+                Swal.fire(
+                    'Informasi',
+                    'Maksimal Discount adalah 100%',
+                    'warning'
+                );
+                $("#discountPO").val(0);
+            }
+            $(".diskon").each(function(){
+                var id = $(this).attr('data-id');
+                calculatePrice(id)
+            })
+            calculateSum();
+        });
+
         if($('#discount_item').val()=='1'){
             $('#discount_item').attr('checked','checked').iCheck('update');
         }
+        
         $('#discount_item').on('ifChecked', function(){
             $("#discount_item" ).attr('value', '1');
+            var discountPO = $("#discountPO").val().replace(/\,/g,'');
+            $(".diskon").each(function(){
+                var id = $(this).attr('data-id');
+                $(".diskon").val(discountPO);
+                $(".diskon" ).prop('readonly', true);
+                calculatePrice(id)
+            })  
+            calculateSum();
         });
+
         $('#discount_item').on('ifUnchecked', function(){
             $("#discount_item" ).attr('value', '0');
+            $(".diskon").each(function(){
+                var id = $(this).attr('data-id');
+                $(".diskon").val('0');
+                $(".diskon" ).prop('readonly', false);
+                calculatePrice(id)
+            })
+            calculateSum();
         });
+
 
         $("#is_item_ppn").change(function(){
                 
@@ -396,19 +444,30 @@
         });
 
         $("#discountPO").keyup(function(){
+            var discountPO = $("#discountPO").val().replace(/\,/g,'');
+            if($('#discount_item').val()=='1'){
+                $(".diskon").each(function(){
+                    $(".diskon").val(discountPO);
+                    var id = $(this).attr('data-id');
+                    calculatePrice(id)
+                }) 
+            }
             calculateSum();
         });
 
         $("#discountPO").change(function(){
-            if($('#discountType').val()=='1'){
+            if($('#discount_type').val()=='1'){
                 var discountPO = $("#discountPO").val().replace(/\,/g,'');
                 if(discountPO > 100){
                         Swal.fire(
-                        'Informasi',
-                        'Maksimal Discount adalah 100%',
-                        'warning'
-                    );   
+                            'Informasi',
+                            'Maksimal Discount adalah 100%',
+                            'warning'
+                        );   
                     $("#discountPO").val(0);
+                    $(".diskon").each(function(){
+                        $(".diskon").val(0);
+                    }) 
                 }
             }
         });

@@ -80,29 +80,19 @@
 			</div>
 
      
-			@if ($user->type == 2 || $user->type == 3 )
+			
 				<div class="form-group row" id="organisasi">
 					{!! Form::label('name', 'Organisasi', ['class' => 'col-form-label col-sm-3']) !!}
-					@if ($user->type == 2 || $user->type == 3)
-						<div class="col-sm-3" id="company">
-							<label>Company<span class="text-danger">*</span></label>
-							{!! Form::select('company_id', $company, old('company_id'), ['class' => 'form-control select2 company']) !!}
-						</div>
-					@endif
-					@if ($user->type == 3)
-						<div class="col-sm-3" id="location">
-							<label>Location<span class="text-danger">*</span></label>
-							{!! Form::select('location_id', $location, old('location_id'), ['class' => 'form-control select2 location']) !!}
-						</div>
-					@else
-						<div class="col-sm-3" id="location" style="display: none">
-							<label>Location<span class="text-danger">*</span></label>
-							{!! Form::select('location_id', $location, '', ['class' => 'form-control select2 location']) !!}
-						</div>
-					@endif
-
+					<div class="col-sm-3" id="company">
+						<label>Company<span class="text-danger">*</span></label>
+						{!! Form::select('company_id', $company, old('company_id'), ['class' => 'form-control select2 company' ,'required' => 'required']) !!}
+					</div>
+					<div class="col-sm-3" id="location">
+						<label>Location<span class="text-danger">*</span></label>
+						{!! Form::select('location_id', $location, old('location_id'), ['class' => 'form-control select2 location','required' => 'required']) !!}
+					</div>
 				</div>
-			@endif
+			
 
 			<div class="form-group row">
                 <label class="col-sm-3 col-form-label text-right">Akses Mobile Apps <span class="text-danger">*</span></label>
@@ -138,7 +128,8 @@
 			<hr>
 			<div class="form-group row">
 				<div class="col-sm-12">
-					<button type="submit" class="btn btn-primary float-right">{{ trans('app.edit_button') }}</button>
+					<button type="submit" class="btn btn-primary float-right" id="btn-submit">{{ trans('app.save_button') }}</button>
+                    <a href="{{ route('admin.users.index') }}" class="btn btn-light float-right mr-2 ">{{ trans('Cancel') }}</a>
 				</div>
 			</div>
 		
@@ -163,17 +154,29 @@
 
 			var type = $("#type");
 
+			@if ($user->type == 2 || $user->type == 3 || $user->type == 5)
+				$("#organisasi").show();
+				$("#company").show();
+			@else
+				$("#organisasi").hide();
+				$("#company").hide();
+			@endif
+
+
+			@if ($user->type == 3)
+				$("#location").show();
+			@else
+				$("#location").hide();
+			@endif
+
+
 			type.select2().on('change', function() {
 				
-				if(type.val() == 2 || type.val() == 3  ){
+                if(type.val() == 2 || type.val() == 3 || type.val() == 5){
 					$("#organisasi").show();
-				}else{
-					$("#organisasi").hide();
-				}
-
-				if(type.val() == 2 || type.val() == 3  ){
 					$("#company").show();
 				}else{
+					$("#organisasi").hide();
 					$("#company").hide();
 				}
 
@@ -182,7 +185,6 @@
 				}else{
 					$("#location").hide();
 				}
-
 			});
 
 

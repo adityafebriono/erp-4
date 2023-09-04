@@ -91,11 +91,11 @@
 
                 <div class="col-sm-3" id="company" style="display: none">
                     <label>Company<span class="text-danger">*</span></label>
-                    {!! Form::select('company_id', $company, old('company_id'), ['class' => 'form-control select2 company']) !!}
+                    {!! Form::select('company_id', $company, old('company_id'), ['class' => 'form-control select2 company','required' => 'required']) !!}
                 </div>
                 <div class="col-sm-3" id="location" style="display: none">
                     <label>Location<span class="text-danger">*</span></label>
-                    <select name="location_id" class="select2 form-control location"></select>
+                    <select name="location_id" class="select2 form-control location" required></select>
                 </div>
             </div>
 
@@ -123,7 +123,7 @@
             <hr>
             <div class="row form-group">
 				<div class="col-sm-12">
-                    {!! Form::submit(trans('Submit'), ['class' => 'btn btn-danger float-right']) !!}
+                    {!! Form::submit(trans('Submit'), ['class' => 'btn btn-danger float-right','id' => 'btn-submit']) !!}
                     <a href="{{ route('admin.users.index') }}" class="btn btn-light float-right mr-2 ">{{ trans('Cancel') }}</a>
                 </div>
             </div>

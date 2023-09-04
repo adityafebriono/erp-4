@@ -136,7 +136,7 @@
 		$t_date      = 'Tanggal';
 	} else {
 		$t_kepada = 'Dear,';
-		$t_bpk    = 'Sir/Madam';
+		$t_bpk    = 'Mr/Mrs';
 		$t_jumlah = 'Amount';
 		$t_item   = 'ITEM';
 		$t_spesifikasi = 'SPECIFICATION';
@@ -250,7 +250,11 @@
 								<th class="text-center text-uppercase" style="width:350px">{{ $t_spesifikasi }}</th>
 								<th colspan="2" class="text-center text-uppercase" >QTY</th>
 								<th class="text-center text-uppercase" style="min-width:150px">{{ $t_harga }} </th>
-								<th class="text-center text-uppercase" style="min-width:30px">DISC <br>(%)</th>
+								<th class="text-center text-uppercase" style="min-width:30px">DISC 
+									@if($po->discount_amount == 0 && $po->discount_type == 1) 
+										(%)
+									@endif
+								</th>
 								<th class="text-center text-uppercase" style="min-width:150px">{{ $t_total }}</th>
 							</tr>
 						</thead>
@@ -272,12 +276,18 @@
 								<td>
 									<div class="currency" data-content="{{ getCurrencySymbol($po->currency) }}"> {{  format_number($item->price) }} </div>
 								</td>
-								<td class="text-center">{{ $item->discount }}</td>
+								<td class="text-center">
+									@if($po->discount_amount == 0 && $po->discount_type == 0) 
+										<div class="currency" data-content="{{ getCurrencySymbol($po->currency) }}"> </div>
+									@endif
+									{{ $item->discount }}
+								</td>
 								<td class="text-right">
 									<div class="currency" data-content="{{ getCurrencySymbol($po->currency) }}">
 										<?php
-										$total = $item->price * $item->qty - (($item->price * $item->qty) *  $item->discount / 100);
-										echo format_number($total);
+											if($po->discount_type == 1) $total = $item->price * $item->qty - (($item->price * $item->qty) *  $item->discount / 100);
+											else $total = ($item->price - $item->discount) * $item->qty;
+											echo format_number($total) 
 										?>
 									</div>
 								</td>
@@ -311,18 +321,17 @@
 									</table>
 								</td>
 								<td colspan="2">{{ $t_diskon }}
-									<?php
-									if ($po->discount_type == 1) {
-										echo "<small>" . $po->discount_amount . "%</small>";
-									}
-									?>
+									@if ($po->discount_item == false &&  $po->discount_type == 1 &&  $po->discount_amount != 0) 
+										<small>{{ $po->discount_amount  }}%</small>
+									@endif
 								</td>
 								<td class="text-right">
 									<?php
-									$total_discount = $po->discount_amount;
-									if ($po->discount_type == 1) {
-										$total_discount = $subtotal * ($po->discount_amount / 100);
-									}
+										$total_discount = 0;	
+										if ($po->discount_item == false) {
+											$total_discount = $po->discount_amount;
+											if ($po->discount_type == 1) $total_discount = $subtotal * ($po->discount_amount / 100);
+										}
 									?>
 									<div class="currency" data-content="{{ getCurrencySymbol($po->currency) }}"> {{ format_number($total_discount) }} </div>
 								</td>

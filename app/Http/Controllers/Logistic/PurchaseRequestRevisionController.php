@@ -74,7 +74,7 @@ class PurchaseRequestRevisionController extends Controller
             return abort(401);
         }
 
-        if(isAdministrator() || isAdmin() ){
+        if(isAdministrator()){
             $result = DB::table('purchases')
             ->select('purchases.*','users.name AS created','departments.name AS department','projects.name AS project')
             ->leftJoin('purchase_requisitions', 'purchase_requisitions.purchase_id', '=', 'purchases.id')
@@ -94,6 +94,7 @@ class PurchaseRequestRevisionController extends Controller
             ->leftJoin('departments', 'departments.id', '=', 'purchases.department_id')
             ->leftJoin('users', 'users.id', '=', 'purchases.created_by')
             ->where('purchases.location_id', Auth::user()->location_id)
+            ->where('purchases.created_by', Auth::user()->id)
             ->where('purchase_requisitions.status', 6)
             ->orderBy('purchases.updated_at', 'DESC');
         }
