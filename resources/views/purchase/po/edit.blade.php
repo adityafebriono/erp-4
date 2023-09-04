@@ -164,7 +164,7 @@
                     <input type='text' name="discount_amount" class="form-control currency diskonTotal" value="{{ round($po->discount_amount,2) }}" id="discountPO">
                 </div>
                 
-                <div class="col-sm-3">
+                <div class="col-sm-3" id="discount_item_wrapper" style="{{ ($po->discount_type == '0') ? 'display:none' : ''}}">
                     <input type="checkbox" name="discount_item" id="discount_item" class="switch switch-info" value="{{ $po->discount_item }}"> Diskon Untuk Semua Item
                 </div>
             </div>
@@ -187,7 +187,7 @@
                         <th style="width:120px">QTY</th>
                         <th>SATUAN</th>
                         <th style="width:200px">HARGA SATUAN</th>
-                        <th style="width:150px">DISC</th>
+                        <th style="width:150px">DISC (%)</th>
                         <th style="width:200px">TOTAL</th>
                         <th></th>
                         </tr>
@@ -199,9 +199,8 @@
                         @endphp
                         @foreach ($po_items as $item)
                             @php
-                                if($po->discount_type == 1)
-                                    $totalPrice = ($item->qty * $item->price) - (($item->qty * $item->price) * $item->discount/100);
-                                else $totalPrice = ($item->price - $item->discount) * $item->qty;
+                                $totalPrice = $item->price  * $item->qty;
+                                if($po->discount_type == 1) $totalPrice = ($item->price - ($item->price * $item->discount/100)) * $item->qty ;
                             @endphp
                             <tr>
                                 <input name="po_item_id[]" type="hidden" value="{{ $item->id }}">
@@ -225,7 +224,7 @@
                                 </td>
                                 <td>{{ $item->measure }}</td>
                                 <td><input type='text' name="price[]" class="form-control currency text-right next_price" value="{{ $item->price }}" id="price_{{ $item->id }}"> </td>
-                                <td><input type="number" name="diskon_item[]" class="form-control diskon" data-id="{{ $item->id }}" id="discount_{{ $item->id }}" value="{{ $item->discount }}" min="0" onwheel="return false;"  oninput="validity.valid||(value='');"> </td>
+                                <td><input type="number" name="diskon_item[]" class="form-control diskon" data-id="{{ $item->id }}" id="discount_{{ $item->id }}" value="{{ $item->discount }}" min="0" step="0.01" max="100" onwheel="return false;"> </td>
                                 <td><input type="text" readonly class="form-control text-right totalPrice"  id="totalPrice_{{ $item->id }}" value="{{ $totalPrice }}"> </td>
                                 <td>
                                     <a href="{{ route('purchasing.po.remove_item',['id'=>$item->id ]) }}" onclick="deleteItem({{ $item->id }})" title="Hapus Item" data-toggle='tooltip' class='btn btn-outline' id="btn-remove"><span class='ti-trash text-danger icon-lg'></span> </button>
@@ -299,20 +298,14 @@
 
 <script  type='text/javascript'>
 
-     function calculatePrice(id){
-        var vl     = $("#price_"+id).val().replace(/\,/g,'');;
+  
+function calculatePrice(id){
+        var price  = $("#price_"+id).val().replace(/\,/g,'');
         var diskon = $("#discount_"+id).val();
         var qty    = $("#qty_po_"+id).val();
-        var total  = 0;
-
-        if(diskon === 0){
-            total = parseFloat(vl) * qty ;
-        }else{
-            if($("#discount_type").val()=='1') total = (parseFloat(vl) * qty) - (parseFloat(vl) * qty) * diskon/100;
-            else total = (parseFloat(vl) - diskon) * qty;
-        }
+        if(diskon == 0) var total = parseFloat(price) * qty ;
+        else var total = (parseFloat(price) - (parseFloat(price) * diskon/100)) * qty;
         $("#totalPrice_"+id).val(total.toFixed(2).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ","));
-
     }
 
     function calculateSum(){
@@ -411,7 +404,15 @@
                 calculateSum();
             });
             $("#discount_{{ $item->id }}").keyup(function(){
-                var id     = "{{ $item->id }}";
+                var id   = "{{ $item->id }}";
+                if($(this).val() > 100) {
+                    Swal.fire(
+                        'Informasi',
+                        'Maksimal Discount adalah 100%',
+                        'warning'
+                    );
+                    $(this).val('0')
+                }
                 calculatePrice(id)
                 calculateSum();
             });
@@ -450,24 +451,29 @@
 
         $("#discount_type").select2().on('change', function() {
             var discountPO = $("#discountPO").val().replace(/\,/g,'');
-            if($("#discount_type").val()=='1' && discountPO > 100) {
-                Swal.fire(
-                    'Informasi',
-                    'Maksimal Discount adalah 100%',
-                    'warning'
-                );
-                $("#discountPO").val(0);
+            if($(this).val()=='0'){
+                $("#discount_item_wrapper").hide();
+                $('#discount_item').prop('checked', false).iCheck('update');
+                $("#discount_item").val('0');
+                $(".diskon").each(function(){
+                    var id = $(this).attr('data-id');
+                    $(".diskon").val(0);
+                    $(".diskon" ).prop('readonly', false);
+                    calculatePrice(id)
+                }) 
+            }else {
+                $("#discount_item_wrapper").show();
+                if(discountPO > 100) {
+                    Swal.fire(
+                        'Informasi',
+                        'Maksimal Discount adalah 100%',
+                        'warning'
+                    );
+                    $("#discountPO").val(0);
+                }
             }
-            $(".diskon").each(function(){
-                var id = $(this).attr('data-id');
-                calculatePrice(id)
-            })
             calculateSum();
         });
-
-        if($('#discount_item').val()=='1'){
-            $('#discount_item').attr('checked','checked').iCheck('update');
-        }
 
         $('#discount_item').on('ifChecked', function(){
             $("#discount_item" ).attr('value', '1');
@@ -492,16 +498,6 @@
             calculateSum();
         });
 
-
-        $(".due_date_payment").datepicker().on('change', function() {
-            checkDate($(this).datepicker('getDate'));
-            $(this).valid();
-        });
-
-        $(".delivery_date").datepicker().on('change', function() {
-            checkDate($(this).datepicker('getDate'));
-        });
-
         $("#discountPO").keyup(function(){
             var discountPO = $("#discountPO").val().replace(/\,/g,'');
             if($('#discount_item').val()=='1'){
@@ -519,10 +515,10 @@
                 var discountPO = $("#discountPO").val().replace(/\,/g,'');
                 if(discountPO > 100){
                         Swal.fire(
-                        'Informasi',
-                        'Maksimal Discount adalah 100%',
-                        'warning'
-                    );   
+                            'Informasi',
+                            'Maksimal Discount adalah 100%',
+                            'warning'
+                        );   
                     $("#discountPO").val(0);
                     $(".diskon").each(function(){
                         $(".diskon").val(0);
@@ -530,6 +526,16 @@
                 }
             }
         });
+
+        $(".due_date_payment").datepicker().on('change', function() {
+            checkDate($(this).datepicker('getDate'));
+            $(this).valid();
+        });
+
+        $(".delivery_date").datepicker().on('change', function() {
+            checkDate($(this).datepicker('getDate'));
+        });
+
 
         $('.modalMd').off('click').on('click', function () {
             $('#modalMdContent').load($(this).attr('value'));

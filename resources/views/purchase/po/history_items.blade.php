@@ -6,7 +6,7 @@
 	<thead>
 		<tr> 
 			<th>Nomor PO</th>
-                        <th>Tanggal PO</th>
+            <th>Tanggal PO</th>
 			<th>QTY</th>
 			<th>Harga Satuan</th>
 			<th>Supplier</th>
@@ -14,13 +14,13 @@
 	</thead>
 	<tbody>
 			@foreach($items as $row)
-		<tr>
-			<td>{{ $row->doc_no }}</td>
-                        <td>{{ idDate($row->created_at,'d-m-Y') }}</td>
-			<td>{{ $row->qty }}</td>
-			<td>Rp. {{ number_format($row->price,2,".",',') }}</td>
-			<td>{{ $row->supplier }}</td>
-		</tr>
+				<tr>
+					<td>{{ $row->doc_no }}</td>
+					<td>{{ idDate($row->created_at,'d-m-Y') }}</td>
+					<td>{{ $row->qty }}</td>
+					<td>Rp. {{ number_format($row->price,2,".",',') }}</td>
+					<td>{{ $row->supplier }}</td>
+				</tr>
 			@endforeach
 	</tbody>
 	</table>

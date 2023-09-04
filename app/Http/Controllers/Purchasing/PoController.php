@@ -327,6 +327,7 @@ class PoController extends Controller
         $data['dp_percentage']   = $dp->dp_percentage;
         $data['down_payment']    = floatval(($data['payment_amount'] * $dp->dp_percentage)/100) ;
         $data['created_by']      = Auth::user()->id;
+        $data['discount_item']   = ($request->get('discount_item')=='1') ? true : false;
 
         $discount_item = 0;
         if ($request->get('discount_item')=='1') {
@@ -582,9 +583,9 @@ class PoController extends Controller
             $data['company_id']           = $request->get('company_id');
             $data['send_expense']         = str_replace(",", "", $request->get('send_expense'));
             $discount_amount = floatval( str_replace(",", "", $request->get('discount_amount')));
-            $data['discount_amount']      = $discount_amount;
-            $data['discount_type']        = $request->get('discount_type');
-            $data['discount_item']        = $request->get('discount_item');
+            $data['discount_amount']  = $discount_amount;
+            $data['discount_type'] = $request->get('discount_type');
+            $data['discount_item'] = ($request->get('discount_item')=='1') ? true : false;
 
             if($request->get('price_term') == 'FRANCO' && $request->get('price_term_location') != 'JAKARTA') $data['type'] = 'non_lpb';
             else $data['type'] = 'lpb';

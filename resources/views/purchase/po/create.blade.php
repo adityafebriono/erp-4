@@ -147,7 +147,7 @@
                     {!! Form::text('discount_amount', 0, ['class' => 'form-control currency text-right', 'placeholder' => '','id' => 'discountPO']) !!}
                 </div>
                
-                <div class="col-sm-3">
+                <div class="col-sm-3" id="discount_item_wrapper">
                     <input type="checkbox" name="discount_item" id="discount_item" class="switch switch-info" value="0"> <label for="discount_item">Diskon Untuk Semua Item</label>
                 </div>
             </div>
@@ -182,7 +182,7 @@
                         <th style="width:120px">QTY</th>
                         <th>SATUAN</th>
                         <th style="width:150px">HARGA SATUAN</th>
-                        <th style="width:150px">DISC</th>
+                        <th style="width:100px">DISC (%)</th>
                         <th style="width:200px">TOTAL</th>
                     </tr>
                 </thead>
@@ -293,20 +293,13 @@
 <script  type='text/javascript'>
 
     function calculatePrice(id){
-        var vl     = $("#price_"+id).val().replace(/\,/g,'');
+        var price     = $("#price_"+id).val().replace(/\,/g,'');
         var diskon = $("#discount_"+id).val();
         var qty    = $("#qty_"+id).val();
-        var total  = 0;
-        if(diskon === 0){
-            total = (parseFloat(vl) * qty)   ;
-        }else{
-            if($("#discount_type").val()=='1') total = (parseFloat(vl) * qty) - (parseFloat(vl) * qty) * diskon/100;
-            else total = (parseFloat(vl) - diskon) * qty;
-        }
+        if(diskon == 0) var total = parseFloat(price) * qty ;
+        else var total = (parseFloat(price) - (parseFloat(price) * diskon/100))  * qty;
         $("#totalPrice_"+id).val(total.toFixed(2).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ","));
-
     }
-
 
     function calculateSum(){
         var price = $(".totalPrice");
@@ -347,6 +340,14 @@
             });
             $("#discount_{{ $item->id }}").keyup(function(){
                 var id     = "{{ $item->id }}";
+                if($(this).val() > 100) {
+                    Swal.fire(
+                        'Informasi',
+                        'Maksimal Discount adalah 100%',
+                        'warning'
+                    );
+                    $(this).val('0')
+                }
                 calculatePrice(id)
                 calculateSum();
             });
@@ -359,25 +360,30 @@
 
         $("#discount_type").select2().on('change', function() {
             var discountPO = $("#discountPO").val().replace(/\,/g,'');
-            if($("#discount_type").val()=='1' && discountPO > 100) {
-                Swal.fire(
-                    'Informasi',
-                    'Maksimal Discount adalah 100%',
-                    'warning'
-                );
-                $("#discountPO").val(0);
+            if($(this).val() =='0'){
+                $("#discount_item_wrapper").hide();
+                $('#discount_item').prop('checked', false).iCheck('update');
+                $("#discount_item").attr('value', '0');
+                $(".diskon").each(function(){
+                    var id = $(this).attr('data-id');
+                    $(".diskon").val(0);
+                    $(".diskon" ).prop('readonly', false);
+                    calculatePrice(id)
+                }) 
+            }else {
+                $("#discount_item_wrapper").show();
+                if(discountPO > 100) {
+                    Swal.fire(
+                        'Informasi',
+                        'Maksimal Discount adalah 100%',
+                        'warning'
+                    );
+                    $("#discountPO").val(0);
+                }
             }
-            $(".diskon").each(function(){
-                var id = $(this).attr('data-id');
-                calculatePrice(id)
-            })
             calculateSum();
         });
 
-        if($('#discount_item').val()=='1'){
-            $('#discount_item').attr('checked','checked').iCheck('update');
-        }
-        
         $('#discount_item').on('ifChecked', function(){
             $("#discount_item" ).attr('value', '1');
             var discountPO = $("#discountPO").val().replace(/\,/g,'');
@@ -399,6 +405,35 @@
                 calculatePrice(id)
             })
             calculateSum();
+        });
+
+        $("#discountPO").keyup(function(){
+            var discountPO = $("#discountPO").val().replace(/\,/g,'');
+            if($('#discount_item').val()=='1'){
+                $(".diskon").each(function(){
+                    $(".diskon").val(discountPO);
+                    var id = $(this).attr('data-id');
+                    calculatePrice(id)
+                }) 
+            }
+            calculateSum();
+        });
+
+        $("#discountPO").change(function(){
+            if($('#discount_type').val()=='1'){
+                var discountPO = $("#discountPO").val().replace(/\,/g,'');
+                if(discountPO > 100){
+                        Swal.fire(
+                            'Informasi',
+                            'Maksimal Discount adalah 100%',
+                            'warning'
+                        );   
+                    $("#discountPO").val(0);
+                    $(".diskon").each(function(){
+                        $(".diskon").val(0);
+                    }) 
+                }
+            }
         });
 
 
@@ -442,35 +477,7 @@
                 $("#ppn" ).attr('value', '0');
             }
         });
-
-        $("#discountPO").keyup(function(){
-            var discountPO = $("#discountPO").val().replace(/\,/g,'');
-            if($('#discount_item').val()=='1'){
-                $(".diskon").each(function(){
-                    $(".diskon").val(discountPO);
-                    var id = $(this).attr('data-id');
-                    calculatePrice(id)
-                }) 
-            }
-            calculateSum();
-        });
-
-        $("#discountPO").change(function(){
-            if($('#discount_type').val()=='1'){
-                var discountPO = $("#discountPO").val().replace(/\,/g,'');
-                if(discountPO > 100){
-                        Swal.fire(
-                            'Informasi',
-                            'Maksimal Discount adalah 100%',
-                            'warning'
-                        );   
-                    $("#discountPO").val(0);
-                    $(".diskon").each(function(){
-                        $(".diskon").val(0);
-                    }) 
-                }
-            }
-        });
+      
 
         $(".due_date_payment").datepicker().on('change', function() {
             checkDate($(this).datepicker('getDate'));

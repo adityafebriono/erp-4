@@ -86,7 +86,6 @@
 							<label class="col-sm-3">Status</label>
 							<div class="col-sm-8">: {!! getStatusPO($po->status) !!}</div>
 						</div>
-						
 
 					</div>
 				</div>
@@ -98,11 +97,7 @@
 						<th style="min-width:250px">Spesifikasi</th>
 						<th style="width:100px">Jumlah</th>
 						<th style="min-width:150px">Harga Satuan</th>
-						<th style="min-width:80px" class="text-center">Disc
-							@if($po->discount_type == 1 && $po->discount_item == true ) 
-								(%)
-							@endif
-						</th>
+						<th style="min-width:80px" class="text-center">Disc (%) </th>
 						<th style="min-width:150px">Total</th>
 					</thead>
 					<tbody>
@@ -131,8 +126,7 @@
 								<td class="text-right">
 									<div class="currency" data-content="{{ getCurrencySymbol($po->currency) }}">
 										<?php
-											if($po->discount_type == 1) $total = $item->price * $item->qty - (($item->price * $item->qty) *  $item->discount / 100);
-											else $total = ($item->price - $item->discount) * $item->qty;
+											$total = $item->price * $item->qty - (($item->price * $item->qty) *  $item->discount / 100);
 											echo format_number($total) 
 										?>
 									</div>
