@@ -449,6 +449,15 @@ function calculatePrice(id){
             }
         }
 
+        if($('#discount_item').val()=='1'){
+            $('#discount_item').prop('checked', true).iCheck('update');
+        }
+        
+        if($('#discount_type').val()=='1'){
+            $("#discount_item" ).attr('max', '100');
+        }
+
+
         $("#discount_type").select2().on('change', function() {
             var discountPO = $("#discountPO").val().replace(/\,/g,'');
             if($(this).val()=='0'){
