@@ -244,6 +244,9 @@ Route::group(['prefix' => 'purchasing', 'as' => 'purchasing.', 'middleware'=>['a
     Route::post('po_terms_delete', ['uses' => 'Purchasing\PoTermController@delete', 'as' => 'po_terms.delete']);
     Route::get('po_terms_datatables', ['uses' => 'Purchasing\PoTermController@datatables', 'as' => 'po_terms.datatables'] );
 
+    Route::resource('currency', 'Purchasing\CurrencyController')->except(['show']);
+    Route::get('currency_datatables', ['uses' => 'Purchasing\CurrencyController@datatables', 'as' => 'currency.datatables'] );
+
     Route::resource('price_terms', 'Purchasing\PriceTermController')->except(['show']);
     Route::post('price_terms_delete', ['uses' => 'Purchasing\PriceTermController@delete', 'as' => 'price_terms.delete']);
     Route::get('price_terms_datatables', ['uses' => 'Purchasing\PriceTermController@datatables', 'as' => 'price_terms.datatables'] );

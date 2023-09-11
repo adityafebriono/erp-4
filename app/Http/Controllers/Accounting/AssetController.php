@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Accounting;
 
 use App\Models\Accounting\Asset;
-use App\Models\Currencies;
+use App\Models\Currency;
 use App\Models\Accounting\AssetCategory;
 use App\Models\Accounting\AssetDepreciationBoard;
 use Illuminate\Http\Request;
@@ -84,7 +84,7 @@ class AssetController extends Controller
     public function create()
     {
         $item = '';
-        $currency = Currencies::orderBy('name','ASC')->get()->pluck('name', 'name')->prepend('Silahkan pilih...', '');
+        $currency = Currency::orderBy('name','ASC')->get()->pluck('name', 'name')->prepend('Silahkan pilih...', '');
         $category = AssetCategory::whereNull('deleted_at')->get()->pluck('name','id')->prepend('Silahkan pilih...', '');
         return view('accounting.asset.create', compact('item','category','currency'));
     }
@@ -163,7 +163,7 @@ class AssetController extends Controller
     {
         $id = Hashids::decode($id);
         $item = Asset::findOrFail($id['0']);
-        $currency = Currencies::orderBy('name','ASC')->get()->pluck('name', 'name')->prepend('Silahkan pilih...', '');
+        $currency = Currency::orderBy('name','ASC')->get()->pluck('name', 'name')->prepend('Silahkan pilih...', '');
         $category = AssetCategory::whereNull('deleted_at')->get()->pluck('name','id')->prepend('Silahkan pilih...', '');
         return view('accounting.asset.edit', compact('item','category','currency'));
     }

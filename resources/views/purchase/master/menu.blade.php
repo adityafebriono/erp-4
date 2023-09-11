@@ -1,7 +1,7 @@
 <?php
 
     $uri = Request::segment(2);
-    $approval = $payment_terms = $po_terms = $price_terms = $payment_method = $approval = $pricelists = $notes ='' ;
+    $approval = $payment_terms = $po_terms = $price_terms = $payment_method = $approval = $pricelists = $notes = $currency ='' ;
 
     if($uri =="payment_terms"){
         $payment_terms = 'active';
@@ -17,8 +17,10 @@
         $notes = 'active';
     }elseif($uri =="approval"){
         $approval = 'active';
+    }elseif($uri =="currency"){
+        $currency = 'active';
     }else{
-        $approval = $payment_terms = $po_terms = $price_terms = $payment_method = $approval = $pricelists = $notes = '';
+        $approval = $payment_terms = $po_terms = $price_terms = $payment_method = $approval = $pricelists = $notes = $currency = '';
     }
 ?>
 
@@ -31,6 +33,7 @@
             <li><a class="nav-link {{ $price_terms }}" href="{{ route('purchasing.price_terms.index') }}">Price Term</a></li>
             <li><a class="nav-link {{ $payment_method }}" href="{{ route('purchasing.payment_methods.index') }}"> Payment Method</a></li>
             <li><a class="nav-link {{ $notes }}" href="{{ route('purchasing.po_notes.index') }}"> PO Notes</a></li>
+            <li><a class="nav-link {{ $currency }}" href="{{ route('purchasing.currency.index') }}"> Currency</a></li>
             <li><a class="nav-link {{ $approval }}" href="{{ route('purchasing.approval') }}"> Approval</a></li>
         </ul>
     </div>

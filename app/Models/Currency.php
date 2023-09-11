@@ -6,9 +6,10 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-class Currencies extends Model
+class Currency extends Model
 {
     protected $table = 'currencies';
     protected $primaryKey = 'id';
-    protected $fillable = ['name','created_by'];
+    protected $guarded  = ['id'];
+    
 }

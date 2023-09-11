@@ -1108,24 +1108,13 @@ function getPaymentMethod($payment)
 
 function getCurrencySymbol($code)
 {
-
 	$code = trim($code);
-
-	if ($code == "IDR") {
-		return "Rp.";
-	} else if ($code == "USD") {
-		return "USD";
-	} else if ($code == "YEN") {
-		return "JPY";
-	} else if ($code == "EUR") {
-		return "EUR";
-	} else if ($code == "HKD") {
-		return "HKD";
-	} else if ($code == "SGD") {
-		return "SGD";
-	} else {
-		return "-";
-	}
+	$query = DB::table('currencies')
+		->select('symbol')
+		->where('name', $code)
+		->first();
+	if ($query) return $query->symbol;
+	else return "-";
 }
 
 
