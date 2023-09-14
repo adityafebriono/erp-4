@@ -112,6 +112,7 @@ Route::group(['middleware' => ['auth']],  function () {
 
     Route::get('get_dpm_js/{id?}', ['uses' => 'Logistic\PurchaseRequestController@getJs', 'as' => 'dpm.js'] );
     Route::get('get_spb_js/{id?}/{val?}/{i?}', ['uses' => 'Logistic\SpbController@getJs', 'as' => 'spb.js'] );
+    Route::get('get_ttb_js/{id?}', ['uses' => 'Logistic\TtbController@getJs', 'as' => 'ttb.js'] );
 
     //Profile
     Route::get('profile', ['uses'  => 'Admin\ProfileController@index', 'as' => 'profile'] );
@@ -427,6 +428,7 @@ Route::group(['prefix' => 'logistic', 'as' => 'logistic.', 'middleware'=>['auth'
     Route::get('ttb_print/{id}/{type?}', ['uses' => 'Logistic\TtbController@print', 'as' => 'ttb.print'] );
     Route::post('ttb_delete', ['uses' => 'Logistic\TtbController@delete', 'as' => 'ttb.delete']);
     Route::post('ttb_publish/{id}', ['uses' => 'Logistic\TtbController@publish', 'as' => 'ttb.publish'] );
+    Route::get('ttb_remove_item', ['uses' => 'Logistic\TtbController@remove_item', 'as' => 'ttb.remove_item'] );
 
     Route::resource('conversion','Logistic\ConversionController');
     Route::get('conversion_datatables', ['uses' => 'Logistic\ConversionController@datatables', 'as' => 'conversion.datatables'] );

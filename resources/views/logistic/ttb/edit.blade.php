@@ -105,8 +105,12 @@
             </div>
             <hr>
             <h6 class="mt-4">DAFTAR ITEM</h6>
-
-            <table class="table table-bordered mt-2">
+            <div class='border col-1 p-10 pull-left text-center '>
+                Jumlah Item
+                <h4 id="countTTB" class="font-weight-bold mb-0 text-danger"> {{ count($ttb_items) }} </h4>
+            </div>
+            <a class="btn btn-success c-white add_item float-right mb-2 fw-600"><i class="ti-plus"></i> TAMBAH ITEM</a>
+            <table class="table table-bordered"  id="tableTTB">
                 <thead>
                     <th class="text-uppercase" style="width:80px">No. Rak</th>
                     <th class="text-uppercase" style="width:400px !important">Item</th>
@@ -114,8 +118,9 @@
                     <th class="text-center text-uppercase" style="width:150px">QTY<span class="text-danger">*</span></th>
                     <th class="text-uppercase" >SATUAN</th>
                     <th class="text-uppercase" style="width:250px !important">Catatan</th>
+                    <th  style="width:80px">Aksi</th>
                 </thead>
-                <tbody class="item_form" id="itemDPM">
+                <tbody class="item_form">
                     @foreach($ttb_items as $item) 
                         <tr class="product_1">
                             <input type="hidden" value="{{ $item->id }}" name="ttb_itemID[]">
@@ -129,19 +134,20 @@
 
                             <td>{{ $item->code_rack }}</td>
                             <td>
-                                {{ $item->productCode }} <br>
+                                {{ $item->productCode }} -
                                 {{ $item->productName }} <br>
                                 <small>PN/SPEC: {{ $item->productPartNumber }} </small></td>
-                            <td class="text-center">{{$item->stock_onhand + $item->qty}}</td>
+                            <td class="text-center">{{$item->stock_onhand}}</td>
                             <td>
-                                <input name="qty_stock[]" type="hidden" value="{{$item->stock_onhand + $item->qty}}"  id='qty_stock_{{$item->id}}'>
-                                <input name="qty_real[]" type="hidden"  value="{{$item->stock_onhand}}" >
-                                <input type="hidden" name="qty_ttb[]" class="form-control text-right" value="{{$item->qty}}" >
+                                <input name="qty_stock[]" type="hidden" value="{{$item->stock_onhand}}"  id='qty_stock_{{$item->id}}'>
                                 <input type="number" name="qty[]" class="form-control text-right" id='qty_ttb_{{$item->id}}' value="{{$item->qty}}" min="1" oninput="this.value = Math.abs(this.value)" onwheel="return false;">
                             </td>
-                            <td class="text-left">{{ $item->unit }}</td>
+                            <td class="text-center">{{ $item->unit }}</td>
                             <td>
                                 {!! Form::textarea('notes[]', $item->description, ['class' => 'form-control', 'rows' => 2, 'placeholder' => '']) !!}
+                            </td>
+                            <td class="text-center">
+                                <a href="{{ route('logistic.ttb.remove_item',['ttb_id'=>$item->id ]) }}"  title="Hapus Item" data-toggle='tooltip' class='btn btn-danger' id="btn-remove"><span class='ti-trash icon-lg'></span> </button>
                             </td>
                         </tr>
                     @endforeach
@@ -181,6 +187,61 @@
 
         @endforeach
 
+
+        var wrapper = $(".item_form");
+        var add_sk = $(".add_item");
+        var i = 0;
+
+        $(document).on("click", ".add_item", function(e) {
+            i += 1;
+            e.preventDefault();
+            $(wrapper).append(
+                '<tr class="product[] dpm" level_'+i+'">' +
+                    '<td>' +
+                        '<span id="rack_'+i+'"></span>' +
+                    '</td>' +
+                    '<td style="max-width: 350px">' +
+                        '<input type="hidden" name="index[]" value="'+i+'">' +
+                        '<select name="inv_id_new[]" class="form-control productItem product narrow wrap" id="product_'+i+'" required></select>' +
+                    '</td>' +
+                    '<td class="text-center">' +
+                        '<span id="preview_qty_stock_'+i+'"></span>' +
+                        '<input name="qty_stock[]" type="hidden" id="qty_stock_'+i+'">' +
+                    '</td>' +
+                    '<td>' +
+                        '<input type="number" name="qty_new[]" class="form-control qtyItem  text-right"  min="0.1" required id="qty_ttb_'+i+'" onwheel="return false;">' +
+                    '</td>' +
+                    '<td class="text-center">' +
+                        '<span id="measure_'+i+'"></span>' +
+                    '</td>' +
+                    '<td>' +
+                        '<textarea name="notes_new[]" class="form-control" id="description_'+i+'"></textarea>' +
+                    '</td>' +
+                    '<td class="text-center">' +
+                        '<a class="remove_item text-white btn btn-danger btn-md"><i class="ti-trash"></i></a>' +
+                        '<div id="js_'+i+'" ></div>'+
+                    '</td>' +
+                '</tr>'
+            );
+
+            var countTTB = $('#tableTTB tbody tr').length;
+            $("#countTTB").html(countTTB);
+
+            $.ajax({
+                url: "{{ route('ttb.js') }}/"+i,
+                type: "GET",
+                success: function(data){
+                    $('#js_'+i).html(data);
+                }
+            });
+
+        });
+
+        $(document).on("click", ".remove_item", function() {
+            $(this).parents("tr").remove();
+            var countTTB = $('#tableTTB tbody tr').length;
+            $("#countTTB").html(countTTB);
+        });
         
         $('#form-dpm').validate({
             rules: {

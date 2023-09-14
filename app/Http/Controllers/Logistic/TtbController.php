@@ -282,7 +282,7 @@ class TtbController extends Controller
                     'description'   => $request->get('notes')[$i]
                 ];
 
-                $stock_onhand   = $inv->stock_onhand -  $request->get('qty')[$i];
+                $stock_onhand   = $inv->stock_onhand - $request->get('qty')[$i];
                 $stock_out      = $inv->out +  $request->get('qty')[$i];
                 $stock_status   = getStatusInventory($inv->stock_max, $inv->stock_min, $stock_onhand,'raw');
 
@@ -315,15 +315,15 @@ class TtbController extends Controller
 
             }
             InventoryTtbItem::insert($dataTTB);
-
-            $ids        = implode(',', $ids);
-            $update     = implode(' ', $update);
-            $out        = implode(' ', $out);
-            $status     = implode(' ', $status);
-
-            \DB::update("UPDATE inventories SET stock_onhand = CASE {$update} END, out = CASE {$out} END, stock_status = CASE {$status} END WHERE id in ({$ids})");
-
+          
             if ($request->get('status')==1) {
+                $ids        = implode(',', $ids);
+                $update     = implode(' ', $update);
+                $out        = implode(' ', $out);
+                $status     = implode(' ', $status);
+    
+                \DB::update("UPDATE inventories SET stock_onhand = CASE {$update} END, out = CASE {$out} END, stock_status = CASE {$status} END WHERE id in ({$ids})");
+
                 InventoryHistory::insert($invHistory);
 
                 if (config('app.mail_status')=='on' && count($productUrgentStock) > 0) {
@@ -429,47 +429,118 @@ class TtbController extends Controller
             $notes[]    = "WHEN id = {$request->get('ttb_itemID')[$i]} THEN '".$request->get('notes')[$i]."'";
             $qty[]      = "WHEN id = {$request->get('ttb_itemID')[$i]} THEN ".$request->get('qty')[$i];
         }
-
         $ids    = implode(',', $ids);
         $notes  = implode(' ', $notes);
         $qty    = implode(' ', $qty);
-
         \DB::update("UPDATE inventory_ttb_items SET qty = CASE {$qty} END, description = CASE {$notes} END WHERE id in ({$ids})");
+
+
+        if($request->get('inv_id_new')){
+
+            $dataTTB = $ids = $update = $out =[];
+
+            $product = $request->get('inv_id_new');
+            for($i=0;$i < count($product);$i++) {
+                $inv = Inventory::find($request->get('inv_id_new')[$i]);
+
+                $dataTTB[] = [
+                    'inventory_ttb_id'  => $ttb->id,
+                    'inventory_id'      => $request->get('inv_id_new')[$i],
+                    'description'       => $request->get('notes_new')[$i],
+                    'qty'               => $request->get('qty_new')[$i],
+                    'qty_awal'          => $inv->stock_onhand,
+                    'price'             => $inv->price,
+                ];
+
+                $invHistoryNew[] = [
+                    'inventory_id'  => $request->get('inv_id_new')[$i],
+                    'qty_out'       => $request->get('qty_new')[$i],
+                    'qty_awal'      => $inv->stock_onhand,
+                    'message'       => $ttb->doc_no,
+                    'description'   => $request->get('notes_new')[$i]
+                ];
+
+                $stock_onhand   = $inv->stock_onhand - $request->get('qty_new')[$i];
+                $stock_out      = $inv->out +  $request->get('qty_new')[$i];
+                $stock_status   = getStatusInventory($inv->stock_max, $inv->stock_min, $stock_onhand,'raw');
+
+                $ids[]          = $request->get('inv_id_new')[$i];
+                $out[]          = "WHEN id = {$request->get('inv_id_new')[$i]} THEN $stock_out";
+                $update[]       = "WHEN id = {$request->get('inv_id_new')[$i]} THEN $stock_onhand";
+                $status[]       = "WHEN id = {$request->get('inv_id_new')[$i]} THEN '".$stock_status."'";
+
+                if(getStatusInventory($inv->stock_max, $inv->stock_min, $stock_onhand,'raw') == 'Urgent Order'){
+                    $productUrgentStock [] = [
+                        'productCode' => $inv->product->code,
+                        'productName' => $inv->product->name,
+                        'rack'        => $inv->code_rack,
+                        'stock'       => $stock_onhand,
+                        'min'         => $inv->stock_min,
+                        'max'         => $inv->stock_max
+                    ];
+
+                    $email_inventory = config('app.mail_inventory');
+                    $emailCC         = explode(",",$location->email);
+                    $msgData = array(
+                        'title'         => 'Informasi Stock Urgent Order',
+                        'emailCC'       => $emailCC,
+                        'no_ttb'        => $ttb->doc_no,
+                        'email'         => $location->email,
+                        'name'          => $location->name,
+                        'product'       => $productUrgentStock
+                    );
+                }
+            }
+            InventoryTtbItem::insert($dataTTB);
+
+            if ($request->get('status')==1) {
+                $ids        = implode(',', $ids);
+                $update     = implode(' ', $update);
+                $out        = implode(' ', $out);
+                $status     = implode(' ', $status);
+    
+                \DB::update("UPDATE inventories SET stock_onhand = CASE {$update} END, out = CASE {$out} END, stock_status = CASE {$status} END WHERE id in ({$ids})");
+
+                InventoryHistory::insert($invHistory);
+
+                if (config('app.mail_status')=='on' && count($productUrgentStock) > 0) {
+                    Mail::send('emails.inv_stock', $msgData, function ($message) use ($msgData) {
+                        $message->to($msgData['email'], $msgData['name'])
+                        ->subject('Informasi Stock Urgent Order');
+                        $message->cc($msgData['emailCC'], $name = null)
+                        ->subject('Informasi Stock Urgent Order');
+                     });
+                }
+            }
+            
+        }
+
 
         $ids = $update = $out =[];
         $product = $request->get('inv_id');
         for($i=0;$i < count($product);$i++) {
-
-            if($request->get('qty')[$i] > $request->get('qty_ttb')[$i]){
-                $stock_onhand   = $request->get('qty_stock')[$i] -  $request->get('qty')[$i];
-                $stock_out      = $request->get('stock_out')[$i] + ($request->get('qty')[$i] - $request->get('qty_ttb')[$i]);
-            }elseif($request->get('qty')[$i] < $request->get('qty_ttb')[$i]){
-                $qty_retur      = $request->get('qty_ttb')[$i] - $request->get('qty')[$i];
-                $stock_onhand   = $request->get('qty_real')[$i] + $qty_retur;
-                $stock_out      = $request->get('stock_out')[$i] - ($request->get('qty_ttb')[$i] - $request->get('qty')[$i]);
-            }else{
-                $stock_onhand   = $request->get('qty_real')[$i];
-                $stock_out      = $request->get('stock_out')[$i];
-            }
+            $stock_onhand   = $request->get('qty_stock')[$i] -  $request->get('qty')[$i];
+            $stock_out      = $request->get('stock_out')[$i] + ($request->get('qty')[$i]);
             $ids[]      = $request->get('inv_id')[$i];
             $update[]   = "WHEN id = {$request->get('inv_id')[$i]} THEN $stock_onhand";
             $out[]      = "WHEN id = {$request->get('inv_id')[$i]} THEN $stock_out";
-
         }
         $ids        = implode(',', $ids);
         $update     = implode(' ', $update);
         $out        = implode(' ', $out);
 
-        \DB::update("UPDATE inventories SET stock_onhand = CASE {$update} END,  out = CASE {$out} END WHERE id in ({$ids})");
 
         if ($request->get('status')==1) {
+
+            \DB::update("UPDATE inventories SET stock_onhand = CASE {$update} END,  out = CASE {$out} END WHERE id in ({$ids})");
+
             $location  = DB::table('locations')
             ->select('locations.name AS name','locations.alias AS code','companies.alias AS companyCode','locations.email AS email')
             ->leftJoin('companies','companies.id','=','locations.company_id')
             ->where("locations.id", $request->get('location_id'))->first();
 
             $productUrgentStock = [];
-            for($i=0;$i < count($ttb_itemID);$i++) {
+            for($i=0;$i < count($product);$i++) {
                 $onhand   = $request->get('qty_stock')[$i] -  $request->get('qty')[$i];
                 $max      = $request->get('stock_max')[$i];
                 $min      = $request->get('stock_min')[$i];
@@ -664,12 +735,25 @@ class TtbController extends Controller
         return view('logistic.ttb.search', compact('data','location','department','search','start_date','end_date','project'));
     }
 
-    
+    public function getJs($id)
+    {
+        $id = $id;
+        return view('logistic.ttb.js', compact('id'));
+    }
 
     public function export(Request $request)
     {
         $date = date('Y-m-d');
         return Excel::download(new TtbExport($request->get('department_id'), $request->get('location_id'),  $request->get('project_id'), $request->get('start_date'), $request->get('end_date')), 'Report-TTB-'.$date.'.xlsx');
     }
+
+
+    public function remove_item(Request $request)
+    {
+        $ttb = InventoryTtbItem::findOrFail($request->get('ttb_id'));
+        $ttb->delete();
+        return redirect()->back()->with(['success' => 'Delete Data Berhasil!']);
+    }
+
 
 }
