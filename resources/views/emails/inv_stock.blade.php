@@ -36,7 +36,6 @@
                             <table width="100%" border="1" style="border-collapse:collapse;color:#1f2240;">
                               <tr>
                                  <th> No</th>
-                                 <th> Rak </th>
                                  <th> Kode </th>
                                  <th> Produk </th>
                                  <th> Stok</th>
@@ -49,7 +48,6 @@
                               @foreach ($product as $item)
                                  <tr>
                                     <td style="text-align:center"> {{ $no }}</td>
-                                    <td> {{ $item['rack'] }}</td>
                                     <td> {{ $item['productCode'] }}</td>
                                     <td> {{ $item['productName'] }}</td>
                                     <td style="text-align:center"> {{ $item['stock'] }}</td>

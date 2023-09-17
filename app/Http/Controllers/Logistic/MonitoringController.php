@@ -120,16 +120,15 @@ class MonitoringController extends Controller
 
         $pr         = PurchaseRequisition::getByDPM($id['0']);
         $po         = PurchaseOrder::getByDPM($id['0']);
-
         $lpb        = Lpb::getByDPM($id['0']);
 
-        $lpb_id = [];
-        $spb = [];
+        $lpb_id = $spb = [];
+
         foreach($lpb as $val){
             $lpb_id []= $val->id;
         }
 
-        $spb    = Spb::getByLPBItem($lpb_id);
+        $spb = Spb::getByLPBItem($lpb_id);
 
         $spb_data = [];
         $spb_item_id = [];
@@ -141,11 +140,9 @@ class MonitoringController extends Controller
             $spb_data[$val->spb_id]['created'] = $val->created;
             $spb_data[$val->spb_id]['created_at'] = $val->created_at;
             $spb_data[$val->spb_id]['type']    = $val->type;
-            $spb_data[$val->spb_id]['companyCode'] = $val->companyCode;
-            $spb_data[$val->spb_id]['locationCode'] = $val->locationCode;
         }
 
-        $bpb    = Bpb::getByLPBItem($spb_item_id);
+        $bpb = Bpb::getByLPBItem($spb_item_id);
 
 
         $bpb_data = [];
@@ -154,14 +151,11 @@ class MonitoringController extends Controller
             $spb_kolis_id[] = $val->spb_item_id;
             $bpb_data[$val->bpb_id]['doc_no']  = $val->doc_no;
             $bpb_data[$val->bpb_id]['bpb_id']  = $val->bpb_id;
-            //$bpb_data[$val->bpb_id]['spb_item_id'] = $val->spb_item_id;
             $bpb_data[$val->bpb_id]['spb_item_id'] = $spb_kolis_id;
             $bpb_data[$val->bpb_id]['spb_no']  = $val->spb_no;
             $bpb_data[$val->bpb_id]['created'] = $val->created;
             $bpb_data[$val->bpb_id]['created_at'] = $val->created_at;
             $bpb_data[$val->bpb_id]['received_by']    = $val->received_by;
-            $bpb_data[$val->bpb_id]['companyCode'] = $val->companyCode;
-            $bpb_data[$val->bpb_id]['locationCode'] = $val->locationCode;
         }
 
         return view('logistic.monitoring.dpm.show', compact('dpm','dpm_items','pr','po','lpb','spb_data','bpb_data','pr_history'));

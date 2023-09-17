@@ -45,6 +45,7 @@ class InventoryTtbItem extends Model
         'inventories.stock_min',
         'inventories.stock_max',
         'inventories.out',
+        'inventories.in',
         'inventory_ttb_items.*',
         'cost_centre.name AS cost_center',
         'cost_centre.code AS coa',
@@ -67,5 +68,10 @@ class InventoryTtbItem extends Model
         return $query;
         
     }
+
+    public function ttb(){
+        return $this->belongsTo(InventoryTtb::class,'inventory_ttb_id');
+    }
+
 
 }

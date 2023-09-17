@@ -54,6 +54,18 @@
             </div>
         </div>
 
+        <div class="form-group row">
+            <label class="col-sm-3">Pengguna</label>
+            <div class="col-sm-8">
+                {!! Form::text('used', old('used'), ['class' => 'form-control', 'placeholder' => '']) !!}
+                @if($errors->has('used'))
+                    <p class="help-block">
+                        {{ $errors->first('used') }}
+                    </p>
+                @endif
+            </div>
+        </div>
+
     </div>
 
     <div class="col-lg-6">

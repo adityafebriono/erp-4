@@ -22,31 +22,48 @@ class Spb extends Model
     *
     * @var array
     */
-   protected $fillable = [
-      'doc_no','dpm_no',
-      'location_id','delivered_by','delivered_pic','delivered_pic_telp','created_by','received_pic','received_pic_telp','status','notes','lpb_id','type','checker','checker_sign','operator','operator_sign','publish',
-      'date_transaction'
-   ];
+    protected $guarded    = ['id'];
 
    public function scopeSearch($query, $s)
    {
       return $query->where('doc_no', 'ilike', '%'.$s.'%');
    }
 
+
+   public static function getData($request, $user = null){
+
+      $query = DB::table('spb')
+      ->select('spb.*','users.name AS created')
+      ->leftJoin('users', 'users.id', '=', 'spb.created_by')
+      ->when(!empty($user), function ($query) use ($user) {
+          return $query->where('spb.created_by', $user);
+      })
+      ->when(!empty($request['type']), function ($query) use ($request) {
+          return $query->where('spb.type',$request['type']);
+      })
+      ->when(!empty($request['amp;start_date']), function ($query) use ($request) {
+          $start = date("Y-m-d",strtotime($request['amp;start_date']));
+          $end   = date("Y-m-d",strtotime($request['amp;end_date']."+1 day"));
+          return $query->whereBetween('spb.created_at', [$start , $end]);
+      });
+
+      return $query;
+
+  }
+
+
+
    public static function getByID($id){
 
       $query = DB::table('spb')
       ->select('spb.*',
-         'expeditions.name AS expedition','expeditions.address AS expeditionAddress',
-         'expeditions.pic AS expeditionPIC','expeditions.email AS expeditionEmail',
-         'users.name AS created','locations.id AS locationID','locations.alias AS locationCode','companies.alias AS companyCode',
-         'locations.address AS locationAddress','locations.telp AS locationTelp','locations.name AS locationName',
-         'companies.name AS companyName','companies.fax AS companyFax','companies.address AS companyAddress','companies.telp AS companyTelp',
-         'companies.stempel AS companyStempel'
+         'expeditions.name AS expedition',
+         'expeditions.address AS expeditionAddress',
+         'expeditions.pic AS expeditionPIC',
+         'expeditions.email AS expeditionEmail',
+         'users.name AS created',
         )
       ->leftJoin('expeditions', 'expeditions.id', '=', 'spb.delivered_by')
-      ->leftJoin('locations', 'locations.id', '=', 'spb.location_id')
-      ->leftJoin('companies', 'companies.id', '=', 'locations.company_id')
       ->leftJoin('users', 'users.id', '=', 'spb.created_by')
       ->where('spb.id', $id)
       ->first();
@@ -58,9 +75,10 @@ class Spb extends Model
 
    public static function getByLPB($id){
       $query = DB::table('spb')
-      ->select('spb.*','users.name AS created','locations.id AS locationID','locations.alias AS locationCode','companies.alias AS companyCode')
-      ->leftJoin('locations', 'locations.id', '=', 'spb.location_id')
-      ->leftJoin('companies', 'companies.id', '=', 'locations.company_id')
+      ->select(
+         'spb.*',
+         'users.name AS created'
+      )
       ->leftJoin('users', 'users.id', '=', 'spb.created_by')
       ->where('spb.lpb_id', $id)
       ->get();
@@ -72,12 +90,14 @@ class Spb extends Model
 
    public static function getByLPBItem($id){
       $query = DB::table('spb_kolis')
-      ->select('spb.doc_no','spb.created_at','spb.type',
-      'spb_kolis.*','users.name AS created','locations.id AS locationID',
-      'locations.alias AS locationCode','companies.alias AS companyCode')
+      ->select(
+         'spb.doc_no',
+         'spb.created_at',
+         'spb.type',
+         'spb_kolis.*',
+         'users.name AS created'
+      )
       ->leftJoin('spb', 'spb.id', '=', 'spb_kolis.spb_id')
-      ->leftJoin('locations', 'locations.id', '=', 'spb.location_id')
-      ->leftJoin('companies', 'companies.id', '=', 'locations.company_id')
       ->leftJoin('users', 'users.id', '=', 'spb.created_by')
       ->whereIn('spb_kolis.lpb_id', $id)
       ->get();
@@ -89,22 +109,30 @@ class Spb extends Model
    public static function getProductItem($id){
 
       $query = DB::table('spb_kolis')
-        ->select(DB::raw('cast(spb_kolis.no AS INT) as no_koli'),
-        'spb_kolis.id AS idKoli',
-        'spb_kolis.qty AS qtyKoli',
-        'spb_kolis.uuid AS uuid',
-        'spb_kolis.annotation',
-        'suppliers.name AS supplier',
-        'po.doc_no AS noPO',
-        'purchase_requisitions.dpm_no AS noDPM',
-        'lpb.doc_no AS noLPB',
-        'lpb_items.qty AS qty',
-        'po_items.price as price','po_items.discount AS price_discount',
-        'master_item_products.name AS product', 'master_item_products.id AS productID',
-        'departments.name AS department',
-        'po_items.specification',
-        'suppliers.id AS supplierID',
-        'master_item_products.code AS productCode', 'master_item_products.part_number AS productPartNumber', 'master_item_brands.name AS productBrand',  'po_items.measure', 'spb.location_id as locationID')
+        ->select(
+            DB::raw('cast(spb_kolis.no AS INT) as no_koli'),
+            'spb_kolis.id AS idKoli',
+            'spb_kolis.qty AS qtyKoli',
+            'spb_kolis.uuid AS uuid',
+            'spb_kolis.annotation',
+            'suppliers.name AS supplier',
+            'po.doc_no AS noPO',
+            'purchase_requisitions.dpm_no AS noDPM',
+            'lpb.doc_no AS noLPB',
+            'lpb_items.qty AS qty',
+            'po_items.price as price',
+            'po_items.discount AS price_discount',
+            'master_item_products.name AS product', 
+            'master_item_products.id AS productID',
+            'departments.name AS department',
+            'po_items.specification',
+            'suppliers.id AS supplierID',
+            'master_item_products.code AS productCode', 
+            'master_item_products.part_number AS productPartNumber',
+            'master_item_brands.name AS productBrand',  
+            'po_items.measure', 
+            'spb.type'
+         )
         ->leftJoin('lpb_items', 'lpb_items.id', '=', 'spb_kolis.spb_item_id')
         ->leftJoin('po_items', 'po_items.id', '=', 'lpb_items.po_item_id')
         ->leftJoin('purchase_items', 'purchase_items.id', '=', 'po_items.pr_item_id')
@@ -127,13 +155,15 @@ class Spb extends Model
 
       $query = DB::table('spb_kolis')
         ->select(
-        DB::raw('cast(spb_kolis.no AS INT) as no_koli'),
-         'spb_kolis.id AS idKoli', 'spb_kolis.qty AS qtyKoli',
+         DB::raw('cast(spb_kolis.no AS INT) as no_koli'),
+         'spb_kolis.id AS idKoli', 
+         'spb_kolis.qty AS qtyKoli',
          'spb_kolis.annotation',
          'spb_kolis.qty_parsial',
          'spb_kolis.uuid AS uuid',
          'spb_kolis.bpb_status',
          'spb_kolis.pr_item_id',
+         'spb_kolis.location_id',
          'suppliers.name AS supplier',
          'po.doc_no AS noPO',
          'purchase_requisitions.dpm_no AS noDPM',
@@ -193,7 +223,7 @@ class Spb extends Model
         ->leftJoin('master_item_products', 'master_item_products.id', '=', 'lpb_items.product_id')
         ->leftJoin('master_item_brands', 'master_item_brands.id', '=', 'master_item_products.brand_id')
 	     ->leftJoin('suppliers', 'suppliers.id', '=', 'po.supplier_id')
-        ->leftJoin('departments', 'departments.id', '=', 'purchase_requisitions.department_id')
+        ->leftJoin('departments', 'departments.id', '=', 'purchase_requisitions.department_ids')
         ->where('spb_kolis.spb_id', $id)
         ->where('spb_kolis.status_insurance_'.$type, 0)
         ->orderBy('spb_kolis.no', 'ASC')

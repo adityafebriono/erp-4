@@ -56,37 +56,18 @@ class BpbFrancoController extends Controller
         return view('logistic.bpb_franco.index',compact('location'));
     }
 
-    public function datatables()
+    public function datatables(Request $request)
     {
         if (! Gate::allows('bpb')) {
             return abort(401);
         }
 
-        if(isAdministratorCompany() || isLocationAdministrator()){
-            $result = DB::table('bpb')
-            ->select('bpb.*','po.doc_no AS noPO')
-            ->leftJoin('po', 'po.id', '=', 'bpb.po_id')
-            ->leftJoin('locations', 'locations.id', '=', 'bpb.location_id')
-            ->where('locations.company_id', Auth::user()->company_id)
-            ->whereNotNull('po_id')
-            ->orderBy('bpb.created_at', 'DESC');
-        }elseif(isAdministratorLocation()){
-            $result = DB::table('bpb')
-            ->select('bpb.*','po.doc_no AS noPO')
-            ->leftJoin('po', 'po.id', '=', 'bpb.po_id')
-            ->where('bpb.location_id', Auth::user()->location_id)
-            ->whereNotNull('po_id')
-            ->orderBy('bpb.publish', 'DESC');
-        }
-        else{
-            $result = DB::table('bpb')
-            ->select('bpb.*','po.doc_no AS noPO')
-            ->whereNotNull('po_id')
-            ->leftJoin('po', 'po.id', '=', 'bpb.po_id')
-            ->orderBy('bpb.created_at', 'DESC');
-        }
+        $data = $request->all();
 
-       return  DataTables::of($result)
+        if(isAdministrator() || isAdmin() ) $result  = Bpb::getDataFranco($data);
+        else $result  = Bpb::getDataFranco($data, Auth::user()->id);
+
+        return  DataTables::of($result)
         ->addColumn('action', function ($result) {
             $url_edit = "<a href='".route('logistic.bpb_franco.edit', Hashids::encode($result->id))."' title='".trans('Edit')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-pencil icon-lg'></span> </a>";
             $url_view = "<a href='".route('logistic.bpb_franco.show', Hashids::encode($result->id))."' title='".trans('app.show_title')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-eye icon-lg'></span> </a>";
@@ -125,47 +106,34 @@ class BpbFrancoController extends Controller
         return view('logistic.bpb_franco.create', compact('po','po_items'));
     }
 
-    /**
-     * Store a newly created User in storage.
-     *
-     * @param  \App\Http\Requests\StoreUsersRequest  $request
-     * @return \Illuminate\Http\Response
-     */
+
     public function store(Request $request)
     {
         if (! Gate::allows('bpb')) {
             return abort(401);
         }
 
+        $data = $request->all();
+
         if ($request->get('status')==1) {
-            $increment = DB::table('bpb')
-            ->whereYear("publish", date('Y'))
-            ->where('location_id', $request->get('locationID'))
+            $increment = Bpb::whereYear("publish", date('Y'))
+            ->whereNull('spb_id')
             ->where('status','!=', 0)
-            ->get();
+            ->count();
 
-            $num = sprintf("%'.05d", count($increment) + 1) ;
-
-            $no_bpb = "BPBF-". $request->get('companyCode')."-". $request->get('locationCode')."-".date('my')."-".$num;
-
+            $nomor = "BPB-FRANCO-".date('my')."-". sprintf("%'.05d", $increment + 1) ;
             $data['status']    = 1;
             $data['publish']   = date('Y-m-d');
 
         }else{
-            $no_bpb = "BPBF-". $request->get('companyCode')."-". $request->get('locationCode')."-".date('my')."-DRAFT";
+            $nomor = "BPB-FRANCO-".date('my')."-DRAFT";
             $data['status']        = 0;
-            $dataHistory['jenis']  = 'draft';
         }
 
-        $data['received_by']= $request->get('received_by');
-        $data['doc_no']  = $no_bpb;
-        $data['location_id'] = $request->get('locationID');
-        $data['notes']   = $request->get('notes');
-        $data['po_id']  = $request->get('po_id');
+        $data['doc_no']  = $nomor;
         $data['created_by']  = Auth::user()->id;
 
         DB::beginTransaction();
-
         try {
 
             $bpb = Bpb::create($data);
@@ -242,23 +210,23 @@ class BpbFrancoController extends Controller
                         $qtyConversion = $request->get('qty_bpb')[$i]*$request->get('conversion')[$i];
 
                         if($inv){
-                            $invHistory = [
+                            $invHistory  []= [
                                 'inventory_id'  => $inv->id,
                                 'qty_in'        => $qtyConversion,
                                 'qty_awal'      => $inv->stock_onhand,
-                                'message'       => $no_bpb,
+                                'message'       => $nomor,
                                 'notes'         => json_encode($notes)
                             ];
 
                             InventoryHistory::insert($invHistory);
 
-                            $data['price'] = $price_item;
-                            $data['price_after_discount'] = $request->get('price_after_discount')[$i];
-                            $data['in']           = $inv->in + $qtyConversion;
-                            $stock_onhand         = $inv->stock_onhand + $qtyConversion;
-                            $data['stock_onhand'] = $stock_onhand;
-                            $data['stock_status'] = getStatusInventory($inv->stock_max, $inv->stock_min, $stock_onhand,'raw');
-                            $inv->update($data);
+                            $dataInventory['price'] = $price_item;
+                            $dataInventory['price_after_discount'] = $request->get('price_after_discount')[$i];
+                            $dataInventory['in'] = $inv->in + $qtyConversion;
+                            $stock_onhand = $inv->stock_onhand + $qtyConversion;
+                            $dataInventory['stock_onhand'] = $stock_onhand;
+                            $dataInventory['stock_status'] = getStatusInventory($inv->stock_max, $inv->stock_min, $stock_onhand,'raw');
+                            $inv->update($dataInventory);
 
                         }else{
                             $dataInv = [
@@ -275,22 +243,22 @@ class BpbFrancoController extends Controller
                             ];
                             $inv = Inventory::create($dataInv);
 
-                            $invHistory = [
+                            $invHistory []= [
                                 'inventory_id'  => $inv->id,
                                 'qty_in'        => $qtyConversion,
                                 'qty_awal'      => 0,
-                                'message'       => $no_bpb,
+                                'message'       => $nomor,
                                 'notes'         => json_encode($notes)
                             ];
-                            InventoryHistory::insert($invHistory);
                         }
 
                     }
                 }
+                InventoryHistory::insert($invHistory);
+
             }
 
             DB::commit();
-
             return redirect()->route('logistic.bpb_franco.show',Hashids::encode($bpb->id))->with(['success' => 'Input BPB Berhasil!']);
         } catch (\Exception $e) {
 
@@ -298,7 +266,6 @@ class BpbFrancoController extends Controller
             return redirect()->back()->withErrors(['error' => $e->getMessage()]);
         }
     }
-
 
 
     public function show($id)
@@ -351,153 +318,146 @@ class BpbFrancoController extends Controller
 
         if ($request->get('status')==1) {
 
-            $increment = DB::table('bpb')
-            ->whereYear("publish", date('Y'))
-            ->where('location_id', $request->get('locationID'))
+            $increment = Bpb::whereYear("publish", date('Y'))
+            ->whereNull('spb_id')
             ->where('status','!=', 0)
-            ->get();
-            $num = sprintf("%'.05d", count($increment) + 1) ;
+            ->count();
 
-            $doc_no     = explode('-',$bpb->doc_no);
-            $location   = $doc_no['2'];
-            $company    = $doc_no['1'];
-            $no_bpb = "BPBF-".$company."-".$location."-".date('my')."-".$num;
-            $data['doc_no']    = $no_bpb;
+            $nomor = "BPB-FRANCO-".date('my')."-".sprintf("%'.05d", $increment + 1) ;
+            $data['doc_no']    = $nomor;
             $data['status']    = 1;
             $data['publish']   = date('Y-m-d');
         }else{
             $data['status']        = 0;
-            $dataHistory['jenis']  = 'draft';
         }
 
-        $data['received_by']    = $request->get('received_by');
-        $data['notes']          = $request->get('notes');
         $data['updated_by']     = Auth::user()->id;
 
-        $bpb->update($data);
+        DB::beginTransaction();
+        try {
+                
+            $bpb->update($data);
 
-        $dataBPB = [];
-        $cases  = [];
-        $parsial = [];
-        $parsialItem = [];
-        $qty_parsial = [];
-        $ids = [];
-
-        $item = $request->get('po_item_id');
-
-        $bpb_items_delete = BpbItem::where('bpb_id',$id)->delete();
-
-        for($i=0;$i < count($item);$i++) {
-
-            $dataBPB[] = [
-                'bpb_id'        => $bpb->id,
-                'spb_item_id'   => $request->get('po_item_id')[$i],
-                'pr_item_id'    => $request->get('pr_item_id')[$i],
-                'qty'           => $request->get('qty_bpb')[$i],
-                'description'   => $request->get('description')[$i],
-            ];
-
-            $ids[]          = $request->get('po_item_id')[$i];
-
-            if($request->get('qty_po')[$i] == $request->get('qty_bpb')[$i]){
-                $cases[]        = "WHEN id = {$request->get('po_item_id')[$i]} THEN 1";
-                $qty_parsial [] = "WHEN id = {$request->get('po_item_id')[$i]} THEN 0";
-                $parsial[]      = '1';
-            }else{
-                $qtyParsial     = $request->get('qty_po')[$i] - $request->get('qty_bpb')[$i];
-                $cases[]        = "WHEN id = {$request->get('po_item_id')[$i]} THEN 2";
-                $qty_parsial [] = "WHEN id = {$request->get('po_item_id')[$i]} THEN ".$qtyParsial;
-                $parsial[]      = '2';
-            }
-
-        }
-
-        $ids        = implode(',', $ids);
-        $cases      = implode(' ', $cases);
-        $qty_parsial= implode(' ', $qty_parsial);
-
-        if ($request->get('status')==1) {
-            \DB::update("UPDATE po_items SET lpb_status = CASE {$cases} END, qty_parsial = CASE {$qty_parsial} END WHERE id in ({$ids})");
-        }
+            BpbItem::where('bpb_id',$id)->delete();
         
-        BpbItem::insert($dataBPB);
-
-        if (in_array('2', $parsial)) {
-            $dataPO['status'] = '4';
-        }else{
-            $dataPO['status'] = '5';
-        }
-        $po = PurchaseOrder::findOrFail($request->get('po_id'));
-        $po->update($dataPO);
-
-
-        if ($request->get('status')==1) {
-            $dataInv = $invHistory = [];
+            $dataBPB = $cases = $parsial = $parsialItem = $qty_parsial = $ids = [];
+            $item = $request->get('po_item_id');
 
             for($i=0;$i < count($item);$i++) {
-                $inv  = Inventory::where('location_id',$request->get('locationID'))
-                        ->where('product_id',$request->get('product_id')[$i])
-                        ->where('measure_id',$request->get('measure_id')[$i])
-                        ->first();
 
-                $price_item = $request->get('price')[$i] - ($request->get('price')[$i] * $request->get('discount')[$i]/100);
+                $dataBPB[] = [
+                    'bpb_id'        => $bpb->id,
+                    'spb_item_id'   => $request->get('po_item_id')[$i],
+                    'pr_item_id'    => $request->get('pr_item_id')[$i],
+                    'qty'           => $request->get('qty_bpb')[$i],
+                    'description'   => $request->get('description')[$i],
+                ];
 
-                $notes = array(
-                    'po'    => $bpb->purchaseOrder->doc_no,
-                    'price' => $price_item,
-                );
+                $ids[] = $request->get('po_item_id')[$i];
 
-                $qtyConversion = $request->get('qty_bpb')[$i]*$request->get('conversion')[$i];
-
-                if($inv){
-                    $invHistory[] = [
-                        'inventory_id'  => $inv->id,
-                        'qty_in'        => $qtyConversion,
-                        'qty_awal'      => $inv->stock_onhand,
-                        'message'       => $no_bpb,
-                        'notes'         => json_encode($notes)
-                    ];
-
-                    if ($inv->stock_onhand == 0 ){
-                        $dataInvExist['price'] = $price_item;
-                    }else{
-                        $dataInvExist['price'] = ($price_item + $inv->price) / 2;
-                    }
-
-                    $dataInvExist['in'] = $inv->in + $qtyConversion;
-                    $stock_onhand  = $inv->stock_onhand + $qtyConversion;
-                    $dataInvExist['stock_onhand'] = $stock_onhand;
-                    $dataInvExist['stock_status'] = getStatusInventory($inv->stock_max, $inv->stock_min, $stock_onhand,'raw');
-
-                    $inv->update($dataInvExist);
-
+                if($request->get('qty_po')[$i] == $request->get('qty_bpb')[$i]){
+                    $cases[]        = "WHEN id = {$request->get('po_item_id')[$i]} THEN 1";
+                    $qty_parsial [] = "WHEN id = {$request->get('po_item_id')[$i]} THEN 0";
+                    $parsial[]      = '1';
                 }else{
-                    $dataInv = [
-                        'product_id'    => $request->get('product_id')[$i],
-                        'measure_id'    => $request->get('measure_id')[$i],
-                        'location_id'   => $request->get('locationID'),
-                        'stock_onhand'  => $qtyConversion,
-                        'initial'       => 0,
-                        'in'            => $qtyConversion,
-                        'stock_status'  => 'Over Stock',
-                        'uuid'          => Str::uuid(),
-                        'price'         => $request->get('price')[$i]
-                 ];
-                    $inv = Inventory::create($dataInv);
-
-                    $invHistory[] = [
-                        'inventory_id'  => $inv->id,
-                        'qty_in'        => $qtyConversion,
-                        'qty_awal'      => 0,
-                        'message'       => $no_bpb,
-                        'notes'         => json_encode($notes)
-                    ];
+                    $qtyParsial     = $request->get('qty_po')[$i] - $request->get('qty_bpb')[$i];
+                    $cases[]        = "WHEN id = {$request->get('po_item_id')[$i]} THEN 2";
+                    $qty_parsial [] = "WHEN id = {$request->get('po_item_id')[$i]} THEN ".$qtyParsial;
+                    $parsial[]      = '2';
                 }
             }
-            InventoryHistory::insert($invHistory);
-        }
 
-        return redirect()->route('logistic.bpb_franco.show',Hashids::encode($bpb->id))->with(['success' => 'Pembuatan BPB  Berhasil!']);
+            $ids        = implode(',', $ids);
+            $cases      = implode(' ', $cases);
+            $qty_parsial= implode(' ', $qty_parsial);
+
+            if ($request->get('status')==1) {
+                \DB::update("UPDATE po_items SET lpb_status = CASE {$cases} END, qty_parsial = CASE {$qty_parsial} END WHERE id in ({$ids})");
+            }
+            
+            BpbItem::insert($dataBPB);
+
+            if (in_array('2', $parsial)) {
+                $dataPO['status'] = '4';
+            }else{
+                $dataPO['status'] = '5';
+            }
+            $po = PurchaseOrder::findOrFail($request->get('po_id'));
+            $po->update($dataPO);
+
+            if ($request->get('status')==1) {
+                $dataInv = $invHistory = [];
+
+                for($i=0;$i < count($item);$i++) {
+                    $inv  = Inventory::where('location_id',$request->get('location_id')[$i])
+                            ->where('product_id',$request->get('product_id')[$i])
+                            ->where('measure_id',$request->get('measure_id')[$i])
+                            ->first();
+
+                    $price_item = $request->get('price')[$i] - ($request->get('price')[$i] * $request->get('discount')[$i]/100);
+
+                    $notes = array(
+                        'po'    => $bpb->purchaseOrder->doc_no,
+                        'price' => $price_item,
+                    );
+
+                    $qtyConversion = $request->get('qty_bpb')[$i]*$request->get('conversion')[$i];
+
+                    if($inv){
+                        $invHistory[] = [
+                            'inventory_id'  => $inv->id,
+                            'qty_in'        => $qtyConversion,
+                            'qty_awal'      => $inv->stock_onhand,
+                            'message'       => $nomor,
+                            'notes'         => json_encode($notes)
+                        ];
+
+                        if ($inv->stock_onhand == 0 ){
+                            $dataInvExist['price'] = $price_item;
+                        }else{
+                            $dataInvExist['price'] = ($price_item + $inv->price) / 2;
+                        }
+
+                        $dataInvExist['in'] = $inv->in + $qtyConversion;
+                        $stock_onhand  = $inv->stock_onhand + $qtyConversion;
+                        $dataInvExist['stock_onhand'] = $stock_onhand;
+                        $dataInvExist['stock_status'] = getStatusInventory($inv->stock_max, $inv->stock_min, $stock_onhand,'raw');
+
+                        $inv->update($dataInvExist);
+
+                    }else{
+                        $dataInv = [
+                            'product_id'    => $request->get('product_id')[$i],
+                            'measure_id'    => $request->get('measure_id')[$i],
+                            'location_id'   => $request->get('location_id')[$i],
+                            'stock_onhand'  => $qtyConversion,
+                            'initial'       => 0,
+                            'in'            => $qtyConversion,
+                            'stock_status'  => 'Over Stock',
+                            'uuid'          => Str::uuid(),
+                            'price'         => $request->get('price')[$i]
+                    ];
+                        $inv = Inventory::create($dataInv);
+
+                        $invHistory[] = [
+                            'inventory_id'  => $inv->id,
+                            'qty_in'        => $qtyConversion,
+                            'qty_awal'      => 0,
+                            'message'       => $nomor,
+                            'notes'         => json_encode($notes)
+                        ];
+                    }
+                }
+                InventoryHistory::insert($invHistory);
+            }
+
+            DB::commit();
+            return redirect()->route('logistic.bpb_franco.show',Hashids::encode($bpb->id))->with(['success' => 'Input BPB Berhasil!']);
+        } catch (\Exception $e) {
+
+            DB::rollback();
+            return redirect()->back()->withErrors(['error' => $e->getMessage()]);
+        }
 
     }
 
@@ -568,18 +528,13 @@ class BpbFrancoController extends Controller
 
         $data = $request->all();
 
-        $increment = DB::table('bpb')
-        ->whereDate("created_at", Carbon::today()->toDateString())
-        ->where('location_id', $request->get('locationID'))
+        $increment = Bpb::whereYear("publish", date('Y'))
+        ->whereNull('spb_id')
         ->where('status','!=', 0)
-        ->get();
-        $num = sprintf("%'.05d", count($increment) + 1) ;
+        ->count();
 
-        $doc_no     = explode('-',$bpb->doc_no);
-        $location   = $doc_no['2'];
-        $company    = $doc_no['1'];
-        $no_bpb = "BPB-".$company."-".$location."-".date('dmy')."-".$num;
-        $data['doc_no']    = $no_bpb;
+        $nomor = "BPB-FRANCO-".date('my')."-".sprintf("%'.05d", $increment + 1) ;
+        $data['doc_no']    = $nomor;
         $data['status']    = 1;
         $data['publish']   = date('Y-m-d');
 
@@ -592,7 +547,7 @@ class BpbFrancoController extends Controller
         try {
 
             for($i=0;$i < count($item);$i++) {
-                $inv  = Inventory::where('location_id',$request->get('locationID'))
+                $inv  = Inventory::where('location_id',$request->get('location_id')[$i])
                         ->where('product_id',$request->get('product_id')[$i])->first();
 
                 $price_item = $request->get('price')[$i] - ($request->get('price')[$i] * $request->get('discount')[$i]/100);
@@ -607,7 +562,7 @@ class BpbFrancoController extends Controller
                         'inventory_id'  => $inv->id,
                         'qty_in'        => $request->get('qty')[$i],
                         'qty_awal'      => $inv->stock_onhand,
-                        'message'       => $no_bpb,
+                        'message'       => $nomor,
                         'notes'         => json_encode($notes)
                     ];
                     if ($inv->stock_onhand == 0 ){
@@ -624,7 +579,8 @@ class BpbFrancoController extends Controller
                 }else{
                     $dataInv = [
                         'product_id'    => $request->get('product_id')[$i],
-                        'location_id'   => $request->get('locationID'),
+                        'measure_id'    => $request->get('measure_id')[$i],
+                        'location_id'   => $request->get('location_id')[$i],
                         'stock_onhand'  => $request->get('qty')[$i],
                         'initial'       => 0,
                         'in'            => $request->get('qty')[$i],
@@ -639,7 +595,7 @@ class BpbFrancoController extends Controller
                         'inventory_id'  => $inv->id,
                         'qty_in'        => $request->get('qty')[$i],
                         'qty_awal'      => 0,
-                        'message'       => $no_bpb,
+                        'message'       => $nomor,
                         'notes'         => json_encode($notes)
                     ];
                 }
@@ -666,63 +622,12 @@ class BpbFrancoController extends Controller
             return abort(401);
         }
 
+        $query = 'start_date='.$request->get('start_date').'&end_date='. $request->get('end_date');
         $data = $request->all();
         $search = "Cari Berdasarkan: ";
+        if($request->input('start_date') || $request->input('end_date')) $search .= "<strong> Periode: </strong>".$request->input('start_date'). " - ". $request->input('end_date');
 
-        if($request->input('location_id')){
-            $search .= "<strong> Lokasi: </strong>".getDataByID('locations',$request->input('location_id'))->name;
-            $location_id = $request->input('location_id');
-        }else{
-            $location_id = "";
-        }
-        if($request->input('start_date') || $request->input('end_date')){
-            $search .= "<strong> Periode: </strong>".$request->input('start_date'). " - ". $request->input('end_date');
-            $start_date = $request->input('start_date');
-            $end_date = $request->input('end_date');
-        }else{
-            $start_date = "";
-            $end_date = "";
-        }
-
-        $query = DB::table('bpb')
-        ->select('bpb.*', 'locations.name AS location','po.doc_no AS noPO')
-        ->leftJoin('po', 'po.id', '=', 'bpb.po_id')
-        ->leftJoin('locations', 'locations.id', '=', 'bpb.location_id')
-        ->when(!empty($data['location_id']), function ($query) use ($data) {
-            return $query->where('bpb.location_id',$data['location_id']);
-        })
-        ->when(!empty($data['start_date']), function ($query) use ($data) {
-            if($data['end_date']){
-                $start = date("Y-m-d",strtotime($data['start_date']));
-                $end   = date("Y-m-d",strtotime($data['end_date']."+1 day"));
-                return $query->whereBetween('bpb.created_at', [$start , $end]);
-            }else{
-                return $query->where('bpb.created_at', $data['start_date']);
-            }
-        })
-        ->orderBy('bpb.created_at','DESC')
-        ->paginate(25);
-
-        $po = $query->appends(array(
-            'location_id'   => $location_id,
-            'start_date'    => $start_date,
-            'end_date'      => $end_date,
-        ));
-
-        if(isAdministrator()){
-            $location    = DB::table('locations')
-            ->selectRaw("CONCAT (locations.name,' - ', companies.alias) as name, locations.id")
-            ->leftjoin('companies','companies.id','=','locations.company_id')
-            ->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
-        }elseif(isAdministratorCompany()){
-            $location = DB::table('locations')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
-        }elseif(isAdministratorLocation()){
-            $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
-        }else{
-            $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
-        }
-
-        return view('logistic.bpb_franco.search', compact('po','location', 'search','start_date','end_date','location_id'));
+        return view('logistic.bpb_franco.search', compact('query', 'search','data'));
     }
 
 
@@ -822,14 +727,10 @@ class BpbFrancoController extends Controller
 
     public function print($id, $type)
     {
-
         $id = Hashids::decode($id);
-
-        $bpb = Bpb::getByID($id['0']);
-        $bpb_items   = Bpb::getProductItem($id['0']);
-
+        $bpb  = Bpb::findOrFail($id['0']);
+        $bpb_items  = Bpb::getProductFrancoItem($id['0']);
         return view('logistic.bpb_franco.print', compact('bpb', 'bpb_items'));
-
     }
 
 
@@ -847,7 +748,7 @@ class BpbFrancoController extends Controller
     public function export(Request $request)
     {
         $date = date('Y-m-d');
-        return Excel::download(new BpbFrancoExport($request->get('location_id'), $request->get('start_date'), $request->get('end_date')), 'Report-BPB-'.$date.'.xlsx');
+        return Excel::download(new BpbFrancoExport($request->get('start_date'), $request->get('end_date')), 'Report-BPB-'.$date.'.xlsx');
     }
 
 }

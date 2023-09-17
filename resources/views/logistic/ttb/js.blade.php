@@ -59,5 +59,19 @@ $(document).ready(function() {
 
     });
 
+    $('#qty_ttb_' + i).on('keyup', function(e) {
+        var qty_ttb  = $('#qty_ttb_' + i).val();
+        var qty_stock = $('#qty_stock_' + i).val();
+        if(parseInt(qty_ttb) > parseInt(qty_stock)){
+            e.preventDefault();
+            Swal.fire(
+            'Peringatan!',
+                'QTY TTB tidak boleh melebihi QTY STOCK',
+                'warning'
+            );
+            $('#qty_ttb_' + i).val('');
+        }
+    });
+
 });
 </script>

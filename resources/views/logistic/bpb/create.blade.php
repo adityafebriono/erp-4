@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('page-header')
-    Berita Penerimaan Barang (BPB)
+    Berita Penerimaan Barang
 @stop
 
 @section('breadcrumbs')
@@ -16,13 +16,17 @@
 @section('content')
     {!! Form::open(['method' => 'POST', 'route' => ['logistic.bpb.store'], 'id' => 'formBPB']) !!}
     <input type="hidden" name="spb_id" value="{{ $spb->id }}">
-    <input type="hidden" name="companyCode" value="{{$spb->companyCode}}">
-    <input type="hidden" name="locationCode" value="{{$spb->locationCode}}">
-    <input type="hidden" name="locationID" value="{{$spb->locationID}}">
 
     <div class="bgc-white p-30 bd">
-        <h6>Pembuatan BPB untuk: <strong>{{ $spb->doc_no }}</strong></h6>
+        <h6><a class="float-left" href="{{ route('logistic.bpb.index') }}"><i class="ti-arrow-left mR-10"></i></a> {{ trans('Back') }}</h6>
         <hr class='mB-30'>
+
+        <div class="form-group row">
+            <label class="col-sm-2 ">Nomor SPB</label>
+            <div class="col-sm-4">
+                <strong>{{ $spb->doc_no }}</strong>
+            </div>
+        </div>
 
         <div class="form-group row">
             <label class="col-sm-2 ">Penerima <span class="text-danger">*</span></label>
@@ -57,7 +61,6 @@
 							<th class="text-center">No. Koli</th>
 							<th class="text-center" style="min-width:100px">QTY </th>
                             <th class="text-center">SATUAN</th>
-                            <th class="text-center">Supplier</th>
 							<th class="text-center">Nomor DPM</th>
 							<th class="text-center">Nomor PO</th>
 							<th style="min-width:100px" class="text-center">QTY <br> Diterima</th>
@@ -72,6 +75,7 @@
 							@foreach ($spb_items as $data)
 								<tr>
                                     <input name="spb_item_id[]" type="hidden" value="{{ $data->idKoli }}">
+                                    <input name="location_id[]" type="hidden" value="{{ $data->location_id }}">
                                     <input name="pr_item_id[]" type="hidden" value="{{ $data->pr_item_id }}">
                                     <input name="no_po[]" type="hidden" value="{{ $data->noPO }}">
                                     <input name="price[]" type="hidden" value="{{ $data->price }}">
@@ -107,7 +111,6 @@
                                         @endif
                                     </td> 
                                     <td>{{ $data->measure }}</td>
-									<td>{{ $data->supplier }}</td>
 									<td>{{ $data->noDPM }}</td>
 									<td>{{ $data->noPO }}</td>
                                     <td>

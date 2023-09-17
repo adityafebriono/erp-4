@@ -13,9 +13,8 @@ class BpbFrancoExport implements FromView
 {
 
 
-    public function __construct( $location_id = null, $start_date = null,$end_date = null)
+    public function __construct($start_date = null,$end_date = null)
     {
-        $this->location_id     = $location_id;
         $this->start_date      = $start_date;
         $this->end_date        = $end_date;
     }
@@ -50,9 +49,7 @@ class BpbFrancoExport implements FromView
         ->leftJoin('purchase_requisitions', 'purchase_requisitions.id', '=', 'po.purchase_id')
         ->leftJoin('departments', 'departments.id', '=', 'purchase_requisitions.department_id')
         ->whereNotNull('bpb.po_id')
-        ->when(!empty($this->location_id), function ($query) {
-            return $query->where('bpb.location_id',$this->location_id);
-        })->when(!empty($this->start_date), function ($query) {
+        ->when(!empty($this->start_date), function ($query) {
             if($this->end_date){
                 $start = date("Y-m-d",strtotime($this->start_date));
                 $end   = date("Y-m-d",strtotime($this->end_date."+1 day"));

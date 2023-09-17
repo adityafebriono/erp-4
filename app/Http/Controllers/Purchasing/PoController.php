@@ -1151,13 +1151,9 @@ class PoController extends Controller
 
     public function getItems($id)
     {
-
         $items  = PurchaseOrder::getProductItemHistory($id);
         return view('purchase.po.history_items',compact('items'))->renderSections()['content'];
-
     }
-
-
 
 
     public function cancel(Request $request)
@@ -1228,8 +1224,6 @@ class PoController extends Controller
         return redirect()->route('purchasing.po.index')->with(['success' => 'Cancel PO Berhasil!']);
 
     }
-
-
 
 
 }

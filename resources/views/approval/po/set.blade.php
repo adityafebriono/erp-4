@@ -113,10 +113,10 @@
 										{!! $item->specification !!} <br>
                                         {{ $item->productBrand != NULL ? 'Brand: '.$item->productBrand : '' }} 
 									</td>
-                                    <td><div class="currency" data-content="{{ getCurrencySymbol($po->currency) }}"> {{ number_format($item->price,2,".",',') }} </div></td>
+                                    <td><div class="currency" data-content="{{ $po->currencysymbol }}"> {{ number_format($item->price,2,".",',') }} </div></td>
 									<td class="text-center">{{ $item->discount }}</td>
                                     <td class="text-right">
-                                        <div class="currency" data-content="{{ getCurrencySymbol($po->currency) }}">
+                                        <div class="currency" data-content="{{ $po->currencysymbol }}">
                                             <?php 
 												$total= $item->price * $item->qty - (($item->price * $item->qty) *  $item->discount /100);
 												echo number_format($total,2,".",',')
@@ -133,7 +133,7 @@
                                     <td colspan="2" class="border-0">Payment Method</td>
                                     <td colspan="2" class="border-0">: {{ $po->payment_method }}</td>
                                     <td colspan="2" >Sub Total</td>
-                                    <td class="text-right"> <div class="currency" data-content="{{ getCurrencySymbol($po->currency) }}">  {{ number_format($subtotal,2,".",',') }} </div></td>
+                                    <td class="text-right"> <div class="currency" data-content="{{ $po->currencysymbol }}">  {{ number_format($subtotal,2,".",',') }} </div></td>
                                 </tr>
                                 <tr>
                                     <td colspan="2" class="border-0">Price Term</td>
@@ -152,7 +152,7 @@
                                                 $total_discount = $subtotal * ($po->discount_amount/100);
                                             }
                                         ?>
-                                        <div class="currency" data-content="{{ getCurrencySymbol($po->currency) }}"> {{ number_format($total_discount,2,".",',') }} </div>
+                                        <div class="currency" data-content="{{ $po->currencysymbol }}"> {{ number_format($total_discount,2,".",',') }} </div>
                                     </td>
                                 </tr>
                                 <tr>
@@ -160,7 +160,7 @@
                                     <td colspan="2" class="border-0">: {{ $po->payment_term }}</td>
                                     <td colspan="2" >Netto</td>
                                     <td class="text-right">
-                                        <div class="currency" data-content="{{ getCurrencySymbol($po->currency) }}">
+                                        <div class="currency" data-content="{{ $po->currencysymbol }}">
                                         <?php 
                                             $netto = $subtotal - $total_discount;
                                             echo  number_format($netto,2,".",',');
@@ -173,7 +173,7 @@
                                     <td colspan="2" class="border-0">: {{ $po->currency }}</td>
                                     <td colspan="2" >PPH <small>{{ $po->pph }} %</small></td>
                                     <td class="text-right">
-                                        <div class="currency" data-content="{{ getCurrencySymbol($po->currency) }}">
+                                        <div class="currency" data-content="{{ $po->currencysymbol }}">
                                             <?php 
                                                 $pph = 	($po->pph/100) * $netto;
                                                 echo number_format($pph,2,".",',');
@@ -186,7 +186,7 @@
                                     <td colspan="2"  rowspan="4" class="border-0" style="vertical-align:top !important">: {{ $po->notes }}</td>
                                     <td colspan="2" >PPN <small>11.00%</small></td>
                                     <td class="text-right">
-                                        <div class="currency" data-content="{{ getCurrencySymbol($po->currency) }}">
+                                        <div class="currency" data-content="{{ $po->currencysymbol }}">
                                             <?php 
                                             $ppn = 0;
                                             if($po->ppn == "11.00"){
@@ -212,7 +212,7 @@
                                 <tr>
                                     <td colspan="2" >Biaya Kirim <small>{{ $send_expense_ppn_caption }}</small></td>
                                     <td class="text-right">
-                                        <div class="currency" data-content="{{ getCurrencySymbol($po->currency) }}">
+                                        <div class="currency" data-content="{{ $po->currencysymbol }}">
                                             {{  number_format($send_expense,2,".",',') }}
                                         </div>
                                     </td>
@@ -220,7 +220,7 @@
                                 <tr>
                                     <td colspan="2" >Total</td>
                                     <td class="text-right">
-                                        <div class="currency" data-content="{{ getCurrencySymbol($po->currency) }}">
+                                        <div class="currency" data-content="{{ $po->currencysymbol }}">
                                             <?php 
                                                 $total =  $netto + $pph + $ppn + $send_expense;
                                                 echo number_format($total ,2,".",',');
@@ -230,7 +230,7 @@
                                 </tr>
                                 <tr>
                                     <td colspan="2" >Down Payment</td>
-                                    <td class="text-right"><div class="currency" data-content="{{ getCurrencySymbol($po->currency) }}"> {{ number_format($po->down_payment,2,".",',') }} </div></td>
+                                    <td class="text-right"><div class="currency" data-content="{{ $po->currencysymbol }}"> {{ number_format($po->down_payment,2,".",',') }} </div></td>
                                 </tr>
                         </tbody>
                         

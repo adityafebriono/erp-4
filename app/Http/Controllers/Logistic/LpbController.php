@@ -625,8 +625,7 @@ class LpbController extends Controller
             ->where('locations.company_id', Auth::user()->company_id)
             ->whereIn('po.status', ['2','4'])
             ->where('po.type','lpb')
-            ->orderBy('po.created_at', 'DESC')
-            ->get();
+            ->orderBy('po.created_at', 'DESC') ;
         }elseif(isAdministratorLocation()){
             $result = DB::table('po')
             ->select('po.*', 'purchase_requisitions.doc_no AS pr_no', 'purchase_requisitions.dpm_no AS dpm_no', 'departments.name AS department')
@@ -635,8 +634,7 @@ class LpbController extends Controller
             ->where('purchase_requisitions.location_id', Auth::user()->location_id)
             ->whereIn('po.status', ['2','4'])
             ->where('po.type','lpb')
-            ->orderBy('po.created_at', 'DESC')
-            ->get();
+            ->orderBy('po.created_at', 'DESC') ;
         }
         else{
             $result = DB::table('po')
@@ -645,8 +643,7 @@ class LpbController extends Controller
             ->leftJoin('departments', 'departments.id', '=', 'purchase_requisitions.department_id')
             ->whereIn('po.status', ['2','4'])
             ->where('po.type','lpb')
-            ->orderBy('po.created_at', 'DESC')
-            ->get();
+            ->orderBy('po.created_at', 'DESC') ;
         }
 
         return  DataTables::of($result)

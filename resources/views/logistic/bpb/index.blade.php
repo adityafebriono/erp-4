@@ -18,7 +18,6 @@
             <a href="{{ route('logistic.bpb.list') }}" class="btn btn-success">
                 Input BPB
             </a>
-           
             <a  href="#" data-toggle="collapse" data-target="#filter" class="btn btn-outline border float-right">
                  Filter | Export Data
             </a>
@@ -31,18 +30,6 @@
                     <h6>Filter | Export Data</h6>
                     <hr>
                     <div class="form-group row">
-                        <div class="col-sm-3">
-                            <label>Location </label>
-                            @if(isAdministrator() || isAdministratorCompany() || isAdmin())
-                                {!! Form::select('location_id', $location, old('location_id'), ['class' => 'form-control select2', 'id'=>'location_id']) !!}
-                            @elseif(isAdministratorLocation())
-                                <input type="text" readonly class="form-control" value="{{ getDataByID('locations',Auth::user()->location_id )->name }}">
-                                <input type="hidden" name="location_id" id="location_id" value="{{ Auth::user()->location_id }}">
-                            @else
-                                <input type="text" readonly class="form-control" value="{{ getDataByID('locations',Auth::user()->location_id)->name }}">
-                                <input type="hidden" name="location_id" id="location_id" value="{{Auth::user()->location_id}}">
-                            @endif
-                        </div>
                         <div class="col-sm-4">
                             <label>Periode </label>
                             <div class="input-group w-100">
@@ -102,7 +89,7 @@
                     {data: 'created_at', name: 'created_at', searchable: false},
                     {data: 'action', name: 'action', orderable: false, searchable: false}
                 ],
-                "order": [[ 5, "DESC" ]]
+                "order": [[ 4, "DESC" ]]
             });
 
             $('#btn-filter').click( function() {

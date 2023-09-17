@@ -93,15 +93,14 @@
 
                     <table class="table table-bordered mt-2">
                         <thead>
-                            <th class="text-uppercase" style="width:80px">No. Rak</th>
+                            <th class="text-uppercase" style="width:50px">No</th>
                             <th class="text-uppercase" >Item</th>
-                            <th class="text-uppercase text-center" style="width:100px" colspan="2">QTY</th>
+                            <th class="text-uppercase text-center" style="width:100px">QTY</th>
+                            <th class="text-uppercase text-center" style="width:100px">SATUAN</th>
                             <th class="text-uppercase" style="width:250px !important">Catatan</th>
                         </thead>
                         <tbody class="item_form" id="itemDPM">
-                            @php
-                                $no = 1;
-                            @endphp
+                            @php  $no = 1; @endphp
                             @foreach($ttb_items as $item) 
                                 <tr class="product_1">
                                     <td>{{ $no }}</td>
@@ -109,8 +108,8 @@
                                         {{ $item->productCode }} -  {{ $item->productName }} <br>
                                         {!! $item->productPartNumber != NULL ? '<small> PN: '.$item->productPartNumber.'</small>' : '' !!}
                                     </td>
-                                    <td class="text-right"style="border-right:0 !important">{{ $item->qty }}</td>
-                                    <td class="text-left" style="border-left:0 !important">{{ $item->unit }}</td>
+                                    <td class="text-center">{{ $item->qty }}</td>
+                                    <td class="text-center">{{ $item->unit }}</td>
                                     <td>{{ $item->description }}</td>
                                 </tr>
                                 @php

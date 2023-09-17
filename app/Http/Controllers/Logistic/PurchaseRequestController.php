@@ -118,7 +118,7 @@ class PurchaseRequestController extends Controller
             if($result->status==0){
                 return '<div class="btn-group">'.$url_edit .$url_view .$url_delete.'</div>';
             }elseif($result->status==3){
-                return '<div class="btn-group">'.$url_revision.$url_view .$url_delete.'</div>';
+                return '<div class="btn-group">'.$url_revision.$url_view.'</div>';
             }else{
                 return '<div class="btn-group">'.$url_view.'</div>';
             }
@@ -585,6 +585,7 @@ class PurchaseRequestController extends Controller
         }
         $pr  = PurchaseRequest::findOrFail($request->id);
         $pr->delete();
+
         return redirect()->route('purchase_request.index')->with(['success' => 'Delete Data Berhasil!']);
 
     }

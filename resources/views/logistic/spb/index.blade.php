@@ -32,26 +32,9 @@
                 <div class="form-group row">
                     <div class="col-sm-3">
                         <label>Tipe SPB</label>
-                        <select class="form-control select2" name="type">
-                            <option value=""></option>
-                            <option value="SPB Cargo">SPB Cargo</option>
-                            <option value="SPB Vendor">SPB Vendor</option>
-                            <option value="SPB Vendor-Cargo">SPB Vendor-Cargo</option>
-                        </select>
+                        {!! Form::select('type', $type, old('type'), ['class' => 'form-control select2', 'id'=>'type']) !!}
                     </div>
-                    <div class="col-sm-3">
-                        <label>Location </label>
-                        @if(isAdministrator() || isAdministratorCompany() || isAdmin())
-                            {!! Form::select('location_id', $location, old('location_id'), ['class' => 'form-control select2', 'id'=>'location_id']) !!}
-                        @elseif(isAdministratorLocation())
-                            <input type="text" readonly class="form-control" value="{{ getDataByID('locations',Auth::user()->location_id )->name }}">
-                            <input type="hidden" name="location_id" id="location_id" value="{{ Auth::user()->location_id }}">
-                        @else
-                            <input type="text" readonly class="form-control" value="{{ getDataByID('locations',Auth::user()->location_id)->name }}">
-                            <input type="hidden" name="location_id" id="location_id" value="{{Auth::user()->location_id}}">
-                        @endif
-                    </div>
-                    <div class="col-sm-3">
+                    <div class="col-sm-4">
                         <label>Periode</label>
                         <div class="input-group w-100">
                             <input type="text" name="start_date"  class="form-control datepicker m-r-n-1" placeholder="mm/dd/yyyy" id="inlineDate" value="{{ date('m/d/Y') }}">
@@ -82,8 +65,8 @@
                     <th>No. SPB</th>
                     <th>Tipe</th>
                     <th>Dibuat Oleh</th>
-                    <th>Tgl Input</th>
                     <th>Status</th>
+                    <th>Tgl Input</th>
                     <th></th>
                 </tr>
             </thead>
@@ -97,6 +80,7 @@
 @section('js')
     <script>
         $(document).ready(function() {
+           
             $('#dataTables').DataTable({
                 processing: true,
                 serverSide: true,
@@ -110,7 +94,7 @@
                     {data: 'created_at', name: 'created_at', searchable: false},
                     {data: 'action', name: 'action', orderable: false, searchable: false}
                 ],
-                "order": [[ 5, "DESC" ]]
+                "order": [[ 4, "DESC" ]]
             });
 
 

@@ -48,7 +48,14 @@
                     <div class="row">
                         <label class="col-sm-3">Referensi</label>
                         <div class="col-sm-8">
-                            {{$item->category->name}}
+                            {{$item->reference}}
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <label class="col-sm-3">Pengguna</label>
+                        <div class="col-sm-8">
+                            {{$item->used}}
                         </div>
                     </div>
             

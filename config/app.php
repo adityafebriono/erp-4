@@ -19,6 +19,13 @@ return [
     'desc' => env('APP_DESC', 'Laravel'),
     'mail_inventory' => env('MAIL_INVENTORY', ''),
 
+    'company_name' => env('COMPANY_NAME', 'Laravel'),
+    'company_web' => env('COMPANY_WEBSITE', 'https://laravel.com'),
+    'company_address' => env('COMPANY_ADDRESS', 'Laravel'),
+    'company_telp' => env('COMPANY_TELP', 'Laravel'),
+    'company_logo' => env('COMPANY_LOGO', 'Laravel'),
+
+
     /*
     |--------------------------------------------------------------------------
     | Application Environment

@@ -1,13 +1,13 @@
 @extends('layouts.app')
 
 @section('page-header')
-    Bukti Penerimaan Barang Franco
+    Bukti Penerimaan Barang Lokal
 @stop
 
 @section('breadcrumbs')
     <ol class="breadcrumb">
         <li class="breadcrumb-item"><a href="{{ route(ADMIN . '.dashboard') }}">Home</a></li>
-        <li class="breadcrumb-item"><a href="{{ route('logistic.bpb_franco.index') }}">Bukti Penerimaan Barang Franco</a></li>
+        <li class="breadcrumb-item"><a href="{{ route('logistic.bpb_franco.index') }}">Bukti Penerimaan Barang Lokal</a></li>
         <li class="breadcrumb-item active" aria-current="page">Daftar PO</li>
     </ol>
 @endsection
@@ -15,8 +15,9 @@
 
 @section('content')
 	<div class="bgc-white p-30 bd">
-        <h6 class='mT-10'>List Purchase Order</h6>
-        <hr>
+        <h6><a class="float-left" href="{{ route('logistic.bpb_franco.index') }}"><i class="ti-arrow-left mR-10"></i></a> {{ trans('Back') }}</h6>
+        <hr class='mB-30'>
+        
         <div class="alert alert-info mT-3">
            Berikut daftar PO Franco Selain Jakarta yang belum diterbitkan BPB Franco, Silahkan pilih PO yang akan dibuatkan BPB. 
         </div>

@@ -80,7 +80,7 @@
                     <th style="width:50px">
                         <input class="magic-checkbox" name="checkedAll" id="checkedAll" type="checkbox"> <label for="checkedAll"></label>
                     </th>
-		    <th>No. PR</th>
+		            <th>No. PR</th>
                     <th>No. PO</th>
                     <th>Total Amount</th>
                     <th>Supplier</th>

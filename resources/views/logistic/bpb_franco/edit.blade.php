@@ -1,13 +1,13 @@
 @extends('layouts.app')
 
 @section('page-header')
-    Bukti Penerimaan Barang Franco
+    Bukti Penerimaan Barang Lokal
 @stop
 
 @section('breadcrumbs')
     <ol class="breadcrumb">
         <li class="breadcrumb-item"><a href="{{ route(ADMIN . '.dashboard') }}">Home</a></li>
-        <li class="breadcrumb-item"><a href="{{ route('logistic.bpb_franco.index') }}">Bukti Penerimaan Barang Francog</a></li>
+        <li class="breadcrumb-item"><a href="{{ route('logistic.bpb_franco.index') }}">Bukti Penerimaan Barang Lokalg</a></li>
         <li class="breadcrumb-item active" aria-current="page">Edit</li>
     </ol>
 @endsection
@@ -28,7 +28,7 @@
         <input type="hidden" name="po_id" value="{{ $bpb->po_id }}">
 
             <div class="bgc-white p-30 bd">
-                <h6>Edit: {{ $bpb->doc_no }}</h6>
+                <h6><a class="float-left" href="{{ route('logistic.bpb_franco.index') }}"><i class="ti-arrow-left mR-10"></i></a> {{ trans('Back') }}</h6>
                 <hr class='mB-30'>
 
                 <div class="row mt-5">
@@ -100,6 +100,7 @@
                                 <input name="conversion[]" type="hidden" value="{{ $item->productConversion }}">
                                 <input name="measure_id[]" type="hidden" value="{{ $item->productMeasure }}">
                                 <input name="product_id[]" type="hidden" value="{{ $item->product_id }}" >
+                                <input name="location_id[]" type="hidden" value="{{ $item->location_id }}" >
 								<input name="qty[]" type="hidden" value="{{ $item->qtyPO }}" >
 
 								[{{ $item->productCode }}] {{ $item->product }} {!! $item->productPartNumber != NULL ? '<br><small> PN: '.$item->productPartNumber.'</small>' : '' !!}

@@ -1,13 +1,13 @@
 @extends('layouts.app')
 
 @section('page-header')
-    Bukti Penerimaan Barang Franco
+    Bukti Penerimaan Barang Lokal
 @endsection
 
 @section('breadcrumbs')
     <ol class="breadcrumb">
         <li class="breadcrumb-item"><a href="{{ route(ADMIN . '.dashboard') }}">Home</a></li>
-        <li class="breadcrumb-item"><a href="{{ route('logistic.bpb_franco.index') }}">Bukti Penerimaan Barang Franco</a></li>
+        <li class="breadcrumb-item"><a href="{{ route('logistic.bpb_franco.index') }}">Bukti Penerimaan Barang Lokal</a></li>
         <li class="breadcrumb-item active" aria-current="page">Search</li>
     </ol>
 @endsection
@@ -37,26 +37,14 @@
                     <h6>Filter | Export Data</h6>
                     <hr>
                     <div class="form-group row">
-                        <div class="col-sm-3">
-                            <label>Location </label>
-                            @if(isAdministrator() || isAdministratorCompany() || isAdmin())
-                                {!! Form::select('location_id', $location, old('location_id'), ['class' => 'form-control select2', 'id'=>'location_id']) !!}
-                            @elseif(isAdministratorLocation())
-                                <input type="text" readonly class="form-control" value="{{ getDataByID('locations',Auth::user()->location_id )->name }}">
-                                <input type="hidden" name="location_id" id="location_id" value="{{ Auth::user()->location_id }}">
-                            @else
-                                <input type="text" readonly class="form-control" value="{{ getDataByID('locations',Auth::user()->location_id)->name }}">
-                                <input type="hidden" name="location_id" id="location_id" value="{{Auth::user()->location_id}}">
-                            @endif
-                        </div>
                         <div class="col-sm-4">
-                            <label>Periode </label>
+                            <label>Periode</label>
                             <div class="input-group w-100">
-                                <input type="text" name="start_date"  class="form-control datepicker m-r-n-1" placeholder="mm/dd/yyyy" id="inlineDate" value="{{ $start_date }}">
+                                <input type="text" name="start_date" class="form-control datepicker m-r-n-1" placeholder="mm/dd/yyyy" value="{{ $data['start_date'] }}">
                                 <div class="input-group-prepend">
                                     <div class="input-group-text">ke</div>
                                 </div>
-                                <input type="text" name="end_date"  class="form-control datepicker" placeholder="mm/dd/yyyy" id="inlineDate"  value="{{ $end_date }}">
+                                <input type="text" name="end_date"  class="form-control datepicker" placeholder="mm/dd/yyyy" value="{{ $data['end_date'] }}">
                             </div>
                         </div>
                         <div class="col-sm-3">
@@ -79,23 +67,13 @@
                     <th>No. BPB</th>
                     <th>No. PO</th>
                     <th>Penerima</th>
+                    <th>Status</th>
+                    <th>Tgl Input</th>
                     <th></th>
                 </tr>
             </thead>
-            <tbody>
-                @foreach ($po as $item)
-                    <tr >
-                        <td>{{ $item->doc_no }}</td>
-                        <td>{{ $item->noPO }}</td>
-                        <td>{{ $item->received_by }}</td>
-                        <td>
-                            <a href="{{ route('logistic.bpb_franco.show', Hashids::encode($item->id)) }}" title="{{ trans('app.show_title') }}" data-toggle='tooltip' class='btn btn-outline'><span class='ti-eye icon-lg'></span> </a>
-                        </td>
-                    </tr>
-                @endforeach
-            </tbody>
         </table>
-        {{ $po->links() }}
+
     </div>
 
 @endsection
@@ -104,6 +82,22 @@
 @section('js')
     <script>
         $(document).ready(function() {
+
+            $('#dataTables').DataTable({
+                processing: true,
+                serverSide: true,
+                ajax: '{{ route('logistic.bpb_franco.datatables',$query) }}',
+                "pageLength": 50,
+                columns: [
+                    {data: 'doc_no', name: 'doc_no'},
+                    {data: 'noPO',  name: 'po.doc_no'},
+                    {data: 'received_by', name: 'received_by'},
+                    {data: 'status', name: 'status', searchable: false},
+                    {data: 'created_at', name: 'created_at', searchable: false},
+                    {data: 'action', name: 'action', orderable: false, searchable: false}
+                ],
+                "order": [[ 4, "DESC" ]]
+            });
 
             $('#btn-filter').click( function() {
                 $('form#form').attr('action',"{{ route('logistic.bpb_franco.search') }}");

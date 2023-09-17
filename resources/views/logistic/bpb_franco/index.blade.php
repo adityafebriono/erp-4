@@ -1,13 +1,13 @@
 @extends('layouts.app')
 
 @section('page-header')
-   Bukti Penerimaan Barang Franco
+   Bukti Penerimaan Barang Lokal
 @endsection
 
 @section('breadcrumbs')
     <ol class="breadcrumb">
         <li class="breadcrumb-item"><a href="{{ route(ADMIN . '.dashboard') }}">Home</a></li>
-        <li class="breadcrumb-item active" aria-current="page">Bukti Penerimaan Barang Franco</li>
+        <li class="breadcrumb-item active" aria-current="page">Bukti Penerimaan Barang Lokal</li>
     </ol>
 @endsection
 
@@ -31,18 +31,6 @@
                     <h6>Filter | Export Data</h6>
                     <hr>
                     <div class="form-group row">
-                        <div class="col-sm-3">
-                            <label>Location </label>
-                            @if(isAdministrator() || isAdministratorCompany() || isAdmin())
-                                {!! Form::select('location_id', $location, old('location_id'), ['class' => 'form-control select2', 'id'=>'location_id']) !!}
-                            @elseif(isAdministratorLocation())
-                                <input type="text" readonly class="form-control" value="{{ getDataByID('locations',Auth::user()->location_id )->name }}">
-                                <input type="hidden" name="location_id" id="location_id" value="{{ Auth::user()->location_id }}">
-                            @else
-                                <input type="text" readonly class="form-control" value="{{ getDataByID('locations',Auth::user()->location_id)->name }}">
-                                <input type="hidden" name="location_id" id="location_id" value="{{Auth::user()->location_id}}">
-                            @endif
-                        </div>
                         <div class="col-sm-4">
                             <label>Periode </label>
                             <div class="input-group w-100">
@@ -70,7 +58,7 @@
                 <thead>
                     <tr>
                         <th>No. BPB</th>
-                        <th>No. SPB</th>
+                        <th>No. PO</th>
                         <th>Penerima</th>
                         <th>Status</th>
                         <th>Tgl Input</th>
@@ -96,13 +84,13 @@
                 "pageLength": 50,
                 columns: [
                     {data: 'doc_no', name: 'doc_no'},
-                    {data: 'noPO',  name: 'purchase_orders.doc_no'},
+                    {data: 'noPO',  name: 'po.doc_no'},
                     {data: 'received_by', name: 'received_by'},
                     {data: 'status', name: 'status', searchable: false},
                     {data: 'created_at', name: 'created_at', searchable: false},
                     {data: 'action', name: 'action', orderable: false, searchable: false}
                 ],
-                "order": [[ 5, "DESC" ]]
+                "order": [[ 4, "DESC" ]]
             });
 
             $('#btn-filter').click( function() {

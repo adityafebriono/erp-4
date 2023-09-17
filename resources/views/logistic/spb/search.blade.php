@@ -37,33 +37,16 @@
                     <div class="form-group row">
                         <div class="col-sm-3">
                             <label>Tipe SPB</label>
-                            <select class="form-control select2" name="type">
-                                <option value=""></option>
-                                <option value="SPB Cargo">SPB Cargo</option>
-                                <option value="SPB Vendor">SPB Vendor</option>
-                                <option value="SPB Vendor-Cargo">SPB Vendor-Cargo</option>
-                            </select>
+                            {!! Form::select('type', $type, isset($data['type']) ? $data['type'] : '', ['class' => 'form-control select2', 'id'=>'type']) !!}
                         </div>
-                        <div class="col-sm-3">
-                            <label>Location </label>
-                            @if(isAdministrator() || isAdministratorCompany() || isAdmin())
-                                {!! Form::select('location_id', $location, old('location_id'), ['class' => 'form-control select2', 'id'=>'location_id']) !!}
-                            @elseif(isAdministratorLocation())
-                                <input type="text" readonly class="form-control" value="{{ getDataByID('locations',Auth::user()->location_id )->name }}">
-                                <input type="hidden" name="location_id" id="location_id" value="{{ Auth::user()->location_id }}">
-                            @else
-                                <input type="text" readonly class="form-control" value="{{ getDataByID('locations',Auth::user()->location_id)->name }}">
-                                <input type="hidden" name="location_id" id="location_id" value="{{Auth::user()->location_id}}">
-                            @endif
-                        </div>
-                        <div class="col-sm-3">
+                        <div class="col-sm-4">
                             <label>Periode</label>
                             <div class="input-group w-100">
-                                <input type="text" name="start_date"  class="form-control datepicker m-r-n-1" placeholder="mm/dd/yyyy" id="inlineDate" value="{{ $start_date }}">
+                                <input type="text" name="start_date" class="form-control datepicker m-r-n-1" placeholder="mm/dd/yyyy" value="{{ $data['start_date'] }}">
                                 <div class="input-group-prepend">
                                     <div class="input-group-text">ke</div>
                                 </div>
-                                <input type="text" name="end_date"  class="form-control datepicker" placeholder="mm/dd/yyyy" id="inlineDate"  value="{{ $end_date }}">
+                                <input type="text" name="end_date"  class="form-control datepicker" placeholder="mm/dd/yyyy" value="{{ $data['end_date'] }}">
                             </div>
                         </div>
                         <div class="col-sm-3">
@@ -84,26 +67,12 @@
                     <th>No. SPB</th>
                     <th>Tipe</th>
                     <th>Dibuat Oleh</th>
+                    <th>Status</th>
                     <th>Tgl Input</th>
                     <th></th>
                 </tr>
             </thead>
-
-            <tbody>
-                @foreach ($spb as $item)
-                    <tr >
-                        <td>{{ $item->doc_no }}</td>
-                        <td>{{ $item->type }}</td>
-                        <td>{{ $item->created }}</td>
-                        <td>{{ date('d/m/Y',strtotime( $item->created_at)) }}</td>
-                        <td>
-                            <a href="{{ route('logistic.spb.show', Hashids::encode($item->id)) }}" title="{{ trans('app.show_title') }}" data-toggle='tooltip' class='btn btn-outline'><span class='ti-eye icon-lg'></span> </a>
-                        </td>
-                    </tr>
-                @endforeach
-            </tbody>
         </table>
-        {{ $spb->links() }}
     </div>
 
 @endsection
@@ -112,6 +81,22 @@
 @section('js')
     <script>
         $(document).ready(function() {
+
+            $('#dataTables').DataTable({
+                processing: true,
+                serverSide: true,
+                ajax: '{{ route('logistic.spb.datatables',$query) }}',
+                "pageLength": 50,
+                columns: [
+                    {data: 'doc_no', name: 'doc_no'},
+                    {data: 'type', name: 'type', searchable: false},
+                    {data: 'created', name: 'users.name'},
+                    {data: 'status', name: 'status', searchable: false},
+                    {data: 'created_at', name: 'created_at', searchable: false},
+                    {data: 'action', name: 'action', orderable: false, searchable: false}
+                ],
+                "order": [[ 4, "DESC" ]]
+            });
 
             $('#btn-filter').click( function() {
                 $('form#form').attr('action',"{{ route('logistic.spb.search') }}");

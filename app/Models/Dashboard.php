@@ -67,6 +67,17 @@ class Dashboard extends Model
             COUNT(*) as count
             FROM bpb
             WHERE bpb.status != 0
+            AND po_id IS NULL
+            AND EXTRACT(YEAR from bpb.created_at) = $year
+            $where
+
+            UNION ALL
+
+            SELECT
+            COUNT(*) as count
+            FROM bpb
+            WHERE bpb.status != 0
+            AND spb_id IS NULL
             AND EXTRACT(YEAR from bpb.created_at) = $year
             $where
 

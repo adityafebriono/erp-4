@@ -40,51 +40,18 @@ class BpbController extends Controller
         if (! Gate::allows('bpb')) {
             return abort(401);
         }
-        if(isAdministrator() || isAdmin() ){
-            $location    = DB::table('locations')
-            ->selectRaw("CONCAT (locations.name,' - ', companies.alias) as name, locations.id")
-            ->leftjoin('companies','companies.id','=','locations.company_id')
-            ->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
-        }elseif(isAdministratorCompany()){
-            $location = DB::table('locations')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
-        }elseif(isAdministratorLocation()){
-            $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
-        }else{
-            $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
-        }
-
-        return view('logistic.bpb.index',compact('location'));
+        return view('logistic.bpb.index');
     }
 
-    public function datatables()
+    public function datatables(Request $request)
     {
         if (! Gate::allows('bpb')) {
             return abort(401);
         }
+        $data = $request->all();
 
-        if(isAdministratorCompany() || isLocationAdministrator()){
-            $result = DB::table('bpb')
-            ->select('bpb.*','spb.doc_no AS noSPB')
-            ->leftJoin('spb', 'spb.id', '=', 'bpb.spb_id')
-            ->leftJoin('locations', 'locations.id', '=', 'bpb.location_id')
-            ->where('locations.company_id', Auth::user()->company_id)
-            ->whereNotNull('spb_id')
-            ->orderBy('bpb.created_at', 'DESC');
-        }elseif(isAdministratorLocation()){
-            $result = DB::table('bpb')
-            ->select('bpb.*','spb.doc_no AS noSPB')
-            ->leftJoin('spb', 'spb.id', '=', 'bpb.spb_id')
-            ->where('bpb.location_id', Auth::user()->location_id)
-            ->whereNotNull('spb_id')
-            ->orderBy('bpb.publish', 'DESC');
-        }
-        else{
-            $result = DB::table('bpb')
-            ->select('bpb.*','spb.doc_no AS noSPB')
-            ->leftJoin('spb', 'spb.id', '=', 'bpb.spb_id')
-            ->whereNotNull('spb_id')
-            ->orderBy('bpb.created_at', 'DESC');
-        }
+        if(isAdministrator() || isAdmin() ) $result  = Bpb::getData($data);
+        else $result  = Bpb::getData($data, Auth::user()->id);
 
        return  DataTables::of($result)
         ->addColumn('action', function ($result) {
@@ -119,15 +86,8 @@ class BpbController extends Controller
     public function create(Request $request)
     {
         $id = Hashids::decode($request->id);
-
-        $spb = DB::table('spb')
-        ->select('spb.*','locations.alias AS locationCode','locations.id AS locationID','companies.alias AS companyCode', 'companies.id AS companyID')
-        ->leftJoin('locations', 'locations.id', '=', 'spb.location_id')
-        ->leftJoin('companies', 'companies.id', '=', 'locations.company_id')
-        ->where('spb.id', $id['0'])
-        ->first();
-
-        $spb_items   = Spb::getBPBItem($id['0']);
+        $spb = Spb::findOrFail($id['0']);
+        $spb_items  = Spb::getBPBItem($id['0']);
 
         return view('logistic.bpb.create', compact('spb','spb_items'));
     }
@@ -144,32 +104,25 @@ class BpbController extends Controller
             return abort(401);
         }
 
+        $data = $request->all();
+
         if ($request->get('status')==1) {
-            $increment = DB::table('bpb')
-            ->whereYear("publish", date('Y'))
-            ->where('location_id', $request->get('locationID'))
+            $increment = Bpb::whereYear("publish", date('Y'))
+            ->whereNull('po_id')
             ->where('status','!=', 0)
-            ->get();
+            ->count();
 
-            $num = sprintf("%'.05d", count($increment) + 1) ;
-
-            $no_bpb = "BPB-". $request->get('companyCode')."-". $request->get('locationCode')."-".date('my')."-".$num;
-
-            $data['status']    = 1;
-            $data['publish']   = date('Y-m-d');
+            $nomor = "BPB-JKT-".date('my')."-".sprintf("%'.05d", $increment + 1) ;
+            $data['status'] = 1;
+            $data['publish'] = date('Y-m-d');
 
         }else{
-            $no_bpb = "BPB-". $request->get('companyCode')."-". $request->get('locationCode')."-".date('my')."-DRAFT";
-            $data['status']        = 0;
-            $dataHistory['jenis']  = 'draft';
+            $nomor = "BPB-JKT-".date('my')."-DRAFT";
+            $data['status'] = 0;
         }
-
-        $data['received_by']            = $request->get('received_by');
-        $data['doc_no']                 = $no_bpb;
-        $data['location_id']            = $request->get('locationID');
-        $data['notes']                  = $request->get('notes');
-        $data['spb_id']                 = $request->get('spb_id');
-        $data['created_by']             = Auth::user()->id;
+    
+        $data['doc_no']  = $nomor;
+        $data['created_by']  = Auth::user()->id;
 
         DB::beginTransaction();
 
@@ -224,17 +177,17 @@ class BpbController extends Controller
                 $dataSPB['status'] = '3';
             }
 
-            $bpb_items = BpbItem::insert($dataBPB);
+            BpbItem::insert($dataBPB);
 
             $spb = Spb::findOrFail($request->get('spb_id'));
             $spb->update($dataSPB);
 
             if ($request->get('status')==1) {
-                $dataInv =  $dataInvMutation = $invHistory = [];
+                $dataInv =  $dataInvMutation = [];
                 for($i=0;$i < count($item);$i++) {
                     if (in_array($request->get('spb_item_id')[$i], $request->get('iscreateBPB'))) {
 
-                        $inv  = Inventory::where('location_id',$request->get('locationID'))
+                        $inv  = Inventory::where('location_id',$request->get('location_id')[$i])
                                 ->where('product_id',$request->get('product_id')[$i])
                                 ->where('measure_id',$request->get('measure_id')[$i])
                                 ->first();
@@ -255,25 +208,25 @@ class BpbController extends Controller
                                 'inventory_id'  => $inv->id,
                                 'qty_in'        => $qtyConversion,
                                 'qty_awal'      => $inv->stock_onhand,
-                                'message'       => $no_bpb,
+                                'message'       => $nomor,
                                 'notes'         => json_encode($notes)
                             ];
 
                             InventoryHistory::insert($invHistory);
 
-                            $data['price'] = $price_item;
-                            $data['price_after_discount'] = $request->get('price_after_discount')[$i];
-                            $data['in']           = $inv->in + $qtyConversion;
-                            $stock_onhand         = $inv->stock_onhand + $qtyConversion;
-                            $data['stock_onhand'] = $stock_onhand;
-                            $data['stock_status'] = getStatusInventory($inv->stock_max, $inv->stock_min, $stock_onhand,'raw');
-                            $inv->update($data);
+                            $dataInventory['price'] = $price_item;
+                            $dataInventory['price_after_discount'] = $request->get('price_after_discount')[$i];
+                            $dataInventory['in'] = $inv->in + $qtyConversion;
+                            $stock_onhand  = $inv->stock_onhand + $qtyConversion;
+                            $dataInventory['stock_onhand'] = $stock_onhand;
+                            $dataInventory['stock_status'] = getStatusInventory($inv->stock_max, $inv->stock_min, $stock_onhand,'raw');
+                            $inv->update($dataInventory);
 
                         }else{
                             $dataInv = [
                                 'product_id'    => $request->get('product_id')[$i],
                                 'measure_id'    => $request->get('measure_id')[$i],
-                                'location_id'   => $request->get('locationID'),
+                                'location_id'   => $request->get('location_id')[$i],
                                 'stock_onhand'  => $qtyConversion,
                                 'initial'       => 0,
                                 'in'            => $qtyConversion,
@@ -284,27 +237,24 @@ class BpbController extends Controller
                             ];
                             $inv = Inventory::create($dataInv);
 
-                            $invHistory = [
+                            $invHistory [] = [
                                 'inventory_id'  => $inv->id,
                                 'qty_in'        => $qtyConversion,
                                 'qty_awal'      => 0,
-                                'message'       => $no_bpb,
+                                'message'       => $nomor,
                                 'notes'         => json_encode($notes)
                             ];
-                            InventoryHistory::insert($invHistory);
                         }
-
                     }
                 }
+                InventoryHistory::insert($invHistory);
             }
 
             DB::commit();
-
             return redirect()->route('logistic.bpb.show',Hashids::encode($bpb->id))->with(['success' => 'Input BPB Berhasil!']);
         } catch (\Exception $e) {
-
             DB::rollback();
-            return redirect()->back()->withErrors(['error' => $e->getMessage()]);
+            return redirect()->back()->withInput()->withErrors(['error' => $e->getMessage()]);
         }
     }
 
@@ -316,10 +266,8 @@ class BpbController extends Controller
             return abort(401);
         }
         $id = Hashids::decode($id);
-
-        $bpb         = Bpb::getByID($id['0']);
-        $bpb_items   = Bpb::getProductItem($id['0']);
-
+        $bpb = Bpb::findOrFail($id['0']);
+        $bpb_items = Bpb::getProductItem($id['0']);
         return view('logistic.bpb.show', compact('bpb', 'bpb_items'));
     }
 
@@ -336,17 +284,9 @@ class BpbController extends Controller
         }
 
         $id = Hashids::decode($id);
-
-        $bpb_items  = Bpb::getProductItem($id['0']);
-        $bpb        = Bpb::getByID($id['0']);
-        $spbID      = explode(',',$bpb->spb_id);
-
-        $spb = DB::table('spb')
-        ->select('spb.*')
-        ->whereIn('spb.id', $spbID)
-        ->get();
-
-        return view('logistic.bpb.edit', compact('bpb','bpb_items','spb'));
+        $bpb = Bpb::findOrFail($id['0']);
+        $bpb_items = Bpb::getProductItem($id['0']);
+        return view('logistic.bpb.edit', compact('bpb','bpb_items'));
     }
 
     /**
@@ -363,158 +303,151 @@ class BpbController extends Controller
         }
 
         $bpb = Bpb::findOrFail($id);
-
         $data = $request->all();
 
-        if ($request->get('status')==1) {
+        DB::beginTransaction();
 
-            $increment = DB::table('bpb')
-            ->whereYear("publish", date('Y'))
-            ->where('location_id', $request->get('locationID'))
-            ->where('status','!=', 0)
-            ->get();
-            $num = sprintf("%'.05d", count($increment) + 1) ;
+        try {
 
-            $doc_no     = explode('-',$bpb->doc_no);
-            $location   = $doc_no['2'];
-            $company    = $doc_no['1'];
-            $no_bpb = "BPB-".$company."-".$location."-".date('my')."-".$num;
-            $data['doc_no']    = $no_bpb;
-            $data['status']    = 1;
-            $data['publish']   = date('Y-m-d');
-        }else{
-            $data['status']        = 0;
-            $dataHistory['jenis']  = 'draft';
-        }
+            if ($request->get('status')==1) {
 
-        $data['received_by']    = $request->get('received_by');
-        $data['notes']          = $request->get('notes');
-        $data['updated_by']     = Auth::user()->id;
+                $increment = Bpb::whereYear("publish", date('Y'))
+                ->whereNull('po_id')
+                ->where('status','!=', 0)
+                ->count();
 
-        $bpb->update($data);
-
-        $dataBPB = [];
-        $cases  = [];
-        $parsial = [];
-        $parsialItem = [];
-        $qty_parsial = [];
-        $ids = [];
-
-        $item = $request->get('spb_item_id');
-
-        $bpb_items_delete = BpbItem::where('bpb_id',$id)->delete();
-
-        for($i=0;$i < count($item);$i++) {
-
-            $dataBPB[] = [
-                'bpb_id'        => $bpb->id,
-                'spb_item_id'   => $request->get('spb_item_id')[$i],
-                'pr_item_id'    => $request->get('pr_item_id')[$i],
-                'qty'           => $request->get('qty_bpb')[$i],
-                'description'   => $request->get('description')[$i],
-            ];
-
-            $ids[]          = $request->get('spb_item_id')[$i];
-
-            if($request->get('qty_spb')[$i] == $request->get('qty_bpb')[$i]){
-                $cases[]        = "WHEN id = {$request->get('spb_item_id')[$i]} THEN 1";
-                $qty_parsial [] = "WHEN id = {$request->get('spb_item_id')[$i]} THEN 0";
-                $parsial[]      = '1';
+                $nomor = "BPB-JKT-".date('my')."-".sprintf("%'.05d", $increment + 1) ;
+                $data['doc_no']    = $nomor;
+                $data['status']    = 1;
+                $data['publish']   = date('Y-m-d');
             }else{
-                $qtyParsial     = $request->get('qty_spb')[$i] - $request->get('qty_bpb')[$i];
-                $cases[]        = "WHEN id = {$request->get('spb_item_id')[$i]} THEN 2";
-                $qty_parsial [] = "WHEN id = {$request->get('spb_item_id')[$i]} THEN ".$qtyParsial;
-                $parsial[]      = '2';
+                $data['status'] = 0;
             }
+ 
+            $data['updated_by']  = Auth::user()->id;
+            $bpb->update($data);
 
-        }
+            $dataBPB = $cases  = $parsial =  $parsialItem =  $qty_parsial = $ids = [];
 
-        $ids        = implode(',', $ids);
-        $cases      = implode(' ', $cases);
-        $qty_parsial= implode(' ', $qty_parsial);
+            BpbItem::where('bpb_id',$id)->delete();
 
-        if ($request->get('status')==1) {
-            \DB::update("UPDATE spb_kolis SET bpb_status = CASE {$cases} END, qty_parsial = CASE {$qty_parsial} END WHERE id in ({$ids})");
-        }
-        
-        BpbItem::insert($dataBPB);
-
-        if (in_array('2', $parsial)) {
-            $dataSPB['status'] = '2';
-        } else {
-            $dataSPB['status'] = '3';
-        }
-        $spb = Spb::findOrFail($request->get('spb_id'));
-        $spb->update($dataSPB);
-
-
-        if ($request->get('status')==1) {
-            $dataInv = $invHistory = [];
-
+            $item = $request->get('spb_item_id');
             for($i=0;$i < count($item);$i++) {
-                $inv  = Inventory::where('location_id',$request->get('locationID'))
-                        ->where('product_id',$request->get('product_id')[$i])
-                        ->where('measure_id',$request->get('measure_id')[$i])
-                        ->first();
 
-                $price_item = $request->get('price')[$i] - ($request->get('price')[$i] * $request->get('discount')[$i]/100);
+                $dataBPB[] = [
+                    'bpb_id'        => $bpb->id,
+                    'spb_item_id'   => $request->get('spb_item_id')[$i],
+                    'pr_item_id'    => $request->get('pr_item_id')[$i],
+                    'qty'           => $request->get('qty_bpb')[$i],
+                    'description'   => $request->get('description')[$i],
+                ];
 
-                $notes = array(
-                    'po'    => $request->get('no_po')[$i],
-                    'price' => $price_item,
-                );
+                $ids[] = $request->get('spb_item_id')[$i];
 
-                $qtyConversion = $request->get('qty_bpb')[$i]*$request->get('conversion')[$i];
-
-                if($inv){
-                    $invHistory[] = [
-                        'inventory_id'  => $inv->id,
-                        'qty_in'        => $qtyConversion,
-                        'qty_awal'      => $inv->stock_onhand,
-                        'message'       => $no_bpb,
-                        'notes'         => json_encode($notes)
-                    ];
-
-                    if ($inv->stock_onhand == 0 ){
-                        $dataInvExist['price'] = $price_item;
-                    }else{
-                        $dataInvExist['price'] = ($price_item + $inv->price) / 2;
-                    }
-
-                    $dataInvExist['in']           = $inv->in + $qtyConversion;
-                    $stock_onhand                 = $inv->stock_onhand + $qtyConversion;
-                    $dataInvExist['stock_onhand'] = $stock_onhand;
-                    $dataInvExist['stock_status'] = getStatusInventory($inv->stock_max, $inv->stock_min, $stock_onhand,'raw');
-
-                    $inv->update($dataInvExist);
-
+                if($request->get('qty_spb')[$i] == $request->get('qty_bpb')[$i]){
+                    $cases[]        = "WHEN id = {$request->get('spb_item_id')[$i]} THEN 1";
+                    $qty_parsial [] = "WHEN id = {$request->get('spb_item_id')[$i]} THEN 0";
+                    $parsial[]      = '1';
                 }else{
-                    $dataInv = [
-                        'product_id'    => $request->get('product_id')[$i],
-                        'measure_id'    => $request->get('measure_id')[$i],
-                        'location_id'   => $request->get('locationID'),
-                        'stock_onhand'  => $qtyConversion,
-                        'initial'       => 0,
-                        'in'            => $qtyConversion,
-                        'stock_status'  => 'Over Stock',
-                        'uuid'          => Str::uuid(),
-                        'price'         => $request->get('price')[$i]
-                 ];
-                    $inv = Inventory::create($dataInv);
-
-                    $invHistory[] = [
-                        'inventory_id'  => $inv->id,
-                        'qty_in'        => $qtyConversion,
-                        'qty_awal'      => 0,
-                        'message'       => $no_bpb,
-                        'notes'         => json_encode($notes)
-                    ];
+                    $qtyParsial  = $request->get('qty_spb')[$i] - $request->get('qty_bpb')[$i];
+                    $cases[]        = "WHEN id = {$request->get('spb_item_id')[$i]} THEN 2";
+                    $qty_parsial [] = "WHEN id = {$request->get('spb_item_id')[$i]} THEN ".$qtyParsial;
+                    $parsial[]      = '2';
                 }
             }
-            InventoryHistory::insert($invHistory);
-        }
 
-        return redirect()->route('logistic.bpb.show',Hashids::encode($bpb->id))->with(['success' => 'Pembuatan BPB  Berhasil!']);
+            $ids        = implode(',', $ids);
+            $cases      = implode(' ', $cases);
+            $qty_parsial= implode(' ', $qty_parsial);
+
+            if ($request->get('status')==1) {
+                \DB::update("UPDATE spb_kolis SET bpb_status = CASE {$cases} END, qty_parsial = CASE {$qty_parsial} END WHERE id in ({$ids})");
+            }
+            
+            BpbItem::insert($dataBPB);
+
+            if (in_array('2', $parsial)) {
+                $dataSPB['status'] = '2';
+            } else {
+                $dataSPB['status'] = '3';
+            }
+            $spb = Spb::findOrFail($request->get('spb_id'));
+            $spb->update($dataSPB);
+
+
+            if ($request->get('status')==1) {
+                $dataInv = $invHistory = [];
+
+                for($i=0;$i < count($item);$i++) {
+                    $inv  = Inventory::where('location_id',$request->get('location_id')[$i])
+                            ->where('product_id',$request->get('product_id')[$i])
+                            ->where('measure_id',$request->get('measure_id')[$i])
+                            ->first();
+
+                    $price_item = $request->get('price')[$i] - ($request->get('price')[$i] * $request->get('discount')[$i]/100);
+
+                    $notes = array(
+                        'po'    => $request->get('no_po')[$i],
+                        'price' => $price_item,
+                    );
+
+                    $qtyConversion = $request->get('qty_bpb')[$i]*$request->get('conversion')[$i];
+
+                    if($inv){
+                        $invHistory[] = [
+                            'inventory_id'  => $inv->id,
+                            'qty_in'        => $qtyConversion,
+                            'qty_awal'      => $inv->stock_onhand,
+                            'message'       => $nomor,
+                            'notes'         => json_encode($notes)
+                        ];
+
+                        if ($inv->stock_onhand == 0 ){
+                            $dataInvExist['price'] = $price_item;
+                        }else{
+                            $dataInvExist['price'] = ($price_item + $inv->price) / 2;
+                        }
+
+                        $dataInvExist['in'] = $inv->in + $qtyConversion;
+                        $stock_onhand = $inv->stock_onhand + $qtyConversion;
+                        $dataInvExist['stock_onhand'] = $stock_onhand;
+                        $dataInvExist['stock_status'] = getStatusInventory($inv->stock_max, $inv->stock_min, $stock_onhand,'raw');
+
+                        $inv->update($dataInvExist);
+
+                    }else{
+                        $dataInv = [
+                            'product_id'    => $request->get('product_id')[$i],
+                            'measure_id'    => $request->get('measure_id')[$i],
+                            'location_id'   => $request->get('location_id')[$i],
+                            'stock_onhand'  => $qtyConversion,
+                            'initial'       => 0,
+                            'in'            => $qtyConversion,
+                            'stock_status'  => 'Over Stock',
+                            'uuid'          => Str::uuid(),
+                            'price'         => $request->get('price')[$i]
+                        ];
+                        $inv = Inventory::create($dataInv);
+
+                        $invHistory[] = [
+                            'inventory_id'  => $inv->id,
+                            'qty_in'        => $qtyConversion,
+                            'qty_awal'      => 0,
+                            'message'       => $nomor,
+                            'notes'         => json_encode($notes)
+                        ];
+                    }
+                }
+                InventoryHistory::insert($invHistory);
+            }
+
+            DB::commit();
+            return redirect()->route('logistic.bpb.show',Hashids::encode($bpb->id))->with(['success' => 'Update Data Berhasil!']);
+        } catch (\Exception $e) {
+
+            DB::rollback();
+            return redirect()->back()->withInput()->withErrors(['error' => $e->getMessage()]);
+        }
 
     }
 
@@ -582,35 +515,31 @@ class BpbController extends Controller
         }
 
         $bpb = Bpb::findOrFail($id);
-
         $data = $request->all();
-
-        $increment = DB::table('bpb')
-        ->whereDate("created_at", Carbon::today()->toDateString())
-        ->where('location_id', $request->get('locationID'))
+        
+        $increment = Bpb::whereYear("publish", date('Y'))
+        ->whereNull('po_id')
         ->where('status','!=', 0)
-        ->get();
-        $num = sprintf("%'.05d", count($increment) + 1) ;
+        ->count();
 
-        $doc_no     = explode('-',$bpb->doc_no);
-        $location   = $doc_no['2'];
-        $company    = $doc_no['1'];
-        $no_bpb = "BPB-".$company."-".$location."-".date('dmy')."-".$num;
-        $data['doc_no']    = $no_bpb;
-        $data['status']    = 1;
-        $data['publish']   = date('Y-m-d');
-
-        $dataInv = [];
-        $invHistory = [];
-        $item = $request->get('spb_item_id');
+        $nomor = "BPB-JKT-".date('my')."-".sprintf("%'.05d", $increment + 1) ;
+        $data['doc_no'] = $nomor;
+        $data['status'] = 1;
+        $data['publish'] = date('Y-m-d');
+        $data['updated_by']  = Auth::user()->id;
 
         DB::beginTransaction();
 
         try {
 
+            $item = $request->get('spb_item_id');
+            $dataInv = $invHistory = [];
+
             for($i=0;$i < count($item);$i++) {
-                $inv  = Inventory::where('location_id',$request->get('locationID'))
-                        ->where('product_id',$request->get('product_id')[$i])->first();
+                $inv  = Inventory::where('location_id',$request->get('location_id')[$i])
+                        ->where('product_id',$request->get('product_id')[$i])
+                        ->where('measure_id',$request->get('measure_id')[$i])
+                        ->first();
 
                 $price_item = $request->get('price')[$i] - ($request->get('price')[$i] * $request->get('discount')[$i]/100);
 
@@ -619,60 +548,62 @@ class BpbController extends Controller
                     'price' => $price_item,
                 );
 
+                $qtyConversion = $request->get('qty')[$i]*$request->get('conversion')[$i];
+
                 if($inv){
                     $invHistory[] = [
                         'inventory_id'  => $inv->id,
-                        'qty_in'        => $request->get('qty')[$i],
+                        'qty_in'        => $qtyConversion,
                         'qty_awal'      => $inv->stock_onhand,
-                        'message'       => $no_bpb,
+                        'message'       => $nomor,
                         'notes'         => json_encode($notes)
                     ];
+
                     if ($inv->stock_onhand == 0 ){
                         $dataInvExist['price'] = $price_item;
                     }else{
                         $dataInvExist['price'] = ($price_item + $inv->price) / 2;
                     }
 
-                    $dataInvExist['in']           = $inv->in + $request->get('qty')[$i];
-                    $stock_onhand                 = $inv->stock_onhand + $request->get('qty')[$i];
+                    $dataInvExist['in'] = $inv->in + $qtyConversion;
+                    $stock_onhand = $inv->stock_onhand + $qtyConversion;
                     $dataInvExist['stock_onhand'] = $stock_onhand;
                     $dataInvExist['stock_status'] = getStatusInventory($inv->stock_max, $inv->stock_min, $stock_onhand,'raw');
+
                     $inv->update($dataInvExist);
+
                 }else{
                     $dataInv = [
                         'product_id'    => $request->get('product_id')[$i],
-                        'location_id'   => $request->get('locationID'),
-                        'stock_onhand'  => $request->get('qty')[$i],
+                        'measure_id'    => $request->get('measure_id')[$i],
+                        'location_id'   => $request->get('location_id')[$i],
+                        'stock_onhand'  => $qtyConversion,
                         'initial'       => 0,
-                        'in'            => $request->get('qty')[$i],
+                        'in'            => $qtyConversion,
                         'stock_status'  => 'Over Stock',
                         'uuid'          => Str::uuid(),
                         'price'         => $request->get('price')[$i]
-
                     ];
                     $inv = Inventory::create($dataInv);
 
                     $invHistory[] = [
                         'inventory_id'  => $inv->id,
-                        'qty_in'        => $request->get('qty')[$i],
+                        'qty_in'        => $qtyConversion,
                         'qty_awal'      => 0,
-                        'message'       => $no_bpb,
+                        'message'       => $nomor,
                         'notes'         => json_encode($notes)
                     ];
                 }
             }
-
             InventoryHistory::insert($invHistory);
 
-            $data['updated_by']  = Auth::user()->id;
             $bpb->update($data);
 
             DB::commit();
             return redirect()->route('logistic.bpb.show',Hashids::encode($bpb->id))->with(['success' => 'Publish Data Berhasil!']);
         } catch (\Exception $e) {
-
             DB::rollback();
-            return redirect()->back()->withErrors(['error' => $e->getMessage()]);
+            return redirect()->back()->withInput()->withErrors(['error' => $e->getMessage()]);
         }
     }
 
@@ -683,63 +614,12 @@ class BpbController extends Controller
             return abort(401);
         }
 
+        $query = 'start_date='.$request->get('start_date').'&end_date='. $request->get('end_date');
         $data = $request->all();
         $search = "Cari Berdasarkan: ";
+        if($request->input('start_date') || $request->input('end_date')) $search .= "<strong> Periode: </strong>".$request->input('start_date'). " - ". $request->input('end_date');
 
-        if($request->input('location_id')){
-            $search .= "<strong> Lokasi: </strong>".getDataByID('locations',$request->input('location_id'))->name;
-            $location_id = $request->input('location_id');
-        }else{
-            $location_id = "";
-        }
-        if($request->input('start_date') || $request->input('end_date')){
-            $search .= "<strong> Periode: </strong>".$request->input('start_date'). " - ". $request->input('end_date');
-            $start_date = $request->input('start_date');
-            $end_date = $request->input('end_date');
-        }else{
-            $start_date = "";
-            $end_date = "";
-        }
-
-        $query = DB::table('bpb')
-        ->select('bpb.*', 'locations.name AS location','spb.doc_no AS noSPB')
-        ->leftJoin('spb', 'spb.id', '=', 'bpb.spb_id')
-        ->leftJoin('locations', 'locations.id', '=', 'bpb.location_id')
-        ->when(!empty($data['location_id']), function ($query) use ($data) {
-            return $query->where('bpb.location_id',$data['location_id']);
-        })
-        ->when(!empty($data['start_date']), function ($query) use ($data) {
-            if($data['end_date']){
-                $start = date("Y-m-d",strtotime($data['start_date']));
-                $end   = date("Y-m-d",strtotime($data['end_date']."+1 day"));
-                return $query->whereBetween('bpb.created_at', [$start , $end]);
-            }else{
-                return $query->where('bpb.created_at', $data['start_date']);
-            }
-        })
-        ->orderBy('bpb.created_at','DESC')
-        ->paginate(25);
-
-        $po = $query->appends(array(
-            'location_id'   => $location_id,
-            'start_date'    => $start_date,
-            'end_date'      => $end_date,
-        ));
-
-        if(isAdministrator()){
-            $location    = DB::table('locations')
-            ->selectRaw("CONCAT (locations.name,' - ', companies.alias) as name, locations.id")
-            ->leftjoin('companies','companies.id','=','locations.company_id')
-            ->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
-        }elseif(isAdministratorCompany()){
-            $location = DB::table('locations')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
-        }elseif(isAdministratorLocation()){
-            $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
-        }else{
-            $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
-        }
-
-        return view('logistic.bpb.search', compact('po','location', 'search','start_date','end_date','location_id'));
+        return view('logistic.bpb.search', compact('query', 'search','data'));
     }
 
 
@@ -757,7 +637,6 @@ class BpbController extends Controller
             $cek = InventoryProcess::where('location_id',Auth::user()->location_id)
             ->where('month',$month)
             ->where('year',$year)->first();
-
         }
 
         if($cek){
@@ -774,42 +653,14 @@ class BpbController extends Controller
             return abort(401);
         }
 
-        if(isAdministrator() || isAdmin() ){
-            $location    = DB::table('locations')
-            ->selectRaw("CONCAT (locations.name,' - ', companies.alias) as name, locations.id")
-            ->leftjoin('companies','companies.id','=','locations.company_id')
-            ->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
-        }elseif(isAdministratorCompany()){
-            $location = DB::table('locations')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
-        }elseif(isAdministratorLocation()){
-            $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
+        if (isAdministrator() || isAdmin() ) {
+            $result = Spb::whereIn('status', [1,2])
+            ->orderBy('created_at', 'DESC');
+            
         }else{
-            $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
-        }
-
-        if (isAdministratorCompany() || isLocationAdministrator() || isEmployeeAdministrator() ) {
-            $result = DB::table('spb')
-            ->select('spb.*', 'locations.name AS location')
-            ->leftJoin('locations', 'locations.id', '=', 'spb.location_id')
-            ->where('locations.company_id', Auth::user()->company_id)
-            ->whereIn('spb.status', [1,2])
-            ->orderBy('spb.created_at', 'DESC')
-            ->get();
-        }elseif(isAdministratorLocation()){
-            $result = DB::table('spb')
-            ->select('spb.*', 'locations.name AS location')
-            ->leftJoin('locations', 'locations.id', '=', 'spb.location_id')
-            ->where('spb.location_id', Auth::user()->location_id)
-            ->whereIn('spb.status', [1,2])
-            ->orderBy('spb.created_at', 'DESC')
-            ->get();
-        } else{
-            $result = DB::table('spb')
-            ->select('spb.*', 'locations.name AS location')
-            ->leftJoin('locations', 'locations.id', '=', 'spb.location_id')
-            ->whereIn('spb.status', [1,2])
-            ->orderBy('spb.created_at', 'DESC')
-            ->get();
+            $result = Spb::whereIn('status', [1,2])
+            ->where('created_at', Auth::user()->id)
+            ->orderBy('created_at', 'DESC');
         }
 
         return  DataTables::of($result)
@@ -817,9 +668,8 @@ class BpbController extends Controller
             return $result->updated_at ? with(new Carbon($result->updated_at))->format('d/m/Y') : '';
         })
         ->addColumn('action', function ($result) {
-            $vrl = "<a href='#' value='".action('Logistic\SpbController@popup',['id'=>Hashids::encode($result->id)])."' title='Detail' data-toggle='modal' data-target='#modal' class='btn btn-success btn-sm font-weight-bold modalDoc'><span class='ti-eye icon-lg'></span> </a>";
-            $url_add = "<a href='".route('logistic.bpb.create', ['id' => Hashids::encode($result->id)])."' data-toggle='tooltip' class='btn btn-danger btn-sm font-weight-bold mr-1'><span class='ti-file'></span> BUAT BPB </a>";
-            return '<div>'.$url_add.$vrl.'</div>';
+            $url = "<a href='".route('logistic.bpb.create', ['id' => Hashids::encode($result->id)])."' data-toggle='tooltip' class='btn btn-danger btn-sm font-weight-bold mr-1'><span class='ti-file'></span> BUAT BPB </a>";
+            return '<div>'.$url.'</div>';
         })
         ->rawColumns(['action'])
         ->make(true);
@@ -828,14 +678,10 @@ class BpbController extends Controller
 
     public function print($id, $type)
     {
-
         $id = Hashids::decode($id);
-
         $bpb = Bpb::getByID($id['0']);
         $bpb_items   = Bpb::getProductItem($id['0']);
-
         return view('logistic.bpb.print', compact('bpb', 'bpb_items'));
-
     }
 
 

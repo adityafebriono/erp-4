@@ -29,6 +29,14 @@ use Rap2hpoutre\FastExcel\FastExcel;
 class SpbController extends Controller
 {
 
+    public function __construct (){
+        $this->type = array(
+            'SPB Cargo' => 'SPB Cargo',
+            'SPB Vendor-Cargo' => 'SPB Vendor-Cargo',
+            'SPB Vendor' => 'SPB Vendor',
+            'SPB Hand Carry' => 'SPB Hand Carry'
+        );
+    }
     /**
      * Display a listing of User.
      *
@@ -39,61 +47,32 @@ class SpbController extends Controller
         if (! Gate::allows('spb')) {
             return abort(401);
         }
-
-        if(isAdministrator()){
-            $location    = DB::table('locations')
-            ->selectRaw("CONCAT (locations.name,' - ', companies.alias) as name, locations.id")
-            ->leftjoin('companies','companies.id','=','locations.company_id')
-            ->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
-        }elseif(isAdministratorCompany()){
-            $location = DB::table('locations')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
-        }elseif(isAdministratorLocation()){
-            $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
-        }else{
-            $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
-        }
-
-        return view('logistic.spb.index',compact('location'));
+        $type = $this->type;
+        return view('logistic.spb.index', compact('type'));
     }
 
-    public function datatables()
+    public function datatables (Request $request)
     {
         if (! Gate::allows('spb')) {
             return abort(401);
         }
 
-        if(isAdministratorCompany() || isLocationAdministrator()){
-            $result = DB::table('spb')
-            ->select('spb.*','users.name AS created')
-            ->leftJoin('locations', 'locations.id', '=', 'spb.location_id')
-            ->leftJoin('users', 'users.id', '=', 'spb.created_by')
-            ->where('locations.company_id', Auth::user()->company_id)
-            ->orderBy('spb.created_at', 'DESC');
-        }elseif(isAdministratorLocation()){
-            $result = DB::table('spb')
-            ->select('spb.*','users.name AS created')
-            ->leftJoin('users', 'users.id', '=', 'spb.created_by')
-            ->where('spb.location_id', Auth::user()->location_id)
-            ->orderBy('spb.updated_at', 'DESC');
-        }
-        else{
-            $result = DB::table('spb')
-            ->select('spb.*','users.name AS created')
-            ->leftJoin('users', 'users.id', '=', 'spb.created_by')
-            ->orderBy('spb.updated_at', 'DESC');
-        }
+        $data = $request->all();
 
+        if(isAdministrator() || isAdmin() ) $result  = Spb::getData($data);
+        else $result  = Spb::getData($data, Auth::user()->id);
 
        return  DataTables::of($result)
         ->addColumn('action', function ($result) {
-            $url_revision = "<a href='".route('logistic.spb.revision', ['id' => Hashids::encode($result->id)])."' title='Revision' data-toggle='tooltip' class='btn btn-outline'><span class='ti-pencil-alt icon-lg'></span> </a>";
+            $url_revision = "<a href='".route('logistic.spb.edit',  Hashids::encode($result->id))."?param=revision' title='Revision' data-toggle='tooltip' class='btn btn-outline'><span class='ti-pencil-alt icon-lg'></span> </a>";
             $url_edit = "<a href='".route('logistic.spb.edit', Hashids::encode($result->id))."' title='".trans('Edit')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-pencil icon-lg'></span> </a>";
             $url_view = "<a href='".route('logistic.spb.show', Hashids::encode($result->id))."' title='".trans('app.show_title')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-eye icon-lg'></span> </a>";
             $url_delete = "<form class='delete' action='".route('logistic.spb.delete', ['id' => $result->id])."' method='POST'>
                                 ".csrf_field()."
                                 <button class='btn btn-outline text-danger' title='".trans('app.delete_title')."' data-toggle='tooltip'><i class='ti-trash icon-lg'></i></button>
                             </form>";
-            $url_rollback = "<form class='delete' action='".route('logistic.spb.delete', ['id' => $result->id])."' method='POST'>
+            $url_rollback = "<form class='reversal' action='".route('logistic.spb.delete', ['id' => $result->id])."' method='POST'>
+                            <input type='hidden' name='action' value='reversal'>
                             ".csrf_field()."
                             <button class='btn btn-outline text-danger' title='Kembalikan ke LPB' data-toggle='tooltip'><i class='ti-back-left icon-lg'></i></button>
                         </form>";
@@ -126,125 +105,71 @@ class SpbController extends Controller
 
     public function listDatatables()
     {
-        if(isAdministrator() || isAdmin()){
-            $location    = DB::table('locations')
-            ->selectRaw("CONCAT (locations.name,' - ', companies.alias) as name, locations.id")
-            ->leftjoin('companies','companies.id','=','locations.company_id')
-            ->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
-        }elseif(isAdministratorCompany()){
-            $location = DB::table('locations')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
-        }elseif(isAdministratorLocation()){
-            $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
-        }else{
-            $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
-        }
 
-        if (isAdministratorCompany() || isLocationAdministrator() ||  isEmployeeAdministrator()) {
+        if (isAdministrator()) {
             $result = DB::table('lpb')
-            ->select('lpb.*', 'po.doc_no AS po_no', 'departments.name AS department', 'purchase_requisitions.doc_no AS pr_no','purchase_requisitions.dpm_no AS dpm_no',
+            ->select('lpb.*', 
+            'po.doc_no AS po_no', 
+            'departments.name AS department', 
+            'purchase_requisitions.dpm_no AS dpm_no',
             'suppliers.name AS supplier'
             )
             ->leftJoin('po', 'po.id', '=', 'lpb.po_id')
             ->leftJoin('purchase_requisitions', 'po.purchase_id', '=', 'purchase_requisitions.id')
             ->leftJoin('suppliers', 'suppliers.id', '=', 'po.supplier_id')
-            ->leftJoin('locations', 'locations.id', '=', 'purchase_requisitions.location_id')
             ->leftJoin('departments', 'departments.id', '=', 'purchase_requisitions.department_id')
-            ->where('locations.company_id', Auth::user()->company_id)
             ->where('lpb.status', 1)
             ->where('lpb.spb_status', 0)
-            ->orderBy('lpb.created_at', 'DESC')
-            ->get();
-        }elseif(isAdministratorLocation()){
+            ->orderBy('lpb.created_at', 'DESC') ;
+        }else{
             $result = DB::table('lpb')
             ->select('lpb.*','po.doc_no AS po_no',
-            'departments.name AS department',
-            'purchase_requisitions.doc_no AS pr_no','purchase_requisitions.dpm_no AS dpm_no',
-            'suppliers.name AS supplier'
-            )
-            ->leftJoin('po', 'po.id', '=', 'lpb.po_id')
-            ->leftJoin('purchase_requisitions', 'po.purchase_id', '=', 'purchase_requisitions.id')
-            ->leftJoin('suppliers', 'suppliers.id', '=', 'po.supplier_id')
-            ->leftJoin('departments', 'departments.id', '=', 'purchase_requisitions.department_id')
-            ->where('purchase_requisitions.location_id', Auth::user()->location_id)
-            ->where('lpb.status', 1)
-            ->where('lpb.spb_status', 0)
-            ->orderBy('lpb.created_at', 'DESC')
-            ->get();
-        }
-        else{
-            $result = DB::table('lpb')
-            ->select('lpb.*','po.doc_no AS po_no','departments.name AS department', 'purchase_requisitions.doc_no AS pr_no','purchase_requisitions.dpm_no AS dpm_no',
+            'departments.name AS department', 
+            'purchase_requisitions.doc_no AS pr_no',
+            'purchase_requisitions.dpm_no AS dpm_no',
             'suppliers.name AS supplier'
             )
             ->leftJoin('po', 'po.id', '=', 'lpb.po_id')
             ->leftJoin('purchase_requisitions', 'po.purchase_id', '=', 'purchase_requisitions.id')
             ->leftJoin('departments', 'departments.id', '=', 'purchase_requisitions.department_id')
             ->leftJoin('suppliers', 'suppliers.id', '=', 'po.supplier_id')
+            ->where('lpb.created_by', Auth::user()->id)
             ->where('lpb.status', 1)
             ->where('lpb.spb_status', 0)
-            ->orderBy('lpb.created_at', 'DESC')
-            ->get();
+            ->orderBy('lpb.created_at', 'DESC');
         }
 
        return  DataTables::of($result)
         ->make(true);
     }
 
-    /**
-     * Show the form for creating new User.
-     *
-     * @return \Illuminate\Http\Response
-     */
+
     public function create(Request $request)
     {
 
         $lpbID = explode(',',$request->get('lpb_id'));
 
         $lpb = DB::table('lpb')
-        ->select('lpb.*', 'po.doc_no AS po_no',
-        'locations.name AS location', 
-        'locations.id AS locationID', 
-        'locations.alias AS locationCode', 
-        'companies.alias AS companyCode', 
-        'companies.name AS companyName', 
-        'companies.id AS companyID',
-        'suppliers.id AS supplierID',
-        'suppliers.name AS supplier',
-        'supplier_contacts.name AS supplierPIC', 
-        'supplier_contacts.name AS supplierPICID',
-        'supplier_contacts.telp AS supplierTelp'
+        ->select(
+            'lpb.*', 
+            'po.doc_no AS po_no',
+            'suppliers.id AS supplierID',
+            'suppliers.name AS supplier'
         )
         ->leftJoin('po', 'po.id', '=', 'lpb.po_id')
         ->leftJoin('suppliers', 'suppliers.id', '=', 'po.supplier_id')
-        ->leftJoin('supplier_contacts', 'supplier_contacts.id', '=', 'po.supplier_contact_id')
         ->leftJoin('purchase_requisitions', 'purchase_requisitions.id', '=', 'po.purchase_id')
-        ->leftJoin('locations', 'purchase_requisitions.location_id', '=', 'locations.id')
-        ->leftJoin('companies', 'companies.id', '=', 'locations.company_id')
         ->whereIn('lpb.id', $lpbID)
         ->orderBy('lpb.doc_no', 'ASC')
         ->get();
 
-        $companyCode = $locationCode = [];
-        foreach($lpb as $item){
-            $companyCode []= $item->companyID;
-            $locationCode []= $item->locationID;
-        }
+        $lpb_id = implode(',', $lpbID);
+        $ekspedisi  = DB::table('expeditions')->pluck('name','id')->prepend('Pilih Ekspedisi', '');
+        $operator   = DB::table('spb_operators')->pluck('name','id')->prepend('Silahkan pilih...', '');
+        $type = $this->type;
 
-        if(count(array_unique( $companyCode )) === 1 && count(array_unique( $locationCode )) === 1){
-            $lpb_id = implode(',', $lpbID);
-            $ekspedisi  = DB::table('expeditions')->pluck('name','id')->prepend('Pilih Ekspedisi', '');
-            $operator   = DB::table('spb_operators')->pluck('name','id')->prepend('Silahkan pilih...', '');
-            $type_spb = array('SPB Cargo','SPB Vendor','SPB Vendor-Cargo','SPB Hand Carry');
-            $type     = [];
-
-            foreach($type_spb as $val){
-                $type[$val]= $val;
-            }
-            return view('logistic.spb.create', compact('lpb','ekspedisi','lpb_id','type','operator'));
-        }
-        else{
-            return redirect()->back()->withErrors(['error' => 'Perusahaan atau Lokasi Site yang dipilih berbeda']);
-        }
+        return view('logistic.spb.create', compact('lpb','ekspedisi','lpb_id','type','operator'));
+        
     }
 
 
@@ -252,88 +177,71 @@ class SpbController extends Controller
     {
         $lpbID = $request->id;
         $lpb_array = explode(',',$request->lpb_id);
-        
         $lpb_id = array_diff( $lpb_array , [$lpbID]);
 
         $lpb = DB::table('lpb')
-        ->select('lpb.*', 'po.doc_no AS po_no','locations.name AS location', 'locations.id AS locationID', 'locations.alias AS locationCode', 'companies.alias AS companyCode', 'companies.name AS companyName', 'companies.id AS companyID',
-        'suppliers.id AS supplierID','suppliers.name AS supplier', 'supplier_contacts.name AS supplierPIC', 'supplier_contacts.name AS supplierPICID','supplier_contacts.telp AS supplierTelp'
+        ->select('lpb.*', 
+        'po.doc_no AS po_no',
+        'suppliers.id AS supplierID',
+        'suppliers.name AS supplier', 
         )
         ->leftJoin('po', 'po.id', '=', 'lpb.po_id')
         ->leftJoin('suppliers', 'suppliers.id', '=', 'po.supplier_id')
-        ->leftJoin('supplier_contacts', 'supplier_contacts.id', '=', 'po.supplier_contact_id')
         ->leftJoin('purchase_requisitions', 'purchase_requisitions.id', '=', 'po.purchase_id')
-        ->leftJoin('locations', 'purchase_requisitions.location_id', '=', 'locations.id')
-        ->leftJoin('companies', 'companies.id', '=', 'locations.company_id')
         ->whereIn('lpb.id', $lpb_id)
         ->orderBy('lpb.doc_no', 'ASC')
         ->get();
 
         $lpb_id = implode(',',$lpb_id);
 
-
         $ekspedisi  = DB::table('expeditions')->pluck('name','id')->prepend('Pilih Ekspedisi', '');
         $operator   = DB::table('spb_operators')->pluck('name','id')->prepend('Silahkan pilih...', '');
-
-        $type_spb = array('SPB Cargo','SPB Vendor','SPB Vendor-Cargo','SPB Hand Carry');
-        $type     = [];
-
-        foreach($type_spb as $val){
-            $type[$val]= $val;
-        }
+        $type = $this->type;
 
         return view('logistic.spb.create', compact('lpb','ekspedisi','lpb_id','type','operator'));
     }
 
-    /**
-     * Store a newly created User in storage.
-     *
-     * @param  \App\Http\Requests\StoreUsersRequest  $request
-     * @return \Illuminate\Http\Response
-     */
+
     public function store(Request $request)
     {
         if (! Gate::allows('spb')) {
             return abort(401);
         }
         if ($request->get('status')==1) {
-            $increment = DB::table('spb')
-            ->whereYear("publish", date('Y'))
-            ->where('location_id', $request->get('locationID'))
+            $increment = Spb::whereYear("publish", date('Y'))
             ->where('status','!=', 0)
             ->count();
 
             $num = sprintf("%'.05d", $increment + 1) ;
-            $no_spb = "SPB-". $request->get('companyCode')."-". $request->get('locationCode')."-".date('my')."-".$num;
-            $data['status']    = 1;
-            $data['publish']   = date('Y-m-d');
+            $no_spb = "SPB-JKT-".date('my')."-".$num;
+            $data['status'] = 1;
+            $data['publish'] = date('Y-m-d');
 
         }else{
-            $no_spb = "SPB-". $request->get('companyCode')."-". $request->get('locationCode')."-".date('my')."-DRAFT";
-            $data['status']        = 0;
-            $dataHistory['jenis']  = 'draft';
+            $no_spb = "SPB-JKT-".date('my')."-DRAFT";
+            $data['status'] = 0;
         }
 
-        $data['delivered_by']           = $request->get('delivered_by');
-        $data['delivered_pic']          = $request->get('delivered_pic');
-        $data['delivered_pic_telp']     = $request->get('delivered_pic_telp');
-        $data['received_pic']           = $request->get('received_pic');
-        $data['received_pic_telp']      = $request->get('received_pic_telp');
-        $data['doc_no']                 = $no_spb;
-        $data['notes']                  = $request->get('notes');
-        $data['location_id']            = $request->get('locationID');
-        $data['lpb_id']                 = $request->get('lpbID');
-        $data['type']                   = $request->get('tipe');
-        $data['operator']               = $request->get('operator_name');
-        $data['operator_sign']          = $request->get('operator_sign');
-        $data['checker']                = $request->get('checker_name');
-        $data['checker_sign']           = $request->get('checker_sign');
-        $data['date_transaction']       = $request->get('date_transaction');
-        $data['created_by']             = Auth::user()->id;
+        $data['delivered_by']  = $request->get('delivered_by');
+        $data['delivered_pic'] = $request->get('delivered_pic');
+        $data['delivered_pic_telp'] = $request->get('delivered_pic_telp');
+        $data['received_pic'] = $request->get('received_pic');
+        $data['received_pic_telp']  = $request->get('received_pic_telp');
+        $data['doc_no'] = $no_spb;
+        $data['notes']  = $request->get('notes');
+        $data['lpb_id'] = $request->get('lpbID');
+        $data['type']  = $request->get('tipe');
+        $data['operator']  = $request->get('operator_name');
+        $data['operator_sign'] = $request->get('operator_sign');
+        $data['checker'] = $request->get('checker_name');
+        $data['checker_sign'] = $request->get('checker_sign');
+        $data['date_transaction'] = $request->get('date_transaction');
+        $data['address'] = $request->get('address');
+        $data['created_by']  = Auth::user()->id;
 
-        // DB::beginTransaction();
+        DB::beginTransaction();
 
-        // try {
+        try {
 
             $spb = Spb::create($data);
 
@@ -350,6 +258,7 @@ class SpbController extends Controller
                         'qty'                    => $request->get('qty_koli_'.$lpb_item_id)[$r],
                         'spb_id'                 => $spb->id,
                         'lpb_id'                 => $request->get('lpb_spb_id')[$i],
+                        'location_id'            => $request->get('location_id')[$i],
                         'pr_item_id'             => $request->get('pr_item_id')[$i],
                         'annotation'             => $request->get('annotation')[$i],
                         'uuid'                   => Str::uuid()
@@ -358,21 +267,24 @@ class SpbController extends Controller
                 SpbKoli::insert($dataSPBKoli);
             }
 
-            $lpb_id        = $request->get('lpbID');
+            $lpb_id = $request->get('lpbID');
             \DB::update("UPDATE lpb SET spb_status = 1 WHERE id IN ($lpb_id)");
 
-            $dataHistory['spb_id'] = $spb->id;
-            $dataHistory['user_id'] = Auth::user()->id;
-            $history = SpbHistory::create($dataHistory);
+            $dataHistory =  array(
+                'spb_id' => $spb->id,
+                'user_id' => Auth::user()->id,
+                'jenis' => 'insert'
+            );
+            SpbHistory::create($dataHistory);
 
-            // DB::commit();
+            DB::commit();
 
             if ($request->get('tipe') == 'SPB Vendor' || $request->get('tipe') == 'SPB Vendor-Cargo') {
 
-                $supplier    = getSupplierByLPB($request->get('lpbID'));
+                $supplier = getSupplierByLPB($request->get('lpbID'));
                 if($supplier->supplierEmail != NULL || $supplier->email != '' ){
                     if ($request->get('status')==1 && config('app.mail_status')=='on') {
-                            $this->sendEmail($spb->id,$request->get('tipe'));
+                        $this->sendEmail($spb->id,$request->get('tipe'));
                     }
                     return redirect()->route('logistic.spb.show', Hashids::encode($spb->id))->with(['success' => 'Input Data Berhasil!']);
                 }else{
@@ -382,13 +294,14 @@ class SpbController extends Controller
                 return redirect()->route('logistic.spb.show', Hashids::encode($spb->id))->with(['success' => 'Input Data Berhasil!']);
             }
 
-        // } catch (\Exception $e) {
+        } catch (\Exception $e) {
 
-        //     DB::rollback();
-        //     return redirect()->back()->withErrors(['error' => $e->getMessage()]);
-        // }
+            DB::rollback();
+            return redirect()->back()->withErrors(['error' => $e->getMessage()]);
+        }
 
     }
+
 
     public function sendEmail($id,$type){
 
@@ -448,45 +361,42 @@ class SpbController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function edit($id)
+    public function edit($id, Request $request)
     {
         if (! Gate::allows('spb')) {
             return abort(401);
         }
 
         $id = Hashids::decode($id);
-
-        $spb        = Spb::getByID($id['0']);
-        $ekspedisi = DB::table('expeditions')->pluck('name','id')->prepend('Pilih Ekspedisi', '');
+        $spb  = Spb::getByID($id['0']);
         $lpbID = explode(',',$spb->lpb_id);
 
         $lpb = DB::table('lpb')
-        ->select('lpb.*', 'po.doc_no AS po_no','locations.name AS location', 'locations.alias AS locationCode', 'companies.alias AS companyCode', 'companies.id AS companyID')
+        ->select(
+            'lpb.*', 
+            'po.doc_no AS po_no',
+            'suppliers.id AS supplierID',
+            'suppliers.name AS supplier'
+        )
         ->leftJoin('po', 'po.id', '=', 'lpb.po_id')
+        ->leftJoin('suppliers', 'suppliers.id', '=', 'po.supplier_id')
         ->leftJoin('purchase_requisitions', 'purchase_requisitions.id', '=', 'po.purchase_id')
-        ->leftJoin('locations', 'purchase_requisitions.location_id', '=', 'locations.id')
-        ->leftJoin('companies', 'companies.id', '=', 'locations.company_id')
         ->whereIn('lpb.id', $lpbID)
+        ->orderBy('lpb.doc_no', 'ASC')
         ->get();
-        $operator   = DB::table('spb_operators')->pluck('name','name')->prepend('Silahkan pilih...', '');
 
-        $type_spb = array('SPB Cargo','SPB Vendor-Cargo','SPB Vendor');
-        $type = [];
+        $operator = DB::table('spb_operators')->pluck('name','name')->prepend('Silahkan pilih..');
+        $ekspedisi = DB::table('expeditions')->pluck('name','id')->prepend('Pilih Ekspedisi', '');
+        $type = $this->type;
 
-        foreach($type_spb as $val){
-            $type[$val]= $val;
-        }
-
-        return view('logistic.spb.edit', compact('spb','lpb','ekspedisi','type','operator'));
+        $param = $request->get('param');
+        if(isset($param) && $param !='revision') abort(404);
+        if($param =='revision') return view('logistic.spb.revision', compact('spb','lpb','ekspedisi','type','operator'));
+        else return view('logistic.spb.edit', compact('spb','lpb','ekspedisi','type','operator'));
+        
     }
 
-    /**
-     * Update User in storage.
-     *
-     * @param  \App\Http\Requests\  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
+
     public function update(Request $request, $id)
     {
         if (! Gate::allows('spb')) {
@@ -494,64 +404,42 @@ class SpbController extends Controller
         }
 
         $spb = Spb::findOrFail($id);
-
         $data = $request->all();
 
         if ($request->get('status')==1) {
-
-            $increment = DB::table('spb')
-            ->whereYear("publish", date('Y'))
-            ->where('location_id', $request->get('location_id'))
+            $increment = Spb::whereYear("publish", date('Y'))
             ->where('status','!=', 0)
             ->count();
             $num = sprintf("%'.05d", $increment + 1) ;
-            $doc_no     = explode('-',$spb->doc_no);
-            $location   = $doc_no['2'];
-            $company    = $doc_no['1'];
-            $no_spb = "SPB-".$company."-".$location."-".date('my')."-".$num;
+            $no_spb = "SPB-JKT-".date('my')."-".$num;
             $data['doc_no']    = $no_spb;
             $data['status']    = 1;
             $data['publish']   = date('Y-m-d');
         }else{
-            $data['status']        = 0;
-            $dataHistory['jenis']  = 'draft';
+            $data['status']  = 0;
         }
 
-        $data['delivered_by']           = $request->get('delivered_by');
-        $data['delivered_pic']          = $request->get('delivered_pic');
-        $data['delivered_pic_telp']     = $request->get('delivered_pic_telp');
-        $data['received_pic']           = $request->get('received_pic');
-        $data['received_pic_telp']      = $request->get('received_pic_telp');
-        $data['notes']                  = $request->get('notes');
-        $data['type']                   = $request->get('tipe');
-        $data['operator']               = $request->get('operator');
-        $data['operator_sign']          = $request->get('operator_sign');
-        $data['checker']                = $request->get('checker');
-        $data['checker_sign']           = $request->get('checker_sign');
-        $data['updated_by']             = Auth::user()->id;
-        $data['date_transaction']       = $request->get('date_transaction');
+        $data['updated_by']= Auth::user()->id;
 
         $spb->update($data);
 
-        $ids         = [];
-        $annotation  = [];
+        $ids = $annotation  = [];
 
         $product = $request->get('lpb_spb_id');
         for($i=0;$i < count($product);$i++) {
 
-            $ids[]          = $request->get('lpb_item_id')[$i];
-            $annotation[]   = "WHEN lpb_item_id = {$request->get('lpb_item_id')[$i]} THEN '".$request->get('annotation')[$i]."'";
+            $ids[] = $request->get('lpb_item_id')[$i];
+            $annotation[]  = "WHEN lpb_item_id = {$request->get('lpb_item_id')[$i]} THEN '".$request->get('annotation')[$i]."'";
 
             $lpb_item_id = $request->get('lpb_item_id')[$i];
 
             $koli = $request->get('id_koli_'.$lpb_item_id);
-            $idKoli=[];
-            $no    =[];
-            $qty   =[];
+            $idKoli = $no = $qty =[];
+
             for($r=0;$r < count($koli);$r++){
-                $idKoli[]   = $request->get('id_koli_'.$lpb_item_id)[$r];
-                $no[]       = "WHEN id = {$request->get('id_koli_'.$lpb_item_id)[$r]} THEN ".$request->get('no_koli_'.$lpb_item_id)[$r];
-                $qty[]      = "WHEN id = {$request->get('id_koli_'.$lpb_item_id)[$r]} THEN ".$request->get('qty_koli_'.$lpb_item_id)[$r];
+                $idKoli[] = $request->get('id_koli_'.$lpb_item_id)[$r];
+                $no[] = "WHEN id = {$request->get('id_koli_'.$lpb_item_id)[$r]} THEN ".$request->get('no_koli_'.$lpb_item_id)[$r];
+                $qty[] = "WHEN id = {$request->get('id_koli_'.$lpb_item_id)[$r]} THEN ".$request->get('qty_koli_'.$lpb_item_id)[$r];
             }
             $idKoli    = implode(',', $idKoli);
             $no  = implode(' ', $no);
@@ -561,11 +449,13 @@ class SpbController extends Controller
 
         }
 
-        $ids  = implode(',', $ids);
+        $dataHistory =  array(
+            'spb_id' => $spb->id,
+            'user_id' => Auth::user()->id,
+            'jenis' => 'update'
+        );
+        SpbHistory::create($dataHistory);
 
-        $dataHistory['spb_id']   = $spb->id;
-        $dataHistory['user_id']  = Auth::user()->id;
-        $spb_history = SpbHistory::create($dataHistory);
         return redirect()->route('logistic.spb.show', Hashids::encode($spb->id))->with(['success' => 'Edit Data Berhasil!']);
 
     }
@@ -578,34 +468,31 @@ class SpbController extends Controller
         }
 
         $spb = Spb::findOrFail($id);
-
         $data = $request->all();
 
-        $increment = DB::table('spb')
-        ->whereDate("publish", Carbon::today()->toDateString())
-        ->where('location_id', $request->get('location_id'))
+        $increment = Spb::whereYear("publish", date('Y'))
         ->where('status','!=', 0)
-        ->get();
-        $num = sprintf("%'.05d", count($increment) + 1) ;
+        ->count();
+        $num = sprintf("%'.05d", $increment + 1) ;
+        $no_spb = "SPB-JKT-".date('my')."-".$num;
 
-        $doc_no     = explode('-',$spb->doc_no);
-        $location   = $doc_no['2'];
-        $company    = $doc_no['1'];
-        $no_spb = "SPB-".$company."-".$location."-".date('my')."-".$num;
-        $data['doc_no']    = $no_spb;
-        $data['status']    = 1;
-        $data['publish']   = date('Y-m-d');
+        $data['doc_no']  = $no_spb;
+        $data['status'] = 1;
+        $data['publish'] = date('Y-m-d');
         $data['updated_by']  = Auth::user()->id;
 
         $spb->update($data);
 
-        $dataHistory['spb_id']   = $spb->id;
-        $dataHistory['user_id'] = Auth::user()->id;
+        $dataHistory =  array(
+            'spb_id' => $spb->id,
+            'user_id' => Auth::user()->id,
+            'jenis' => 'publish'
+        );
         $spb_history = SpbHistory::create($dataHistory);
 
         if ($request->get('tipe') == 'SPB Vendor' || $request->get('tipe') == 'SPB Vendor-Cargo') {
 
-            $supplier    = getSupplierByLPB($spb->lpb_id);
+            $supplier = getSupplierByLPB($spb->lpb_id);
 
             if($supplier->email != NULL || $supplier->email != '' ){
                 if (config('app.mail_status')=='on') {
@@ -622,78 +509,30 @@ class SpbController extends Controller
     }
 
 
-    public function revision($id)
+    public function revision(Request $request)
     {
         if (! Gate::allows('spb')) {
             return abort(401);
         }
 
-        $id = Hashids::decode($id);
-
-        $spb        = Spb::getByID($id['0']);
-        $ekspedisi = DB::table('expeditions')->pluck('name','id')->prepend('Pilih Ekspedisi', '');
-        $lpbID = explode(',',$spb->lpb_id);
-
-        $lpb = DB::table('lpb')
-        ->select('lpb.*', 'po.doc_no AS po_no','locations.name AS location', 'locations.alias AS locationCode', 'companies.alias AS companyCode', 'companies.id AS companyID')
-        ->leftJoin('po', 'po.id', '=', 'lpb.po_id')
-        ->leftJoin('purchase_requisitions', 'purchase_requisitions.id', '=', 'po.purchase_id')
-        ->leftJoin('locations', 'purchase_requisitions.location_id', '=', 'locations.id')
-        ->leftJoin('companies', 'companies.id', '=', 'locations.company_id')
-        ->whereIn('lpb.id', $lpbID)
-        ->get();
-
-        $type_spb = array('SPB Cargo','SPB Vendor-Cargo','SPB Vendor','SPB Hand Carry');
-        $type = [];
-
-        foreach($type_spb as $val){
-            $type[$val]= $val;
-        }
-        $operator   = DB::table('spb_operators')->pluck('name','name')->prepend('Silahkan pilih...', '');
-
-        return view('logistic.spb.revision', compact('spb','lpb','ekspedisi','type','operator'));
-    }
-
-    public function revision_update(Request $request, $id)
-    {
-        if (! Gate::allows('spb')) {
-            return abort(401);
-        }
-
-        $spb = Spb::findOrFail($id);
-
-        $data['delivered_by']           = $request->get('delivered_by');
-        $data['delivered_pic']          = $request->get('delivered_pic');
-        $data['delivered_pic_telp']     = $request->get('delivered_pic_telp');
-        $data['received_pic']           = $request->get('received_pic');
-        $data['received_pic_telp']      = $request->get('received_pic_telp');
-        $data['notes']                  = $request->get('notes');
-        $data['type']                   = $request->get('tipe');
-        $data['operator']               = $request->get('operator');
-        $data['operator_sign']          = $request->get('operator_sign');
-        $data['checker']                = $request->get('checker');
-        $data['checker_sign']           = $request->get('checker_sign');
-        $data['updated_by']             = Auth::user()->id;
-        $data['date_transaction']       = $request->get('date_transaction');
+        $spb = Spb::findOrFail($request->get('spb_id'));
+        $data = $request->all();
+        $data['updated_by'] = Auth::user()->id;
 
         $spb->update($data);
 
-        $ids         = [];
-        $annotation  = [];
+        $ids = $annotation = [];
 
         $product = $request->get('lpb_spb_id');
         for($i=0;$i < count($product);$i++) {
 
-            $ids[]          = $request->get('lpb_item_id')[$i];
-            $annotation[]   = "WHEN lpb_item_id = {$request->get('lpb_item_id')[$i]} THEN '".$request->get('annotation')[$i]."'";
+            $ids[] = $request->get('lpb_item_id')[$i];
+            $annotation[] = "WHEN lpb_item_id = {$request->get('lpb_item_id')[$i]} THEN '".$request->get('annotation')[$i]."'";
 
             $lpb_item_id = $request->get('lpb_item_id')[$i];
-
             $koli = $request->get('id_koli_'.$lpb_item_id);
 
-            $idKoli=[];
-            $no    =[];
-            $qty   =[];
+            $idKoli = $no = $qty = [];
             for($r=0;$r < count($koli);$r++){
                 $idKoli[]   = $request->get('id_koli_'.$lpb_item_id)[$r];
                 $no[]       = "WHEN id = {$request->get('id_koli_'.$lpb_item_id)[$r]} THEN ".$request->get('no_koli_'.$lpb_item_id)[$r];
@@ -704,43 +543,55 @@ class SpbController extends Controller
             $qty = implode(' ', $qty);
 
             \DB::update("UPDATE spb_kolis SET no = CASE {$no} END, qty = CASE {$qty} END WHERE id in ({$idKoli})");
-
-            // $dataSPBKoli  = [];
-            // for($r=0;$r < count($koli);$r++){
-            //     $dataSPBKoli [] = [
-            //         'spb_item_id'  => $lpb_item_id,
-            //         'no'           => $request->get('no_koli_'.$lpb_item_id)[$r],
-            //         'qty'          => $request->get('qty_koli_'.$lpb_item_id)[$r],
-            //         'status_insurance_cargo' => 0,
-            //         'status_insurance_unit'  => 0,
-            //         'qty_parsial'            => 0,
-            //         'bpb_status'             => 0,
-            //         'spb_id'                 => $spb->id,
-            //         'lpb_id'                 => $request->get('lpb_id')[$i],
-            //         'annotation'             => $request->get('annotation')[$i],
-            //     ];
-            // }
-            // SpbKoli::insert($dataSPBKoli);
+          
         }
 
+        $dataHistory =  array(
+            'spb_id' => $spb->id,
+            'user_id' => Auth::user()->id,
+            'jenis' => 'revision'
+        );
 
-        $dataHistory['spb_id']   = $spb->id;
-        $dataHistory['user_id']  = Auth::user()->id;
         SpbHistory::create($dataHistory);
 
-        return redirect()->route('logistic.spb.show',Hashids::encode($spb->id))->with(['success' => 'Edit Data Berhasil!']);
+        return redirect()->route('logistic.spb.show',Hashids::encode($spb->id))->with(['success' => 'Revisi Data Berhasil!']);
 
     }
 
+
+    public function remove_lpb(Request $request)
+    {
+
+        if (! Gate::allows('spb')) {
+            return abort(401);
+        }
+        $spb = Spb::findOrFail($request->spb_id);
+        $lpb = Lpb::findOrFail($request->lpb_id);
+
+        $lpbID = explode(',',$spb->lpb_id);
+
+        if (($key = array_search($request->lpb_id,$lpbID)) !== false) unset($lpbID[$key]);
+
+        $spb->update(array(
+            'lpb_id' =>  implode(',', $lpbID)
+        ));
+        $lpb->update(array(
+            'spb_status' => 0
+        ));
+        SpbKoli::where('spb_id',$request->spb_id)->where('lpb_id',$request->lpb_id)->delete();
+        return redirect()->back()->with(['success' => 'Delete Data LPB Berhasil!']);
+
+    }
+
+    
     public function delete(Request $request)
     {
 
         if (! Gate::allows('spb')) {
             return abort(401);
         }
-        $spb      = Spb::findOrFail($request->id);
-        $lpb      = explode(',',$spb->lpb_id);
-
+        $spb  = Spb::findOrFail($request->id);
+        $lpb  = explode(',',$spb->lpb_id);
 
         for($i=0;$i < count($lpb);$i++) {
             $ids[]    = $lpb[$i];
@@ -750,7 +601,9 @@ class SpbController extends Controller
         $cases      = implode(' ', $cases);
 
         \DB::update("UPDATE lpb SET spb_status = CASE {$cases} END WHERE id in ({$ids})");
-        $spb->delete();
+
+        if($request->action == 'reversal') $spb->update(array('status' => 4));
+        else $spb->delete();
 
         return redirect()->route('logistic.spb.index')->with(['success' => 'Delete Data Berhasil!']);
 
@@ -762,74 +615,18 @@ class SpbController extends Controller
         if (! Gate::allows('spb')) {
             return abort(401);
         }
+
+        $query = 'type='.$request->get('type').'&start_date='.$request->get('start_date').'&end_date='. $request->get('end_date');
+       
         $data = $request->all();
+
         $search = "Cari Berdasarkan: ";
+        if($request->input('type')) $search .= "<strong> Tipe: </strong>".$request->input('type');
+        if($request->input('location_id')) $search .= "<strong> Lokasi: </strong>".getDataByID('locations',$request->input('location_id'))->name;
+        if($request->input('start_date') || $request->input('end_date')) $search .= "<strong> Periode: </strong>".$request->input('start_date'). " - ". $request->input('end_date');
 
-        if($request->input('type')){
-            $search .= "<strong> Tipe: </strong>".$request->input('type');
-            $type = $request->input('type');
-        }else{
-            $type = "";
-        }
-        if($request->input('location_id')){
-            $search .= "<strong> Lokasi: </strong>".getDataByID('locations',$request->input('location_id'))->name;
-            $location_id = $request->input('location_id');
-        }else{
-            $location_id = "";
-        }
-        if($request->input('start_date') || $request->input('end_date')){
-            $search .= "<strong> Periode: </strong>".$request->input('start_date'). " - ". $request->input('end_date');
-            $start_date = $request->input('start_date');
-            $end_date = $request->input('end_date');
-        }else{
-            $start_date = "";
-            $end_date = "";
-        }
-
-
-        $query = DB::table('spb')
-        ->select('spb.*','users.name AS created')
-        ->leftJoin('locations', 'locations.id', '=', 'spb.location_id')
-        ->leftJoin('users', 'users.id', '=', 'spb.created_by')
-        ->when(!empty($data['location_id']), function ($query) use ($data) {
-            return $query->where('spb.location_id',$data['location_id']);
-        })
-        ->when(!empty($data['type']), function ($query) use ($data) {
-            return $query->where('spb.type',$data['type']);
-        })
-        ->when(!empty($data['start_date']), function ($query) use ($data) {
-            if($data['end_date']){
-                $start = date("Y-m-d",strtotime($data['start_date']));
-                $end   = date("Y-m-d",strtotime($data['end_date']."+1 day"));
-                return $query->whereBetween('spb.created_at', [$start , $end]);
-            }else{
-                return $query->where('spb.created_at', $data['start_date']);
-            }
-        })
-        ->orderBy('spb.created_at','DESC')
-        ->paginate(25);
-
-        $spb = $query->appends(array(
-            'location_id'   => $location_id,
-            'type'          => $type,
-            'start_date'    => $start_date,
-            'end_date'      => $end_date,
-        ));
-
-        if(isAdministrator()){
-            $location    = DB::table('locations')
-            ->selectRaw("CONCAT (locations.name,' - ', companies.alias) as name, locations.id")
-            ->leftjoin('companies','companies.id','=','locations.company_id')
-            ->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
-        }elseif(isAdministratorCompany()){
-            $location = DB::table('locations')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
-        }elseif(isAdministratorLocation()){
-            $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
-        }else{
-            $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
-        }
-
-        return view('logistic.spb.search', compact('spb','location', 'search','start_date','end_date','location_id'));
+        $type = $this->type;
+        return view('logistic.spb.search', compact('data', 'search','query','type'));
     }
 
 
@@ -856,28 +653,34 @@ class SpbController extends Controller
     }
 
 
-
     public function export(Request $request)
     {
 
         $data = $request->all();
 
         $query = DB::table('spb_kolis')
-	    ->select('spb_kolis.id AS idKoli', 
-        'spb_kolis.no AS noKoli', 
-        'spb_kolis.qty AS qtyKoli', 'spb_kolis.annotation',
-        'suppliers.name AS supplier',
-        'po.doc_no AS noPO',
-        'purchase_requisitions.dpm_no AS noDPM',
-        'purchase_requisitions.doc_no AS noPR',
-        'lpb.doc_no AS noLPB',
-        'lpb_items.qty AS qty',
-        'po_items.price as price',
-        'master_item_products.name AS product', 'master_item_products.id AS productID',
-        'departments.name AS department', 'po_items.specification',
-        'suppliers.id AS supplierID',
-        'master_item_products.code AS productCode', 'master_item_products.part_number AS productPartNumber',
-        'master_item_brands.name AS productBrand',  'po_items.measure', 'spb.*', 'users.name AS created', 'expeditions.name AS expedition')
+	    ->select(
+            'spb_kolis.id AS idKoli', 
+            'spb_kolis.no AS noKoli', 
+            'spb_kolis.qty AS qtyKoli', 
+            'spb_kolis.annotation',
+            'suppliers.name AS supplier',
+            'po.doc_no AS noPO',
+            'purchase_requisitions.dpm_no AS noDPM',
+            'purchase_requisitions.doc_no AS noPR',
+            'lpb.doc_no AS noLPB',
+            'po_items.price as price',
+            'master_item_products.name AS product', 'master_item_products.id AS productID',
+            'departments.name AS department', 'po_items.specification',
+            'suppliers.id AS supplierID',
+            'master_item_products.code AS productCode', 
+            'master_item_products.part_number AS productPartNumber',
+            'master_item_brands.name AS productBrand', 
+            'po_items.measure', 
+            'spb.*',
+            'users.name AS created', 
+            'expeditions.name AS expedition'
+        )
         ->leftJoin('lpb_items', 'lpb_items.id', '=', 'spb_kolis.spb_item_id')
         ->leftJoin('po_items', 'po_items.id', '=', 'lpb_items.po_item_id')
         ->leftJoin('purchase_items', 'purchase_items.id', '=', 'po_items.pr_item_id')
@@ -891,21 +694,13 @@ class SpbController extends Controller
         ->leftJoin('spb', 'spb.id', '=', 'spb_kolis.spb_id')
  	    ->leftJoin('users', 'users.id', '=', 'spb.created_by')
  	    ->leftJoin('expeditions', 'expeditions.id', '=', 'spb.delivered_by')
-	  
-        ->when(!empty($data['location_id']), function ($query) use ($data) {
-            return $query->where('spb.location_id',$data['location_id']);
-        })
         ->when(!empty($data['type']), function ($query) use ($data) {
             return $query->where('spb.type',$data['type']);
         })
         ->when(!empty($data['start_date']), function ($query) use ($data) {
-            if($data['end_date']){
-                $start = date("Y-m-d",strtotime($data['start_date']));
-                $end   = date("Y-m-d",strtotime($data['end_date']."+1 day"));
-                return $query->whereBetween('spb.created_at', [$start , $end]);
-            }else{
-                return $query->where('spb.created_at', $data['start_date']);
-            }
+            $start = date("Y-m-d",strtotime($data['start_date']));
+            $end   = date("Y-m-d",strtotime($data['end_date']."+1 day"));
+            return $query->whereBetween('spb.created_at', [$start , $end]);
         })
         ->orderBy('spb.doc_no','ASC')
         ->orderBy(DB::raw('LENGTH(spb_kolis.no::text), spb_kolis.no'))
@@ -919,11 +714,11 @@ class SpbController extends Controller
             header('Cache-Control: max-age=0');
             return (new FastExcel($query))->download('REPORT-SPB-'.date('d-m-Y').'.xlsx', function ($data) {
                 return [
+                    'Nomor SPB'         => $data->doc_no,
                     'Nomor DPM'         => $data->noDPM,
                     'Nomor PR'          => $data->noPR,
                     'Nomor PO'          => $data->noPO,
 		            'Nomor LPB'	        => $data->noLPB,
-                    'Nomor SPB'         => $data->doc_no,
                     'Tanggal SPB'     => dateTextMySQL2ID($data->date_transaction),
                     'Jenis SPB'         => $data->type,
                     'Nama Ekspedisi'    => $data->expedition,
@@ -934,17 +729,17 @@ class SpbController extends Controller
 	                'Nama Barang'       => $data->product,
                     'Spesifikasi'       => $data->specification,
                     'Merek'             => $data->productBrand,
-                    'Quantity'          => $data->qty,
+                    'Quantity'          => $data->qtyKoli,
                     'Satuan'            => $data->measure,
                     'No Koli'     	    => $data->noKoli,
                     'Kapal/Departemen'  => $data->department,
-                    'Catatan' 	    => $data->annotation
+                    'Catatan' 	    => $data->annotation,
+                    'Status' 	    =>  getStatusSPB($data->status,'raw')
                 ];
             });
         }
 
     }
-
 
 
     public function getSpb(Request $request)
@@ -960,6 +755,7 @@ class SpbController extends Controller
             return response()->json($result);
         }
     }
+
 
     public function getSpbBpb(Request $request)
     {
@@ -985,15 +781,14 @@ class SpbController extends Controller
 
     }
 
+
     public function popup($id)
     {
         $id = Hashids::decode($id);
-
         $spb = Spb::getByID($id['0']);
         $ids = explode(',',$spb->lpb_id);
         $lpb = getLPBbySPBID ($ids);
         return view('logistic.spb.popup', compact('lpb','spb'))->renderSections()['content'];
-
     }
 
 

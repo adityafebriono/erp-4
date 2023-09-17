@@ -1,13 +1,13 @@
 @extends('layouts.app')
 
 @section('page-header')
-	Bukti Penerimaan Barang Franco
+	Bukti Penerimaan Barang Lokal
 @stop
 
 @section('breadcrumbs')
     <ol class="breadcrumb">
         <li class="breadcrumb-item"><a href="{{ route(ADMIN . '.dashboard') }}">Home</a></li>
-        <li class="breadcrumb-item"><a href="{{ route('logistic.bpb_franco.index') }}">Bukti Penerimaan Barang Franco</a></li>
+        <li class="breadcrumb-item"><a href="{{ route('logistic.bpb_franco.index') }}">Bukti Penerimaan Barang Lokal</a></li>
         <li class="breadcrumb-item active" aria-current="page">Detail</li>
     </ol>
 @endsection
@@ -16,18 +16,16 @@
 
 <div class="mB-40">
 	<div class="bgc-white p-30 bd">
-		<div class="row mb-1 justify-content-end">
-			<div class="col-sm-6">
-				<a class="btn btn-outline float-right" href="#" title="Print Data" onclick='printExternal("/logistic/bpb_print/{{ Hashids::encode($bpb->id) }}/print")'><i class="ti-printer icon-lg"></i></a>
-			</div>
-		</div>
-
-
-		<h6 class="text-center font-weight-bold mB-40" style="text-decoration:underline">{{ $bpb->doc_no }}</h6>
-
+		<a class="btn btn-outline float-right" href="#" title="Print Data" onclick='printExternal("/logistic/bpb_franco_print/{{ Hashids::encode($bpb->id) }}/print")'><i class="ti-printer icon-lg"></i></a>
+		<h6><a class="float-left" href="{{ route('logistic.bpb_franco.index') }}"><i class="ti-arrow-left mR-10"></i></a> {{ trans('Back') }}</h6>
+        <hr class='mB-30'>
 
 		<div class="row mt-5">
 			<div class="col-sm-6">
+				<div class="row">
+					<label class="col-sm-3">Nomor BPB </label>
+					<div class="col-sm-8">: {{ $bpb->doc_no }} </div>
+				</div>
 				<div class="row">
 					<label class="col-sm-3">No. PO </label>
 					<div class="col-sm-8">: {{ $bpb->purchaseOrder->doc_no }} </div>
@@ -58,7 +56,7 @@
 				</div>
 				<div class="row">
 					<label class="col-sm-3">Dibuat Oleh</label>
-					<div class="col-sm-7">: {{ $bpb->created }} [ {{ idDate($bpb->created_at) }}]
+					<div class="col-sm-7">: {{ ($bpb->creator) ? $bpb->creator->name : '' }} [ {{ idDate($bpb->created_at) }}]
 					</div>
 				</div>
 			</div>
@@ -125,13 +123,15 @@
 						'id' => 'bpb_publish',
 					])
 				!!}
-					<input type="hidden" name="locationID" value="{{$bpb->location_id}}">
 					@foreach ($bpb_items as $item)
 						<input name="product_id[]" type="hidden" value="{{ $item->product_id }}" >
 						<input name="qty[]" type="hidden" value="{{  $item->qty }}" >
                         <input name="price[]" type="hidden" value="{{ $item->price }}">
 						<input name="discount[]" type="hidden" value="{{ $item->price_discount }}">
 						<input name="po_item_id[]" type="hidden" value="{{ $item->id }}">
+						<input name="conversion[]" type="hidden" value="{{ $item->productConversion }}">
+						<input name="measure_id[]" type="hidden" value="{{ $item->productMeasure }}">
+						<input name="location_id[]" type="hidden" value="{{ $item->location_id }}">
 					@endforeach
 
                 <button class="btn btn-success text-uppercase fsz-sm fw-600" type="submit" name="publish" id="btn-submit" value="submit"><i class="fa fa-send mR-10"></i>Publish</button>

@@ -33,6 +33,9 @@
 			.text-center{
 				text-align:center;
 			}
+			.text-right{
+				text-align:right;
+			}
 			.text-uppercase{
 				text-transform:uppercase;
 			}
@@ -42,24 +45,21 @@
 	<body>
 		<table style="width:100%">
 			<tr>
-				<td class="border-0" style="width: 50px">
-					<img src="{{public_path('images/cmi.png')}}" alt="Logo" style="width:50px;left:10px;" >
+				<td class="border-0" style="width: 80px">
+					<img src="{{public_path('images/logo-shipping.jpeg')}}" alt="Logo" style="width:80px;left:10px;" >
 				</td>
 				<td class="border-0">
-					<span class="text-uppercase" style="font-weight:bold;font-size:18px">{{ $spb->companyName }}</span><br>
-					{!! $spb->companyAddress !!}
-					Telp. {{ $spb->companyTelp }} Fax. {{ $spb->companyFax }}
+					<span class="text-uppercase" style="font-weight:bold;font-size:18px">{{ config('app.company_name') }}</span><br>
+					{!! config('app.company_address') !!} <br>
+					Telp: {{ config('app.company_telp') }} Website: {{ config('app.company_web') }}
+				</td>
+				<td class="border-0 text-right">
+					<span style="font-weight:bold; font-size: 17px;text-decoration:underline"> SURAT PENGANTAR BARANG </span><br>
+					<span style="font-weight:bold; font-size: 14px;">{{ $spb->doc_no }} </span>
 				</td>
 			</tr>
 		</table>
-		<table style="width:100%;text-align:center;margin-top:10px">
-			<tr>
-				<td class="border-0 text-center">
-					<span style="font-weight:bold; font-size: 13px;text-decoration:underline"> SURAT PENGANTAR BARANG </span><br>
-					<span style="font-weight:bold; font-size: 12px;">PROJECT - {{ $spb->locationName }} </span>
-				</td>
-			</tr>
-		</table>
+		<hr>
 		@php
 			$koli = [];
 		@endphp
@@ -110,8 +110,8 @@
 							<td>: {{ max($koli) }} KOLI</td>
 						</tr>
 						<tr>
-							<td style="font-weight:bold;">NO. SPB </td>
-							<td>: {{ $spb->doc_no }} </td>
+							<td style="font-weight:bold;">Jenis SPB </td>
+							<td>: {{ $spb->type }} </td>
 						</tr>
 						<tr>
 							<td style="font-weight:bold;">Tgl SPB </td>
@@ -130,7 +130,7 @@
 			<table  style="width:100%;">
 				<tr>
 					<td class="border-0" style="width:33.3%">
-						Mohon dikirimkan barang kami kepada : <br>
+						Mohon dikirimkan barang kami kepada: <br>
 						<strong>{{ $spb->expedition }}</strong><br>
 						{{ $spb->expeditionAddress }}
 						<table class="border-0">
@@ -147,9 +147,7 @@
 					<td class="border-0" style="width:33.3%"></td>
 					<td class="border-0" style="width:33.3%">
 						Dan diteruskan kepada :
-						<br>
-						<strong>{{ strtoupper($spb->companyName) }}</strong> ({{ $spb->locationName }})
-						<br>{{ $spb->locationAddress }}
+						<br>{{ $spb->address }}
 						<table class="border-0">
 							<tr>
 								<td class="border-0 p-0">Up</td>
@@ -167,9 +165,8 @@
 			<table class="border-0 mt-3">
 				<tr>
 					<td class="border-0" style="width:33.3%">
-						Mohon dikirimkan barang kami kepada : <br>
-						<strong>{{ strtoupper($spb->companyName) }}</strong> ({{ $spb->locationName }})
-						<br>{{ $spb->locationAddress }}
+						Mohon dikirimkan barang kami kepada : 
+						<br> {{ $spb->address }}
 						<table class="border-0">
 							<tr>
 								<td class="border-0 p-0">Up</td>
@@ -189,16 +186,15 @@
 		@endif
 
 		Adapun perincian barang yang kami kirim sebagai berikut:
-
 		<table class="table table-bordered" style="width:100%;">
 			<tr>
 				<th style="width:30px">No</th>
 				<th style="width:300px;">Nama Barang</th>
 				<th class="text-center">No. Koli</th>
 				<th class="text-center">QTY</th>
-				<th class="text-center">DPM-{{$spb->companyCode}}-{{$spb->locationCode}}</th>
-				<th class="text-center">PO-{{$spb->companyCode}}</th>
-				<th class="text-center">LPB-{{$spb->companyCode}}-{{$spb->locationCode}} </th>
+				<th class="text-center">DPM</th>
+				<th class="text-center">PO</th>
+				<th class="text-center">LPB </th>
 				<th class="text-center">Kapal/Departemen</th>
 				<th class="text-center">Supplier</th>
 				<th class="text-center">Notes</th>
@@ -211,22 +207,6 @@
 					@foreach ($spb_items as $data)
 						<?php
 							$qrcode = base64_encode(QrCode::format('svg')->size(80)->errorCorrection('H')->generate($data->uuid));
-
-							$dpm =  explode('-',$data->noDPM );
-							$noDPM = $dpm['3'].'-'.$dpm['4'];
-
-							$po =  explode('-',$data->noPO );
-							$count_po = count($po);
-							if($count_po == 4){
-								$noPO = $po['2'].'-'.$po['3'];
-							}elseif($count_po == 5){
-								$noPO = $po['2'].'-'.$po['3'].'-'.$po['4'];
-							}else{
-								$noPO = $po['2'].'-'.$po['3'].'-'.$po['4'].'-'.$po['5'];
-							}
-
-							$lpb =  explode('-',$data->noLPB );
-							$noLPB = $lpb['3'].'-'.$lpb['4'];
 						?>
 						<tr>
 							<td>{{ $no }}</td>
@@ -239,9 +219,9 @@
 							</td>
 							<td class="text-center">{{ $data->no_koli }}</td>
 							<td class="text-center">{{ $data->qtyKoli }} {{ $data->measure }}</td>
-							<td class="text-center">{{ $noDPM  }}</td>
-							<td>{{ $noPO }}</td>
-							<td>{{ $noLPB }}</td>
+							<td class="text-center">{{ $data->noDPM  }}</td>
+							<td>{{ $data->noPO }}</td>
+							<td>{{ $data->noLPB }}</td>
 							<td>{{ $data->department }}</td>
 							<td>{{ $data->supplier }}</td>
 							<td>{!! $data->annotation !!}</td>
@@ -294,7 +274,7 @@
 										{{ $spb->expedition }}
 									@endif
 								</td>
-								<td class="p-0 text-center text-uppercase">Log. {{ $spb->locationName }}</td>
+								<td class="p-0 text-center text-uppercase">Logistic Site</td>
 								<td  class="p-0 text-center"></td>
 							</tr>
 						</table>

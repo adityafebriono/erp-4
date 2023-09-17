@@ -345,12 +345,12 @@ Route::group(['prefix' => 'logistic', 'as' => 'logistic.', 'middleware'=>['auth'
     Route::get('spb_search', ['uses' => 'Logistic\SpbController@search', 'as' => 'spb.search'] );
     Route::post('spb_delete', ['uses' => 'Logistic\SpbController@delete', 'as' => 'spb.delete']);
     Route::get('spb_print/{id}/{type}', ['uses' => 'Logistic\SpbController@print', 'as' => 'spb.print'] );
-    Route::get('spb_revision/{id}', ['uses' => 'Logistic\SpbController@revision', 'as' => 'spb.revision'] );
-    Route::post('spb_revision_store/{id}', ['uses' => 'Logistic\SpbController@revision_update', 'as' => 'spb.revision.update'] );
+    Route::post('spb_revision', ['uses' => 'Logistic\SpbController@revision', 'as' => 'spb.revision'] );
     Route::get('spb_export/', ['uses' => 'Logistic\SpbController@export', 'as' => 'spb.export'] );
     Route::post('spb_publish/{id}', ['uses' => 'Logistic\SpbController@publish', 'as' => 'spb.publish'] );
     Route::get('spb_popup/{id}', ['uses' => 'Logistic\SpbController@popup', 'as' => 'spb.popup'] );
     Route::get('spb_items', ['uses' => 'Logistic\SpbController@remove', 'as' => 'spb.item'] );
+    Route::get('spb_remove_lpb', ['uses' => 'Logistic\SpbController@remove_lpb', 'as' => 'spb.remove_lpb'] );
 
 
     Route::resource('bpb', 'Logistic\BpbController', ['parameters' => ['create' => 'id']]);
@@ -428,7 +428,8 @@ Route::group(['prefix' => 'logistic', 'as' => 'logistic.', 'middleware'=>['auth'
     Route::get('ttb_print/{id}/{type?}', ['uses' => 'Logistic\TtbController@print', 'as' => 'ttb.print'] );
     Route::post('ttb_delete', ['uses' => 'Logistic\TtbController@delete', 'as' => 'ttb.delete']);
     Route::post('ttb_publish/{id}', ['uses' => 'Logistic\TtbController@publish', 'as' => 'ttb.publish'] );
-    Route::get('ttb_remove_item', ['uses' => 'Logistic\TtbController@remove_item', 'as' => 'ttb.remove_item'] );
+    Route::get('ttb_remove_item/{id}/{param?}', ['uses' => 'Logistic\TtbController@remove_item', 'as' => 'ttb.remove_item'] );
+    Route::match(['get', 'post'], 'ttb_revision/{id}', ['uses' => 'Logistic\TtbController@revision', 'as' => 'ttb.revision']);
 
     Route::resource('conversion','Logistic\ConversionController');
     Route::get('conversion_datatables', ['uses' => 'Logistic\ConversionController@datatables', 'as' => 'conversion.datatables'] );

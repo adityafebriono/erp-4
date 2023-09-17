@@ -36,9 +36,15 @@
                         <hr>
                     </div>
                     <div class="layer w-100 mT-15">
-                        <h5 class="mB-5">BPB</h5>
+                        <h5 class="mB-5">BPB Jakarta</h5>
                         <small class="fw-600 c-grey-700">Total transaksi</small>
                         <span class="pull-right c-grey-600 fsz-sm">{{ $count['5']->count }}</span>
+                        <hr>
+                    </div>
+                    <div class="layer w-100 mT-15">
+                        <h5 class="mB-5">BPB Lokal</h5>
+                        <small class="fw-600 c-grey-700">Total transaksi</small>
+                        <span class="pull-right c-grey-600 fsz-sm">{{ $count['6']->count }}</span>
                     </div>
                 </div>
             </div>

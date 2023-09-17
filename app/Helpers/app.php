@@ -362,6 +362,12 @@ function getStatusSPB($status, $raw = null)
 		} else {
 			return "BPB Done";
 		}
+	} else if ($status == 4) {
+		if ($raw == null) {
+			return "<span class='badge badge-danger'>Reversal</span>";
+		} else {
+			return "Reversal";
+		}
 	} else {
 		if ($raw == null) {
 			return "<span class='badge badge-warning'>Draft</span>";
@@ -427,6 +433,21 @@ function getStatusData($status, $raw = null)
 		} else {
 			return "Draft";
 		}
+	}
+}
+
+
+function getStatusDataTTB($status, $raw = null)
+{
+	if ($status == 1) {
+		if ($raw == null)  return "<span class='badge badge-info'>Published</span>";
+		else return "Published";
+	} else if ($status == 2) {
+		if ($raw == null)  return "<span class='badge badge-danger'>Reversal</span>";
+		else return "Reversal";
+	} else {
+		if ($raw == null) return "<span class='badge badge-warning'>Draft</span>";
+		else return "Draft";
 	}
 }
 
@@ -714,12 +735,14 @@ function getLPBItem($id)
 			'master_item_products.code AS productCode',
 			'master_item_products.part_number AS productPartNumber',
 			'po_items.measure',
-			'master_item_brands.name AS productBrand'
+			'master_item_brands.name AS productBrand',
+			'lpb.location_id'
 		)
 		->leftJoin('master_item_products', 'master_item_products.id', '=', 'lpb_items.product_id')
 		->leftJoin('master_item_brands', 'master_item_products.brand_id', '=', 'master_item_brands.id')
 		->leftJoin('po_items', 'po_items.id', '=', 'lpb_items.po_item_id')
 		->leftJoin('purchase_items', 'purchase_items.id', '=', 'po_items.pr_item_id')
+		->leftJoin('lpb', 'lpb.id', '=', 'lpb_items.lpb_id')
 		->where('lpb_items.lpb_id', $id)
 		->where('lpb_items.status', 1)
         ->orderBy('po_item_id','ASC')
@@ -864,9 +887,8 @@ function getKoli($id)
 {
 
 	$query = DB::table('spb_kolis')
-		->select('spb_kolis.*')
 		->where('spb_item_id', $id)
-		->orderBy('spb_kolis.no', 'ASC')
+		->orderBy('no', 'ASC')
 		->get();
 	return $query;
 }

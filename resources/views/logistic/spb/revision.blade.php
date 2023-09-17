@@ -8,7 +8,7 @@
     <ol class="breadcrumb">
         <li class="breadcrumb-item"><a href="{{ route(ADMIN . '.dashboard') }}">Home</a></li>
         <li class="breadcrumb-item"><a href="{{ route('logistic.spb.index') }}">Surat Pengantar Barang</a></li>
-        <li class="breadcrumb-item active" aria-current="page">Edit</li>
+        <li class="breadcrumb-item active" aria-current="page">Revisi</li>
     </ol>
 @endsection
 
@@ -17,18 +17,28 @@
 
 <div class="mB-40">
 		{!! Form::model($spb, [
-				'action' => ['Logistic\SpbController@revision_update', $spb->id],
+				'action' => ['Logistic\SpbController@revision'],
 				'method' => 'post', 
 				'class' => 'form-horizontal mt-3',
 				'id' => 'form-spb'
 			])
 		!!}
-        <input type="hidden" name="location_id" value="{{ $spb->location_id }}">
+
+        <input type="hidden" name="spb_id" value="{{ $spb->id }}">
+
 
             <div class="bgc-white p-30 bd">
-                <h6>Edit SPB: {{ $spb->doc_no }}</h6>
-                <hr class='mB-30'>
-            
+
+            <h6><a class="float-left" href="{{ route('logistic.spb.index') }}"><i class="ti-arrow-left mR-10"></i></a> {{ trans('Back') }}</h6>
+            <hr class='mB-30'>
+
+            <div class="form-group row">
+                <label class="col-sm-2">Nomor SPB </label>
+                <div class="col-sm-4">
+                    <h6>{{ $spb->doc_no }}</h6>
+                </div>
+            </div>
+
             <div class="form-group row">
                 <label class="col-sm-2">Tanggal SPB <span class="text-danger">*</span></label>
                 <div class="col-sm-4">
@@ -70,17 +80,33 @@
                 </div>
             </div>
 
-            <div class="form-group row mb-4">
+            <div class="form-group row">
                 <label class="col-sm-2 ">Penerima <span class="text-danger">*</span></label>
                 <div class="col-sm-4">
-                    <label>Nama</label>
-                    {!! Form::text('received_pic', old('received_pic'), ['class' => 'form-control', 'placeholder' => '', 'required' => '']) !!}
+                    <div class="input-group w-100">
+                        <div class="input-group-prepend">
+                            <div class="input-group-text">Nama</div>
+                        </div>
+                        {!! Form::text('received_pic', old('received_pic'), ['class' => 'form-control', 'placeholder' => '', 'required' => '']) !!}
+                    </div>
                 </div>
                 <div class="col-sm-4">
-                    <label>Telp.</label>
-                    {!! Form::text('received_pic_telp', old('received_pic_telp'), ['class' => 'form-control', 'placeholder' => '', 'required' => '']) !!}
+                    <div class="input-group w-100">
+                        <div class="input-group-prepend">
+                            <div class="input-group-text">Telp</div>
+                        </div>
+                        {!! Form::text('received_pic_telp', old('received_pic_telp'), ['class' => 'form-control', 'placeholder' => '', 'required' => '']) !!}
+                    </div>
                 </div>
             </div>
+
+            <div class="form-group row mb-4">
+                <label class="col-sm-2 ">Alamat </label>
+                <div class="col-sm-8">
+                    {!! Form::textarea('address', old('address'), ['class' => 'form-control', 'placeholder' => '','rows' => 2]) !!}
+                </div>
+            </div>
+
 
             <div class="form-group row mb-4">
                 <label class="col-sm-2 ">Catatan </label>
@@ -101,13 +127,16 @@
                         @endphp
                         @foreach ($lpb as $item)
                                 <input name="lpb_spb_id[]" type="hidden" value="{{ $item->id }}">
-                                <input type="hidden" name="companyCode" value="{{ $item->companyCode }}">
-                                <input type="hidden" name="locationCode" value="{{ $item->locationCode }}">
                                 <tr>
-                                    <th class="bg-light">{{ $item->doc_no }} | {{ $item->po_no }} </th>
+                                    <td class="border-0 bg-light"> Nomor LPB <br><span class="font-weight-bold">{{ $item->doc_no }} </span></td>
+                                    <td class="border-0 bg-light"> Nomor PO <br><span class="font-weight-bold">{{ $item->po_no }} </span></td>
+                                    <td class="border-0 bg-light"> Supplier <br><span class="font-weight-bold">{{ $item->supplier }}  </span></td>
+                                    <td class="border-0 bg-light">
+                                        <a href="{{ route('logistic.spb.remove_lpb', ['spb_id' => $spb->id, 'lpb_id' => $item->id] ) }}" class="btn btn-danger pull-right"><i class="ti-trash icon-lg"></i></a>
+                                    </td>
                                 </tr>
                                 <tr>
-                                    <td>
+                                    <td colspan="4">
                                         <table class="table table-bordered">
                                             <thead>
                                                 <tr>
@@ -127,8 +156,8 @@
                                                     @foreach ($spb_items as $val)
                                                         <tr>
                                                             <input name="lpb_item_id[]" type="hidden" value="{{ $val->spb_item_id }}">
-                                                            <input name="lpb_id[]" type="hidden" value="{{ $val->spb_item_id }}">
                                                             <input name="pr_item_id[]" type="hidden" value="{{ $val->pr_item_id }}">
+
                                                             <td style="vertical-align:top !important">{{ $no }}</td>
                                                             <td style="vertical-align:top !important">
                                                                 {{ $val->productCode }} - {{ $val->product }} 
@@ -188,7 +217,7 @@
 
         <div class="mt-4">
             <a href="{{ route('logistic.spb.index') }}" class="btn btn-light mr-1 text-uppercase fsz-sm fw-600">{{ trans('Cancel') }}</a>
-            <input class="btn btn-success text-uppercase fsz-sm fw-600" type="submit" name="save" value="SUBMIT" id="btn-draft">
+            <input class="btn btn-success text-uppercase fsz-sm fw-600" type="submit" name="save" value="SUBMIT" id="btn-submit">
         </div>
 
 	{!! Form::close() !!}
@@ -202,11 +231,6 @@
 <script  type='text/javascript'>
 	$(document).ready(function() {
         
-        $(document).on("click", "#btn-submit", function(e) {
-            $('input[name="status"]').val('1');
-        });
-
-
         $('#expedition').select2({
             placeholder: "Silahkan Ekspedisi..."
         }).on('change', function() {

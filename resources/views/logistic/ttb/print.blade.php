@@ -75,15 +75,16 @@
        
 		<table class="table table-bordered mt-2">
 			<thead>
-				<th class="text-uppercase" style="width:80px">No. Rak</th>
+				<th class="text-uppercase" style="width:80px">No</th>
 				<th class="text-uppercase" style="width:400px !important">Item</th>
 				<th class="text-center text-uppercase" style="width:150px" colspan="2">QTY</th>
 				<th class="text-uppercase" style="width:250px !important">Catatan</th>
 			</thead>
 			<tbody class="item_form" id="itemDPM">
+				@php  $no = 1; @endphp
 				@foreach($ttb_items as $item) 
 					<tr class="product_1">
-						<td>{{ $item->code_rack }}</td>
+						<td>{{ $no }}</td>
 						<td>
 							{{ $item->productCode }} -  {{ $item->productName }} <br>
 							{!! $item->productPartNumber != NULL ? '<small> PN: '.$item->productPartNumber.'</small>' : '' !!}

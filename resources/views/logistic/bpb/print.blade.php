@@ -16,7 +16,6 @@
     <!-- Styles -->
 	<link href="{{ mix('/css/app.css') }}" rel="stylesheet"> 
 	<link href="{{ asset ('/css/custom.css') }}" rel="stylesheet"> 
-	
 
 </head>
 
@@ -25,13 +24,12 @@
 		<table class="table border-0">
 			<tr>
 				<td class="border-0 p-0" style="width:80px" > 
-					<img src="{{ asset('storage'.$bpb->companyLogo) }}" alt="Logo"  style="width:70px" >
+					<img src="{{ asset('images/logo-shipping.jpeg') }}" alt="Logo" style="width:80px;left:10px;" >
 				</td>
 				<td class="border-0" style="width:60%"> 
-					<strong>{{ $bpb->companyName }}</strong><br>
-					SITE {{ $bpb->locationName }} <br>
-					{!! $bpb->locationAddress !!}<br>
-					Telp. {{ $bpb->locationTelp }}
+					<span class="text-uppercase" style="font-weight:bold;font-size:18px">{{ config('app.company_name') }}</span><br>
+					{!! config('app.company_address') !!} <br>
+					Telp: {{ config('app.company_telp') }} Website: {{ config('app.company_web') }}
 				</td>
 				<td class="border-0 text-right"> 
 					<span style="font-weight:bold; font-size: 17px;text-decoration:underline"> BUKTI PENERIMAAN BARANG </span> <br>
@@ -79,11 +77,9 @@
 					<th style="width:300px">Nama Barang</th>
 					<th >No. Koli</th>
 					<th >QTY</th>
-					<th style="width:150px">{{ 'DPM-'.$bpbNo['1'].'-'.$bpbNo['2'] }}</th>
-					<th style="width:150px">{{ 'PR-'.$bpbNo['1'].'-'.$bpbNo['2'] }}</th>
-					<th style="width:150px">{{ 'PO-'.$bpbNo['1'] }}</th>
-					<th style="width:150px">{{ 'LPB-'.$bpbNo['1'].'-'.$bpbNo['2'] }}</th>
-					<th style="width:150px">{{ 'SPB-'.$bpbNo['1'].'-'.$bpbNo['2'] }}</th>
+					<th style="width:150px">Nomor DPM</th>
+					<th style="width:150px">Nomor PO</th>
+					<th style="width:150px">Nomor LPB</th>
 					<th class="text-center">Catatan </th>
 				</tr>
 				
@@ -93,29 +89,6 @@
 						$no = 1;
 					@endphp
 					@foreach ($bpb_items as $item)
-						<?php
-							$dpm =  explode('-',$item->noDPM );
-							$noDPM = $dpm['3'].'-'.$dpm['4'];
-							
-							$pr =  explode('-',$item->noPR );
-							$noPR = $pr['3'].'-'.$pr['4'];
-
-							$po =  explode('-',$item->noPO );
-							$count_po = count($po);
-							if($count_po == 4){
-								$noPO = $po['2'].'-'.$po['3'];
-							}elseif($count_po == 5){
-								$noPO = $po['2'].'-'.$po['3'].'-'.$po['4'];
-							}else{
-								$noPO = $po['2'].'-'.$po['3'].'-'.$po['4'].'-'.$po['5'];
-							}
-
-							$lpb =  explode('-',$item->noLPB );
-							$noLPB = $lpb['3'].'-'.$lpb['4'];
-
-							$spb =  explode('-',$item->noSPB );
-							$noSPB = $spb['3'].'-'.$spb['4'];
-						?>
 						<tr>
 							<td>{{ $no }}</td>
 							<td>[{{ $item->productCode }}] - {{ $item->product }} <br>
@@ -124,11 +97,9 @@
 							</td>
 							<td>{{ $item->no_koli }}</td>
 							<td>{{ $item->qty }} {{ $item->measure }}</td>
-							<td>{{ $noDPM }}</td>
-							<td>{{ $noPR }}</td>
-							<td>{{ $noPO }}</td>
-							<td>{{ $noLPB }}</td>
-							<td>{{ $noSPB }}</td>
+							<td>{{ $item->noDPM }}</td>
+							<td>{{ $item->noPO }}</td>
+							<td>{{ $item->noLPB }}</td>
 							<td>{!! $item->description !!}</td>
 						</tr>
 					@php
@@ -160,9 +131,10 @@
 				<td class="p-0 text-center"><small>Logistics</small></td>
 				<td class="p-0 text-center"><small>Logistics</small></td>
 				<td class="p-0 text-center"></td>
-				<td class="p-0 text-center"><small>Logistics {{ $bpb->locationName }}</small></td>
+				<td class="p-0 text-center"><small>Logistics Site</small></td>
 			</tr>
 		</table>
+		<br>
 		<strong>NOTE: </strong>
 		<p>{!! $bpb->notes !!}</p>
 	</div>

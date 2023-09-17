@@ -71,7 +71,7 @@
                                     @endif
                                     @if ( Gate::allows('bpb'))
                                         <li class="dropdown-item"><a href="{{ route('logistic.bpb.index') }}">Bukti Penerimaan Barang (BPB) Jakarta</a></li>
-                                        <li class="dropdown-item"><a href="{{ route('logistic.bpb_franco.index') }}">Bukti Penerimaan Barang (BPB) LOKAL</a></li>
+                                        <li class="dropdown-item"><a href="{{ route('logistic.bpb_franco.index') }}">Bukti Penerimaan Barang (BPB) Lokal</a></li>
                                     @endif
                                 </ul>
                             </li>

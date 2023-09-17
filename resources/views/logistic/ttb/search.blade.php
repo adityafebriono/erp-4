@@ -18,9 +18,7 @@
     <div class="bgc-white bd bdrs-3 p-20 mB-20">
         <div class="row">
             <div class="col-sm-6 ">
-                <a href="{{ route('logistic.ttb.index') }}" class="nav-link" >
-                    <i class="ti-arrow-left"></i> Kembali
-                </a>
+                <h6><a class="float-left" href="{{ route('logistic.ttb.index') }}"><i class="ti-arrow-left mR-10"></i></a> {{ trans('Back') }}</h6>
             </div>
             <div class="col-sm-6">
                 <a href="#" data-toggle="collapse" data-target="#export" class="btn btn-outline border float-right">
@@ -41,7 +39,7 @@
                         <div class="col-sm-3">
                             <label>Lokasi</label>
                             @if(isAdministrator() || isAdministratorCompany() || isAdmin())
-                                {!! Form::select('location_id', $location, old('location_id'), ['class' => 'form-control select2', 'id'=>'location_id']) !!}
+                                {!! Form::select('location_id', $location, $data['location_id'], ['class' => 'form-control select2', 'id'=>'location_id']) !!}
                             @elseif(isAdministratorLocation())
                                 <input type="text" readonly class="form-control" value="{{ getDataByID('locations',Auth::user()->location_id )->name }}">
                                 <input type="hidden" name="location_id" id="location_id" value="{{ Auth::user()->location_id }}">
@@ -52,20 +50,20 @@
                         </div>
                         <div class="col-sm-3">
                             <label>Project</label>
-                            {!! Form::select('project_id', $project, old('project_id'), ['class' => 'form-control select2']) !!}
+                            {!! Form::select('project_id', $project, $data['project_id'], ['class' => 'form-control select2']) !!}
                         </div>
                         <div class="col-sm-3">
                             <label>Kapal/Departemen</label>
-                            {!! Form::select('department_id', $department, old('department_id'), ['class' => 'form-control select2']) !!}
+                            {!! Form::select('department_id', $department, $data['department_id'], ['class' => 'form-control select2']) !!}
                         </div>
                         <div class="col-sm-3">
-                            <label>Tanggal Input</label>
+                            <label>Periode</label>
                             <div class="input-group w-100">
-                                <input type="text" class="form-control datepicker m-r-n-1" placeholder="mm/dd/yyyy" name="start_date" required value="{{ $start_date }}">
+                                <input type="text" name="start_date" class="form-control datepicker m-r-n-1" placeholder="mm/dd/yyyy" value="{{ $data['start_date'] }}">
                                 <div class="input-group-prepend">
                                     <div class="input-group-text">ke</div>
                                 </div>
-                                <input type="text" class="form-control datepicker" placeholder="mm/dd/yyyy" name="end_date" required value="{{ $end_date }}">
+                                <input type="text" name="end_date"  class="form-control datepicker" placeholder="mm/dd/yyyy" value="{{ $data['end_date'] }}">
                             </div>
                         </div>
                         <div class="col-sm-3">
@@ -77,8 +75,6 @@
             </form>
         </div>  
 
-
-
         <p>{!! $search !!}</p>
         <table id="dataTables" class="table table-striped table-bordered" cellspacing="0" width="100%">
             <thead>
@@ -87,62 +83,40 @@
                     <th>Operator</th>
                     <th>Penerima</th>
                     <th>Project</th>
-                    <th>Kapal/Departemen</th>
+                    <th>Departemen/Kapal</th>
                     <th>Tanggal Input</th>
+                    <th>Status</th>
                     <th>Aksi</th>
                 </tr>
             </thead>
-
-            <tbody>
-                @if(count($data) > 0)
-                    @foreach ($data as $item)
-                        <tr >
-                            <td>{{ $item->doc_no }}</td>
-                            <td>{{ $item->operator }}</td>
-                            <td>{{ $item->received }}</td>
-                            <td>{{ $item->project }}</td>
-                            <td>{{ $item->department }}</td>
-                            <td>{{ date('d/m/Y',strtotime( $item->date_transaction)) }}</td>
-                            <td>
-                                <?php
-
-                                $url = 'printExternal("/logistic/ttb_print/'.Hashids::encode($item->id).'")';
-                                $url_print = "<a onclick='".$url."' data-toggle='Print' class='btn btn-outline'><span class='ti-printer icon-lg'></span> </a>";  
-                                $url_show  = "<a href='".route('logistic.ttb.show', Hashids::encode($item->id))."'class='btn btn-outline'><span class='ti-eye icon-lg'></span> </a>";  
-                                $url_edit = "<a href='".route('logistic.ttb.edit',  Hashids::encode($item->id))."' title='Edit' data-toggle='tooltip' class='btn btn-outline'><span class='ti-pencil icon-lg'></span> </a>";  
-
-                                $url_download = '';
-                                if($item->file != NULL){
-                                    $path = Storage::url($item->file);
-                                    $url_download = "<a download href='".$path ."' data-toggle='Download BA' class='btn btn-outline'><span class='fa fa-file-pdf-o icon-lg text-danger'></span> </a>";  
-                                }
-
-                                if($item->status==0){
-                                    echo $url_edit.$url_show.$url_download;
-                                }else{
-                                    echo $url_show.$url_print.$url_download;
-                                }
-                                ?>
-
-                            </td>
-                        </tr>
-                    @endforeach
-                @else
-                    <tr><td colspan="8" class="text-center"> Data tidak ditemukan</td></tr>
-                @endif
-            </tbody>
         </table>
-        {{ $data->links() }}
     </div>
 
 @endsection
-
 
 
 @section('js')
     <script>
         $(document).ready(function() {
       
+            $('#dataTables').DataTable({
+                processing: true,
+                serverSide: true,
+                "pageLength": 50,
+                ajax: "{{ route('logistic.ttb.datatables',$query) }}",
+                columns: [
+                    {data: 'doc_no', name: 'doc_no'},
+                    {data: 'operator', name: 'operator'},
+                    {data: 'received', name: 'received'},
+                    {data: 'project', name: 'projects.name'},
+                    {data: 'department', name: 'departments.name'},
+                    {data: 'created_at', name: 'created_at', searchable: false},
+                    {data: 'status', name: 'status', orderable:false,searchable: false},
+                    {data: 'action', name: 'action',orderable:false, searchable: false},
+                ],
+                "order": [[ 5, "desc" ]]
+            });
+
 
             $('#btn-filter').click( function() {
                 $('form#form').attr('action',"{{ route('logistic.ttb.search') }}");
@@ -158,6 +132,7 @@
                     $('form#form').submit();
                 }
             });
+
         });
 
         function printExternal(url) {

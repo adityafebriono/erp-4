@@ -1,6 +1,7 @@
 $(document).ready(function() {
     $('.select2').select2({
         placeholder: "Silahkan pilih...",
+        allowClear: true
     });
     $('.datepicker').datepicker({
         todayHighlight: 'TRUE',
@@ -68,6 +69,27 @@ $(document).ready(function() {
             element.selectRange(1);
 
         }
+    });
+
+    $(document).on('click', "form.reversal button", function(e) {
+        var _this = $(this);
+        e.preventDefault();
+        Swal.fire({
+            title: 'Konfirmasi', // Opération Dangereuse
+            text: 'Apakah anda yakin untuk mengembalikan Data?', // Êtes-vous sûr de continuer ?
+            type: 'error',
+            showCancelButton: true,
+            confirmButtonColor: 'null',
+            cancelButtonColor: 'null',
+            confirmButtonClass: 'btn btn-danger',
+            cancelButtonClass: 'btn btn-primary',
+            confirmButtonText: 'Ya, hapus!', // Oui, sûr
+            cancelButtonText: 'Batal', // Annuler
+        }).then(res => {
+            if (res.value) {
+                _this.closest("form").submit();
+            }
+        });
     });
 
 

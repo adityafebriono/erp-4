@@ -23,12 +23,13 @@
 				'id' => 'form-spb'
 			])
 		!!}
-        <input type="hidden" name="location_id" value="{{ $spb->location_id }}">
+            <input type="hidden" name="location_id" value="{{ $spb->location_id }}">
 
             <div class="bgc-white p-30 bd">
-                <h6>Edit SPB: {{ $spb->doc_no }}</h6>
-                <hr class='mB-30'>
-        
+
+            <h6><a class="float-left" href="{{ route('logistic.spb.index') }}"><i class="ti-arrow-left mR-10"></i></a> {{ trans('Back') }}</h6>
+            <hr class='mB-30'>
+
             <div class="form-group row">
                 <label class="col-sm-2">Tanggal SPB <span class="text-danger">*</span></label>
                 <div class="col-sm-4">
@@ -69,17 +70,31 @@
                     <input type="hidden" value="" id="checker_name" name="checker_name">
                 </div>
             </div>
-
             
             <div class="form-group row">
                 <label class="col-sm-2 ">Penerima <span class="text-danger">*</span></label>
                 <div class="col-sm-4">
-                    <label>Nama</label>
-                    {!! Form::text('received_pic', old('received_pic'), ['class' => 'form-control', 'placeholder' => '', 'required' => '']) !!}
+                    <div class="input-group w-100">
+                        <div class="input-group-prepend">
+                            <div class="input-group-text">Nama</div>
+                        </div>
+                        {!! Form::text('received_pic', old('received_pic'), ['class' => 'form-control', 'placeholder' => '', 'required' => '']) !!}
+                    </div>
                 </div>
                 <div class="col-sm-4">
-                    <label>Telp.</label>
-                    {!! Form::text('received_pic_telp', old('received_pic_telp'), ['class' => 'form-control', 'placeholder' => '', 'required' => '']) !!}
+                    <div class="input-group w-100">
+                        <div class="input-group-prepend">
+                            <div class="input-group-text">Telp</div>
+                        </div>
+                        {!! Form::text('received_pic_telp', old('received_pic_telp'), ['class' => 'form-control', 'placeholder' => '', 'required' => '']) !!}
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group row mb-4">
+                <label class="col-sm-2 ">Alamat </label>
+                <div class="col-sm-8">
+                    {!! Form::textarea('address', old('address'), ['class' => 'form-control', 'placeholder' => '','rows' => 2]) !!}
                 </div>
             </div>
 
@@ -90,25 +105,29 @@
                 </div>
             </div>
 
-            <div class="alert alert-info mT-3">
-            Daftar Laporan Penerimaan Barang (LPB) yang akan dibuatkan Surat Pengantar Barang. 
+            <div class="alert alert-warning mT-3">
+                - Daftar Laporan Penerimaan Barang (LPB) yang akan dibuatkan Surat Pengantar Barang. <br> 
+                - Silahkan hapus LPB terlebih dahalu sebelum melakukan update data
             </div>
 
             <table class="table table-bordered mt-2">
                 <tbody class="item_form">
                     @if (count($lpb) > 0)
-                        @php
-                            $no = 1
-                        @endphp
+                        @php $no = 1  @endphp
                         @foreach ($lpb as $item)
                                 <input name="lpb_spb_id[]" type="hidden" value="{{ $item->id }}">
-                                <input type="hidden" name="companyCode" value="{{ $item->companyCode }}">
-                                <input type="hidden" name="locationCode" value="{{ $item->locationCode }}">
+                                <input type="hidden" name="supplierID" value="{{ $item->supplierID }}" class="supplierID">
+
                                 <tr>
-                                    <th class="bg-light">{{ $item->doc_no }} | {{ $item->po_no }} </th>
+                                    <td class="border-0 bg-light"> Nomor LPB <br><span class="font-weight-bold">{{ $item->doc_no }} </span></td>
+                                    <td class="border-0 bg-light"> Nomor PO <br><span class="font-weight-bold">{{ $item->po_no }} </span></td>
+                                    <td class="border-0 bg-light"> Supplier <br><span class="font-weight-bold">{{ $item->supplier }}  </span></td>
+                                    <td class="border-0 bg-light">
+                                        <a href="{{ route('logistic.spb.remove_lpb', ['spb_id' => $spb->id, 'lpb_id' => $item->id] ) }}" class="btn btn-danger pull-right"><i class="ti-trash icon-lg"></i></a>
+                                    </td>
                                 </tr>
                                 <tr>
-                                    <td>
+                                    <td colspan="4">
                                         <table class="table table-bordered">
                                             <thead>
                                                 <tr>
@@ -174,9 +193,7 @@
                                         </table>
                                     </td>
                                 </tr>
-                            @php
-                                $no++
-                            @endphp
+                            @php $no++ @endphp
                         @endforeach
                     @endif
                 </tbody>
@@ -268,17 +285,36 @@
             } 
         });
 
-        var $item = $('#type');
-
-        $item.select2({
+        
+        $('#type').select2({
             placeholder: "Silahkan Pilih Tipe SPB...",
             allowClear: true
         }).on('change', function() {
-            if($item.val() =='SPB Cargo' || $item.val() === 'SPB Vendor-Cargo' || $item.val() === 'SPB Hand Carry'){
+            if($('#type').val() =='SPB Vendor' || $('#type').val() === 'SPB Vendor-Cargo'){
+                var arr = [];
+                $('.supplierID').each(function(){
+                    var value = $(this).val();
+                    arr.push(value);
+                });
+                const allEqual = arr => arr.every( v => v === arr[0] )
+                if (allEqual(arr)){
+                    console.log('TRUE');
+                }else{
+                    Swal.fire(
+                        'Informasi',
+                        'Tidak dapat mengajukan SPB dengan Tipe SPB Vendor dan SPB Vendor-Cargo dikarenakan Terdapat Supplier yang berbeda, silahkan pilih tipe SPB Cargo/Hand Carry atau kembali ke Menu list LPB.',
+                        'warning'
+                    );
+                    $('#type').select2("val", "SPB Cargo");
+                }
+            }
+
+            if($('#type').val() =='SPB Cargo' || $('#type').val() === 'SPB Vendor-Cargo'){
                 $('#cargo').show();
             }else{
                 $('#cargo').hide();
             }
+
         }).trigger('change');
 
     });

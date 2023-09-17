@@ -17,7 +17,7 @@
 @section('content')
     {!! Form::open(['method' => 'POST', 'route' => ['logistic.ttb.store'], 'id'=>'form-dpm', 'files' => true]) !!}
         <div class="bgc-white p-30 bd">
-            <h6>Pengajuan TTB</h6>
+            <h6><a class="float-left" href="{{ route('logistic.ttb.index') }}"><i class="ti-arrow-left mR-10"></i></a> {{ trans('Back') }}</h6>
             <hr class='mB-30'>
 
             <div class="row mb-5">
@@ -95,7 +95,10 @@
             <hr>
 
             <h6 class="mt-4">DAFTAR ITEM</h6>
-
+            <div class="alert alert-warning">
+                <h6 class="alert-heading mb-0 font-weight-bold">INFORMASI</h6>
+                TTB dengan status Draft tidak akan mengurangi Stock Inventory, dan akan mengurangi ketika di Publish
+            </div>
             <div class='border col-1 p-10 pull-left text-center '>
                 Jumlah Item
                 <h4 id="countTTB" class="font-weight-bold mb-0 text-danger"> {{ count($inventory )}} </h4>
@@ -114,7 +117,7 @@
                 <tbody class="item_form">
                     @foreach($inventory as $item) 
                         <tr class="product_1">
-                            <input type="hidden" value="{{ $item->id }}" name="inv_id[]">
+                            <input type="hidden" value="{{ $item->id }}" name="inv_id[]" class="product">
                             <td>{{ $item->code_rack }}</td>
                             <td>
                                 {{ $item->productCode }} - {{ $item->productName }}<br>
@@ -247,7 +250,21 @@
             }
         });
 
+        function checkDate(val) {
+            var selectedDate = val;
+            var now = new Date(new Date().getFullYear(),new Date().getMonth() , new Date().getDate());
+            var dt1 = Date.parse(now),
+            dt2 = Date.parse(selectedDate);
+            if (dt2 < dt1) {
+                Swal.fire(
+                    'Informasi',
+                    'Tanggal pengeluaran barang adalah Back Date',
+                    'info'
+                );
+            }
+        }
 
+        
         $(document).on('click', "#btn-submit-dpm", function(e) {
             $('input[name="status"]').val('1');
 
@@ -258,25 +275,50 @@
                 onfocusout: false,
                 invalidHandler: function(form, validator) {
                     var errors = validator.numberOfInvalids();
-                    if (errors) {                    
+                    if (errors) {
                         validator.errorList[0].element.focus();
                     }
                 }
             });
 
+            var arr = [];
+            var arr_id = [];
+            var validproduct = '';
+
+            $('.product').each(function(){
+                var value = $(this).val();
+                var id = $(this).attr('id');
+                if (arr.indexOf(value) == -1){
+                    arr.push(value);
+                    validproduct = true;
+                }else{
+                    arr_id.push(id);
+                    var current_arr = arr_id.pop();
+                    $('.'+current_arr).css("background-color", "#ffd5d5");
+                    $('.'+current_arr).find('select').focus();
+                    validproduct = false;
+                    Swal.fire(
+                        'Informasi',
+                        'Terdapat Duplikasi Item DPM, silahkan hapus atau ganti salah satu item tersebut.',
+                        'warning'
+                    );
+                    return false;
+                }
+            });
+
             e.preventDefault();
-            if (form.valid() ) {
+            if (form.valid() && validproduct === true ) {
                 Swal.fire({
-                    title: 'Konfirmasi', // Opération Dangereuse
-                    text: 'Apakah anda yakin melanjutkan ini?', // Êtes-vous sûr de continuer ?
+                    title: 'Konfirmasi',
+                    text: 'Apakah anda yakin melanjutkan ini?',
                     type: 'question',
                     showCancelButton: true,
                     confirmButtonColor: 'null',
                     cancelButtonColor: 'null',
                     confirmButtonClass: 'btn btn-danger',
                     cancelButtonClass: 'btn btn-primary',
-                    confirmButtonText: 'Ya, lanjut', // Oui, sûr
-                    cancelButtonText: 'Batal', // Annuler
+                    confirmButtonText: 'Ya, lanjut',
+                    cancelButtonText: 'Batal',
                 }).then(res => {
                     if (res.value) {
                         _this.closest("form").submit();
@@ -296,14 +338,39 @@
                 onfocusout: false,
                 invalidHandler: function(form, validator) {
                     var errors = validator.numberOfInvalids();
-                    if (errors) {                    
+                    if (errors) {
                         validator.errorList[0].element.focus();
                     }
                 }
             });
 
+            var arr = [];
+            var arr_id = [];
+            var validproduct = '';
+
+            $('.product').each(function(){
+                var value = $(this).val();
+                var id = $(this).attr('id');
+                if (arr.indexOf(value) == -1){
+                    arr.push(value);
+                    validproduct = true;
+                }else{
+                    arr_id.push(id);
+                    var current_arr = arr_id.pop();
+                    $('.'+current_arr).css("background-color", "#ffd5d5");
+                    $('.'+current_arr).find('select').focus();
+                    validproduct = false;
+                    Swal.fire(
+                        'Informasi',
+                        'Terdapat Duplikasi Item DPM, silahkan hapus atau ganti salah satu item tersebut.',
+                        'warning'
+                    );
+                    return false;
+                }
+            });
+
             e.preventDefault();
-            if (form.valid()) {
+            if (form.valid() && validproduct === true) {
                 Swal.fire({
                     title: 'Konfirmasi', // Opération Dangereuse
                     text: 'Apakah anda yakin melanjutkan ini?', // Êtes-vous sûr de continuer ?
@@ -321,22 +388,9 @@
                     }
                 });
             }
-            
+
         });
 
-        function checkDate(val) {
-            var selectedDate = val;
-            var now = new Date(new Date().getFullYear(),new Date().getMonth() , new Date().getDate());
-            var dt1 = Date.parse(now),
-            dt2 = Date.parse(selectedDate);
-            if (dt2 < dt1) {
-                Swal.fire(
-                    'Informasi',
-                    'Tanggal pengeluaran barang adalah Back Date',
-                    'info'
-                );
-            }
-        }
 
     });
     </script>

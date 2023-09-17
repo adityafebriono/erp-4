@@ -1,13 +1,13 @@
 @extends('layouts.app')
 
 @section('page-header')
-    Bukti Penerimaan Barang Franco
+    Bukti Penerimaan Barang Lokal
 @stop
 
 @section('breadcrumbs')
     <ol class="breadcrumb">
         <li class="breadcrumb-item"><a href="{{ route(ADMIN . '.dashboard') }}">Home</a></li>
-        <li class="breadcrumb-item"><a href="{{ route('logistic.bpb_franco.index') }}">Bukti Penerimaan Barang Franco</a></li>
+        <li class="breadcrumb-item"><a href="{{ route('logistic.bpb_franco.index') }}">Bukti Penerimaan Barang Lokal</a></li>
         <li class="breadcrumb-item active" aria-current="page">Tambah</li>
     </ol>
 @endsection
@@ -16,17 +16,18 @@
 @section('content')
     {!! Form::open(['method' => 'POST', 'route' => ['logistic.bpb_franco.store'], 'id' => 'formBPB']) !!}
     <input type="hidden" name="po_id" value="{{ $po->id }}">
-    <input type="hidden" name="po_no" value="{{$po->doc_no }}">
-    <input type="hidden" name="companyCode" value="{{$po->purchaseRequisition->location->company->code}}">
-    <input type="hidden" name="locationCode" value="{{$po->purchaseRequisition->location->alias}}">
-    <input type="hidden" name="locationID" value="{{$po->purchaseRequisition->location_id}}">
+    <input type="hidden" name="locationID" value="{{ $po->purchaseRequisition->location_id }}">
 
     <div class="bgc-white p-30 bd">
-        <h6>Pembuatan BPB untuk: <strong>{{ $po->doc_no }}</strong></h6>
+        <h6><a class="float-left" href="{{ route('logistic.bpb_franco.index') }}"><i class="ti-arrow-left mR-10"></i></a> {{ trans('Back') }}</h6>
         <hr class='mB-30'>
 
         <div class="row mt-5">
             <div class="col-sm-6">
+                <div class="row">
+                    <label class="col-sm-3">Nomor PO </label>
+                    <div class="col-sm-8">: {{ $po->doc_no }}</div>
+                </div>
                 <div class="row">
                     <label class="col-sm-3">No. DPM </label>
                     <div class="col-sm-8">: <a href="{{ route('logistic.monitoring.dpm.detail', ['id' => Hashids::encode($po->purchaseRequisition->purchase_id)]) }}" target="_blank"> {{ $po->purchaseRequisition->dpm_no }} </a></div>

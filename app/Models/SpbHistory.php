@@ -19,7 +19,7 @@ class SpbHistory extends Model
     *
     * @var array
     */
-   protected $fillable = ['spb_id','user_id','jenis','created_at','message'];
+   protected $guarded    = ['id'];
    
    public function setUpdatedAt($value)
    {

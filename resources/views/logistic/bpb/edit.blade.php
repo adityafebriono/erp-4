@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('page-header')
-    Bukti Penerimaan Barang (BPB)
+    Bukti Penerimaan Barang
 @stop
 
 @section('breadcrumbs')
@@ -24,17 +24,17 @@
 				'id' => 'bpb_update',
 			])
 		!!}
-		<input type="hidden" name="locationID" value="{{$bpb->location_id}}">
         <input type="hidden" name="spb_id" value="{{ $bpb->spb_id }}">
 
             <div class="bgc-white p-30 bd">
-                <h6>Edit: {{ $bpb->doc_no }}</h6>
-                <hr class='mB-30'>
+            <h6><a class="float-left" href="{{ route('logistic.bpb.index') }}"><i class="ti-arrow-left mR-10"></i></a> {{ trans('Back') }}</h6>
+            <hr class='mB-30'>
+        
 
             <div class="form-group row">
                 <label class="col-sm-2 ">SPB Nomor</label>
                 <div class="col-sm-4">
-                    <input class="form-control" value="{{ $bpb->noSPB }}" readonly>
+                    <strong>{{ ($bpb->spb) ? $bpb->spb->doc_no : '' }}</strong>
                 </div>
             </div>
 
@@ -65,10 +65,9 @@
 					<th>Nama Barang</th>
 					<th>Spesifikasi</th>
 					<th class="text-center">No. Koli</th>
-					<th class="text-center" >QTY</th>
+					<th class="text-center">QTY</th>
 					<th class="text-center">SATUAN</th>
-					<th class="text-center">Supplier</th>
-					<th class="text-center">{{ 'DPM-'.$no['1'].'-'.$no['2'] }}</th>
+					<th class="text-center">Nomor DPM</th>
 					<th class="text-center">Nomor PO</th>
 					<th style="min-width:100px" class="text-center">QTY <br> Diterima</th>
 					<th class="text-center">Catatan </th>
@@ -76,18 +75,13 @@
 
 			</thead>
 			<tbody>
-					@php
-						$no = 1;
-					@endphp
+					@php $no = 1; @endphp
 					@foreach ($bpb_items as $item)
-						<?php
-							$dpm =  explode('-',$item->noDPM );
-							$noDPM = $dpm['3'].'-'.$dpm['4'];
-						?>
 						<tr>
 							<td>{{ $no }}</td>
 							<td>
 								<input name="spb_item_id[]" type="hidden" value="{{ $item->idKoli }}">
+								<input name="location_id[]" type="hidden" value="{{ $item->location_id }}">
 								<input name="pr_item_id[]" type="hidden" value="{{ $item->pr_item_id }}">
 								<input name="no_po[]" type="hidden" value="{{ $item->noPO }}">
 								<input name="price[]" type="hidden" value="{{ $item->price }}">
@@ -121,8 +115,7 @@
 								@endif
 							</td>
 							<td>{{ $item->measure }}</td>
-							<td>{{ $item->supplier }}</td>
-							<td>{{ $noDPM }}</td>
+							<td>{{ $item->noDPM }}</td>
 							<td>{{ $item->noPO }}</td>
 							<td><input type='number' name="qty_bpb[]" value="{{ $item->qty }}" class="form-control" id='qty_bpb_{{$item->idKoli}}' required min="1" oninput="this.value = Math.abs(this.value)" ></input></td>
                             <td><textarea name="description[]" class="form-control">{{ $item->description }}</textarea></td>

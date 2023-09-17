@@ -15,16 +15,16 @@
 
 
 @section('content')
-    {!! Form::model($ttb, [
-            'action' => ['Logistic\TtbController@update', $ttb->id],
-            'method' => 'put', 
-            'class' => 'form-horizontal mt-3',
-            'id'    => 'form-ttb', 
-            'files' => true
-        ])
-    !!}
+        {!! Form::model($ttb, [
+                'action' => ['Logistic\TtbController@update', $ttb->id],
+                'method' => 'put', 
+                'class' => 'form-horizontal mt-3',
+                'id'    => 'form-ttb', 
+                'files' => true
+            ])
+        !!}
         <div class="bgc-white p-30 bd">
-            <h6>Edit TTB {{$ttb->doc_no}}</h6>
+            <h6><a class="float-left" href="{{ route('logistic.ttb.index') }}"><i class="ti-arrow-left mR-10"></i></a> {{ trans('Back') }}</h6>
             <hr class='mB-30'>
 
             <div class="row mb-5 mt-4">
@@ -104,6 +104,10 @@
                 </div>
             </div>
             <hr>
+            <div class="alert alert-warning">
+                <h6 class="alert-heading mb-0 font-weight-bold">INFORMASI</h6>
+                - Jika menambah item silahkan hapus terlebih dahalu ITEM sebelumnya <br>
+            </div>
             <h6 class="mt-4">DAFTAR ITEM</h6>
             <div class='border col-1 p-10 pull-left text-center '>
                 Jumlah Item
@@ -124,13 +128,7 @@
                     @foreach($ttb_items as $item) 
                         <tr class="product_1">
                             <input type="hidden" value="{{ $item->id }}" name="ttb_itemID[]">
-                            <input type="hidden" value="{{ $item->inventory_id }}" name="inv_id[]">
-                            <input type="hidden" value="{{ $item->stock_min }}" name="stock_min[]">
-                            <input type="hidden" value="{{ $item->stock_max }}" name="stock_max[]">
-                            <input type="hidden" value="{{ $item->out }}" name="stock_out[]">
-                            <input type="hidden" value="{{ $item->code_rack }}" name="code_rack[]">
-                            <input type="hidden" value="{{ $item->productCode }}" name="productCode[]">
-                            <input type="hidden" value="{{ $item->productName }}" name="productName[]">
+                            <input type="hidden" value="{{ $item->inventory_id }}" name="inv_id[]" class="product">
 
                             <td>{{ $item->code_rack }}</td>
                             <td>
@@ -147,7 +145,11 @@
                                 {!! Form::textarea('notes[]', $item->description, ['class' => 'form-control', 'rows' => 2, 'placeholder' => '']) !!}
                             </td>
                             <td class="text-center">
-                                <a href="{{ route('logistic.ttb.remove_item',['ttb_id'=>$item->id ]) }}"  title="Hapus Item" data-toggle='tooltip' class='btn btn-danger' id="btn-remove"><span class='ti-trash icon-lg'></span> </button>
+                                @if($param =='revision') 
+                                    <a href="{{ route('logistic.ttb.remove_item',['id'=>$item->id,'param' => $param]) }}"  title="Hapus Item" data-toggle='tooltip' class='btn btn-danger' id="btn-remove"><span class='ti-trash icon-lg'></span> </button>
+                                @else
+                                    <a href="{{ route('logistic.ttb.remove_item',['id'=>$item->id]) }}"  title="Hapus Item" data-toggle='tooltip' class='btn btn-danger' id="btn-remove"><span class='ti-trash icon-lg'></span> </button>
+                                @endif
                             </td>
                         </tr>
                     @endforeach
@@ -202,20 +204,20 @@
                     '</td>' +
                     '<td style="max-width: 350px">' +
                         '<input type="hidden" name="index[]" value="'+i+'">' +
-                        '<select name="inv_id_new[]" class="form-control productItem product narrow wrap" id="product_'+i+'" required></select>' +
+                        '<select name="inv_id[]" class="form-control productItem product narrow wrap" id="product_'+i+'" required></select>' +
                     '</td>' +
                     '<td class="text-center">' +
                         '<span id="preview_qty_stock_'+i+'"></span>' +
                         '<input name="qty_stock[]" type="hidden" id="qty_stock_'+i+'">' +
                     '</td>' +
                     '<td>' +
-                        '<input type="number" name="qty_new[]" class="form-control qtyItem  text-right"  min="0.1" required id="qty_ttb_'+i+'" onwheel="return false;">' +
+                        '<input type="number" name="qty[]" class="form-control qtyItem  text-right"  min="0.1" required id="qty_ttb_'+i+'" onwheel="return false;">' +
                     '</td>' +
                     '<td class="text-center">' +
                         '<span id="measure_'+i+'"></span>' +
                     '</td>' +
                     '<td>' +
-                        '<textarea name="notes_new[]" class="form-control" id="description_'+i+'"></textarea>' +
+                        '<textarea name="notes[]" class="form-control" id="description_'+i+'"></textarea>' +
                     '</td>' +
                     '<td class="text-center">' +
                         '<a class="remove_item text-white btn btn-danger btn-md"><i class="ti-trash"></i></a>' +
@@ -257,6 +259,7 @@
             }
         });
 
+        
         $(document).on('click', "#btn-submit-dpm", function(e) {
             $('input[name="status"]').val('1');
 
@@ -267,25 +270,50 @@
                 onfocusout: false,
                 invalidHandler: function(form, validator) {
                     var errors = validator.numberOfInvalids();
-                    if (errors) {                    
+                    if (errors) {
                         validator.errorList[0].element.focus();
                     }
                 }
             });
 
+            var arr = [];
+            var arr_id = [];
+            var validproduct = '';
+
+            $('.product').each(function(){
+                var value = $(this).val();
+                var id = $(this).attr('id');
+                if (arr.indexOf(value) == -1){
+                    arr.push(value);
+                    validproduct = true;
+                }else{
+                    arr_id.push(id);
+                    var current_arr = arr_id.pop();
+                    $('.'+current_arr).css("background-color", "#ffd5d5");
+                    $('.'+current_arr).find('select').focus();
+                    validproduct = false;
+                    Swal.fire(
+                        'Informasi',
+                        'Terdapat Duplikasi Item DPM, silahkan hapus atau ganti salah satu item tersebut.',
+                        'warning'
+                    );
+                    return false;
+                }
+            });
+
             e.preventDefault();
-            if (form.valid() ) {
+            if (form.valid() && validproduct === true ) {
                 Swal.fire({
-                    title: 'Konfirmasi', // Opération Dangereuse
-                    text: 'Apakah anda yakin melanjutkan ini?', // Êtes-vous sûr de continuer ?
+                    title: 'Konfirmasi',
+                    text: 'Apakah anda yakin melanjutkan ini?',
                     type: 'question',
                     showCancelButton: true,
                     confirmButtonColor: 'null',
                     cancelButtonColor: 'null',
                     confirmButtonClass: 'btn btn-danger',
                     cancelButtonClass: 'btn btn-primary',
-                    confirmButtonText: 'Ya, lanjut', // Oui, sûr
-                    cancelButtonText: 'Batal', // Annuler
+                    confirmButtonText: 'Ya, lanjut',
+                    cancelButtonText: 'Batal',
                 }).then(res => {
                     if (res.value) {
                         _this.closest("form").submit();
@@ -305,14 +333,39 @@
                 onfocusout: false,
                 invalidHandler: function(form, validator) {
                     var errors = validator.numberOfInvalids();
-                    if (errors) {                    
+                    if (errors) {
                         validator.errorList[0].element.focus();
                     }
                 }
             });
 
+            var arr = [];
+            var arr_id = [];
+            var validproduct = '';
+
+            $('.product').each(function(){
+                var value = $(this).val();
+                var id = $(this).attr('id');
+                if (arr.indexOf(value) == -1){
+                    arr.push(value);
+                    validproduct = true;
+                }else{
+                    arr_id.push(id);
+                    var current_arr = arr_id.pop();
+                    $('.'+current_arr).css("background-color", "#ffd5d5");
+                    $('.'+current_arr).find('select').focus();
+                    validproduct = false;
+                    Swal.fire(
+                        'Informasi',
+                        'Terdapat Duplikasi Item DPM, silahkan hapus atau ganti salah satu item tersebut.',
+                        'warning'
+                    );
+                    return false;
+                }
+            });
+
             e.preventDefault();
-            if (form.valid()) {
+            if (form.valid() && validproduct === true) {
                 Swal.fire({
                     title: 'Konfirmasi', // Opération Dangereuse
                     text: 'Apakah anda yakin melanjutkan ini?', // Êtes-vous sûr de continuer ?
@@ -330,7 +383,7 @@
                     }
                 });
             }
-            
+
         });
 
 

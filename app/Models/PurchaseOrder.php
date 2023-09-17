@@ -55,7 +55,9 @@ class PurchaseOrder extends Model
          'companies.telp AS companyTelp',
          'companies.fax AS companyFax',
          'users.name AS created',
-         'departments.name AS department'
+         'departments.name AS department',
+         'currencies.symbol AS currencysymbol'
+
       )
       ->leftJoin('suppliers', 'suppliers.id', '=', 'po.supplier_id')
       ->leftJoin('supplier_contacts', function($join)
@@ -71,6 +73,7 @@ class PurchaseOrder extends Model
       ->leftJoin('departments', 'departments.id', '=', 'purchase_requisitions.department_id')
       ->leftJoin('locations', 'locations.id', '=', 'purchase_requisitions.location_id')
       ->leftJoin('companies', 'companies.id', '=', 'locations.company_id')
+      ->leftJoin('currencies', 'currencies.name', '=', 'po.currency')
       ->where('po.id', $id)
       ->first();
 
@@ -249,6 +252,9 @@ class PurchaseOrder extends Model
       return $this->belongsTo('App\Models\PaymentTerm','payment_term_id');
    }
 
+   public function money(){
+      return $this->belongsTo(Currency::class,'currency','name');
+   }
 
    public function poTerm(){
       return $this->belongsTo('App\Models\PoTerm','po_term_id');

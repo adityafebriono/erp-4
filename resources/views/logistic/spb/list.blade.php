@@ -44,7 +44,6 @@
                     </th>
                     <th>Nomor LPB</th>
                     <th>Nomor PO</th>
-                    <th>Nomor PR</th>
                     <th>Nomor DPM</th>
                     <th>Departemen/Nama Kapal</th>
                     <th>Supplier</th>
@@ -111,7 +110,6 @@
                 {data: 'id'},
                 {data: 'doc_no', name: 'doc_no'},
                 {data: 'po_no', name: 'po_no'},
-                {data: 'pr_no', name: 'pr_no'},
                 {data: 'dpm_no', name: 'dpm_no'},
                 {data: 'department', name: 'departments.name'},
                 {data: 'supplier', name: 'supplier'},

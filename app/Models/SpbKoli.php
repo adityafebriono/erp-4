@@ -20,7 +20,7 @@ class SpbKoli extends Model
     *
     * @var array
     */
-   protected $fillable = ['spb_item_id','nomor','qty','qty_parsial','bpb_status','status','status_insurance_cargo','status_insurance_unit','spb_id','lpb_id','annotation','pr_item'];
+   protected $guarded    = ['id'];
 
    public function Spb(){
       return $this->belongsTo('App\Models\Spb','id');
