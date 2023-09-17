@@ -214,8 +214,6 @@
 								[{{ $data->productCode }}] {{ $data->product }} {!! $data->productPartNumber != NULL ? '<br> PN/Spec: '.$data->productPartNumber : '' !!}
 								 {{ $data->productBrand != NULL ? 'Brand: '.$data->productBrand : '' }}
 								<br>{!! $data->specification !!}
-								<br>No. Rak: 
-								{!! getCodeRankProductItem($data->productID, $data->locationID) != NULL  ? getCodeRankProductItem($data->productID, $data->locationID)->code_rack : "" !!}
 							</td>
 							<td class="text-center">{{ $data->no_koli }}</td>
 							<td class="text-center">{{ $data->qtyKoli }} {{ $data->measure }}</td>
