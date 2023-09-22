@@ -226,8 +226,7 @@ class TtbController extends Controller
 
             $ttb = InventoryTtb::create($data);
 
-            $dataTTB = $invHistory = $productUrgentStock = [];
-            $ids  = $update = $out = $status = [];
+            $dataTTB = $invHistory = $productUrgentStock = $ids  = $update = $out = $status = [];
 
             $product = $request->get('inv_id');
             for($i=0;$i < count($product);$i++) {
@@ -260,7 +259,7 @@ class TtbController extends Controller
                 $update[]       = "WHEN id = {$request->get('inv_id')[$i]} THEN $stock_onhand";
                 $status[]       = "WHEN id = {$request->get('inv_id')[$i]} THEN '".$stock_status."'";
 
-                if(getStatusInventory($inv->stock_max, $inv->stock_min, $stock_onhand,'raw') == 'Urgent Order'){
+                if($stock_status == 'Urgent Order'){
                     $productUrgentStock [] = [
                         'productCode' => $inv->product->code,
                         'productName' => $inv->product->name,
@@ -294,7 +293,7 @@ class TtbController extends Controller
 
                 InventoryHistory::insert($invHistory);
 
-                if (config('app.mail_status')=='on' && count($productUrgentStock) > 0) {
+                if (config('app.mail_status')=='on' && count($productUrgentStock)) {
                     Mail::send('emails.inv_stock', $msgData, function ($message) use ($msgData) {
                         $message->to($msgData['email'], $msgData['name'])
                         ->subject('Informasi Stock Urgent Order');
@@ -403,7 +402,7 @@ class TtbController extends Controller
 
             InventoryTtbItem::where('inventory_ttb_id', $ttb->id)->delete();
 
-            $dataTTB = $ids = $update = $out =[];
+            $dataTTB = $ids = $update = $out = $productUrgentStock = [];
             $product = $request->get('inv_id');
             
             for($i=0;$i < count($product);$i++) {
@@ -469,7 +468,7 @@ class TtbController extends Controller
                     'product'       => $productUrgentStock
                 );
                 
-                if (config('app.mail_status')=='on' && count($productUrgentStock) > 0) {
+                if (config('app.mail_status')=='on' && count($productUrgentStock)) {
                     Mail::send('emails.inv_stock', $msgData, function ($message) use ($msgData) {
                         $message->to($msgData['email'], $msgData['name'])
                         ->subject('Informasi Stock Urgent Order');
@@ -529,7 +528,7 @@ class TtbController extends Controller
    
         if($request->get('inv_id_new')){
 
-            $dataTTB = $ids = $update = $out =[];
+            $dataTTB = $ids = $update = $out =  $productUrgentStock = [];
 
             $product = $request->get('inv_id_new');
             for($i=0;$i < count($product);$i++) {
@@ -561,7 +560,6 @@ class TtbController extends Controller
                 $update[]       = "WHEN id = {$request->get('inv_id_new')[$i]} THEN $stock_onhand";
                 $status[]       = "WHEN id = {$request->get('inv_id_new')[$i]} THEN '".$stock_status."'";
 
-                $productUrgentStock = [];
                 if($stock_status  == 'Urgent Order'){
                     $productUrgentStock [] = [
                         'productCode' => $inv->product->code,
@@ -583,7 +581,7 @@ class TtbController extends Controller
 
             InventoryHistory::insert($invHistoryNew);
 
-            if (config('app.mail_status')=='on' && count($productUrgentStock) > 0) {
+            if (config('app.mail_status')=='on' && count($productUrgentStock)) {
 
                 $email_inventory = config('app.mail_inventory');
                 $emailCC         = explode(",",$location->email);
@@ -619,38 +617,40 @@ class TtbController extends Controller
 
         try {
 
-            $ids = $stock = $in = $status = $invHistory = [];
-            foreach($data as $val){
-                $stock_onhand = $val->stock_onhand + $val->qty;
-                $stock_in = $val->in + $val->qty;
-                $stock_status = getStatusInventory($val->stock_max, $val->stock_min, $stock_onhand,'raw');
-                
-                $ids[] = $val->inventory_id;
-                $stock[] = "WHEN id = {$val->inventory_id} THEN $stock_onhand";
-                $in[] = "WHEN id = {$val->inventory_id} THEN $stock_in";
-                $status[] = "WHEN id = {$val->inventory_id} THEN '".$stock_status."'";
+            if(count($data)){
 
-                $invHistory[] = [
-                    'inventory_id'=> $val->inventory_id,
-                    'qty_in' => $val->qty,
-                    'qty_awal' => $val->stock_onhand,
-                    'message' => 'REV-'.$ttb->doc_no,
-                    'description'   => 'Reversal from '. $ttb->doc_no
-                ];
+                $ids = $stock = $in = $status = $invHistory = [];
+                foreach($data as $val){
+                    $stock_onhand = $val->stock_onhand + $val->qty;
+                    $stock_in = $val->in + $val->qty;
+                    $stock_status = getStatusInventory($val->stock_max, $val->stock_min, $stock_onhand,'raw');
+                    
+                    $ids[] = $val->inventory_id;
+                    $stock[] = "WHEN id = {$val->inventory_id} THEN $stock_onhand";
+                    $in[] = "WHEN id = {$val->inventory_id} THEN $stock_in";
+                    $status[] = "WHEN id = {$val->inventory_id} THEN '".$stock_status."'";
+
+                    $invHistory[] = [
+                        'inventory_id'=> $val->inventory_id,
+                        'qty_in' => $val->qty,
+                        'qty_awal' => $val->stock_onhand,
+                        'message' => 'REV-'.$ttb->doc_no,
+                        'description'   => 'Reversal from '. $ttb->doc_no
+                    ];
+                }
+
+                $ids  = implode(',', $ids);
+                $stock = implode(' ', $stock);
+                $in = implode(' ', $in);
+                $status = implode(' ', $status);
+
+                \DB::update('UPDATE inventories SET stock_onhand = CASE '.$stock.' END, "in" = CASE '.$in.' END, stock_status = CASE '.$status.' END WHERE id in ('.$ids.')');
+                InventoryHistory::insert($invHistory);
             }
-
-            $ids  = implode(',', $ids);
-            $stock = implode(' ', $stock);
-            $in = implode(' ', $in);
-            $status = implode(' ', $status);
-
-            \DB::update('UPDATE inventories SET stock_onhand = CASE '.$stock.' END, "in" = CASE '.$in.' END, stock_status = CASE '.$status.' END WHERE id in ('.$ids.')');
 
             $ttb->update([
                 'status' => 2
             ]);
-            
-            InventoryHistory::insert($invHistory);
 
             DB::commit();
             return redirect()->route('logistic.ttb.index')->with(['success' => 'Reversal Data Berhasil!']);
@@ -658,7 +658,7 @@ class TtbController extends Controller
         } catch (\Exception $e) {
 
             DB::rollback();
-            return redirect()->back()->withErrors(['error' => $e->getMessage()]);
+            return redirect()->back()->withInput()->withErrors(['error' => $e->getMessage()]);
         }
 
 

@@ -138,7 +138,7 @@
                             <td class="text-center">{{$item->stock_onhand}}</td>
                             <td>
                                 <input name="qty_stock[]" type="hidden" value="{{$item->stock_onhand}}"  id='qty_stock_{{$item->id}}'>
-                                <input type="number" name="qty[]" class="form-control text-right" id='qty_ttb_{{$item->id}}' value="{{$item->qty}}" min="1" oninput="this.value = Math.abs(this.value)" onwheel="return false;">
+                                <input type="number" name="qty[]" class="form-control text-right" id='qty_ttb_{{$item->id}}' value="{{$item->qty}}" min="1"  onwheel="return false;">
                             </td>
                             <td class="text-center">{{ $item->unit }}</td>
                             <td>

@@ -46,7 +46,35 @@
                     </div>
                 </form>
             </div>
-                <div class="row">
+               
+                <div class="row justify-content-end">
+                    <div class="col-lg-6">
+                        <h4 class="mb-0">{{ $inventory->productCode }} - {{ $inventory->productName }}</h4>
+                        <h5 class="m-0 text-uppercase">
+                            {!! getStatusInventory($inventory->stock_max, $inventory->stock_min, $inventory->stock_onhand ) !!}
+                        </h5>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="row justify-content-end">
+                            <div class="col-auto border text-center pt-2">
+                                MIN
+                                <h3 class="font-weight-bold">{{ $inventory->stock_min }}</h3>
+                            </div>
+                            <div class="col-auto border text-center text-center pt-2">
+                                MAX
+                                <h3 class="font-weight-bold">{{ $inventory->stock_max }}</h3>
+                            </div>
+                            <div class="col-auto border text-center text-center pt-2">
+                                ONHAND
+                                <h3 class="font-weight-bold">{{ $inventory->stock_onhand }} </h3>
+                            </div>
+                            <div class="col-auto border text-center text-center pt-3">
+                                <h3 class="font-weight-bold">{{ $inventory->unit }} </h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row mt-4">
                     <div class="col-sm-6">
                          <div class="row">
                             <label class="col-sm-3">Inventory ID </label>
@@ -56,11 +84,7 @@
                             <label class="col-sm-3">Nomor Rak </label>
                             <div class="col-sm-6">: {{ $inventory->code_rack }}</div>
                         </div>
-                        <div class="row">
-                            <label class="col-sm-3">Nama Produk </label>
-                            <div class="col-sm-6">: {{ $inventory->productCode }} - {{ $inventory->productName }}
-                            </div>
-                        </div>
+                        
                         <div class="row">
                             <label class="col-sm-3">PN/SPEC </label>
                             <div class="col-sm-6">: {{ $inventory->productPartNumber }}</div>
@@ -75,18 +99,12 @@
                             <label class="col-sm-3">Warehouse </label>
                             <div class="col-sm-6">: {{ $inventory->location }}  </div>
                         </div>
-                        <div class="row">
-                            <label class="col-sm-3">Stock </label>
-                            <div class="col-sm-2">: <span class="font-weight-bold fsize-14"> {{ $inventory->stock_onhand }} </span> </div>
-                        </div>
-                        <div class="row">
-                            <label class="col-sm-3">Satuan</label>
-                            <div class="col-sm-6">: {{ $inventory->unit }}</div>
-                        </div>
+                       
                     </div>
                 </div>
-              
+               
                 <hr>
+                <h6 class="mb-0 text-uppercase">Mutasi Data</h6>
                 <table id="dataTables" class="table table-striped table-bordered" cellspacing="0" width="100%">
                     <thead>
                         <tr>
@@ -123,6 +141,7 @@
                         className: 'text-center'
                     }
                 ],
+                "lengthChange": false,
                 columns: [
                     {data: 'created_at', name: 'created_at', searchable: false, orderable: false},
                     {data: 'doc_no', name: 'doc_no', searchable: false, orderable: false},

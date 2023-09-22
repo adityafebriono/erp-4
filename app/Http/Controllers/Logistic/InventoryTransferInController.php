@@ -237,7 +237,7 @@ class InventoryTransferInController extends Controller
             return redirect()->route('logistic.transfer_in.show', Hashids::encode($id))->with(['success' => 'Berhasil melakukan Warehouse Transfer In!']);
         } catch (\Exception $e) {
             DB::rollback();
-            return redirect()->back()->withErrors(['error' => $e->getMessage()]);
+            return redirect()->back()->withInput()->withErrors(['error' => $e->getMessage()]);
         }
 
     }
@@ -508,7 +508,7 @@ class InventoryTransferInController extends Controller
                 return redirect()->route('logistic.transfer_in.index')->with(['success' => 'Berhasil melakukan Penerimaan Warehouse Transfer Stock!']);
             } catch (\Exception $e) {
                 DB::rollback();
-                return redirect()->back()->withErrors(['error' => $e->getMessage()]);
+                return redirect()->back()->withInput()->withErrors(['error' => $e->getMessage()]);
             }
         }
     }

@@ -283,7 +283,7 @@ class InventoryController extends Controller
             } catch (\Exception $e) {
 
                 DB::rollback();
-                return redirect()->back()->withErrors(['error' => $e->getMessage()]);
+                return redirect()->back()->withInput()->withErrors(['error' => $e->getMessage()]);
             }
 
         }
@@ -731,7 +731,7 @@ class InventoryController extends Controller
         } catch (\Exception $e) {
 
             DB::rollback();
-            return redirect()->back()->withErrors(['error' => $e->getMessage()]);
+            return redirect()->back()->withInput()->withErrors(['error' => $e->getMessage()]);
         }
     }
 
@@ -888,7 +888,7 @@ class InventoryController extends Controller
         } catch (\Exception $e) {
 
             DB::rollback();
-            return redirect()->back()->withErrors(['error' => $e->getMessage()]);
+            return redirect()->back()->withInput()->withErrors(['error' => $e->getMessage()]);
         }
     }
 
@@ -1007,7 +1007,7 @@ class InventoryController extends Controller
         } catch (\Exception $e) {
 
             DB::rollback();
-            return redirect()->back()->withErrors(['error' => $e->getMessage()]);
+            return redirect()->back()->withInput()->withErrors(['error' => $e->getMessage()]);
         }
     }
 

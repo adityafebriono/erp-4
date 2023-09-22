@@ -251,7 +251,7 @@ class InventoryTransferOutController extends Controller
         } catch (\Exception $e) {
 
             DB::rollback();
-            return redirect()->back()->withErrors(['error' => $e->getMessage()]);
+            return redirect()->back()->withInput()->withErrors(['error' => $e->getMessage()]);
         }
     }
 
@@ -411,7 +411,7 @@ class InventoryTransferOutController extends Controller
             return redirect()->route('logistic.transfer_out.show', Hashids::encode($transfer->id))->with(['success' => 'Berhasil melakukan Warehouse Transfer Stock!']);
         } catch (\Exception $e) {
             DB::rollback();
-            return redirect()->back()->withErrors(['error' => $e->getMessage()]);
+            return redirect()->back()->withInput()->withErrors(['error' => $e->getMessage()]);
         }
 
     }
@@ -575,7 +575,7 @@ class InventoryTransferOutController extends Controller
                     return redirect()->route('logistic.transfer_out.index')->with(['success' => 'Berhasil melakukan Reject Warehouse Transfer Stock!']);
                 } catch (\Exception $e) {
                     DB::rollback();
-                    return redirect()->back()->withErrors(['error' => $e->getMessage()]);
+                    return redirect()->back()->withInput()->withErrors(['error' => $e->getMessage()]);
                 }
             }
         }
