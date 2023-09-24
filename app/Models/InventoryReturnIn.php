@@ -48,7 +48,34 @@ class InventoryReturnIn extends Model
         ->where('inventory_return_in.id', $id)
         ->first();
         return $query;
-        
     }
+
+
+    public static function getData($request, $company = null, $location = null){
+
+        $query = DB::table('inventory_return_in')
+        ->select(
+            'inventory_return_in.*', 
+            'users.name AS created',
+        )
+        ->leftJoin('locations', 'locations.id', '=', 'inventory_return_in.location_id')
+        ->leftJoin('users', 'users.id', '=', 'inventory_return_in.created_by')
+        ->when(!empty($company), function ($query) use ($company) {
+            return $query->where('locations.company_id', $company);
+        })
+        ->when(!empty($location), function ($query) use ($location) {
+            return $query->where('locations.id',$location);
+        })
+        ->when(!empty($request['location_id']), function ($query) use ($request){
+            return $query->where('inventory_return_in.location_id',$request['location_id']);
+        }) 
+        ->when(!empty($request['amp;start_date']), function ($query) use ($request) {
+            $start = date("Y-m-d",strtotime($request['amp;start_date']));
+            $end   = date("Y-m-d",strtotime($request['amp;end_date']."+1 day"));
+            return $query->whereBetween('inventory_return_in.created_at', [$start , $end]);
+        });
+        return $query;
+    }
+
 
 }

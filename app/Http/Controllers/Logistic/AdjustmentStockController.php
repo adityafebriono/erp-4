@@ -46,39 +46,17 @@ class AdjustmentStockController extends Controller
         return view('logistic.adjustment_stock.index',compact('location'));
     }
 
-    public function datatables()
+    public function datatables(Request $request)
     {
+        $data = $request->all();
 
-        $result  = DB::table('inventory_adjustments')
-        ->select('inventory_adjustments.*', 
-        'users.name AS created',
-        'inventories.code_rack',
-        'measures.name as measure',
-        'master_item_products.name AS productName', 
-        'master_item_products.code AS productCode', 
-        'master_item_products.part_number AS productPartNumber')
-        ->leftJoin('inventories', 'inventories.id', '=', 'inventory_adjustments.inventory_id')
-        ->leftJoin('master_item_products', 'master_item_products.id', '=', 'inventories.product_id')
-        ->leftJoin('measures', 'measures.id', '=', 'inventories.measure_id')
-        ->leftJoin('users', 'users.id', '=', 'inventory_adjustments.created_by');
+        if(isAdministrator() || isAdmin() ) $result  = InventoryAdjustment::getData($data);
+        elseif(isAdministratorCompany() ) $result  = InventoryAdjustment::getData($data, Auth::user()->company_id);
+        else $result = InventoryAdjustment::getData($data,null,Auth::user()->location_id);
 
-        if (isAdministratorCompany()) {
-            $location = 0;
-            $result->where('inventories.location_id', '!=', 0);
-        }elseif(isAdministratorLocation()){
-            $location = Auth::user()->location_id;
-            $result->where('inventories.location_id',$location );
-        }elseif(isEmployee()){
-            $location = Auth::user()->location_id;
-            $result->where('inventories.location_id',$location );
-        } else{
-            $location = 0;
-            $result->where('inventories.location_id', '!=', 0);
-        }
+        return  DataTables::of($result)
 
-       return  DataTables::of($result)
-
-       ->addColumn('action', function ($result) {
+        ->addColumn('action', function ($result) {
             $url = 'printExternal("/logistic/adjustment_print/'.Hashids::encode($result->id).'")';
             $action = "<a onclick='".$url."' data-toggle='Print' class='btn btn-outline'><span class='ti-printer icon-lg'></span> </a>";  
             $action .= "<a href='".route('logistic.adjustment_stock.show',Hashids::encode($result->id))."' class='btn btn-outline'><span class='ti-eye icon-lg'></span> </a>";  
@@ -139,57 +117,10 @@ class AdjustmentStockController extends Controller
        
         $data = $request->all();
         $search = "Cari Berdasarkan: ";
-        
-        if($request->input('product_code')){
-            $search .= "<strong> Kode Produk: </strong> ".$request->input('product_code');
-            $product_code = $request->input('product_code');
-        }else{
-            $product_code = "";
-        }
-        if($request->input('location_id')){
-            $search .= "<strong> Lokasi: </strong>".getDataByID('locations',$request->input('location_id'))->name;
-            $location_id = $request->input('location_id');
-        }else{
-            $location_id = "";
-        }
-        if($request->input('start_date') || $request->input('end_date')){
-            $search .= "<strong> Periode: </strong>".$request->input('start_date'). " - ". $request->input('end_date');
-            $start_date = $request->input('start_date');
-            $end_date = $request->input('end_date');
-        }else{
-            $start_date = "";
-            $end_date = "";
-        }
-        
+        $query = "location_id=".$request->get('location_id')."&start_date=".$request->get('start_date')."&end_date=". $request->get('end_date');
 
-        $query = DB::table('inventory_adjustments')
-        ->select('inventory_adjustments.*','users.name AS created',
-        'inventories.code_rack','locations.name AS warehouse','master_item_products.name AS productName', 'master_item_products.code AS productCode', 'master_item_products.part_number AS productPartNumber')
-        ->leftJoin('inventories', 'inventories.id', '=', 'inventory_adjustments.inventory_id')
-        ->leftJoin('master_item_products', 'master_item_products.id', '=', 'inventories.product_id')
-        ->leftJoin('locations', 'locations.id', '=', 'inventories.location_id')
-        ->leftJoin('users', 'users.id', '=', 'inventory_adjustments.created_by')
-        ->when(!empty($data['product_code']), function ($query) use ($data) {
-            return $query->where('master_item_products.code','like', "%{$data['product_code']}%");
-        })->when(!empty($data['location_id']), function ($query) use ($data) {
-            return $query->where('inventories.location_id',$data['location_id']);
-        })->when(!empty($data['start_date']), function ($query) use ($data) {
-            if($data['end_date']){
-                $start = date("Y-m-d",strtotime($data['start_date']));
-                $end   = date("Y-m-d",strtotime($data['end_date']."+1 day"));
-                return $query->whereBetween('inventory_adjustments.created_at', [$start , $end]);
-            }else{
-                return $query->where('inventory_adjustments.created_at', $data['start_date']);
-            }
-        })
-        ->orderBy('inventory_adjustments.created_at','DESC')
-        ->paginate(25);
-
-        $data = $query->appends(array(
-            'location_id'   => $location_id,
-            'start_date'    => $start_date,
-            'end_date'      => $end_date,
-        ));
+        if($request->input('location_id')) $search .= "<strong> Lokasi: </strong>".getDataByID('locations',$request->input('location_id'))->name;
+        if($request->input('start_date') || $request->input('end_date')) $search .= "<strong> Periode: </strong>".$request->input('start_date'). " - ". $request->input('end_date');
 
         if(isAdministrator()){
             $location    = DB::table('locations')
@@ -204,7 +135,7 @@ class AdjustmentStockController extends Controller
             $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
         }
 
-        return view('logistic.adjustment_stock.search', compact('data','location', 'search'));
+        return view('logistic.adjustment_stock.search', compact('data','location', 'search','query'));
     }
 
 

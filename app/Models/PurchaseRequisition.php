@@ -173,5 +173,9 @@ class PurchaseRequisition extends Model
       return $this->hasMany('App\Models\PurchaseRequestItem','pr_id')->whereIn('po_status',array('0','2'))->whereNull('assigned_id')->orderBy('id','ASC');
    }
 
+
+   public function reassignItem(){
+      return $this->hasMany('App\Models\PurchaseRequestItem','pr_id')->whereIn('po_status',array('0','2'))->whereNotNull('assigned_id')->orderBy('id','ASC');
+   }
   
 }

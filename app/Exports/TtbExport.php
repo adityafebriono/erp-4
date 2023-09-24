@@ -60,17 +60,13 @@ class TtbExport implements FromView
             return $query->where('inventory_ttbs.location_id',$this->location_id);
         })
         ->when(!empty($this->start_date), function ($query) {
-            if($this->end_date){
-                $start = date("Y-m-d",strtotime($this->start_date));
-                $end   = date("Y-m-d",strtotime($this->end_date."+1 day"));
-                return $query->whereBetween('inventory_ttbs.date_transaction', [$start , $end]);
-            }else{
-                return $query->where('inventory_ttbs.date_transaction', $this->start_date);
-            }
+            $start = date("Y-m-d",strtotime($this->start_date));
+            $end   = date("Y-m-d",strtotime($this->end_date."+1 day"));
+            return $query->whereBetween('inventory_ttbs.created_at', [$start , $end]);
         })
         ->where('inventory_ttbs.status',1)
         ->where('inventory_ttbs.is_local',false)
-        ->orderBy('inventory_ttbs.date_transaction','DESC')
+        ->orderBy('inventory_ttbs.created_at','DESC')
         ->get();
 
         $result = [];

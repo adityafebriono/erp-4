@@ -94,7 +94,7 @@
 					<div class="row mt-4">
 						<label class="col-lg-2">Purchaser</label>
 						<div class="col-lg-4">
-							{!! Form::select('assigned_id', $purchaser, '', ['class' => 'form-control select2']) !!}
+							{!! Form::select('assigned_id', $purchaser, '', ['class' => 'form-control select2','required' => 'required']) !!}
 						</div>
 					</div>
 					<div class="alert alert-info my-4">
@@ -189,7 +189,10 @@
 
 <script type='text/javascript'>
     $(document).ready(function() {
-	
+		
+		$('.select2').select2().on('change', function() {
+            $(this).valid();
+        });
 
         $("#checkedAll").change(function(){
             if(this.checked){
@@ -229,10 +232,39 @@
 			$('#blockForm').attr("action", "{{ route('purchasing.pr.close') }}");
 			$('#pr_id').attr("value",id);
 		});
+
+
+		$(document).on("click", "#btn-submit", function(e) {
+            var checkbox= document.querySelector('input[name="isPR[]"]:checked');
+            if(!checkbox) {
+                Swal.fire(
+                    'Informasi',
+                    'Minimal Checklist 1 Item',
+                    'warning'
+                );
+                return false;
+            }
+        });
+
 		
 	});
 
 	
+	function valthisform()
+    {
+        var checkboxs=document.getElementsByName("pr_item");
+        var okay=false;
+        for(var i=0,l=checkboxs.length;i<l;i++)
+        {
+            if(checkboxs[i].checked)
+            {
+                okay=true;
+                break;
+            }
+        }
+        if(okay)return true;
+        else alert("Please check a checkbox");
+    }
 
     function printExternal(url) {
         var printWindow = window.open(url, 'Print', 'left=200, top=200, width=950, height=800, toolbar=0, resizable=0');

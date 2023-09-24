@@ -16,7 +16,7 @@
 <div class="bgc-white bd bdrs-3 p-20 mB-20">
     <div class="row mB-20">
         <div class="col-sm-6 ">
-            <a href="{{ route('purchase_request.index') }}" class="" >
+            <a href="{{ route('purchase_request_revision.index') }}" class="" >
                 <i class="ti-arrow-left"></i> Kembali
             </a>
         </div>
@@ -27,59 +27,62 @@
         </div>
     </div>
 
-    
+    <hr>
+
     <div class="collapse mB-20" id="filter" aria-expanded="false">
-        <form class="form-horizontal" action="{{ route('purchase_request.search')}}" method='GET'>
+        <form class="form-horizontal" id="form" method='GET'>
             {{ csrf_field() }}
-                <h6>Form Pencarian </h6>
-                <hr>
-                
-                <div class="form-group row">
-                    <div class="col-sm-3">
-                        <label>Company</label>
-                        @if(isAdministrator() || isAdmin())
-                            {!! Form::select('company_id', $company, old('company_id'), ['class' => 'form-control select2 company', 'id'=>'company_id','required' => 'required']) !!}
-                        @else
-                            <input type="text" readonly class="form-control" value="{{ getDataByID('companies',Auth::user()->company_id )->name }}">
-                            <input type="hidden" name="company_id" value="{{ Auth::user()->company_id }}">
-                        @endif
-                    </div>
-                    <div class="col-sm-3">
-                        <label>Lokasi</label>
-                        @if(isAdministrator())
-                            <select class="form-control select2 location" name="location_id" id="location"></select>
-                        @elseif(isAdministratorCompany() || isLocationAdministrator() ||  isEmployeeAdministrator() )
-                            {!! Form::select('location_id', $location, old('location_id'), ['class' => 'form-control location']) !!}
-                        @else
-                            <input type="text" readonly class="form-control" value="{{ getDataByID('locations',Auth::user()->location_id )->name }}">
-                            <input type="hidden" name="location_id" id="location_id" value="{{ Auth::user()->location_id }}">
-                        @endif
-                    </div>
-                    <div class="col-sm-3">
-                        <label>Kapal/Departemen</label>
-                        {!! Form::select('department_id', $department, old('department_id'), ['class' => 'form-control select2']) !!}
-                    </div>
-                    <div class="col-sm-3">
-                        <label>Tanggal Input</label>
-                        <div class="input-group w-100">
-                            <input type="text" name="start_date" class="form-control datepicker m-r-n-1" placeholder="mm/dd/yyyy" id="inlineDate">
-                            <div class="input-group-prepend">
-                                <div class="input-group-text">ke</div>
-                            </div>
-                            <input type="text" name="end_date"  class="form-control datepicker" placeholder="mm/dd/yyyy" id="inlineDate">
+            <div class="form-group row">
+                <div class="col-auto">
+                    <label>Company </label>
+                    @if(isAdministrator())
+                        {!! Form::select('company_id', $company, $data['company_id'], ['class' => 'form-control select2 company', 'id'=>'company_id']) !!}
+                    @else
+                        <input type="text" readonly class="form-control" value="{{ getDataByID('companies',Auth::user()->company_id )->name }}">
+                        <input type="hidden" name="company_id" value="{{ Auth::user()->company_id }}">
+                    @endif
+                </div>
+                <div class="col-auto">
+                    <label>Lokasi</label>
+                    @if(isAdministrator() || isAdmin())
+                        <select class="form-control select2 location" name="location_id" id="location"></select>
+                    @elseif(isAdministratorCompany() || isLocationAdministrator() ||  isEmployeeAdministrator() )
+                        {!! Form::select('location_id', $location, $data['location_id'], ['class' => 'form-control location select2']) !!}
+                    @else
+                        <input type="text" readonly class="form-control" value="{{ getDataByID('locations',Auth::user()->location_id )->name }}">
+                        <input type="hidden" name="location_id" id="location_id" value="{{ Auth::user()->location_id }}">
+                    @endif
+                </div>
+                <div class="col-auto">
+                    <label>Kapal</label>
+                    {!! Form::select('department_id', $department, $data['department_id'], ['class' => 'form-control select2 department']) !!}
+                </div>
+                <div class="col-auto">
+                    <label>Project</label>
+                    {!! Form::select('project_id', $project, $data['project_id'], ['class' => 'form-control select2']) !!}
+                </div>
+                <div class="col-auto">
+                    <label>Tanggal Input <span class="text-danger">*</span></label>
+                    <div class="input-group w-100">
+                        <input type="text" name="start_date" class="form-control datepicker m-r-n-1" value="{{ $data['start_date'] }}" id="inlineDate" >
+                        <div class="input-group-prepend">
+                            <div class="input-group-text">ke</div>
                         </div>
+                        <input type="text" name="end_date"  class="form-control datepicker" placeholder="mm/dd/yyyy" id="inlineDate" value="{{ $data['end_date'] }}">
                     </div>
                 </div>
-                    
-                <div class="row">
-                    <div class="col-sm-12">
-                        <div class="float-right">
-                            <button type="submit" class="btn btn-danger mt-3 text-uppercase fsz-sm fw-600">CARI</button>
-                        </div>
-                    </div>
+            </div>
+
+            <div class="row">
+                <div class="col">
+                    <label></label>
+                    <button type="submit" class="btn btn-primary mt-3 text-uppercase" id="btn-filter">FILTER</button>
+                    <button type="submit" class="btn btn-success mt-3 text-uppercase" id="btn-export">EXPORT DATA</button>
+                    <button type="submit" class="btn btn-danger mt-3 text-uppercase fsz-sm fw-600"  id="btn-export-history">EXPORT HISTORICAL APPROVAL</button>
                 </div>
+            </div>
         </form>
-    </div>
+    </div>  
 
     <div class="table-responsive mt-4">
         <p>{!! $search !!}</p>

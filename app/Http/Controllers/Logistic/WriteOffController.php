@@ -51,23 +51,12 @@ class WriteOffController extends Controller
         return view('logistic.write_off.index',compact('location'));
     }
 
-    public function datatables()
+    public function datatables(Request $request)
     {
-       
-        
-        if(isAdministratorLocation()){
-            $location = Auth::user()->location_id;
-        }elseif(isEmployee()){
-            $location = Auth::user()->location_id;
-        } else{
-            $location = 0;
-        }
-
-        $result  = DB::table('inventory_writeoffs')
-        ->select('inventory_writeoffs.*', 'users.name AS created','inventories.code_rack','master_item_products.name AS productName', 'master_item_products.code AS productCode', 'master_item_products.part_number AS productPartNumber')
-        ->leftJoin('inventories', 'inventories.id', '=', 'inventory_writeoffs.inventory_id')
-        ->leftJoin('master_item_products', 'master_item_products.id', '=', 'inventories.product_id')
-        ->leftJoin('users', 'users.id', '=', 'inventory_writeoffs.created_by');
+        $data = $request->all();
+        if(isAdministrator() || isAdmin() ) $result  = InventoryWriteOff::getData($data);
+        elseif(isAdministratorCompany() ) $result  = InventoryWriteOff::getData($data, Auth::user()->company_id);
+        else $result = InventoryWriteOff::getData($data,null,Auth::user()->location_id);
 
        return  DataTables::of($result)
         ->editColumn('created_at', function ($result) {
@@ -85,60 +74,12 @@ class WriteOffController extends Controller
     public function search(Request $request)
     { 
        
+        $query = "location_id=".$request->get('location_id')."&start_date=".$request->get('start_date')."&end_date=". $request->get('end_date');
         $data = $request->all();
         $search = "Cari Berdasarkan: ";
         
-        if($request->input('product_code')){
-            $search .= "<strong> Kode Produk: </strong> ".$request->input('product_code');
-            $product_code = $request->input('product_code');
-        }else{
-            $product_code = "";
-        }
-        if($request->input('location_id')){
-            $search .= "<strong> Lokasi: </strong>".getDataByID('locations',$request->input('location_id'))->name;
-            $location_id = $request->input('location_id');
-        }else{
-            $location_id = "";
-        }
-        if($request->input('start_date') || $request->input('end_date')){
-            $search .= "<strong> Periode: </strong>".$request->input('start_date'). " - ". $request->input('end_date');
-            $start_date = $request->input('start_date');
-            $end_date = $request->input('end_date');
-        }else{
-            $start_date = "";
-            $end_date = "";
-        }
-        
-
-        $query = DB::table('inventory_writeoffs')
-        ->select('inventory_writeoffs.*','users.name AS created','inventories.code_rack','locations.name AS warehouse','master_item_products.name AS productName', 'master_item_products.code AS productCode', 'master_item_products.part_number AS productPartNumber')
-        ->leftJoin('inventories', 'inventories.id', '=', 'inventory_writeoffs.inventory_id')
-        ->leftJoin('master_item_products', 'master_item_products.id', '=', 'inventories.product_id')
-        ->leftJoin('locations', 'locations.id', '=', 'inventories.location_id')
-        ->leftJoin('users', 'users.id', '=', 'inventory_writeoffs.created_by')
-        ->when(!empty($data['product_code']), function ($query) use ($data) {
-            return $query->where('master_item_products.code','like', "%{$data['product_code']}%");
-        })->when(!empty($data['location_id']), function ($query) use ($data) {
-            return $query->where('inventories.location_id',$data['location_id']);
-        })->when(!empty($data['start_date']), function ($query) use ($data) {
-            if($data['end_date']){
-                $start = date("Y-m-d",strtotime($data['start_date']));
-                $end   = date("Y-m-d",strtotime($data['end_date']."+1 day"));
-                return $query->whereBetween('inventory_writeoffs.created_at', [$start , $end]);
-            }else{
-                return $query->where('inventory_writeoffs.created_at', $data['start_date']);
-            }
-        })
-        ->orderBy('inventory_writeoffs.created_at','DESC')
-        ->paginate(25);
-
-        $data = $query->appends(array(
-            'product_code'  => $product_code,
-            'location_id'   => $location_id,
-            'start_date'    => $start_date,
-            'end_date'      => $end_date,
-        ));
-
+        if($request->input('location_id')) $search .= "<strong> Lokasi: </strong>".getDataByID('locations',$request->input('location_id'))->name;
+        $search .= "<strong> Periode: </strong>".$request->input('start_date'). " - ". $request->input('end_date');
        
         if(isAdministrator()){
             $location    = DB::table('locations')
@@ -153,7 +94,7 @@ class WriteOffController extends Controller
             $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
         }
 
-        return view('logistic.write_off.search', compact('data','location', 'search'));
+        return view('logistic.write_off.search', compact('data','location', 'search','query'));
     }
 
 

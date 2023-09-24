@@ -28,6 +28,50 @@ class PurchaseRequest extends Model
       return $query->where('doc_no', 'like', '%'.$s.'%');
    }
 
+
+   public static function getData($request, $user_id = null){
+
+      $query = DB::table('purchases')
+      ->select(
+          'purchases.*',
+          'users.name AS created',
+          'projects.name AS project',
+          'departments.name AS department'
+      )
+      ->leftJoin('projects', 'projects.id', '=', 'purchases.project_id')
+      ->leftJoin('departments', 'departments.id', '=', 'purchases.department_id')
+      ->leftJoin('locations','locations.id','=','purchases.location_id')
+      ->leftJoin('users', 'users.id', '=', 'purchases.created_by')
+      ->when(!empty($request['company_id']), function ($query) use ($request) {
+         return $query->where('locations.company_id',$request['company_id']);
+      })
+      ->when(!empty($request['location_id']), function ($query) use ($request) {
+         return $query->where('purchases.location_id',$request['location_id']);
+      })
+      ->when(!empty($request['department_id']), function ($query) use ($request) {
+          return $query->where('purchases.department_id',$request['department_id']);
+      })
+      ->when(!empty($request['amp;project_id']), function ($query) use ($request) {
+          return $query->where('purchases.project_id',$request['amp;project_id']);
+      })
+      ->when(!empty($request['amp;location_id']), function ($query) use ($request){
+          return $query->where('purchases.location_id',$request['amp;location_id']);
+      })
+      ->when(!empty($request['amp;start_date']), function ($query) use ($request) {
+          $start = date("Y-m-d",strtotime($request['amp;start_date']));
+          $end   = date("Y-m-d",strtotime($request['amp;end_date']."+1 day"));
+          return $query->whereBetween('purchases.created_at', [$start , $end]);
+      })
+      ->when(!empty($user_id), function ($query) use ($user_id) {
+         return $query->where('purchases.created_by',$user_id);
+      });
+
+      return $query;
+
+  }
+
+  
+
    public static function getByID($id){
 
       $query = DB::table('purchases')

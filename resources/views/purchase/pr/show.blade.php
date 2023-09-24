@@ -54,21 +54,21 @@
 						</div>
 						<div class="row">
 							<label class="col-sm-3">Kapal/Departemen </label>
-							<div class="col-sm-8">: {{ $pr->department }}</div>
+							<div class="col-sm-8">: {{ $pr->department->name }}</div>
 						</div>
 						<div class="row">
 							<label class="col-sm-3">Project </label>
-							<div class="col-sm-8">: {{ $pr->project }}</div>
+							<div class="col-sm-8">: {{ $pr->project->name  }}</div>
 						</div>
 					</div>
 					<div class="col-sm-6">
 						<div class="row">
 							<label class="col-sm-3">Deskripsi DPM</label>
-							<div class="col-sm-8">: {{ $pr->description }}</div>
+							<div class="col-sm-8">: {{ ($pr->PurchaseRequest) ? $pr->PurchaseRequest->description : '' }}</div>
 						</div>
 						<div class="row">
 							<label class="col-sm-3">Dibuat Oleh</label>
-							<div class="col-sm-8">: {{ $pr->created }}</div>
+							<div class="col-sm-8">: {{ ($pr->PurchaseRequest) ? $pr->PurchaseRequest->creator->name : '' }}</div>
 						</div>
 						<div class="row">
 							<label class="col-sm-3">Dibuat Tanggal</label>
@@ -152,7 +152,7 @@
 				
 					<div class="btn-group">
 						<?php
-							if($pr->status != 5 && $pr->status != 4 && (getPRWithLPBisPublish($pr->doc_no)->lpb_status == NULL || getPRWithLPBisPublish($pr->doc_no)->lpb_status != 1)){
+							if($pr->status != 5 && $pr->status != 4 ){
 								if(auth()->user()->can('purchase_admin') ){
 									if($pr->type =='po'){
 										echo "<a href='".route('purchasing.po.create', ['id' => Hashids::encode($pr->id)])."' title='Pembuatan PO' data-toggle='tooltip' class='btn btn-sm btn-success mr-2 text-uppercase fsz-sm fw-600'><span class='ti-file icon-lg'></span> BUAT PO</a>
@@ -167,10 +167,13 @@
 										</form>";
 									}
 								}
-								if(in_array($pr->status, array(null,'0')) && Auth::user()->data_access==1){
+								if (count($pr->assignItem) > 0 && Auth::user()->data_access==1){
 									echo "<a href='".route('purchasing.pr.assign', ['id' => Hashids::encode($pr->id)])."' title='Assigned to Purchaser' data-toggle='tooltip' class='btn ml-2 btn-info'><span class='ti-user icon-lg'></span>  ASSIGN PR</a>";
 								}
 								
+								if(count($pr->reassignItem) > 0 && Auth::user()->data_access==1){
+									echo "<a href='".route('purchasing.pr.reassign', ['id' => Hashids::encode($pr->id)])."' title='Re-assign Purchaser' data-toggle='tooltip' class='btn ml-2 btn-primary'><span class='ti-user icon-lg'></span>  RE-ASSIGN PR</a>";
+								}
 							}
 							if(in_array($pr->status, array(null,'0','1','2')) && Auth::user()->data_access==1){
 								echo "<a href='#' data-toggle='modal' data-target='#modalPR' title='Revisi' data-toggle='tooltip' class='btn ml-2 btn-warning modalRevision'><span class='ti-pencil icon-lg'></span> Revisi PR</a>";

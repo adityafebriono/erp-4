@@ -65,45 +65,20 @@ class PurchaseRequestController extends Controller
             }
             $company  = DB::table('companies')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
         }
-        $category = MasterItem::whereNull('deleted_at')->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
-        return view('logistic.dpm.index',compact('location','department','company','category'));
+        $project = Project::whereNull('deleted_at')->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
+        return view('logistic.dpm.index',compact('location','department','company','project'));
     }
 
-    public function datatables()
+    public function datatables(Request $request)
     {
         if (! Gate::allows('dpm')) {
             return abort(401);
         }
 
-        if(isAdministrator() || isAdmin() ){
-            $result = DB::table('purchases')
-            ->select('purchases.*','users.name AS created','departments.name AS department','projects.name AS project')
-            ->leftJoin('departments', 'departments.id', '=', 'purchases.department_id')
-            ->leftJoin('projects', 'projects.id', '=', 'purchases.project_id')
-            ->leftJoin('users', 'users.id', '=', 'purchases.created_by')
-            ->where('purchases.status', '!=', 4)
-            ->orderBy('purchases.updated_at', 'DESC');
-        }elseif(isAdministratorCompany() ){
-            $result = DB::table('purchases')
-            ->select('purchases.*','users.name AS created','departments.name AS department','projects.name AS project')
-            ->leftJoin('locations', 'locations.id', '=', 'purchases.location_id')
-            ->leftJoin('projects', 'projects.id', '=', 'purchases.project_id')
-            ->leftJoin('departments', 'departments.id', '=', 'purchases.department_id')
-            ->leftJoin('companies', 'companies.id', '=', 'locations.company_id')
-            ->leftJoin('users', 'users.id', '=', 'purchases.created_by')
-            ->where('companies.id', Auth::user()->company_id)
-            ->whereIn('purchases.status', ['0','3'])
-            ->orderBy('purchases.updated_at', 'DESC');
-        }else{
-            $result = DB::table('purchases')
-            ->select('purchases.*','users.name AS created','departments.name AS department','projects.name AS project')
-            ->leftJoin('projects', 'projects.id', '=', 'purchases.project_id')
-            ->leftJoin('departments', 'departments.id', '=', 'purchases.department_id')
-            ->leftJoin('users', 'users.id', '=', 'purchases.created_by')
-            ->where('purchases.location_id', Auth::user()->location_id)
-            ->whereIn('purchases.status', ['0','3'])
-            ->orderBy('purchases.updated_at', 'DESC');
-        }
+        $data = $request->all();
+
+        if(isAdministrator() || isAdmin() ) $result  = PurchaseRequest::getData($data);
+        else $result = PurchaseRequest::getData($data, Auth::user()->id);
 
         return  DataTables::of($result)
         ->addColumn('action', function ($result) {
@@ -624,68 +599,14 @@ class PurchaseRequestController extends Controller
             return abort(401);
         }
         $data = $request->all();
+        $query = "company_id=".$request->get('company_id')."&location_id=".$request->get('location_id')."&department_id=".$request->get('department_id')."&project_id=". $request->get('project_id')."&start_date=".$request->get('start_date')."&end_date=". $request->get('end_date');
+     
         $search = "Cari Berdasarkan: ";
-
-        if($request->input('company_id')){
-            $search .= "<strong> Company: </strong>".getDataByID('companies',$request->input('company_id'))->name;
-            $company_id = $request->input('company_id');
-        }else{
-            $company_id = "";
-        }
-
-        if($request->input('location_id')){
-            $search .= "<strong> Lokasi: </strong>".getDataByID('locations',$request->input('location_id'))->name;
-            $location_id = $request->input('location_id');
-        }else{
-            $location_id = "";
-        }
-        if($request->input('department_id')){
-            $search .= "<strong> Depatemen: </strong>".getDataByID('departments',$request->input('department_id'))->name;
-            $department_id = $request->input('department_id');
-        }else{
-            $department_id = "";
-        }
-        if($request->input('start_date') || $request->input('end_date')){
-            $search .= "<strong> Tanggal Input: </strong>".$request->input('start_date'). " - ". $request->input('end_date');
-            $start_date = $request->input('start_date');
-            $end_date   = $request->input('end_date');
-        }else{
-            $start_date = "";
-            $end_date = "";
-        }
-
-        $query = DB::table('purchases')
-        ->select('purchases.*','users.name AS created','departments.name AS department','projects.name AS project')
-        ->leftJoin('projects', 'projects.id', '=', 'purchases.project_id')
-        ->leftJoin('departments', 'departments.id', '=', 'purchases.department_id')
-        ->leftJoin('locations', 'locations.id', '=', 'purchases.location_id')
-        ->leftJoin('users', 'users.id', '=', 'purchases.created_by')
-        ->when(!empty($data['doc_no']), function ($query) use ($data) {
-            return $query->where('purchases.doc_no',$data['doc_no']);
-        })->when(!empty($data['location_id']), function ($query) use ($data) {
-            return $query->where('purchases.location_id',$data['location_id']);
-        })->when(!empty($data['department_id']), function ($query) use ($data) {
-            return $query->where('purchases.department_id',$data['department_id']);
-        })->when(!empty($data['start_date']), function ($query) use ($data) {
-            if($data['end_date']){
-                $start = date("Y-m-d",strtotime($data['start_date']));
-                $end   = date("Y-m-d",strtotime($data['end_date']."+1 day"));
-                return $query->whereBetween('purchases.created_at', [$start , $end]);
-            }else{
-                return $query->where('purchases.created_at', $data['start_date']);
-            }
-        })
-        ->orderBy('purchases.created_at','DESC')
-        ->paginate(25);
-
-        $pr = $query->appends(array(
-            'company_id' => $company_id,
-            'location_id' => $location_id,
-            'department_id' => $department_id,
-            'start_date' => $start_date,
-            'end_date' => $end_date,
-        ));
-
+        if($request->input('company_id')) $search .= "<strong> Company: </strong>".getDataByID('companies',$request->input('company_id'))->name;
+        if($request->input('location_id')) $search .= "<strong> Lokasi: </strong>".getDataByID('locations',$request->input('location_id'))->name;
+        if($request->input('project_id'))  $search .= "<strong> Project: </strong>".getDataByID('projects',$request->input('project_id'))->name;
+        if($request->input('department_id')) $search .= "<strong> Departemen/Kapal: </strong>".getDataByID('departments',$request->input('department_id'))->name;
+        $search .= "<strong> Periode: </strong>".$request->input('start_date'). " - ". $request->input('end_date');
 
         if(isAdministrator()){
             $company  = DB::table('companies')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
@@ -704,8 +625,8 @@ class PurchaseRequestController extends Controller
             }
             $company  = DB::table('companies')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
         }
-
-        return view('logistic.dpm.search', compact('pr','location', 'search','department','company'));
+        $project = Project::whereNull('deleted_at')->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
+        return view('logistic.dpm.search', compact('data', 'search','department','company','project','query'));
     }
 
     public function print($id, $type)
@@ -716,8 +637,6 @@ class PurchaseRequestController extends Controller
         $pr         = PurchaseRequest::getByID($id['0']);
         $pr_items   = PurchaseRequest::getProductItem($id['0']);
         return view('logistic.dpm.print', compact('pr', 'pr_items'));
-
-
     }
 
     public function export(Request $request)

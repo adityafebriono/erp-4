@@ -57,44 +57,14 @@ class ReturnInController extends Controller
     }
     
 
-    public function datatables()
+    public function datatables(Request $request)
     {
-        if(isAdministratorLocation()){
-            $location = Auth::user()->location_id;
-        }elseif(isEmployee()){
-            $location = Auth::user()->location_id;
-        } else{
-            $location = 0;
-        }
+        $data = $request->all();
 
-        if(isAdministrator() || isAdmin() ){
-            $result  = DB::table('inventory_return_in')
-            ->select('inventory_return_in.*','users.name AS created')
-            ->leftJoin('users', 'users.id', '=', 'inventory_return_in.created_by')
-            ->orderBy('inventory_return_in.created_at', 'DESC');
-        }elseif(isAdministratorCompany() ){
-            $result  = DB::table('inventory_return_in')
-            ->select('inventory_return_in.*','users.name AS created')
-            ->leftJoin('locations', 'locations.id', '=', 'inventory_return_in.location_id')
-            ->leftJoin('companies', 'companies.id', '=', 'locations.company_id')
-            ->leftJoin('users', 'users.id', '=', 'inventory_return_in.created_by')
-            ->where('companies.id', Auth::user()->company_id)
-            ->orderBy('inventory_return_in.created_at', 'DESC');
-        }elseif(isAdministratorLocation()){
-            $result  = DB::table('inventory_return_in')
-            ->select('inventory_return_in.*','users.name AS created')
-            ->leftJoin('users', 'users.id', '=', 'inventory_return_in.created_by')
-            ->where('inventory_return_in.location_id', Auth::user()->location_id)
-            ->orderBy('inventory_return_in.created_at', 'DESC');
-        }else{
-            $result  = DB::table('inventory_return_in')
-            ->select('inventory_return_in.*','users.name AS created')
-            ->leftJoin('users', 'users.id', '=', 'inventory_return_in.created_by')
-            ->where('inventory_return_in.location_id', Auth::user()->location_id)
-            ->orderBy('inventory_return_in.created_at', 'DESC');
-        }
-
-
+        if(isAdministrator() || isAdmin() ) $result  = InventoryReturnIn::getData($data);
+        elseif(isAdministratorCompany() ) $result  = InventoryReturnIn::getData($data, Auth::user()->company_id);
+        else $result = InventoryReturnIn::getData($data,null,Auth::user()->location_id);
+        
        return  DataTables::of($result)
         ->addColumn('action', function ($result) {
             $url = 'printExternal("/logistic/return_in_print/'.Hashids::encode($result->id).'")';
@@ -388,8 +358,6 @@ class ReturnInController extends Controller
 
         \DB::update("UPDATE inventory_return_items SET qty = CASE {$qty} END, reason = CASE {$notes}  END WHERE id in ({$ids})");
 
-
-       
         return redirect()->route('logistic.return_in.index')->with(['success' => 'Berhasil melakukan RIN!']);
     }
 
@@ -431,49 +399,12 @@ class ReturnInController extends Controller
 
     public function search(Request $request)
     { 
-       
+        $query = "location_id=".$request->get('location_id')."&start_date=".$request->get('start_date')."&end_date=". $request->get('end_date');
         $data = $request->all();
         $search = "Cari Berdasarkan: ";
-    
-        if($request->input('location_id')){
-            $search .= "<strong> Lokasi: </strong>".getDataByID('locations',$request->input('location_id'))->name;
-            $location_id = $request->input('location_id');
-        }else{
-            $location_id = "";
-        }
-        if($request->input('start_date') || $request->input('end_date')){
-            $search .= "<strong> Periode: </strong>".$request->input('start_date'). " - ". $request->input('end_date');
-            $start_date = $request->input('start_date');
-            $end_date = $request->input('end_date');
-        }else{
-            $start_date = "";
-            $end_date = "";
-        }
         
-
-        $query = DB::table('inventory_return_in')
-        ->select('inventory_return_in.*','users.name AS created')
-        ->leftJoin('locations', 'locations.id', '=', 'inventory_return_in.location_id')
-        ->leftJoin('users', 'users.id', '=', 'inventory_return_in.created_by')
-       ->when(!empty($data['location_id']), function ($query) use ($data) {
-            return $query->where('inventory_return_in.location_id',$data['location_id']);
-        })->when(!empty($data['start_date']), function ($query) use ($data) {
-            if($data['end_date']){
-                $start = date("Y-m-d",strtotime($data['start_date']));
-                $end   = date("Y-m-d",strtotime($data['end_date']."+1 day"));
-                return $query->whereBetween('inventory_return_in.created_at', [$start , $end]);
-            }else{
-                return $query->where('inventory_return_in.created_at', $data['start_date']);
-            }
-        })
-        ->orderBy('inventory_return_in.created_at','DESC')
-        ->paginate(25);
-
-        $data = $query->appends(array(
-            'location_id'   => $location_id,
-            'start_date'    => $start_date,
-            'end_date'      => $end_date,
-        ));
+        if($request->input('location_id')) $search .= "<strong> Lokasi: </strong>".getDataByID('locations',$request->input('location_id'))->name;
+        $search .= "<strong> Periode: </strong>".$request->input('start_date'). " - ". $request->input('end_date');
 
         if(isAdministrator()){
             $location    = DB::table('locations')
@@ -487,7 +418,7 @@ class ReturnInController extends Controller
         }else{
             $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
         }
-        return view('logistic.return_in.search', compact('data','location', 'search'));
+        return view('logistic.return_in.search', compact('data','location', 'search','query'));
     }
 
 

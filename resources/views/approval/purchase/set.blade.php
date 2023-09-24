@@ -101,7 +101,12 @@
 											    {!! $item->productBrand != NULL ? '<br>Brand: '.$item->productBrand : '' !!}
                                                 {!! $item->notes  != NULL ? '<br>Catatan: '.$item->notes : '' !!}</td>
                                             <td>
-                                                <input type="number" min="1" name="qty[]" class="form-control" value="{{$item->qty}}" required onwheel="return false;"> {{ $item->measure }}
+                                                <div class="input-group">
+                                                    <input type="number" min="1" name="qty[]" class="form-control" value="{{$item->qty}}" required onwheel="return false;"> 
+                                                    <div class="input-group-prepend">
+                                                        <span class="input-group-text"> {{$item->measure}} </span>
+                                                    </div>
+                                                </div>
                                                 <div class="info_stock_{{ $item->id }}">
                                                         <br />Informasi Stock: <br/>
                                                         <?php setlocale(LC_TIME, 'id_ID.utf8'); ?>

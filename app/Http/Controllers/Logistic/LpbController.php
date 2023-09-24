@@ -53,38 +53,17 @@ class LpbController extends Controller
         return view('logistic.lpb.index',compact('location'));
     }
 
-    public function datatables()
+    public function datatables(Request $request)
     {
         if (! Gate::allows('lpb')) {
             return abort(401);
         }
 
-       if(isAdministratorCompany() || isLocationAdministrator()){
-            $result = DB::table('lpb')
-            ->select('lpb.*','po.doc_no AS po_no','purchase_requisitions.doc_no AS pr_no','purchase_requisitions.dpm_no AS dpm_no')
-            ->leftJoin('po', 'po.id', '=', 'lpb.po_id')
-            ->leftJoin('purchase_requisitions', 'po.purchase_id', '=', 'purchase_requisitions.id')
-            ->leftJoin('locations', 'locations.id', '=', 'purchase_requisitions.location_id')
-            ->where('locations.company_id', Auth::user()->company_id)
-            ->orderBy('lpb.created_at', 'DESC');
-        }elseif(isAdministratorLocation()){
-            $result = DB::table('lpb')
-            ->select('lpb.*','po.doc_no AS po_no','purchase_requisitions.doc_no AS pr_no','purchase_requisitions.dpm_no AS dpm_no')
-            ->leftJoin('po', 'po.id', '=', 'lpb.po_id')
-            ->leftJoin('purchase_requisitions', 'po.purchase_id', '=', 'purchase_requisitions.id')
-            ->leftJoin('locations', 'locations.id', '=', 'purchase_requisitions.location_id')
-            ->where('purchase_requisitions.location_id', Auth::user()->location_id)
-            ->orderBy('lpb.created_at', 'DESC');
-        }
-        else{
-            $result = DB::table('lpb')
-            ->select('lpb.*','po.doc_no AS po_no','purchase_requisitions.doc_no AS pr_no','purchase_requisitions.dpm_no AS dpm_no')
-            ->leftJoin('po', 'po.id', '=', 'lpb.po_id')
-            ->leftJoin('purchase_requisitions', 'po.purchase_id', '=', 'purchase_requisitions.id')
-            ->orderBy('lpb.created_at', 'DESC');
-        }
+        $data = $request->all();
 
-        
+        if(isAdministrator() || isAdmin() ) $result  = Lpb::getData($data);
+        else $result = Lpb::getData($data, Auth::user()->id);
+
        return  DataTables::of($result)
         ->addColumn('action', function ($result) {
             $url_edit = "<a href='".route('logistic.lpb.edit',Hashids::encode($result->id))."' title='".trans('Edit')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-pencil icon-lg'></span> </a>";  
@@ -447,64 +426,14 @@ class LpbController extends Controller
         if (! Gate::allows('lpb')) {
             return abort(401);
         }
+        
+        $query = "location_id=".$request->get('location_id')."&start_date=".$request->get('start_date')."&end_date=". $request->get('end_date');
         $data = $request->all();
         $search = "Cari Berdasarkan: ";
-        
-        if($request->input('doc_no')){
-            $search .= "<strong> No. LPB: </strong> ".$request->input('doc_no');
-            $doc_no = $request->input('doc_no');
-        }else{
-            $doc_no = "";
-        }
-        if($request->input('po_no')){
-            $search .= "<strong> No. PO: </strong> ".$request->input('po_no');
-            $po_no = $request->input('po_no');
-        }else{
-            $po_no = "";
-        }
-        if($request->input('location_id')){
-            $search .= "<strong> Lokasi: </strong>".getDataByID('locations',$request->input('location_id'))->name;
-            $location_id = $request->input('location_id');
-        }else{
-            $location_id = "";
-        }
-        if($request->input('start_date') || $request->input('end_date')){
-            $search .= "<strong> Periode: </strong>".$request->input('start_date'). " - ". $request->input('end_date');
-            $start_date = $request->input('start_date');
-            $end_date = $request->input('end_date');
-        }else{
-            $start_date = "";
-            $end_date = "";
-        }
-        
+  
+        if($request->input('location_id')) $search .= "<strong> Lokasi: </strong>".getDataByID('locations',$request->input('location_id'))->name;
+        $search .= "<strong> Periode: </strong>".$request->input('start_date'). " - ". $request->input('end_date');
 
-        $query = DB::table('lpb')
-        ->select('lpb.*','po.doc_no as po_no','purchase_requisitions.doc_no AS pr_no','purchase_requisitions.dpm_no AS dpm_no','departments.name AS department')
-        ->leftJoin('po', 'po.id', '=', 'lpb.po_id')
-        ->leftJoin('purchase_requisitions', 'purchase_requisitions.id', '=', 'po.purchase_id')
-        ->leftJoin('departments', 'departments.id', '=', 'purchase_requisitions.department_id')
-        ->when(!empty($data['location_id']), function ($query) use ($data) {
-            return $query->where('purchase_requisitions.location_id',$data['location_id']);
-        })
-        ->when(!empty($data['start_date']), function ($query) use ($data) {
-            if($data['end_date']){
-                $start = date("Y-m-d",strtotime($data['start_date']));
-                $end   = date("Y-m-d",strtotime($data['end_date']."+1 day"));
-                return $query->whereBetween('lpb.created_at', [$start , $end]);
-            }else{
-                return $query->where('lpb.created_at', $data['start_date']);
-            }
-        })
-        ->orderBy('lpb.updated_at','DESC')
-        ->paginate(25);
-
-        $po = $query->appends(array(
-            'location_id'   => $location_id,
-            'start_date'    => $start_date,
-            'end_date'      => $end_date,
-        ));
-
-     
         if(isAdministrator()){
             $location    = DB::table('locations')
             ->selectRaw("CONCAT (locations.name,' - ', companies.alias) as name, locations.id")
@@ -518,7 +447,7 @@ class LpbController extends Controller
             $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
         }
 
-        return view('logistic.lpb.search', compact('po','location', 'search','start_date','end_date','location_id'));
+        return view('logistic.lpb.search', compact('data','location', 'search','query'));
     }
 
 

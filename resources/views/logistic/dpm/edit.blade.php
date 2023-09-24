@@ -157,8 +157,13 @@
                                                 </select>
                                             </td>
                                             <td>
-                                                <input type="number" name="qty[]" class="form-control qtyItem" value="{{$item->qty}}" id="inputs_qty_{{$no}}" min="0.1" required onwheel="return false;">
-                                                <input type="text" readonly name="measure[]" class="form-control" value="{{$item->measure}}" id="measure_{{$no}}" readonly>
+                                                <div class="input-group">
+                                                    <input type="number" name="qty[]" class="form-control qtyItem" value="{{$item->qty}}" id="inputs_qty_{{$no}}" min="0.1" required onwheel="return false;">
+                                                    <div class="input-group-prepend">
+                                                        <span class="input-group-text" id="measure_text_{{$no}}"> {{$item->measure}} </span>
+                                                    </div>
+                                                </div>
+                                                <input type="hidden" readonly name="measure[]" class="form-control" value="{{$item->measure}}" id="measure_{{$no}}" readonly>
                                                 <div class="text-danger" id="previews_qty_{{$no}}" style="display:none"></div>
                                             </td>
                                             <td>
@@ -241,8 +246,14 @@
                                 '<select name="product_id_new[]" class="form-control productItem product" id="product_'+i+'" required></select>' +
                             '</td>' +
                             '<td>' +
-                                '<input type="number" name="qty_new[]" class="form-control qtyItem"  min="0.1" required id="input_qty_'+i+'" onwheel="return false;">' +
-                                '<input readonly name="measure_new[]"  class="form-control" id="measure_'+i+'" style="display:none">' +
+                                '<div class="input-group">'+
+                                    '<input type="number" name="qty_new[]" class="form-control qtyItem"  min="0.1" required id="input_qty_'+i+'" onwheel="return false;">' +
+                                    '<div class="input-group-prepend">'+
+                                        '<span class="input-group-text" id="measure_text_'+i+'"></span>'+
+                                        '</div>'+
+                                    '</div>'+
+                                '<input type="hidden" name="measure_new[]"  class="form-control" id="measure_'+i+'">' +
+                                '<div class="info_stock_'+i+'" id="info_stock"></div>'+
                                 '<span class="text-danger" id="preview_qty_'+i+'" style="display:none"></span>' +
                             '</td>' +
                             '<td>' +

@@ -8,10 +8,6 @@ use App\Models\PurchaseRequisition;
 use App\Models\PurchaseRequestItem;
 use App\Models\PurchaseRequestHistory;
 use App\Models\MasterItem;
-use App\Models\Workarea;
-use App\Models\Company;
-use App\Models\Project;
-use App\Models\Department;
 use App\Models\Notification;
 
 use Illuminate\Http\Request;
@@ -49,23 +45,7 @@ class PurchaseRequestRevisionController extends Controller
         if (! Gate::allows('dpm')) {
             return abort(401);
         }
-
-        if(isAdministrator() || isAdmin() ){
-            $company  = DB::table('companies')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
-            $location = '';
-            $department = DB::table('departments')->where('company_id', Auth::user()->company_id)->where('status',1)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
-        }else{
-            if(isAdministratorCompany()){
-                $location = DB::table('locations')->where('isDPM', true)->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
-                $department = DB::table('departments')->where('company_id', Auth::user()->company_id)->where('status',1)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
-            }else{
-                $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
-                $department = DB::table('departments')->where('company_id', Auth::user()->company_id)->where('status',1)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
-            }
-            $company  = DB::table('companies')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
-        }
-        $category = MasterItem::whereNull('deleted_at')->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
-        return view('logistic.dpm_revision.index',compact('location','department','company','category'));
+        return view('logistic.dpm_revision.index');
     }
 
     public function datatables()
@@ -93,7 +73,6 @@ class PurchaseRequestRevisionController extends Controller
             ->leftJoin('projects', 'projects.id', '=', 'purchases.project_id')
             ->leftJoin('departments', 'departments.id', '=', 'purchases.department_id')
             ->leftJoin('users', 'users.id', '=', 'purchases.created_by')
-            ->where('purchases.location_id', Auth::user()->location_id)
             ->where('purchases.created_by', Auth::user()->id)
             ->where('purchase_requisitions.status', 6)
             ->orderBy('purchases.updated_at', 'DESC');
@@ -291,27 +270,6 @@ class PurchaseRequestRevisionController extends Controller
         return redirect()->route('purchase_revision.index')->with(['success' => 'Revisi DPM-PR Berhasil!']);
 
 
-    }
-
-
-    public function print($id, $type)
-    {
-
-        $id = Hashids::decode($id);
-
-        $pr         = PurchaseRequest::getByID($id['0']);
-        $pr_items   = PurchaseRequest::getProductItem($id['0']);
-        return view('logistic.dpm.print', compact('pr', 'pr_items'));
-
-
-    }
-
-
-    public function remove_item(Request $request)
-    {
-        $pr = PurchaseRequestItem::findOrFail($request->get('dpm_id'));
-        $pr->delete();
-        return redirect()->back()->with(['success' => 'Delete Data Berhasil!']);
     }
 
    

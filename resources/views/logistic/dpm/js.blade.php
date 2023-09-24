@@ -72,6 +72,7 @@ $(document).ready(function() {
         var description = $('#product_' + i).select2('data')[0].description;
 
         $('#measure_' + i).val(measure);
+        $('#measure_text_' + i).text(measure);
         $('#description_' + i).val(description);
         $('#input_qty_' + i).removeAttr('readonly');
         $('#input_qty_' + i).val('');

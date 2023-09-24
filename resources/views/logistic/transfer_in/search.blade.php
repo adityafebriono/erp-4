@@ -41,7 +41,7 @@
                         <div class="col-sm-3">
                             <label>Lokasi</label>
                             @if(isAdministrator() || isAdministratorCompany() || isAdmin())
-                                {!! Form::select('location_id', $location, old('location_id'), ['class' => 'form-control select2', 'id'=>'location_id']) !!}
+                                {!! Form::select('location_id', $location, $data['location_id'], ['class' => 'form-control select2']) !!}
                             @elseif(isAdministratorLocation())
                                 <input type="text" readonly class="form-control" value="{{ getDataByID('locations',Auth::user()->location_id )->name }}">
                                 <input type="hidden" name="location_id" id="location_id" value="{{ Auth::user()->location_id }}">
@@ -53,11 +53,11 @@
                         <div class="col-sm-4">
                             <label>Tanggal Input</label>
                             <div class="input-group w-100">
-                                <input type="text" class="form-control datepicker m-r-n-1" placeholder="mm/dd/yyyy" name="start_date" required value="{{ date('m/d/Y') }}">
+                                <input type="text" name="start_date" class="form-control datepicker m-r-n-1" placeholder="mm/dd/yyyy" value="{{ $data['start_date'] }}">
                                 <div class="input-group-prepend">
                                     <div class="input-group-text">ke</div>
                                 </div>
-                                <input type="text" class="form-control datepicker" placeholder="mm/dd/yyyy" name="end_date" required value="{{ date('m/d/Y') }}">
+                                <input type="text" name="end_date"  class="form-control datepicker" placeholder="mm/dd/yyyy" value="{{ $data['end_date'] }}">
                             </div>
                         </div>
                         <div class="col-sm-3">
@@ -76,51 +76,32 @@
                 <tr>
                     <th>No.</th>
                     <th>Penerima</th>
-                    <th>Input Oleh</th>
-                    <th>Status</th>
                     <th>Tanggal Input</th>
-                    <th></th>
+                    <th>Aksi</th>
                 </tr>
             </thead>
-
-            <tbody>
-                @if(count($data) > 0)
-                    @foreach ($data as $item)
-                        <tr >
-                            <td>{{ $item->doc_no }}</td>
-                            <td>{{ $item->received }}</td>
-                            <td>{{ $item->created }}</td>
-                            <td>{!! getStatusData($item->status) !!}</td>
-                            <td>{{ date('d/m/Y',strtotime( $item->created_at)) }}</td>
-                            <td>
-                                <?php
-                                $url = 'printExternal("'.route('logistic.transfer_in.print', ['id' => Hashids::encode($item->id)]).'")';
-                                $url_print = "<a onclick='".$url."' data-toggle='Print' class='btn btn-outline'><span class='ti-printer icon-lg'></span> </a>";  
-                                $url_show  = "<a href='".route('logistic.transfer_in.show', Hashids::encode($item->id))."'class='btn btn-outline'><span class='ti-eye icon-lg'></span> </a>";  
-                                $url_edit = "<a href='".route('logistic.transfer_in.edit',  Hashids::encode($item->id))."' title='Edit' data-toggle='tooltip' class='btn btn-outline'><span class='ti-pencil icon-lg'></span> </a>";  
-
-                                if($item->status==0){
-                                    echo $url_edit.$url_show;
-                                }else{
-                                    echo $url_show.$url_print;
-                                }
-                                ?>
-
-                            </td>
-                        </tr>
-                    @endforeach
-                @else
-                    <tr><td colspan="7" class="text-center"> Data tidak ditemukan</td></tr>
-                @endif
-            </tbody>
         </table>
-        {{ $data->links() }}
     </div>
 @endsection
 
 @section('js')
     <script>
         $(document).ready(function() {
+
+            $('#dataTables').DataTable({
+                processing: true,
+                serverSide: true,
+                "pageLength": 50,
+                ajax: '{{ route('logistic.transfer_in.datatables',$query) }}',
+                columns: [
+                    {data: 'doc_no', name: 'doc_no'},
+                    {data: 'received', name: 'received'},
+                    {data: 'created_at', name: 'created_at', searchable: false},
+                    {data: 'action', name: 'action',orderable:false, searchable: false},
+                ],
+                "order": [[ 2, "desc" ]]
+            });
+
       
             $('#btn-filter').click( function() {
                 $('form#form').attr('action',"{{ route('logistic.transfer_in.search') }}");

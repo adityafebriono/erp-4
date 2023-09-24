@@ -29,6 +29,37 @@ class Lpb extends Model
       return $query->where('doc_no', 'like', '%'.$s.'%');
    }
 
+
+   public static function getData($request, $user_id = null){
+
+      $query = DB::table('lpb')
+      ->select(
+         'lpb.*',
+         'po.doc_no AS po_no',
+         'purchase_requisitions.doc_no AS pr_no',
+         'purchase_requisitions.dpm_no AS dpm_no'
+      )
+      ->leftJoin('po', 'po.id', '=', 'lpb.po_id')
+      ->leftJoin('purchase_requisitions', 'po.purchase_id', '=', 'purchase_requisitions.id')
+      ->leftJoin('locations','locations.id','=','lpb.location_id')
+      ->leftJoin('users', 'users.id', '=', 'lpb.created_by')
+      ->when(!empty($request['location_id']), function ($query) use ($request) {
+         return $query->where('lpb.location_id',$request['location_id']);
+      })
+      ->when(!empty($request['amp;start_date']), function ($query) use ($request) {
+          $start = date("Y-m-d",strtotime($request['amp;start_date']));
+          $end   = date("Y-m-d",strtotime($request['amp;end_date']."+1 day"));
+          return $query->whereBetween('lpb.created_at', [$start , $end]);
+      })
+      ->when(!empty($user_id), function ($query) use ($user_id) {
+         return $query->where('lpb.created_by',$user_id);
+      });
+
+      return $query;
+
+  }
+
+
    public static function getByID($id){
 
       $query = DB::table('lpb')

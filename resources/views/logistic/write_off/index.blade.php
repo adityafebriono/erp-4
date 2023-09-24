@@ -93,6 +93,7 @@
         $(document).ready(function() {
       
             $('#dataTables').DataTable({
+                "pageLength": 50,
                 processing: true,
                 serverSide: true,
                 ajax: '{{ route('logistic.write_off.datatables') }}',

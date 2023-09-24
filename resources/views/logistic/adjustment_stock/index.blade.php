@@ -68,7 +68,6 @@
             </div>  
 
             <div class="alert alert-info">Pembuatan Adjustment Stock dilakukan di Menu Inventory</div>
-
  
             <table id="dataTables" class="table table-striped table-bordered" cellspacing="0" width="100%">
                 <thead>

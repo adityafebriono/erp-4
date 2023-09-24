@@ -50,4 +50,31 @@ class InventoryConversion extends Model
         return $query;
         
     }
+
+    public static function getData($request, $company = null, $location = null){
+
+        $query = DB::table('inventory_conversions')
+        ->select(
+            'inventory_conversions.*', 
+            'users.name AS created',
+        )
+        ->leftJoin('locations', 'locations.id', '=', 'inventory_conversions.location_id')
+        ->leftJoin('users', 'users.id', '=', 'inventory_conversions.created_by')
+        ->when(!empty($company), function ($query) use ($company) {
+            return $query->where('locations.company_id', $company);
+        })
+        ->when(!empty($location), function ($query) use ($location) {
+            return $query->where('locations.id',$location);
+        })
+        ->when(!empty($request['location_id']), function ($query) use ($request){
+            return $query->where('inventory_conversions.location_id',$request['location_id']);
+        }) 
+        ->when(!empty($request['amp;start_date']), function ($query) use ($request) {
+            $start = date("Y-m-d",strtotime($request['amp;start_date']));
+            $end   = date("Y-m-d",strtotime($request['amp;end_date']."+1 day"));
+            return $query->whereBetween('inventory_conversions.created_at', [$start , $end]);
+        });
+        return $query;
+    }
+
 }

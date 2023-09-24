@@ -59,34 +59,13 @@ class InventoryTransferOutController extends Controller
         return view('logistic.transfer_out.index',compact('location'));
     }
 
-    public function datatables()
+    public function datatables(Request $request)
     {
-        if(isAdministrator()){
-            $result  = DB::table('inventory_transfer_out')
-            ->select('inventory_transfer_out.*','users.name AS created')
-            ->leftJoin('users', 'users.id', '=', 'inventory_transfer_out.created_by')
-            ->orderBy('inventory_transfer_out.created_at', 'DESC');
-        }elseif(isAdministratorCompany() ){
-            $result  = DB::table('inventory_transfer_out')
-            ->select('inventory_transfer_out.*','users.name AS created')
-            ->leftJoin('locations', 'locations.id', '=', 'inventory_transfer_out.location_id')
-            ->leftJoin('companies', 'companies.id', '=', 'locations.company_id')
-            ->leftJoin('users', 'users.id', '=', 'inventory_transfer_out.created_by')
-            ->where('companies.id', Auth::user()->company_id)
-            ->orderBy('inventory_transfer_out.created_at', 'DESC');
-        }elseif(isAdministratorLocation()){
-            $result  = DB::table('inventory_transfer_out')
-            ->select('inventory_transfer_out.*','users.name AS created')
-            ->leftJoin('users', 'users.id', '=', 'inventory_transfer_out.created_by')
-            ->where('inventory_transfer_out.location_id', Auth::user()->location_id)
-            ->orderBy('inventory_transfer_out.created_at', 'DESC');
-        }else{
-            $result  = DB::table('inventory_transfer_out')
-            ->select('inventory_transfer_out.*','users.name AS created')
-            ->leftJoin('users', 'users.id', '=', 'inventory_transfer_out.created_by')
-            ->where('inventory_transfer_out.location_id', Auth::user()->location_id)
-            ->orderBy('inventory_transfer_out.created_at', 'DESC');
-        }
+        $data = $request->all();
+
+        if(isAdministrator() || isAdmin() ) $result  = InventoryTransferOut::getData($data);
+        elseif(isAdministratorCompany() ) $result  = InventoryTransferOut::getData($data, Auth::user()->company_id);
+        else $result = InventoryTransferOut::getData($data,null,Auth::user()->location_id);
 
         return  DataTables::of($result)
         ->addColumn('action', function ($result) {
@@ -440,50 +419,12 @@ class InventoryTransferOutController extends Controller
 
     public function search(Request $request)
     { 
-        
+        $query = "location_id=".$request->get('location_id')."&start_date=".$request->get('start_date')."&end_date=". $request->get('end_date');
         $data = $request->all();
         $search = "Cari Berdasarkan: ";
         
-        if($request->input('location_id')){
-            $search .= "<strong> Lokasi: </strong>".getDataByID('locations',$request->input('location_id'))->name;
-            $location_id = $request->input('location_id');
-        }else{
-            $location_id = "";
-        }
-        if($request->input('start_date') || $request->input('end_date')){
-            $search .= "<strong> Periode: </strong>".$request->input('start_date'). " - ". $request->input('end_date');
-            $start_date = $request->input('start_date');
-            $end_date = $request->input('end_date');
-        }else{
-            $start_date = "";
-            $end_date = "";
-        }
-        
-
-        $query = DB::table('inventory_transfer_out')
-        ->select('inventory_transfer_out.*','users.name AS created')
-        ->leftJoin('locations', 'locations.id', '=', 'inventory_transfer_out.location_id')
-        ->leftJoin('users', 'users.id', '=', 'inventory_transfer_out.created_by')
-        ->when(!empty($data['location_id']), function ($query) use ($data) {
-            return $query->where('inventory_transfer_out.location_id',$data['location_id']);
-        })
-        ->when(!empty($data['start_date']), function ($query) use ($data) {
-            if($data['end_date']){
-                $start = date("Y-m-d",strtotime($data['start_date']));
-                $end   = date("Y-m-d",strtotime($data['end_date']."+1 day"));
-                return $query->whereBetween('inventory_transfer_out.created_at', [$start , $end]);
-            }else{
-                return $query->where('inventory_transfer_out.created_at', $data['start_date']);
-            }
-        })
-        ->orderBy('inventory_transfer_out.created_at','DESC')
-        ->paginate(25);
-
-        $data = $query->appends(array(
-            'location_id'   => $location_id,
-            'start_date'    => $start_date,
-            'end_date'      => $end_date,
-        ));
+        if($request->input('location_id')) $search .= "<strong> Lokasi: </strong>".getDataByID('locations',$request->input('location_id'))->name;
+        $search .= "<strong> Periode: </strong>".$request->input('start_date'). " - ". $request->input('end_date');
         
         if(isAdministrator()){
             $location    = DB::table('locations')
@@ -498,7 +439,7 @@ class InventoryTransferOutController extends Controller
             $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
         }
 
-        return view('logistic.transfer_out.search', compact('data','location','search'));
+        return view('logistic.transfer_out.search', compact('data','location','search','query'));
     }
 
     public function export(Request $request)

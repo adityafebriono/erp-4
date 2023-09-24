@@ -211,8 +211,7 @@ class PrController extends Controller
     {
        
         $id = Hashids::decode($id);
-
-        $pr = PurchaseRequisition::getByID($id['0']);
+        $pr = PurchaseRequisition::findOrFail($id['0']);
 
         $notification = Notification::where(['user_id' => Auth::user()->id, 'data_id' => $pr->id, 'status' => 0])->first();
         if($notification){
@@ -333,7 +332,6 @@ class PrController extends Controller
     }
 
 
-
     public function export(Request $request)
     {
         $filter = $request->all();
@@ -418,6 +416,48 @@ class PrController extends Controller
         }
     }
 
+
+    public function reassign(Request $request)
+    {
+       
+        if($request->isMethod('get')){
+
+            $id = Hashids::decode($request->get('id'));
+            $pr = PurchaseRequisition::findOrFail($id['0']);
+            if(count($pr->reassignItem) == 0) return redirect()->route('purchasing.pr')->with(['success' =>'Seluruh Item PR telah berhasil di assign']);
+
+            $type = array(
+                'po' => 'PO',
+                'im'  => 'IM',
+                'petty_cash' => 'Petty Cash'
+            );
+            $purchaser = User::where('type',4)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Pilih Purchaser…', '');
+            return view('purchase.pr.reassign', compact('purchaser','pr','type'));
+
+        }else{
+            $pr = PurchaseRequisition::findOrFail($request->get('id'));
+
+            $items = $request->get('pr_item_id');
+
+            for($i=0;$i < count($items);$i++) {
+                if (in_array($request->get('pr_item_id')[$i], $request->get('isPR'))) {
+                    $data['assigned_id'] = $request->get('assigned_id');
+                    $pr_items = PurchaseRequestItem::findOrFail($request->get('pr_item_id')[$i]);
+                    $pr_items->update($data);
+                }
+            }
+            
+            $dataNotification['title']      = "Assigned PR";
+            $dataNotification['link']       = "/purchasing/pr_show/".Hashids::encode($pr->id);
+            $dataNotification['data_id']    = $pr->id;
+            $dataNotification['content']    =  "Terdapat PR dengan nomor: ". $pr->doc_no;
+            $dataNotification['user_id']    = $request->get('assigned_id');
+            $notifications = Notification::create($dataNotification);
+            
+            $pr->update(array('status' => 1));
+            return redirect()->route('purchasing.pr.reassign',['id' => Hashids::encode($request->get('id'))])->with(['success' =>'Assigned PR Berhasil!']);
+        }
+    }
 
     public function done(Request $request)
     {

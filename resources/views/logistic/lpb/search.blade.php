@@ -39,7 +39,7 @@
                         <div class="col-sm-3">
                             <label>Location </label>
                             @if(isAdministrator() || isAdministratorCompany() || isAdmin())
-                                {!! Form::select('location_id', $location, old('location_id'), ['class' => 'form-control select2', 'id'=>'location_id']) !!}
+                                {!! Form::select('location_id', $location, $data['location_id'], ['class' => 'form-control select2', 'id'=>'location_id']) !!}
                             @elseif(isAdministratorLocation())
                                 <input type="text" readonly class="form-control" value="{{ getDataByID('locations',Auth::user()->location_id )->name }}">
                                 <input type="hidden" name="location_id" id="location_id" value="{{ Auth::user()->location_id }}">
@@ -51,11 +51,11 @@
                         <div class="col-sm-3">
                             <label>Periode</label>
                             <div class="input-group w-100">
-                                <input type="text" name="start_date"  class="form-control datepicker m-r-n-1" placeholder="mm/dd/yyyy" id="inlineDate" value="{{ $start_date }}">
+                                <input type="text" name="start_date" class="form-control datepicker m-r-n-1" placeholder="mm/dd/yyyy" value="{{ $data['start_date'] }}">
                                 <div class="input-group-prepend">
                                     <div class="input-group-text">ke</div>
                                 </div>
-                                <input type="text" name="end_date"  class="form-control datepicker" placeholder="mm/dd/yyyy" id="inlineDate"  value="{{ $end_date }}">
+                                <input type="text" name="end_date"  class="form-control datepicker" placeholder="mm/dd/yyyy" value="{{ $data['end_date'] }}">
                             </div>
                         </div>
                         <div class="col-sm-3">
@@ -80,26 +80,12 @@
                     <th>No. PR</th>
                     <th>No. DPM</th>
                     <th>Penerima</th>
+                    <th>Dibuat</th>
+                    <th>Status</th>
                     <th></th>
                 </tr>
             </thead>
-
-            <tbody>
-                @foreach ($po as $item)
-                    <tr >
-                        <td>{{ $item->doc_no }}</td>
-                        <td>{{ $item->po_no }}</td>
-                        <td>{{ $item->pr_no }}</td>
-                        <td>{{ $item->dpm_no }}</td>
-                        <td>{{ $item->received_by }}</td>
-                        <td>
-                            <a href="{{ route('logistic.lpb.show', Hashids::encode($item->id)) }}" title="{{ trans('app.show_title') }}" data-toggle='tooltip' class='btn btn-outline'><span class='ti-eye icon-lg'></span> </a>
-                        </td>
-                    </tr>
-                @endforeach
-            </tbody>
         </table>
-        {{ $po->links() }}
     </div>
 
 @endsection
@@ -108,6 +94,24 @@
 @section('js')
     <script>
         $(document).ready(function() {
+
+            $('#dataTables').DataTable({
+                processing: true,
+                serverSide: true,
+                ajax: '{{ route('logistic.lpb.datatables',$query) }}',
+                "pageLength": 50,
+                columns: [
+                    {data: 'doc_no', name: 'doc_no'},
+                    {data: 'po_no', name: 'po.doc_no'},
+                    {data: 'pr_no', name: 'purchase_requisitions.doc_no'},
+                    {data: 'dpm_no', name: 'purchase_requisitions.dpm_no'},
+                    {data: 'received_by', name: 'received_by'},
+                    {data: 'created_at', name: 'created_at', searchable: false},
+                    {data: 'status', name: 'status', searchable: false},
+                    {data: 'action', name: 'action', orderable: false, searchable: false}
+                ],
+                "order": [[ 5, "DESC" ]]
+            });
 
             $('#btn-filter').click( function() {
                 $('form#form').attr('action',"{{ route('logistic.lpb.search') }}");

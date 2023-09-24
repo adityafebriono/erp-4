@@ -17,6 +17,7 @@
             <th style="font-weight:bold">CATATAN</th>
             <th style="font-weight:bold">HARGA SATUAN</th>
             <th style="font-weight:bold">HARGA SATUAN SETELAH DISCOUNT</th>
+            <th style="font-weight:bold">TANGGAL INPUT</th>
         </tr>
     </thead>
     <tbody>
@@ -54,6 +55,7 @@
                 <td>{{ $item->description }}</td>
                 <td>{{ $item->price }}</td>
                 <td>{{ ($item->price_after_discount=='0') ?  $item->price : $item->price_after_discount }}</td>
+            	<td>{{ date('d/m/Y',strtotime( $item->created_at)) }}</td>
             </tr>
             @php 
                 $first++;

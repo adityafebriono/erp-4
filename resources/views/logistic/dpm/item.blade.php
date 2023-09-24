@@ -160,10 +160,15 @@
                             '<input type="hidden" name="index[]" value="'+i+'">' +
                             '<small>Nama Produk [PN/SPEC] [Kode] [Merk]</small>'+
                             '<select name="product_id[]" class="form-control productItem product narrow wrap" id="product_'+i+'" required></select>' +
+                        '</td>' +
                         '<td>' +
-                            '<input type="number" name="qty[]" class="form-control qtyItem"  min="0.1" required id="input_qty_'+i+'" onwheel="return false;">' +
-                            '<input name="measure[]"  class="form-control select2" id="measure_'+i+'" style="display:none" readonly>' +
-                            '<span class="text-danger" id="preview_qty_'+i+'" style="display:none"></span>' +
+                            '<div class="input-group">'+
+                                '<input type="number" name="qty[]" class="form-control qtyItem"  min="0.1" required id="input_qty_'+i+'" onwheel="return false;">' +
+                                '<div class="input-group-prepend">'+
+                                    '<span class="input-group-text" id="measure_text_'+i+'"></span>'+
+                                    '</div>'+
+                                '</div>'+
+                            '<input type="hidden" name="measure[]" id="measure_'+i+'">' +
                             '<div class="info_stock_'+i+'" id="info_stock"></div>'+
                             '<div class="validasi_stock_'+i+'" id="validasi_stock">'+
                                 '<input type="hidden" id="stock_min_'+i+'" value="" />'+
