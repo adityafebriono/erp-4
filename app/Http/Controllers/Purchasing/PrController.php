@@ -472,9 +472,13 @@ class PrController extends Controller
 
     public function revision(Request $request)
     {
-        $pr = PurchaseRequisition::findOrFail($request->get('pr_id'));
         $data['status'] = 6;
+
+        $pr = PurchaseRequisition::findOrFail($request->get('pr_id'));
         $pr->update($data);
+
+        $dpm = PurchaseRequest::findOrFail($pr->purchase_id);
+        $dpm->update($data);
 
         $dataHistory['purchase_id'] = $pr->purchase_id;
         $dataHistory['user_id'] = Auth::user()->id;

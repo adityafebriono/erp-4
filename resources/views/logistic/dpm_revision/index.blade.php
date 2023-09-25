@@ -26,7 +26,8 @@
         <hr>
 
         <div class="alert alert-warning">
-            <b>INFORMASI</b>: Halaman ini DPM yang sudah terbit PR namun ada revisi dari Purchasing. 
+            <b>INFORMASI</b><br> Halaman ini DPM yang sudah terbit PR namun ada permintaan revisi dari Purchasing dan DPM Hold.
+             
         </div>
 
         <div class="table-responsive mt-5">
@@ -38,6 +39,7 @@
                         <th>Project</th>
                         <th>Dibuat Oleh</th>
                         <th>Tgl Input</th>
+                        <th>Status</th>
                         <th></th>
                     </tr>
                 </thead>
@@ -63,6 +65,7 @@
                 {data: 'project', name: 'projects.name'},
                 {data: 'created', name: 'users.name'},
                 {data: 'updated_at', name: 'updated_at', searchable: false},
+                {data: 'status', name: 'status', searchable: false},
                 {data: 'action', name: 'action', orderable: false, searchable: false}
             ],
             "order": [[ 4, "desc" ]]

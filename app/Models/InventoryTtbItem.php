@@ -24,13 +24,13 @@ class InventoryTtbItem extends Model
      * @var string
      */
     protected $primaryKey = 'id';
+    protected $guarded  = ['id'];
     
     /**
      * The attributes that are mass assignable.
      *
      * @var array
      */
-    protected $fillable = ['id','inventory_id', 'inventory_ttb_id','status','qty','usage','description','qty_awal','date_of_issue','cost_center','price'];
 
     public function searchableAs()
     {

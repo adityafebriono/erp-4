@@ -21,6 +21,7 @@ class PurchaseRequest extends Model
     *
     * @var array
     */
+   protected $primaryKey = 'id';
    protected $guarded    = ['id'];
 
    public function scopeSearch($query, $s)
@@ -42,6 +43,7 @@ class PurchaseRequest extends Model
       ->leftJoin('departments', 'departments.id', '=', 'purchases.department_id')
       ->leftJoin('locations','locations.id','=','purchases.location_id')
       ->leftJoin('users', 'users.id', '=', 'purchases.created_by')
+      ->whereIn('purchases.status', array(0,1,2))
       ->when(!empty($request['company_id']), function ($query) use ($request) {
          return $query->where('locations.company_id',$request['company_id']);
       })

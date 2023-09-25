@@ -16,13 +16,13 @@ class Lpb extends Model
      * @var string
      */
     protected $table = 'lpb';
+    protected $guarded  = ['id'];
 
     /**
     * The attributes that are mass assignable.
     *
     * @var array
     */
-   protected $fillable = ['doc_no','po_id','received_by','created_by','updated_by','status','spb_status','publish','location_id'];
 
    public function scopeSearch($query, $s)
    {

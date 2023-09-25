@@ -55,40 +55,39 @@ class PurchaseRequestRevisionController extends Controller
             return abort(401);
         }
 
-        if(isAdministrator()){
-            $result = DB::table('purchases')
-            ->select('purchases.*','users.name AS created','departments.name AS department','projects.name AS project')
-            ->leftJoin('purchase_requisitions', 'purchase_requisitions.purchase_id', '=', 'purchases.id')
-            ->leftJoin('departments', 'departments.id', '=', 'purchases.department_id')
-            ->leftJoin('projects', 'projects.id', '=', 'purchases.project_id')
-            ->leftJoin('users', 'users.id', '=', 'purchases.created_by')
-            ->where('purchase_requisitions.status', 6)
-            ->orderBy('purchases.updated_at', 'DESC');
-        }else{
-            $result = DB::table('purchases')
-            ->select('purchases.*',
+        $user = Auth::user()->id;
+
+        $result = DB::table('purchases')
+        ->select(
+            'purchases.*',
             'users.name AS created',
             'departments.name AS department',
-            'projects.name AS project')
-            ->leftJoin('purchase_requisitions', 'purchase_requisitions.purchase_id', '=', 'purchases.id')
-            ->leftJoin('projects', 'projects.id', '=', 'purchases.project_id')
-            ->leftJoin('departments', 'departments.id', '=', 'purchases.department_id')
-            ->leftJoin('users', 'users.id', '=', 'purchases.created_by')
-            ->where('purchases.created_by', Auth::user()->id)
-            ->where('purchase_requisitions.status', 6)
-            ->orderBy('purchases.updated_at', 'DESC');
-        }
-
+            'projects.name AS project'
+        )
+        ->leftJoin('purchase_requisitions', 'purchase_requisitions.purchase_id', '=', 'purchases.id')
+        ->leftJoin('departments', 'departments.id', '=', 'purchases.department_id')
+        ->leftJoin('projects', 'projects.id', '=', 'purchases.project_id')
+        ->leftJoin('users', 'users.id', '=', 'purchases.created_by')
+        ->whereIn('purchases.status',array(3,6))
+        ->when(!isAdministrator(), function ($result) use ($user) {
+            return $result->where('purchases.created_by', $user);
+        })
+        ->orderBy('purchases.updated_at', 'DESC');
+       
         return  DataTables::of($result)
         ->addColumn('action', function ($result) {
+            if($result->status == 6) $action = "<a href='".route('purchase_revision.edit', Hashids::encode($result->id))."' title='".trans('Edit')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-pencil-alt icon-lg'> </a>";
+            else $action = "<a href='".route('purchase_request.edit', Hashids::encode($result->id))."' title='".trans('Edit')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-pencil-alt icon-lg'> </a>";
 
-            $action = "<a href='".route('purchase_revision.edit', Hashids::encode($result->id))."' title='".trans('Edit')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-pencil-alt icon-lg'> </a>";
             return '<div class="btn-group">'.$action.'</div>';
 
         })
         ->editColumn('doc_no', function ($result) {
-            if($result->status==3) return $result->doc_no." <span class='badge badge-danger'> Hold </span>";
-            else return $result->doc_no;
+            return $result->doc_no;
+        })
+        ->addColumn('status', function ($result) {
+            if($result->status==3) return "<span class='badge badge-danger'> Hold </span>";
+            else return "<span class='badge badge-warning'> Revisi PR </span>";
         })
         ->editColumn('updated_at', function ($result) {
             return $result->updated_at ? with(new Carbon($result->updated_at))->format('d/m/Y H:i:s' ) : '';
@@ -161,6 +160,7 @@ class PurchaseRequestRevisionController extends Controller
 
         $data['updated_by'] = Auth::user()->id;
         $data['type'] = $request->get('type');
+        $data['status'] = 4;
         $data['description'] = $request->get('description');
         
         $pr->update($data);
@@ -178,7 +178,6 @@ class PurchaseRequestRevisionController extends Controller
                     'notes'         => $request->get('notes_new')[$i],
                     'qty'           => $request->get('qty_new')[$i],
                     'measure'       => $request->get('measure_new')[$i],
-                    // 'position'      => $approval->user_id,
                     'status' => 4,
                     'pr_status' => 1,
                     'pr_id' => $purchase_requisitions->id,
@@ -201,9 +200,6 @@ class PurchaseRequestRevisionController extends Controller
             $notes[]    = "WHEN id = {$request->get('dpm_item_id')[$i]} THEN '".$request->get('notes')[$i]."'";
             $qty[]      = "WHEN id = {$request->get('dpm_item_id')[$i]} THEN ". $request->get('qty')[$i];
             $measure[]  = "WHEN id = {$request->get('dpm_item_id')[$i]} THEN '". $request->get('measure')[$i]."'";
-            // $position[] = "WHEN id = {$request->get('dpm_item_id')[$i]} THEN ". $approval->user_id;
-            // $status[]   = "WHEN id = {$request->get('dpm_item_id')[$i]} THEN ". $request->get('status');
-            // $step[]     = "WHEN id = {$request->get('dpm_item_id')[$i]} THEN 1";
         }
 
         $dpm_ids        = implode(',', $dpm_ids);
@@ -213,7 +209,6 @@ class PurchaseRequestRevisionController extends Controller
         $notes    = implode(' ', $notes);
         $measure  = implode(' ', $measure);
         $qty      = implode(' ', $qty);
-        // $position = implode(' ', $position);
         $status   = implode(' ', $status);
         $step     = implode(' ', $step);
 

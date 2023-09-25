@@ -113,7 +113,7 @@
             </div>
             @if($pr->status==3)
                 <div class="alert alert-warning mb-4">
-                    <h6 class="alert-heading">Alasan Hold</h6>
+                    <h6 class="alert-heading mb-0 font-weight-bold">Alasan Hold</h6>
                     {{ $pr_history->message }}
                 </div>
             @endif

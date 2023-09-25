@@ -25,7 +25,7 @@
         </div>
         
         <hr>
-
+       
         <div class="collapse mB-20" id="filter" aria-expanded="false">
             <form class="form-horizontal" id="form" method='GET'>
                 {{ csrf_field() }}
@@ -79,6 +79,11 @@
                     </div>
                 </div>
             </form>
+        </div>
+
+        <div class="alert alert-warning mb-4">
+            <span class="alert-heading mb-0 font-weight-bold">INFORMASI</span><br>
+            Halaman ini menampikan DPM yang masih on progress Approval. Gunakan fitur monitoring DPM untuk melihat DPM yang sudah menjadi PR
         </div>
 
         <div class="table-responsive mt-5">
