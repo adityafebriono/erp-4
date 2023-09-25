@@ -163,8 +163,8 @@ class BpbController extends Controller
 
             }
 
-            $ids        = implode(',', $ids);
-            $cases      = implode(' ', $cases);
+            $ids = implode(',', $ids);
+            $cases = implode(' ', $cases);
             $qty_parsial= implode(' ', $qty_parsial);
 
             if ($request->get('status')==1) {
