@@ -175,7 +175,7 @@
 									echo "<a href='".route('purchasing.pr.reassign', ['id' => Hashids::encode($pr->id)])."' title='Re-assign Purchaser' data-toggle='tooltip' class='btn ml-2 btn-primary'><span class='ti-user icon-lg'></span>  RE-ASSIGN PR</a>";
 								}
 							}
-							if(in_array($pr->status, array(null,'0','1','2')) && Auth::user()->data_access==1){
+							if(in_array($pr->status, array(null,'0','1','2')) && auth()->user()->can('purchase_admin') ){
 								echo "<a href='#' data-toggle='modal' data-target='#modalPR' title='Revisi' data-toggle='tooltip' class='btn ml-2 btn-warning modalRevision'><span class='ti-pencil icon-lg'></span> Revisi PR</a>";
 							}
 						?>
