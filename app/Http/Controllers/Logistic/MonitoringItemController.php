@@ -179,8 +179,6 @@ class MonitoringItemController extends Controller
             $spb_data[$val->spb_id]['created'] = $val->created;
             $spb_data[$val->spb_id]['created_at'] = $val->created_at;
             $spb_data[$val->spb_id]['type']    = $val->type;
-            $spb_data[$val->spb_id]['companyCode'] = $val->companyCode;
-            $spb_data[$val->spb_id]['locationCode'] = $val->locationCode;
         }
 
         $bpb    = Bpb::getByLPBItem($spb_item_id);
@@ -198,8 +196,6 @@ class MonitoringItemController extends Controller
             $bpb_data[$val->bpb_id]['created'] = $val->created;
             $bpb_data[$val->bpb_id]['created_at'] = $val->created_at;
             $bpb_data[$val->bpb_id]['received_by']    = $val->received_by;
-            $bpb_data[$val->bpb_id]['companyCode'] = $val->companyCode;
-            $bpb_data[$val->bpb_id]['locationCode'] = $val->locationCode;
         }
 
         return view('logistic.monitoring.item.show', compact('dpm','dpm_items','pr','po','lpb','spb_data','bpb_data'));

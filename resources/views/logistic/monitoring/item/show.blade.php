@@ -486,9 +486,9 @@
 							<th>Spesifikasi</th>
 							<th class="text-center">No. Koli</th>
 							<th class="text-center">QTY</th>
-							<th class="text-center">PR-{{$item['companyCode']}}-{{$item['locationCode']}}</th>
-							<th class="text-center">PO-{{$item['companyCode'] }} </th>
-							<th class="text-center">LPB-{{ $item['companyCode']}}-{{$item['locationCode']}} </th>
+							<th style="width:150px">Nomor PR</th>
+							<th style="width:150px">Nomor PO</th>
+							<th style="width:150px">Nomor LPB</th>
 							<th class="text-center">Kapal/Departemen</th>
 							<th class="text-center">Supplier</th>
 							<th class="text-center">Annotation</th>
@@ -503,32 +503,15 @@
 								$no = 1;
 							@endphp
 							@foreach ($spb_items as $data)
-								<?php
-									$pr =  explode('-',$data->noPR );
-									$noPR = $pr['3'].'-'.$pr['4'];
-
-									$po =  explode('-',$data->noPO );
-									$count_po = count($po);
-									if($count_po == 4){
-										$noPO = $po['2'].'-'.$po['3'];
-									}elseif($count_po == 5){
-										$noPO = $po['2'].'-'.$po['3'].'-'.$po['4'];
-									}else{
-										$noPO = $po['2'].'-'.$po['3'].'-'.$po['4'].'-'.$po['5'];
-									}
-
-									$lpb =  explode('-',$data->noLPB );
-									$noLPB = $lpb['3'].'-'.$lpb['4'];
-								?>
 								<tr>
 									<td>{{ $no }}</td>
 									<td>[{{ $data->productCode }}] - {{ $data->product }} <br><small>PN/SPEC: {{ $data->productPartNumber }}  | Brand: {{ $data->productBrand }}</small></td>
 									<td>{{ $data->specification }}</td>
 									<td class="text-center">{{ $data->noKoli }}</td>
 									<td class="text-center">{{ $data->qtyKoli }} {{ $data->measure }}</td>
-									<td class="text-center">{{ $noPR }}</td>
-									<td>{{ $noPO }}</td>
-									<td>{{ $noLPB }}</td>
+									<td>{{ $data->noPR }}</td>
+									<td>{{ $data->noPO }}</td>
+									<td>{{ $data->noLPB }}</td>
 									<td>{{ $data->department }}</td>
 									<td>{{ $data->supplier }}</td>
 									<td>{{ $data->annotation }}</td>
@@ -583,12 +566,6 @@
 								</div>
 							</div>
 
-							<?php
-								$bpbNo =  explode('-',$item['doc_no']);
-								//$bpb_items=getBPBItemByID($item['spb_item_id'], $item['bpb_id']);
-
-							?>
-
 							<h6 class="mT-30">Daftar Barang</h6>
 							<table class="table table-bordered">
 								<thead>
@@ -597,9 +574,8 @@
 										<th style="width:300px">Nama Barang</th>
 										<th >No. Koli</th>
 										<th >QTY</th>
-										<th style="width:150px">{{ 'PR-'.$bpbNo['1'].'-'.$bpbNo['2'] }}</th>
-										<th style="width:150px">{{ 'PO-'.$bpbNo['1'] }}</th>
-										<th style="width:150px">{{ 'LPB-'.$bpbNo['1'].'-'.$bpbNo['2'] }}</th>
+										<th style="width:150px">Nomor PR</th>
+										<th style="width:150px">Nomor PO</th>
 										<th class="text-center">Catatan </th>
 									</tr>
 
@@ -611,30 +587,13 @@
                                         $bpb_items_list=getBPBItemByID($itemBpb, $item['bpb_id']);
 								    ?>
 								    @foreach ($bpb_items_list as $itemlist)
-								    <?php
-												$pr =  explode('-',$itemlist->noPR );
-												$noPR = $pr['3'].'-'.$pr['4'];
-
-												$po =  explode('-',$data->noPO );
-												$count_po = count($po);
-												if($count_po = 4){
-													$noPO = $po['2'].'-'.$po['3'];
-												}else{
-													$noPO = $po['2'].'-'.$po['3'].'-'.$po['4'];
-												}
-
-												$lpb =  explode('-',$itemlist->noLPB );
-												$noLPB = $lpb['3'].'-'.$lpb['4'];
-
-											?>
 											<tr>
 												<td>{{ $no }}</td>
 												<td>[{{ $itemlist->productCode }}] - {{ $itemlist->product }} <br><small>PN/SPEC: {{ $itemlist->productPartNumber }} | Brand: {{ $itemlist->productBrand }}</small> <br> <small>Spesifikasi: {{ $itemlist->specification }}</small></td>
 												<td>{{ $itemlist->noKoli }}</td>
 												<td>{{ $itemlist->qty }} {{ $itemlist->measure }}</td>
-												<td>{{ $noPR }}</td>
-												<td>{{ $noPO }}</td>
-												<td>{{ $noLPB }}</td>
+												<td>{{ $itemlist->noPR }}</td>
+												<td>{{ $itemlist->noPO }}</td>
 												<td>{{ $itemlist->description }}</td>
 											</tr>
 											<?php $no++; ?>
