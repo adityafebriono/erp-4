@@ -144,7 +144,7 @@ class PurchaseRequestController extends Controller
         }
        
         $category = MasterItem::whereNull('deleted_at')->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
-        $project  = DB::table('projects')->where('status',1)->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
+        $project  = DB::table('projects')->whereNull('deleted_at')->where('status',1)->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
 
         return view('logistic.dpm.create', compact('department','location','category','project'));
     }

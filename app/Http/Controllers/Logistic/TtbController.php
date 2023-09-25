@@ -150,18 +150,10 @@ class TtbController extends Controller
                                 ->orderBy('name','ASC')
                                 ->get()
                                 ->pluck('name', 'id')->prepend('Silahkan pilih...', '');
-                    $project  = DB::table('projects')
-                                ->selectRaw("CONCAT (projects.name,' - ', companies.alias) as name, projects.id")
-                                ->leftjoin('companies','companies.id','=','projects.company_id')
-                                ->where('status',1)
-                                ->orderBy('name','ASC')
-                                ->get()
-                                ->pluck('name', 'id')->prepend('Silahkan pilih...', '');
                 }else{
                     $department = DB::table('departments')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
-                    $project   = DB::table('projects')->where('company_id', Auth::user()->company_id)->where('status',1)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
                 }
-
+                $project   = DB::table('projects')->whereNull('deleted_at')->where('status',1)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
                 return view('logistic.ttb.create', compact('department','item','locationID','locationName', 'inventory','project'));
             }else{
                 return redirect()->back()->withErrors(['Lokasi Stock Gudang berbeda pada Item yang dipilih']);
@@ -335,16 +327,10 @@ class TtbController extends Controller
                     ->orderBy('name','ASC')
                     ->get()
                     ->pluck('name', 'id')->prepend('Silahkan pilih...', '');
-            $project  = DB::table('projects')
-                    ->selectRaw("CONCAT (projects.name,' - ', companies.alias) as name, projects.id")
-                    ->leftjoin('companies','companies.id','=','projects.company_id')
-                    ->where('status',1)
-                    ->orderBy('name','ASC')
-                    ->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
         }else{
             $department = DB::table('departments')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
-            $project   = DB::table('projects')->where('company_id', Auth::user()->company_id)->where('status',1)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
         }
+        $project = DB::table('projects')->whereNull('deleted_at')->where('status',1)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
         $param = $request->get('param');
         if(isset($param) && $param !='revision') abort(404);
         if($param =='revision') return view('logistic.ttb.revision', compact('ttb','ttb_items','department','project','param'));
