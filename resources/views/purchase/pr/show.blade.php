@@ -167,11 +167,11 @@
 										</form>";
 									}
 								}
-								if (count($pr->assignItem) > 0 && Auth::user()->data_access==1){
+								if (count($pr->assignItem) > 0 && auth()->user()->can('purchaser_assign')){
 									echo "<a href='".route('purchasing.pr.assign', ['id' => Hashids::encode($pr->id)])."' title='Assigned to Purchaser' data-toggle='tooltip' class='btn ml-2 btn-info'><span class='ti-user icon-lg'></span>  ASSIGN PR</a>";
 								}
 								
-								if(count($pr->reassignItem) > 0 && Auth::user()->data_access==1){
+								if(count($pr->reassignItem) > 0 && auth()->user()->can('purchaser_assign')){
 									echo "<a href='".route('purchasing.pr.reassign', ['id' => Hashids::encode($pr->id)])."' title='Re-assign Purchaser' data-toggle='tooltip' class='btn ml-2 btn-primary'><span class='ti-user icon-lg'></span>  RE-ASSIGN PR</a>";
 								}
 							}

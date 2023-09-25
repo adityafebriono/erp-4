@@ -42,27 +42,19 @@
 			font-family: "Tahoma";
 		}
 
-		@media print {
-			table.paging thead td, table.paging tfoot td {
-				height: 2.2in;
-			}
-		}
-
-		header, footer {
-			width: 100%; height: 2.2in;
-		}
-
 		header {
+			width: 100%; 
+			height: 2.2in;
 			top: 0;
 		}
 
 		@media print {
-			header, footer {
+			header {
 				position: fixed;
 			}
 			
-			footer {
-				bottom: 0;
+			table.paging thead td, table.paging tfoot td {
+				height: 2.2in;
 			}
 		}
 

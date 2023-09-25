@@ -16,7 +16,7 @@ class PurchaseRequisition extends Model
      */
    protected $table = 'purchase_requisitions';
    public $timestamps = false;
-   protected $guarded    = ['id'];
+   protected $guarded = ['id'];
 
 
    public function scopeSearch($query, $s)

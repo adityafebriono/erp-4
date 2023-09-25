@@ -172,7 +172,7 @@ class PrController extends Controller
            
             if(auth()->user()->can('purchase_admin') ) {
 
-                if(Auth::user()->data_access==1 && in_array($result->status, array(null,'0'))) $action .= "<a href='".route('purchasing.pr.assign', ['id' => Hashids::encode($result->id)])."' class='dropdown-item'><span class='ti-user icon-lg'></span> Assign Purchaser</a>";
+                if(Auth::user()->can('purchaser_assign') && in_array($result->status, array(null,'0'))) $action .= "<a href='".route('purchasing.pr.assign', ['id' => Hashids::encode($result->id)])."' class='dropdown-item'><span class='ti-user icon-lg'></span> Assign Purchaser</a>";
                 if(Auth::user()->data_access==2) $action .= "<a href='".route('purchasing.dph', ['id' => Hashids::encode($result->id)])."' class='dropdown-item'><span class='ti-money icon-lg'></span> DPH</a>";
               
                 if($result->type=='po') {
