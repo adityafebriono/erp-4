@@ -29,7 +29,7 @@
 				</li>
 				<li class="nav-item">
 					<?php
-					if ($pr->mr_file)
+					if ($pr->PurchaseRequest->mr_file)
 						$badge = "<sup class='badge '><span class='bg-success rounded-circle text-success' style='padding:0 5px'></span></sup>";
 					else
 						$badge = "";
@@ -184,8 +184,8 @@
 			<div class="tab-pane" id="tab2" role="tabpanel" aria-labelledby="tab2">
 				<div class="row">
 					<div class="col-12">
-						@if ($pr->mr_file)
-							<embed class="col align-self-center" src="{{ asset('storage'.$pr->mr_file) }}" width="600" height="500" alt="pdf" />
+						@if ($pr->PurchaseRequest->mr_file)
+							<embed class="col align-self-center" src="{{ asset('storage'.$pr->PurchaseRequest->mr_file) }}" width="600" height="500" alt="pdf" />
 						@else
 							<p class="text-center">File MR tidak dilampirkan dalam DPM</p>
 						@endif
