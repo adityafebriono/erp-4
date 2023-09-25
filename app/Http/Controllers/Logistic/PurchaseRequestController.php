@@ -532,9 +532,9 @@ class PurchaseRequestController extends Controller
                     $data['status'] = 1;
                     $notification->update($data);
                 }
+                return redirect()->route('purchase_revision.index', Hashids::encode($pr->id))->with(['success' => 'Revisi DPM Berhasil!']);
             }
-
-            return redirect()->route('purchase_request.show', Hashids::encode($pr->id))->with(['success' => 'Edit Data Berhasil!']);
+            else  return redirect()->route('purchase_request.show', Hashids::encode($pr->id))->with(['success' => 'Edit Data Berhasil!']);
 
         }else{
             return redirect()->back()
