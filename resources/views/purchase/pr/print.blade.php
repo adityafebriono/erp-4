@@ -206,12 +206,12 @@
 					@if ($pr->mr_file)
 						@if($num_page == 1)
 							<div class="purchase_page">
-								<img src="{{ asset('storage/mr_file/'.$pr->doc_no.'.jpg') }}" style="width:90%;height:auto"> 
+								<img src="{{ asset('storage/mr_file/'.$pr->doc_no.'.jpg') }}" style="width:80%;height:auto"> 
 							</div>
 						@else
 							@for ($i = 0; $i < $num_page; $i++)
 								<div class="purchase_page">
-									<img src="{{ asset('storage/mr_file/'.$pr->doc_no.'-'.$i.'.jpg') }}" style="width:90%;height:auto">
+									<img src="{{ asset('storage/mr_file/'.$pr->doc_no.'-'.$i.'.jpg') }}" style="width:80%;height:auto">
 								</div>
 							@endfor
 						@endif

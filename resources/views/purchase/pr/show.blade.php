@@ -28,13 +28,13 @@
 					<a class="nav-link active" data-toggle="tab" href="#tab1" role="tab">Purchase Requisition (PR)</a>
 				</li>
 				<li class="nav-item">
-					<?php
-					if ($pr->PurchaseRequest->mr_file)
-						$badge = "<sup class='badge '><span class='bg-success rounded-circle text-success' style='padding:0 5px'></span></sup>";
-					else
-						$badge = "";
-					?>
-					<a class="nav-link" data-toggle="tab" href="#tab2" role="tab">Dokumen MR {!! $badge !!}</a>
+					@if($pr->PurchaseRequest)
+						<?php
+							if ($pr->PurchaseRequest->mr_file) $badge = "<sup class='badge '><span class='bg-success rounded-circle text-success' style='padding:0 5px'></span></sup>";
+							else $badge = "";
+						?>
+						<a class="nav-link" data-toggle="tab" href="#tab2" role="tab">Dokumen MR {!! $badge !!}</a>
+					@endif
 				</li>
 			</ul>
 		</div>
@@ -184,8 +184,10 @@
 			<div class="tab-pane" id="tab2" role="tabpanel" aria-labelledby="tab2">
 				<div class="row">
 					<div class="col-12">
-						@if ($pr->PurchaseRequest->mr_file)
-							<embed class="col align-self-center" src="{{ asset('storage'.$pr->PurchaseRequest->mr_file) }}" width="600" height="500" alt="pdf" />
+						@if ($pr->PurchaseRequest)
+							@if ($pr->PurchaseRequest->mr_file)
+								<embed class="col align-self-center" src="{{ asset('storage'.$pr->PurchaseRequest->mr_file) }}" width="600" height="500" alt="pdf" />
+							@endif
 						@else
 							<p class="text-center">File MR tidak dilampirkan dalam DPM</p>
 						@endif
