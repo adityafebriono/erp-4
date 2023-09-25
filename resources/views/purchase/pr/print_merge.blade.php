@@ -18,28 +18,50 @@
 	<link href="{{ asset ('/css/custom.css') }}" rel="stylesheet"> 
 	
 	<style>
-		.table td,
-		.table th {
-			padding: 0.2em 0.6em !important;
-			vertical-align: middle !important;
-		}
-
+		
 		body {
-			font-size: 10pt;
-		}
-
-		body {
+			font-size: 11pt;
 			margin: 0;
 			font-family: "Tahoma";
 		}
 
-		header, footer {
-			width: 100%; 
-			height:2.4in;
+		header {
+			width: 100%; height: 2.6in;
 		}
 
-		header {
-			top: 0;
+		@media print {
+			@page {
+				margin: 0.6cm;
+				size: letter;
+			}
+
+			body,
+			@page {
+				box-shadow: 0;
+				-webkit-transform: rotate(-90deg) scale(.68, .68);
+				-moz-transform: rotate(-90deg) scale(.58, .58)
+			}
+
+			.purchase_page { 
+				counter-reset: pagen;
+				page-break-before: always;
+				page-break-inside: avoid;
+				position: relative;
+			 }
+			 header {
+				position: fixed;
+				top: 0;
+			}
+			table.paging thead td, table.paging tfoot td {
+				height: 2.6in;
+			}
+			
+		}
+
+		.table td,
+		.table th {
+			padding: 0.2em 0.6em !important;
+			vertical-align: middle !important;
 		}
 
 		footer,
@@ -61,33 +83,6 @@
 
 		.border-0 {
 			border: 0;
-		}
-
-		@media print {
-			@page {
-				margin: 0.5cm 0.6cm;
-				size: letter;
-			}
-
-			body,
-			@page {
-				box-shadow: 0;
-				-webkit-transform: rotate(-90deg) scale(.68, .68);
-				-moz-transform: rotate(-90deg) scale(.58, .58)
-			}
-			.purchase_page { page-break-before: always }
-
-			table.paging thead td, table.paging tfoot td {
-				height: 2.4in;
-			}
-
-			header, footer {
-				position: fixed;
-			}
-			
-			footer {
-				bottom: 0;
-			}
 		}
 	</style>
 </head>

@@ -653,16 +653,9 @@ class BpbController extends Controller
             return abort(401);
         }
 
-        if (isAdministrator() || isAdmin() ) {
-            $result = Spb::whereIn('status', [1,2])
-            ->orderBy('created_at', 'DESC');
+        $result = Spb::whereIn('status', [1,2])
+        ->orderBy('created_at', 'DESC');
             
-        }else{
-            $result = Spb::whereIn('status', [1,2])
-            ->where('created_at', Auth::user()->id)
-            ->orderBy('created_at', 'DESC');
-        }
-
         return  DataTables::of($result)
         ->editColumn('updated_at', function ($result) {
             return $result->updated_at ? with(new Carbon($result->updated_at))->format('d/m/Y') : '';
