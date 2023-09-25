@@ -183,7 +183,7 @@ class BpbController extends Controller
             $spb->update($dataSPB);
 
             if ($request->get('status')==1) {
-                $dataInv =  $dataInvMutation = [];
+                $dataInv =  $invHistory = [];
                 for($i=0;$i < count($item);$i++) {
                     if (in_array($request->get('spb_item_id')[$i], $request->get('iscreateBPB'))) {
 
@@ -204,15 +204,13 @@ class BpbController extends Controller
                         $qtyConversion = $request->get('qty_bpb')[$i]*$request->get('conversion')[$i];
 
                         if($inv){
-                            $invHistory = [
+                            $invHistory [] = [
                                 'inventory_id'  => $inv->id,
                                 'qty_in'        => $qtyConversion,
                                 'qty_awal'      => $inv->stock_onhand,
                                 'message'       => $nomor,
                                 'notes'         => json_encode($notes)
                             ];
-
-                            InventoryHistory::insert($invHistory);
 
                             $dataInventory['price'] = $price_item;
                             $dataInventory['price_after_discount'] = $request->get('price_after_discount')[$i];
