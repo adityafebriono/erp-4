@@ -49,8 +49,8 @@ Laporan Penerimaan Barang
                 "pageLength": 50,
             columns: [
                 {data: 'doc_no', name: 'doc_no'},
-                {data: 'pr_no', name: 'pr_no'},
-                {data: 'dpm_no', name: 'dpm_no'},
+                {data: 'pr_no', name: 'purchase_requisitions.doc_no'},
+                {data: 'dpm_no', name: 'purchase_requisitions.dpm_no'},
                 {data: 'department', name: 'departments.name'},
                 {data: 'updated_at', name: 'updated_at'},
                 {data: 'status', name: 'status'},
