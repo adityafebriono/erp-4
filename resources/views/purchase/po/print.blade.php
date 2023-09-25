@@ -250,7 +250,7 @@
 								<th class="text-center text-uppercase" style="width:350px">{{ $t_spesifikasi }}</th>
 								<th colspan="2" class="text-center text-uppercase" >QTY</th>
 								<th class="text-center text-uppercase" style="min-width:150px">{{ $t_harga }} </th>
-								<th class="text-center text-uppercase" style="min-width:30px">DISC (%) </th>
+								<th class="text-center text-uppercase" style="min-width:30px">DISC @if($po->discount_type == 1) (%) @endif</th>
 								<th class="text-center text-uppercase" style="min-width:150px">{{ $t_total }}</th>
 							</tr>
 						</thead>

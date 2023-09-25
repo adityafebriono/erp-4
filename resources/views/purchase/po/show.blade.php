@@ -97,7 +97,8 @@
 						<th style="min-width:250px">Spesifikasi</th>
 						<th style="width:100px">Jumlah</th>
 						<th style="min-width:150px">Harga Satuan</th>
-						<th style="min-width:80px" class="text-center">Disc (%) </th>
+						<th style="min-width:80px" class="text-center">Disc @if($po->discount_type == 1) (%) @endif
+						</th>
 						<th style="min-width:150px">Total</th>
 					</thead>
 					<tbody>
