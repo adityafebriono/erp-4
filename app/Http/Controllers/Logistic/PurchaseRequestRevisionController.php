@@ -228,9 +228,23 @@ class PurchaseRequestRevisionController extends Controller
         $dataHistory['message'] = 'Perbaikan DPM-RP';
 
         PurchaseRequestHistory::create($dataHistory);
+        
+        $data['type'] = $request->get('type');
 
-        if($request->get('statusPR') == 'parsial') $purchase_requisitions->update([ 'status' => 2]);
-        else $purchase_requisitions->update([ 'status' => null]);
+        if($request->get('statusPR') == 'parsial') {
+            $purchase_requisitions->update(
+            array(
+                'status' => 2,
+                'type' => $request->get('type')
+            ));
+        }
+        else {
+            $purchase_requisitions->update(
+            array(
+                'status' => null,
+                'type' => $request->get('type')
+            ));
+        }
 
         if ($request->get('status')==1 || $request->get('revision')==1 ) {
             $content = "Terdapat pengajuan DPM dengan Nomor: ". $pr->doc_no. " yang menunggu approval anda. Mohon segara untuk melakukan approval dengan login kedalam aplikasi ERP Shipping.";
