@@ -7,10 +7,10 @@
             <th width="25" style="font-weight:bold">NO. PO</th>
             <th width="25" style="font-weight:bold">NO. LPB</th>
             <th width="25" style="font-weight:bold">LOKASI</th>
+    	    <th width="15" style="font-weight:bold">KODE BARANG</th>
             <th width="40" style="font-weight:bold">NAMA BARANG</th>
             <th width="15" style="font-weight:bold">PN/SPEC</th>
             <th width="15" style="font-weight:bold">MERK</th>
-            <th width="25" style="font-weight:bold">SPESIFIKASI</th>
             <th style="font-weight:bold">QTY</th>
             <th style="font-weight:bold">SATUAN</th>
             <th style="font-weight:bold">CATATAN</th>
@@ -44,10 +44,10 @@
                 <td>{{ $item->noPO }}</td>
                 <td>{{ $item->noLPB }}</td>
                 <td>{{ $item->location}}</td>
+                <td>{{ $item->productCode }}</td>
                 <td>{{ $item->productName }}</td>
                 <td>{{ $item->productPartNumber }}</td>
                 <td>{{ $item->productBrand }}</td>
-                <td>{{ $item->specification }}</td>
                 <td style="text-align:right">{{ $item->qty }}</td>
                 <td>{{ $item->measure }}</td>
                 <td>{{ $item->notes }}</td>
@@ -62,4 +62,3 @@
     @endforeach
     </tbody>
 </table>
-

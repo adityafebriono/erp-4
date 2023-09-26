@@ -273,6 +273,12 @@ Route::group(['prefix' => 'purchasing', 'as' => 'purchasing.', 'middleware'=>['a
     Route::resource('itemslatestprice', 'Purchasing\ItemlatestpriceController');
     Route::get('itemslatestprice_datatables', ['uses' => 'Purchasing\ItemlatestpriceController@datatables', 'as' => 'itemslatestprice.datatables'] );
 
+    Route::get('monitoring_pr', ['uses' => 'Purchasing\MonitoringItemController@index', 'as' => 'monitoring_pr'] );
+    Route::get('monitoring_pr_datatables', ['uses' => 'Purchasing\MonitoringItemController@datatables', 'as' => 'monitoring_pr.datatables'] );
+    Route::get('monitoring_pr_search', ['uses' => 'Purchasing\MonitoringItemController@search', 'as' => 'monitoring_pr.search'] );
+    Route::get('monitoring_pr_export', ['uses' => 'Purchasing\MonitoringItemController@export', 'as' => 'monitoring_pr.export'] );
+    Route::get('monitoring_pr_detail/{id}', ['uses' => 'Purchasing\MonitoringItemController@detail', 'as' => 'monitoring_pr.detail'] );
+
 });
 
 /*
@@ -322,6 +328,7 @@ Route::group(['prefix' => 'logistic', 'as' => 'logistic.', 'middleware'=>['auth'
     Route::get('monitoring_item_datatables', ['uses' => 'Logistic\MonitoringItemController@datatables', 'as' => 'monitoring.item.datatables'] );
     Route::get('monitoring_item_detail/{id}', ['uses' => 'Logistic\MonitoringItemController@detail', 'as' => 'monitoring.item.detail'] );
     Route::get('monitoring_item_search', ['uses' => 'Logistic\MonitoringItemController@search', 'as' => 'monitoring.item.search'] );
+
 
 /*
 |------------------------------------------------------------------------------------

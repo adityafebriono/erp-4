@@ -1,0 +1,165 @@
+<?php
+
+namespace App\Http\Controllers\Purchasing;
+
+use App\Models\PurchaseRequest;
+use App\Models\PurchaseOrder;
+use App\Models\PurchaseRequestItem;
+use App\Models\PurchaseRequisition;
+use App\Models\Project;
+use App\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
+use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\DB;
+use Yajra\DataTables\Facades\DataTables;
+use Carbon\Carbon;
+use App\Traits\UploadTrait;
+use Vinkla\Hashids\Facades\Hashids;
+use App\Models\Notification;
+use App\Exports\MonitoringPrExport;
+use Auth;
+use Storage;
+use Rap2hpoutre\FastExcel\FastExcel;
+use Maatwebsite\Excel\Facades\Excel;
+
+class MonitoringItemController extends Controller
+{
+    function __construct()
+    {
+        $this->middleware('permission:monitoring_pr', ['only' => ['index','show','datatables','close']]);
+
+        $this->type = array(
+            '' => 'Silahkan Pilih',
+            'po' => 'PO',
+            'im'  => 'IM',
+            'petty_cash' => 'Petty Cash'
+        );
+    }
+    /**
+     * Display a listing of User.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function index()
+    {
+      
+        $location    = DB::table('locations')
+        ->selectRaw("CONCAT (locations.name,' - ', companies.alias) as name, locations.id")
+        ->leftjoin('companies','companies.id','=','locations.company_id')
+        ->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
+        $type = $this->type;
+        $project = Project::where('status', 1)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
+        $purchaser = User::where('type',4)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Pilih Purchaser…', '');
+        return view('purchase.monitoring.index',compact('location','type','project','purchaser'));
+    }
+
+    public function datatables(Request $request)
+    {
+
+        $result = DB::table('purchase_items')
+        ->select(
+            'purchase_items.*',
+            'purchase_requisitions.doc_no AS no_pr',
+            'purchase_requisitions.type',
+            'master_item_products.part_number',
+            'purchases.created_at AS created',
+            'purchase_requisitions.status AS statusPR',
+            'master_item_products.name AS product',
+            'users.name AS purchaser'
+        )
+        ->leftJoin('master_item_products', 'master_item_products.id', '=', 'purchase_items.product_id')
+        ->leftJoin('purchase_requisitions', 'purchase_requisitions.id', '=', 'purchase_items.pr_id')
+        ->leftJoin('purchases', 'purchases.id', '=', 'purchase_items.purchase_id')
+        ->leftJoin('users', 'users.id', '=', 'purchase_items.assigned_id')
+        ->where('purchase_items.status', 4)
+        ->where('purchase_items.po_status', 0)
+        ->whereNotNull('purchase_items.assigned_id')
+        ->when(!empty($request->get('assigned_id')), function ($result) use ($request) {
+            return $result->where('purchase_items.assigned_id',$request->get('assigned_id'));
+        })
+        ->when(!empty($request->get('amp;type')), function ($result) use ($request) {
+            return $result->where('purchase_requisitions.type',$request->get('amp;type'));
+        })
+        ->when(!empty($request->get('amp;project_id')), function ($result) use ($request) {
+            return $result->where('purchase_requisitions.project_id',$request->get('amp;project_id'));
+        })
+        ->when(!empty($request->get('amp;location_id')), function ($result) use ($request){
+            return $result->where('purchase_requisitions.location_id',$request->get('amp;location_id'));
+        })
+        ->when(!empty($request->get('amp;start_date')), function ($result) use ($request) {
+            $start = date("Y-m-d",strtotime($request->get('amp;start_date')));
+            $end   = date("Y-m-d",strtotime($request->get('amp;end_date')."+1 day"));
+            return $result->whereBetween('purchase_requisitions.created_at', [$start , $end]);
+        });
+
+       return  DataTables::of($result)
+        ->addColumn('action', function ($result) {
+            $url_view = "<a href='".route('purchasing.monitoring_pr.detail', Hashids::encode($result->pr_id))."' title='".trans('app.show_title')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-eye icon-lg'></span> </a>";
+            return '<div class="btn-group">'.$url_view.'</div>';
+
+        })
+        ->editColumn('product', function ($result) {
+            $part_number = '';
+            if($result->part_number) $part_number = '<br><small>Part Number: '.$result->part_number .'</small>';
+            return $result->product.$part_number;
+        })
+        ->editColumn('created_at', function ($result) {
+            return $result->created_at ? with(new Carbon($result->created_at))->format('d/m/Y H:i:s') : '';
+        })
+        ->editColumn('type', function ($result) {
+            return strtoupper($result->type);
+        })
+        ->addColumn('status', function ($result) {
+            return getStatusItemPR($result->pr_status, $result->po_status, $result->qty_parsial, $result->type);
+        })
+        ->rawColumns(['action', 'status','product'])
+        ->make(true);
+
+    }
+
+
+    public function detail($id)
+    {
+       
+        $id = Hashids::decode($id);
+        $pr = PurchaseRequisition::findOrFail($id['0']);
+        $pr_item = PurchaseRequestItem::getItem($id['0']);
+
+        return view('purchase.monitoring.show', compact('pr','pr_item'));
+
+    }
+
+
+    public function search(Request $request)
+    {
+        $data = $request->all();
+        $query = 'assigned_id='.$request->get('assigned_id').'&type='.$request->get('type').'&project_id='. $request->get('project_id')."&location_id=".$request->get('location_id')."&start_date=".$request->get('start_date')."&end_date=". $request->get('end_date');
+        $search = "Cari Berdasarkan: ";
+        
+        if($request->input('assigned_id')) $search .= "<strong> Purchaser: </strong>".getDataByID('users',$request->input('assigned_id'))->name;
+        if($request->input('type')) $search .= "<strong> Tipe DPM: </strong> ".strtoupper($request->input('type'));
+        if($request->input('location_id')) $search .= "<strong> Lokasi: </strong>".getDataByID('locations',$request->input('location_id'))->name;
+        if($request->input('project_id')) $search .= "<strong> Project: </strong>".getDataByID('projects',$request->input('project_id'))->name;
+       
+        $search .= "<strong> Periode: </strong>".$request->input('start_date'). " - ". $request->input('end_date');
+
+        $location    = DB::table('locations')
+        ->selectRaw("CONCAT (locations.name,' - ', companies.alias) as name, locations.id")
+        ->leftjoin('companies','companies.id','=','locations.company_id')
+        ->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
+        $type = $this->type;
+        $project = Project::where('status', 1)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
+        $purchaser = User::where('type',4)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Pilih Purchaser…', '');
+
+        return view('purchase.monitoring.search', compact('data','location', 'search','type','purchaser','query','project'));
+    }
+
+
+    public function export(Request $request)
+    {
+        $date = date('Y-m-d');
+        return Excel::download(new MonitoringPrExport( $request->get('assigned_id'),  $request->get('type'), $request->get('location_id'), $request->get('project_id'), $request->get('start_date'), $request->get('end_date')), 'Report-Monitoring-DPM-'.$date.'.xlsx');
+    }
+
+}

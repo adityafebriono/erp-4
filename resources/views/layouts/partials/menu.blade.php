@@ -202,10 +202,13 @@
                     </a>
                     <ul class="dropdown-menu multi-level">
                         @if ( Gate::allows('purchase_requisition'))
-                        <li class="dropdown-item"><a href="{{ route('purchasing.pr') }}">Purchase Requisition (PR)</a></li>
+                            <li class="dropdown-item"><a href="{{ route('purchasing.pr') }}">Purchase Requisition (PR)</a></li>
                         @endif
                         @if ( Gate::allows('purchase_order'))
                             <li class="dropdown-item"><a href="{{ route('purchasing.po.index') }}">Purchase Order (PO)</a></li>
+                        @endif
+                        @if ( Gate::allows('monitoring_pr'))
+                            <li class="dropdown-item"><a href="{{ route('purchasing.monitoring_pr') }}">Monitoring Item PR</a></li>
                         @endif
                         @if ( Gate::allows('approval_po'))
                             <li class="dropdown-item"><a href="{{ route('approval.po.index') }}">Approval</a></li>
