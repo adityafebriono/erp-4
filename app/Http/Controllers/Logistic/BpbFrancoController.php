@@ -210,15 +210,13 @@ class BpbFrancoController extends Controller
                         $qtyConversion = $request->get('qty_bpb')[$i]*$request->get('conversion')[$i];
 
                         if($inv){
-                            $invHistory  []= [
+                            $invHistory [] = [
                                 'inventory_id'  => $inv->id,
                                 'qty_in'        => $qtyConversion,
                                 'qty_awal'      => $inv->stock_onhand,
                                 'message'       => $nomor,
                                 'notes'         => json_encode($notes)
                             ];
-
-                            InventoryHistory::insert($invHistory);
 
                             $dataInventory['price'] = $price_item;
                             $dataInventory['price_after_discount'] = $request->get('price_after_discount')[$i];
@@ -243,7 +241,7 @@ class BpbFrancoController extends Controller
                             ];
                             $inv = Inventory::create($dataInv);
 
-                            $invHistory []= [
+                            $invHistory [] = [
                                 'inventory_id'  => $inv->id,
                                 'qty_in'        => $qtyConversion,
                                 'qty_awal'      => 0,
@@ -404,6 +402,7 @@ class BpbFrancoController extends Controller
                     $qtyConversion = $request->get('qty_bpb')[$i]*$request->get('conversion')[$i];
 
                     if($inv){
+                        
                         $invHistory[] = [
                             'inventory_id'  => $inv->id,
                             'qty_in'        => $qtyConversion,
