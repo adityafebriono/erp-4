@@ -106,13 +106,9 @@ class PrController extends Controller
                 return $result->where('purchase_requisitions.location_id',$request->get('amp;location_id'));
             })
             ->when(!empty($request->get('amp;start_date')), function ($result) use ($request) {
-                if($request->get('amp;end_date')){
-                    $start = date("Y-m-d",strtotime($request->get('amp;start_date')));
-                    $end   = date("Y-m-d",strtotime($request->get('amp;end_date')."+1 day"));
-                    return $result->whereBetween('purchase_requisitions.created_at', [$start , $end]);
-                }else{
-                    return $result->where('purchase_requisitions.created_at', $request->get('amp;start_date'));
-                }
+                $start = date("Y-m-d",strtotime($request->get('amp;start_date')));
+                $end   = date("Y-m-d",strtotime($request->get('amp;end_date')."+1 day"));
+                return $result->whereBetween('purchase_requisitions.created_at', [$start , $end]);
             })
             ->distinct('purchase_requisitions.id')
             ->orderBy('purchase_requisitions.id','DESC');
@@ -147,13 +143,9 @@ class PrController extends Controller
                 return $result->where('purchase_requisitions.location_id',$request->get('amp;location_id'));
             })
             ->when(!empty($request->get('amp;start_date')), function ($result) use ($request) {
-                if($request->get('amp;end_date')){
-                    $start = date("Y-m-d",strtotime($request->get('amp;start_date')));
-                    $end   = date("Y-m-d",strtotime($request->get('amp;end_date')."+1 day"));
-                    return $result->whereBetween('purchase_requisitions.created_at', [$start , $end]);
-                }else{
-                    return $result->where('purchase_requisitions.created_at', $request->get('amp;start_date'));
-                }
+                $start = date("Y-m-d",strtotime($request->get('amp;start_date')));
+                $end   = date("Y-m-d",strtotime($request->get('amp;end_date')."+1 day"));
+                return $result->whereBetween('purchase_requisitions.created_at', [$start , $end]);
             })
             ->distinct('purchase_requisitions.id')
             ->orderBy('purchase_requisitions.id','DESC');

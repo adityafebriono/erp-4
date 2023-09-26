@@ -30,6 +30,42 @@ class PurchaseOrder extends Model
       return $query->where('doc_no', 'like', '%'.$s.'%');
    }
 
+
+   public static function getData($request, $user = null){
+
+      $query = DB::table('po')
+      ->select(
+          'po.*',
+          'purchase_requisitions.doc_no AS no_pr',
+          'suppliers.name AS supplier',
+          'users.name AS created'
+      )
+      ->leftJoin('users', 'users.id', '=', 'po.created_by')
+      ->leftJoin('suppliers', 'suppliers.id', '=', 'po.supplier_id')
+      ->leftJoin('purchase_requisitions', 'purchase_requisitions.id', '=', 'po.purchase_id')
+      ->when(!empty($user), function ($query) use ($user) {
+         return $query->where('po.created_by', $user);
+     })
+      ->when(!empty($request['purchaser_id']), function ($query) use ($request) {
+          return $query->where('po.created_by',$request['purchaser_id']);
+      })
+      ->when(!empty($request['amp;project_id']), function ($query) use ($request) {
+          return $query->where('purchase_requisitions.project_id',$request['amp;project_id']);
+      })
+      ->when(!empty($request['amp;supplier_id']), function ($query) use ($request) {
+          return $query->where('po.supplier_id',$request['amp;supplier_id']);
+      })
+      ->when(!empty($request['amp;start_date']), function ($query) use ($request) {
+          $start = date("Y-m-d",strtotime($request['amp;start_date']));
+          $end   = date("Y-m-d",strtotime($request['amp;end_date']."+1 day"));
+          return $query->whereBetween('purchase_requisitions.created_at', [$start , $end]);
+      })
+      ->where('po.status','!=', 10);
+      return $query;
+  }
+
+
+
    public static function getByID($id){
 
       $query = DB::table('po')
@@ -225,6 +261,28 @@ class PurchaseOrder extends Model
         ->get();
       return $query;
    }
+
+
+
+   public static function getStats($assign_id = null){
+
+      $where = '';
+      if($assign_id)  $where =  " WHERE created_by = ". $assign_id;
+      
+      $sql = "
+
+          SELECT 
+          COALESCE(SUM(CASE WHEN po.status = 1 THEN 1 ELSE 0 END),0) AS on_progress,
+          COALESCE(SUM(CASE WHEN po.status = 2 THEN 1 ELSE 0 END),0) AS issued,
+          COALESCE(SUM(CASE WHEN po.status = 3 THEN 1 ELSE 0 END),0) AS revision,
+          COALESCE(SUM(CASE WHEN po.status = 5 THEN 1 ELSE 0 END),0) AS done,
+          COALESCE(SUM(CASE WHEN po.status = 6 THEN 1 ELSE 0 END),0) AS close
+          FROM po
+          $where
+      ";
+      return DB::select( DB::raw($sql));
+
+  }
 
 
    public function searchableAs()

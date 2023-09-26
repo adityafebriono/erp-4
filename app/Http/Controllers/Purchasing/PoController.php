@@ -10,6 +10,8 @@ use App\Models\PurchaseOrder;
 use App\Models\PurchaseOrderItem;
 use App\Models\PurchaseOrderHistory;
 use App\Models\Workarea;
+use App\Models\Project;
+use App\User;
 use App\Models\Company;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -49,35 +51,23 @@ class PoController extends Controller
     public function index()
     {
         $supplier = DB::table('suppliers')->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
-        $category = DB::table('master_items')->where('status', 1)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
+        $purchaser = User::where('type',4)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Pilih Purchaser…', '');
+        $project = Project::where('status', 1)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
 
-        return view('purchase.po.index',compact('supplier','category'));
+        if(Auth::user()->data_access==1) $statistic = PurchaseOrder::getStats();
+        else $statistic = PurchaseOrder::getStats(Auth::user()->id);
+
+        return view('purchase.po.index',compact('supplier','project','purchaser','statistic'));
     }
 
-    public function datatables()
+    public function datatables(Request $request)
     {
+        $data = $request->all();
 
-        if(isAdministrator()){
-            $result = DB::table('po')
-            ->select('po.*','suppliers.name AS supplier','users.name AS created')
-            ->leftJoin('users', 'users.id', '=', 'po.created_by')
-            ->leftJoin('suppliers', 'suppliers.id', '=', 'po.supplier_id')
-            ->where('po.status','!=', 10);
-        } elseif (Auth::user()->data_access == 1){
-            $result = DB::table('po')
-            ->select('po.*','suppliers.name AS supplier','users.name AS created')
-            ->leftJoin('suppliers', 'suppliers.id', '=', 'po.supplier_id')
-            ->leftJoin('users', 'users.id', '=', 'po.created_by')
-            ->where('po.status','!=', 10);
-        } else{
-            $result = DB::table('po')
-            ->select('po.*','suppliers.name AS supplier')
-            ->leftJoin('suppliers', 'suppliers.id', '=', 'po.supplier_id')
-            ->where('po.created_by', Auth::user()->id)
-            ->where('po.status','!=', 10);
-        }
+        if(isAdministrator()  || Auth::user()->data_access == 1) $result = PurchaseOrder::getData($data);
+        else $result  = PurchaseOrder::getData($data, Auth::user()->id);
 
-       return  DataTables::of($result)
+        return  DataTables::of($result)
         ->addColumn('action', function ($result) {
             $url = 'printExternal("/purchasing/po_print/'.Hashids::encode($result->id).'/print")';
 
@@ -892,140 +882,20 @@ class PoController extends Controller
     {
        
         $data = $request->all();
+        $query = 'purchaser_id='.$request->get('purchaser_id').'&project_id='.$request->get('project_id')."&supplier_id=".$request->get('supplier_id')."&start_date=".$request->get('start_date')."&end_date=". $request->get('end_date');
+       
         $search = "Cari Berdasarkan: ";
+        if($request->input('purchaser_id')) $search .= "<strong> Purchaser: </strong>".getDataByID('users',$request->input('purchaser_id'))->name;
+        if($request->input('project_id')) $search .= "<strong> Project: </strong>".getDataByID('projects',$request->input('project_id'))->name;
+        if($request->input('supplier_id')) $search .= "<strong> Supplier: </strong>".getDataByID('suppliers',$request->input('supplier_id'))->name;
+        if($request->input('start_date') || $request->input('end_date')) $search .= "<strong> Periode: </strong>".$request->input('start_date'). " - ". $request->input('end_date');
 
-        if($request->input('pr_no')){
-            $search .= "<strong> No. PR: </strong> ".$request->input('pr_no');
-            $doc_no = $request->input('pr_no');
-        }else{
-            $doc_no = "";
-        }
-        if($request->input('doc_no')){
-            $search .= "<strong> No. PO: </strong> ".$request->input('doc_no');
-            $doc_no = $request->input('doc_no');
-        }else{
-            $doc_no = "";
-        }
-        if($request->input('category_id')){
-            $search .= "<strong> Kategori: </strong>".getDataByID('master_items',$request->input('category_id'))->name;
-            $category_id = $request->input('category_id');
-        }else{
-            $category_id = "";
-        }
-        if($request->input('supplier_id')){
-            $search .= "<strong> Supplier: </strong>".getDataByID('suppliers',$request->input('supplier_id'))->name;
-            $supplier_id = $request->input('supplier_id');
-        }else{
-            $supplier_id = "";
-        }
-        if($request->input('start_date') || $request->input('end_date')){
-            $search .= "<strong> Periode: </strong>".$request->input('start_date'). " - ". $request->input('end_date');
-            $start_date = $request->input('start_date');
-            $end_date = $request->input('end_date');
-        }else{
-            $start_date = "";
-            $end_date = "";
-        }
-
-        if (isAdministrator()){
-
-            $query = DB::table('po')
-            ->select('po.*','suppliers.name AS supplier','users.name AS created','purchase_requisitions.doc_no AS pr_no')
-            ->leftJoin('suppliers', 'suppliers.id', '=', 'po.supplier_id')
-            ->leftJoin('purchase_requisitions', 'purchase_requisitions.id', '=', 'po.purchase_id')
-            ->leftJoin('users', 'users.id', '=', 'po.created_by')
-            ->when(!empty($data['pr_no']), function ($query) use ($data) {
-                return $query->where('purchase_requisitions.doc_no','ilike','%'.$data['pr_no'].'%');
-            })
-            ->when(!empty($data['doc_no']), function ($query) use ($data) {
-                return $query->where('po.doc_no',$data['doc_no']);
-            })->when(!empty($data['category_id']), function ($query) use ($data) {
-                return $query->where('purchase_requisitions.category_id',$data['category_id']);
-            })->when(!empty($data['supplier_id']), function ($query) use ($data) {
-                return $query->where('po.supplier_id',$data['supplier_id']);
-            })->when(!empty($data['start_date']), function ($query) use ($data) {
-                if($data['end_date']){
-                    $start = date("Y-m-d",strtotime($data['start_date']));
-                    $end   = date("Y-m-d",strtotime($data['end_date']."+1 day"));
-                    return $query->whereBetween('po.created_at', [$start , $end]);
-                }else{
-                    return $query->where('po.created_at', $data['start_date']);
-                }
-            })
-            ->orderBy('po.created_at','DESC')
-            ->paginate(50);
-
-        }
-
-        else if (isPurchasing() && Auth::user()->data_access == 1){
-
-            $query = DB::table('po')
-            ->select('po.*','suppliers.name AS supplier','users.name AS created','purchase_requisitions.doc_no AS pr_no')
-            ->leftJoin('suppliers', 'suppliers.id', '=', 'po.supplier_id')
-            ->leftJoin('purchase_requisitions', 'purchase_requisitions.id', '=', 'po.purchase_id')
-            ->leftJoin('users', 'users.id', '=', 'po.created_by')
-            ->where('po.approved_by', Auth::user()->id)
-            ->when(!empty($data['pr_no']), function ($query) use ($data) {
-                return $query->where('purchase_requisitions.doc_no',$data['pr_no']);
-            })
-            ->when(!empty($data['doc_no']), function ($query) use ($data) {
-                return $query->where('po.doc_no',$data['doc_no']);
-            })->when(!empty($data['category_id']), function ($query) use ($data) {
-                return $query->where('purchase_requisitions.category_id',$data['category_id']);
-            })->when(!empty($data['supplier_id']), function ($query) use ($data) {
-                return $query->where('po.supplier_id',$data['supplier_id']);
-            })->when(!empty($data['start_date']), function ($query) use ($data) {
-                if($data['end_date']){
-                    $start = date("Y-m-d",strtotime($data['start_date']));
-                    $end   = date("Y-m-d",strtotime($data['end_date']."+1 day"));
-                    return $query->whereBetween('po.created_at', [$start , $end]);
-                }else{
-                    return $query->where('po.created_at', $data['start_date']);
-                }
-            })
-            ->orderBy('po.created_at','DESC')
-            ->paginate(50);
-
-        } else if (isPurchasing() && Auth::user()->data_access == 2){
-            $query = DB::table('po')
-            ->select('po.*','suppliers.name AS supplier','purchase_requisitions.doc_no AS pr_no')
-            ->leftJoin('suppliers', 'suppliers.id', '=', 'po.supplier_id')
-            ->leftJoin('purchase_requisitions', 'purchase_requisitions.id', '=', 'po.purchase_id')
-            //->where('po.created_by', Auth::user()->id)
-            ->when(!empty($data['pr_no']), function ($query) use ($data) {
-                return $query->where('purchase_requisitions.doc_no',$data['pr_no']);
-            })->when(!empty($data['doc_no']), function ($query) use ($data) {
-                return $query->where('po.doc_no',$data['doc_no']);
-            })->when(!empty($data['category_id']), function ($query) use ($data) {
-                return $query->where('purchase_requisitions.category_id',$data['category_id']);
-            })->when(!empty($data['supplier_id']), function ($query) use ($data) {
-                return $query->where('po.supplier_id',$data['supplier_id']);
-            })->when(!empty($data['start_date']), function ($query) use ($data) {
-                if($data['end_date']){
-                    $start = date("Y-m-d",strtotime($data['start_date']));
-                    $end   = date("Y-m-d",strtotime($data['end_date']."+1 day"));
-                    return $query->whereBetween('po.created_at', [$start , $end]);
-                }else{
-                    return $query->where('po.created_at', $data['start_date']);
-                }
-            })
-            ->orderBy('po.created_at','DESC')
-            ->paginate(50);
-        }
-
-        $po = $query->appends(array(
-            'doc_no'      => $doc_no,
-            'category_id' => $category_id,
-            'supplier_id' => $supplier_id,
-            'start_date'  => $start_date,
-            'end_date'    => $end_date,
-        ));
 
         $supplier = DB::table('suppliers')->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
-        $category = DB::table('master_items')->where('status', 1)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
+        $purchaser = User::where('type',4)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Pilih Purchaser…', '');
+        $project = Project::where('status', 1)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
 
-
-        return view('purchase.po.search', compact('po','supplier','category','search'));
+        return view('purchase.po.search', compact('data','supplier','project','search','purchaser','query'));
     }
 
 
@@ -1070,7 +940,6 @@ class PoController extends Controller
     public function print_merge(Request $request)
     {
         $id = explode(',',$request->get('po_id'));
-
         $po_data  =  PurchaseOrder::whereIn('id',$id)
         ->orderBy('created_at','DESC')
         ->get();
@@ -1085,9 +954,8 @@ class PoController extends Controller
         $data = $request->all();
 
         if ($request->get('statusExport')==0) {
-
             $date = date('d-m-Y', strtotime($request->get('start_date')));
-            return Excel::download(new PoExport($request->get('category_id'), $request->get('supplier_id'), $request->get('start_date'), $request->get('end_date')), 'Report-PO-'.$date.'.xlsx');
+            return Excel::download(new PoExport($request->get('project_id'), $request->get('supplier_id'), $request->get('start_date'), $request->get('end_date')), 'Report-PO-'.$date.'.xlsx');
         } else{
 
             $query = DB::table('po')
@@ -1099,8 +967,8 @@ class PoController extends Controller
             ->leftJoin('supplier_contacts', 'suppliers.id', '=', 'supplier_contacts.supplier_id')
             ->when(!empty($data['doc_no']), function ($query) use ($data) {
                 return $query->where('po.doc_no',$data['doc_no']);
-            })->when(!empty($data['category_id']), function ($query) use ($data) {
-                return $query->where('purchase_requisitions.category_id',$data['category_id']);
+            })->when(!empty($data['project_id']), function ($query) use ($data) {
+                return $query->where('purchase_requisitions.project_id',$data['project_id']);
             })->when(!empty($data['supplier_id']), function ($query) use ($data) {
                 return $query->where('po.supplier_id',$data['supplier_id']);
             })

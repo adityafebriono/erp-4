@@ -62,6 +62,7 @@ class MonitoringItemController extends Controller
             'purchase_items.*',
             'purchase_requisitions.doc_no AS no_pr',
             'purchase_requisitions.type',
+            'departments.name AS department',
             'master_item_products.part_number',
             'purchases.created_at AS created',
             'purchase_requisitions.status AS statusPR',
@@ -70,6 +71,7 @@ class MonitoringItemController extends Controller
         )
         ->leftJoin('master_item_products', 'master_item_products.id', '=', 'purchase_items.product_id')
         ->leftJoin('purchase_requisitions', 'purchase_requisitions.id', '=', 'purchase_items.pr_id')
+        ->leftJoin('departments', 'purchase_requisitions.department_id', '=', 'departments.id')
         ->leftJoin('purchases', 'purchases.id', '=', 'purchase_items.purchase_id')
         ->leftJoin('users', 'users.id', '=', 'purchase_items.assigned_id')
         ->where('purchase_items.status', 4)

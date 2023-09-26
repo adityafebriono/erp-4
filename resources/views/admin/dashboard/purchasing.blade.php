@@ -114,7 +114,7 @@
                                     <thead>
                                         <tr>
                                             <th>NO. PR</th>
-                                            <th>Kategori</th>
+                                            <th>PROJECT</th>
                                             <th>KAPAL</th>
                                             <th>TIPE DPM</th>
                                             <th>TGL DIBUAT</th>

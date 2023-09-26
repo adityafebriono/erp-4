@@ -17,14 +17,12 @@
     <div class="bgc-white bd bdrs-3 p-20 mB-20">
         <div class="mB-20 row">
             <div class="col-sm-6 ">
-                <a href="{{ route('purchasing.monitoring_pr') }}" class="" >
+                <a href="{{ route('purchasing.monitoring_pr') }}" class="nav-link">
                     <i class="ti-arrow-left"></i> Kembali
                 </a>
             </div>
             <div class="col-lg-6">
-                <a href="#" class="btn btn-success float-right text-uppercase" data-toggle="collapse" data-target="#filter">
-                    Filter | Export Data
-                </a>
+                <a href="#" data-toggle="collapse" data-target="#filter"  class="btn btn-outline border float-right"> <i class="ti-search icon-lg"></i> FILTER | EXPORT</a>
             </div>
         </div>
         <hr>
@@ -82,6 +80,7 @@
                     <th>QTY</th>
                     <th>STN</th>
                     <th>No. PR</th>
+                    <th>Department/Kapal</th>
                     <th>Purchaser</th>
                     <th>Tipe</th>
                     <th>Tgl Input</th>
@@ -107,6 +106,7 @@
                     {data: 'qty', name: 'qty', searchable: false},
                     {data: 'measure', name: 'measure', searchable: false},
                     {data: 'no_pr', name: 'purchase_requisitions.doc_no'},
+                    {data: 'department', name: 'departments.name'},
                     {data: 'purchaser', name: 'users.name'},
                     {data: 'type', name: 'purchase_requisitions.type'},
                     {data: 'created', name: 'purchases.created_at'},

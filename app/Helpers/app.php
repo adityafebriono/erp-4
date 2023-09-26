@@ -258,19 +258,19 @@ function getStatusPO($status, $raw = null)
 		}
 	} else if ($status == 2) {
 		if ($raw == null) {
-			return "<span class='badge' style='background: #f5ab35;color:#fff'>PO Issued</span>";
+			return "<span class='badge badge-warning'>PO Issued</span>";
 		} else {
 			return "PO Issued";
 		}
 	} else if ($status == 3) {
 		if ($raw == null) {
-			return "<span class='badge' style='background: #7774e7;color:#fff'>Perbaikan</span>";
+			return "<span class='badge badge-purple'>Perbaikan</span>";
 		} else {
 			return "Perbaikan";
 		}
 	} else if ($status == 4) {
 		if ($raw == null) {
-			return "<span class='badge badge-danger'>LPB Parsial</span>";
+			return "<span class='badge badge-primary'>LPB Parsial</span>";
 		} else {
 			return "LPB Parsial";
 		}
@@ -282,7 +282,7 @@ function getStatusPO($status, $raw = null)
 		}
 	} else if ($status == 6) {
 		if ($raw == null) {
-			return "<span class='badge'  style='background: #a207ff;color:#fff' >Cancel</span>";
+			return "<span class='badge badge-danger' >Cancel</span>";
 		} else {
 			return "Cancel";
 		}

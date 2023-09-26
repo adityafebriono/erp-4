@@ -17,7 +17,7 @@
     <div class="bgc-white bd bdrs-3 p-20 mB-20">
         <div class="row">
             <div class="col-sm-6 ">
-                <a href="{{ route('purchasing.pr') }}" class="btn btn-outline btn-lg">
+                <a href="{{ route('purchasing.pr') }}" class="nav-link">
                     <i class="ti-arrow-left"></i> Kembali
                 </a>
             </div>
@@ -27,9 +27,7 @@
                     <input type="hidden" name="pr_id">
                     <button type="submit" class="btn  btn-outline border float-right border ml-2" id="btnPrint"> <i class="ti-printer icon-lg"></i> PRINT</button>
                 </form>
-                <a href="#" data-toggle="collapse" data-target="#filter"  class="btn btn-info ml-2 float-right">
-                    Pencarian | Export Data
-                </a>
+                <a href="#" data-toggle="collapse" data-target="#filter"  class="btn btn-outline border float-right"> <i class="ti-search icon-lg"></i> FILTER | EXPORT</a>
             </div>
         </div>
 

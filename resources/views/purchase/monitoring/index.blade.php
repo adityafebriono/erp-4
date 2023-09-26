@@ -16,9 +16,7 @@
 
     <div class="mB-20 row">
         <div class="col-lg-12">
-            <a href="#" class="btn btn-info" data-toggle="collapse" data-target="#filter">
-                <i class="ti-search"></i> Pencarian | Export Data
-            </a>
+            <a href="#" data-toggle="collapse" data-target="#filter"  class="btn btn-outline border float-right"> <i class="ti-search icon-lg"></i> FILTER | EXPORT</a>
         </div>
     </div>
     <hr>
@@ -77,6 +75,7 @@
                 <th>QTY</th>
                 <th>STN</th>
                 <th>No. PR</th>
+                <th>Department/Kapal</th>
                 <th>Purchaser</th>
                 <th>Tipe</th>
                 <th>Tgl Input</th>
@@ -103,6 +102,7 @@
                     {data: 'qty', name: 'qty', searchable: false},
                     {data: 'measure', name: 'measure', searchable: false},
                     {data: 'no_pr', name: 'purchase_requisitions.doc_no'},
+                    {data: 'department', name: 'departments.name'},
                     {data: 'purchaser', name: 'users.name'},
                     {data: 'type', name: 'purchase_requisitions.type'},
                     {data: 'created', name: 'purchases.created_at'},

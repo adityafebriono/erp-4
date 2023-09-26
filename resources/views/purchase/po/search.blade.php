@@ -17,56 +17,55 @@
     <div class="bgc-white bd bdrs-3 p-20 mB-20">
      <div class="row">
             <div class="col-sm-6 ">
-                <a href="{{ route('purchasing.po.index') }}">
-                    <i class="ti-arrow-left"></i> Kembali
-                </a>
+                <a href="{{ route('purchasing.po.index') }}" class="nav-link"> <i class="ti-arrow-left"></i> Kembali  </a>
             </div>
             <div class="col-sm-6">
-
                 <a href="#" onclick="printAll()" class="btn btn-outline border float-right  ml-2">
                     <i class="ti-printer icon-lg"></i> Print
                 </a>
-                <a href="#" class="btn btn-info btn-md float-right" data-toggle="collapse" data-target="#filter">
-                    <i class="ti-search"></i> Pencarian
+                <a href="#" class="btn btn-outline border float-right" data-toggle="collapse" data-target="#filter">
+                    <i class="ti-search icon-lg"></i> FILTER  | EXPORT
                 </a>
             </div>
         </div>
         <hr>
+
         <div class="collapse mB-20" id="filter" aria-expanded="false">
-            <form class="form-horizontal" action="{{ route('purchasing.po.search')}}" method='GET'>
+            <form class="form-horizontal" id="form" method='GET'>
                 {{ csrf_field() }}
                 <div class="bd p-20">
-
                     <div class="form-group row">
-			            <div class="col-sm-3">
-                            <label>No. PR</label>
-                            <input type="text" name="pr_no" class="form-control">
+                        @if(Auth::user()->data_access == 1)
+                            <div class="col-auto">
+                                <label>Purchaser</label>
+                                {!! Form::select('purchaser_id', $purchaser, $data['purchaser_id'], ['class' => 'form-control select2']) !!}
+                            </div>
+                        @endif
+                        <div class="col-auto">
+                            <label>Project</label>
+                            {!! Form::select('project_id', $project, $data['project_id'], ['class' => 'form-control select2']) !!}
                         </div>
-                        <div class="col-sm-3">
-                            <label>Kategori</label>
-                            {!! Form::select('category_id', $category, old('category_id'), ['class' => 'form-control select2']) !!}
-                        </div>
-                        <div class="col-sm-3">
+                        <div class="col-auto">
                             <label>Supplier</label>
-                            {!! Form::select('supplier_id', $supplier, old('supplier_id'), ['class' => 'form-control select2']) !!}
+                            {!! Form::select('supplier_id', $supplier, $data['supplier_id'], ['class' => 'form-control select2']) !!}
                         </div>
-                        <div class="col-sm-3">
+                        <div class="col-auto">
                             <label>Periode</label>
                             <div class="input-group w-100">
-                                <input type="text" name="start_date" class="form-control datepicker m-r-n-1" placeholder="mm/dd/yyyy" id="inlineDate">
+                                <input type="text" name="start_date" class="form-control datepicker m-r-n-1" placeholder="mm/dd/yyyy"  required value="{{ $data['start_date'] }}">
                                 <div class="input-group-prepend">
                                     <div class="input-group-text">ke</div>
                                 </div>
-                                <input type="text" name="end_date"  class="form-control datepicker" placeholder="mm/dd/yyyy" id="inlineDate">
+                                <input type="text" name="end_date"  class="form-control datepicker" placeholder="mm/dd/yyyy"  required  value="{{ $data['end_date'] }}">
                             </div>
                         </div>
                     </div>
-
                     <div class="row">
                         <div class="col-sm-12">
-                            <div class="float-right">
-                                <button type="submit" class="btn btn-danger">CARI</button>
-                            </div>
+                            <input type="hidden" value="" name="statusExport">
+                            <button type="submit" class="btn btn-info"  id="btn-filter">CARI</button>
+                            <button type="submit" class="btn btn-success" id="btn-export-item">EXPORT ITEM</button>
+                            <button type="submit" class="btn btn-warning" id="btn-export">EXPORT PO</button>
                         </div>
                     </div>
                 </div>
@@ -74,102 +73,149 @@
         </div>
 
         <p>{!! $search !!}</p>
-        <table id="dataTables" class="table table-striped table-bordered" cellspacing="0" width="100%">
-            <thead>
-                <tr>
-                    <th style="width:50px">
-                        <input class="magic-checkbox" name="checkedAll" id="checkedAll" type="checkbox"> <label for="checkedAll"></label>
-                    </th>
-		            <th>No. PR</th>
-                    <th>No. PO</th>
-                    <th>Total Amount</th>
-                    <th>Supplier</th>
-                    @if(Auth::user()->data_access ==1 )
-                        <th>Purchaser</th>
-                    @endif
-                    <th>Tgl Input</th>
-                    <th>Status</th>
-                    <th>Aksi</th>
-                </tr>
-            </thead>
-
-            <tbody>
-                @if(count($po) > 0)
-                @foreach ($po as $item)
-                    <tr >
-                        <td class="text-center">
-                            <input type='checkbox' name='po_id[]' class='po_id checkSingle magic-checkbox'  value='{{ Hashids::encode($item->id) }}'  id="checkbox_{{ $item->id }}"><label for="checkbox_{{ $item->id }}"></label>
-                        </td>
-			            <td>{{ $item->pr_no }}</td>
-                        <td>{{ $item->doc_no }}</td>
-                        <td><div class="currency" data-content="{{ getCurrencySymbol($item->currency) }}">{{ ($item->currency=='IDR') ? format_number(numberPrecision($item->payment_amount)) : format_number($item->payment_amount) }} </div></td>
-                        <td>{{ $item->supplier }}</td>
-                        @if(Auth::user()->data_access ==1 )
-                            <td>{{ $item->created }}</td>
+        <div class="table-responsive mt-2">
+            <table id="dataTables" class="table table-striped table-bordered" cellspacing="0" width="100%">
+                <thead>
+                    <tr>
+                        <th> </th>
+                        <th>No. PO</th>
+                        <th>No. PR</th>
+                        <th>Supplier</th>
+                        @if(Auth::user()->data_access == 1)
+                            <th>Purchaser</th>
                         @endif
-                        <td>{{ date('d/m/Y',strtotime( $item->created_at)) }}</td>
-                        <td>{!! getStatusPO($item->status) !!}</td>
-                        <td>
-                            <div class="btn-group">
-                                @if($item->status == 3 &&  $item->created = Auth::user()->id)
-                                    <a href="{{ route('purchasing.po.edit', Hashids::encode($item->id)) }}" title='Edit' data-toggle='tooltip' class='btn btn-outline'><span class='ti-pencil icon-lg'></span> </a>
-                                @endif
-                                @if($item->status == 2 || $item->status == 4 || $item->status == 5)
-                                    <a class="btn btn-outline" href="#" title="Print Data" onclick='printExternal("/purchasing/po_print/{{ Hashids::encode($item->id) }}/print")' data-toggle='tooltip' ><i class="ti-printer icon-lg"></i></a>
-                                @endif
-                                <a href="{{ route('purchasing.po.show', Hashids::encode($item->id)) }}" title="{{ trans('app.show_title') }}" data-toggle='tooltip' class='btn btn-outline'><span class='ti-eye text-info icon-lg'></span> </a>
-                                @if($item->status == 2 && Auth::user()->data_access==1)
-                                    {!! Form::open(['method' => 'POST', 'route' => ['purchasing.po.revision'], 'id'=>'form-dpm']) !!}
-                                        <input name="id" type="hidden" value="{{ $item->id }}">
-                                        <button type="submit" title="Perbaikan" data-toggle='tooltip' class='btn btn-outline' id="btn-revision"><span class='ti-pencil icon-lg'></span> </button>
-                                    </form>
-                                @endif
-                            </div>
-                        </td>
+                        <th>Tgl Update</th>
+                        <th>Status</th>
+                        <th>Aksi</th>
                     </tr>
-                @endforeach
-                @else
-                    <tr><td colspan="9" class="text-center"> Data tidak ditemukan</td></tr>
-                @endif
-            </tbody>
-        </table>
-        {{ $po->links() }}
+                </thead>
+            </table>
+        </div>
     </div>
 
 @endsection
 
 @section('js')
+    <script>
+        
+        $(document).ready(function() {
+            var rows_selected = [];
+            var table =  $('#dataTables').DataTable({
+                processing: true,
+                serverSide: true,
+                ajax: '{{ route('purchasing.po.datatables', $query) }}',
+                "pageLength": 50,
+                'columnDefs': [{
+                    'targets': 0,
+                    'searchable': false,
+                    'orderable': false,
+                    'width': '1%',
+                    'className': 'text-center',
+                    'render': function (data, type, full, meta){
+                        return '<input type="checkbox" class="magic-checkbox po_id" value="'+ data +'" ><label></label>';
+                    }}
+                ],
+                columns: [
+                    {data: 'id'},
+                    {data: 'doc_no', name: 'doc_no'},
+                    {data: 'no_pr', name: 'purchase_requisitions.doc_no'},
+                    {data: 'supplier', name: 'suppliers.name'},
+                    @if(Auth::user()->data_access == 1)
+                        {data: 'created', name: 'users.name'},
+                    @endif
+                    {data: 'created_at', name: 'created_at', searchable: false},
+                    {data: 'status', name: 'status', searchable: false},
+                    {data: 'action', name: 'action', orderable: false, searchable: false}
+                ],
+                @if(Auth::user()->data_access == 1)
+                    "order": [[ 5, "desc" ]],
+                @else
+                    "order": [[ 4, "desc" ]],
+                @endif
+                'rowCallback': function(row, data, dataIndex){
+                    var rowId = data['id'];
+                    if($.inArray(rowId, rows_selected) !== -1){
+                        $(row).find('input[type="checkbox"]').prop('checked', true);
+                        $(row).addClass('selected');
+                    }
+                }
 
-<script  type='text/javascript'>
-    function printExternal(url) {
-        var printWindow = window.open(url, 'Print', 'left=200, top=200, width=950, height=800, toolbar=0, resizable=0');
-        printWindow.addEventListener('load', function() {
-            printWindow.print();
-        }, true);
-    }
+            });
+       
 
-    function printAll(po_data) {
-        $('.po_id:checkbox:checked').each(function() {
-            var po_id = $(this).val();
-            var date = new Date();
-            var mSec = date.getTime();
-            var url = '/purchasing/po_print/'+ po_id+'/print';
-            var printWindow = window.open(url, "Print"+mSec, 'left=200, top=200, width=950, height=800, toolbar=0, resizable=0');
-                printWindow.print();
-        });
-    }
+            $('#dataTables tbody').on('click', 'input[type="checkbox"]', function(e){
+                var $row = $(this).closest('tr');
+                var data = table.row($row).data();
+                var rowId = data['id'];
+                var index = $.inArray(rowId, rows_selected);
+                if(this.checked && index === -1){
+                    rows_selected.push(rowId);
+                } else if (!this.checked && index !== -1){
+                    rows_selected.splice(index, 1);
+                }
+                if(this.checked){
+                    $row.addClass('selected');
+                } else {
+                    $row.removeClass('selected');
+                }
+                $('#showSelected').text('');
+                $('#showSelected').text('Data Selected:'+ rows_selected.length);
+                e.stopPropagation();
+            });
 
-	$(document).ready(function() {
-        $(document).on('click', "#btn-revision", function(e) {
+
+            $('#dataTables').on('click', 'tbody td, thead th:first-child', function(e){
+                $(this).parent().find('input[type="checkbox"]').trigger('click');
+            });
+
+            $(document).on('click', ".btn-revision", function(e) {
+
+                var _this = $(this);
+                var form = _this.parents('form');
+
+                form.validate({
+                    onfocusout: false,
+                    invalidHandler: function(form, validator) {
+                        var errors = validator.numberOfInvalids();
+                        if (errors) {                    
+                            validator.errorList[0].element.focus();
+                        }
+                    }
+                });
+
+                e.preventDefault();
+                if (form.valid()) {
+                    Swal.fire({
+                        title: 'Konfirmasi', // Opération Dangereuse
+                        text: 'Data PO akan dikembalikan ke Purchaser untuk diperbaiki, Apakah anda yakin melanjutkan ini?', // Êtes-vous sûr de continuer ?
+                        type: 'question',
+                        showCancelButton: true,
+                        confirmButtonColor: 'null',
+                        cancelButtonColor: 'null',
+                        confirmButtonClass: 'btn btn-danger',
+                        cancelButtonClass: 'btn btn-primary',
+                        confirmButtonText: 'Ya, lanjut', // Oui, sûr
+                        cancelButtonText: 'Batal', // Annuler
+                    }).then(res => {
+                        if (res.value) {
+                        _this.closest("form").submit();
+                        }
+                    });
+                }
+
+            }); 
+
+            $(document).on('click', ".btn-cancel", function(e) {
 
             var _this = $(this);
-            var form = _this.parents('form');
+            var form  = _this.parents('form');
+            var input = _this.parents('form').find('input[name*="isPR"]');
 
             form.validate({
                 onfocusout: false,
                 invalidHandler: function(form, validator) {
                     var errors = validator.numberOfInvalids();
-                    if (errors) {
+                    if (errors) {                    
                         validator.errorList[0].element.focus();
                     }
                 }
@@ -179,53 +225,84 @@
             if (form.valid()) {
                 Swal.fire({
                     title: 'Konfirmasi', // Opération Dangereuse
-                    text: 'Data PO akan dikembalikan ke Purchaser untuk diperbaiki, Apakah anda yakin melanjutkan ini?', // Êtes-vous sûr de continuer ?
-                    type: 'question',
+                    text: 'Anda Yakin untuk melakukan Cancel PO?', // Êtes-vous sûr de continuer ?
+                    input: 'checkbox',
+                    inputValue: 0,
+                    inputPlaceholder: 'Checklist jika akan meng-cancel sampai dengan Purchase Request (PR). dan PR tidak dapat dibuat PO kembali',
                     showCancelButton: true,
-                    confirmButtonColor: 'null',
-                    cancelButtonColor: 'null',
                     confirmButtonClass: 'btn btn-danger',
                     cancelButtonClass: 'btn btn-primary',
                     confirmButtonText: 'Ya, lanjut', // Oui, sûr
                     cancelButtonText: 'Batal', // Annuler
-                }).then(res => {
-                    if (res.value) {
-                    _this.closest("form").submit();
+                    
+                })
+                .then(res => {
+                    if (res.value == 0 || res.value == 1) {
+                        input.val(res.value);
+                        console.log(res.value);
+                        _this.closest("form").submit();
                     }
                 });
+
             }
+
+            }); 
+
+
+            $(document).on("click", "#btnPrint", function(e) {
+                var form = this;
+                var arr_id = [];
+
+                $.each(rows_selected, function(index, rowId){
+                    arr_id.push(rowId);
+                });
+                if(arr_id.length === 0){
+                        Swal.fire(
+                            'Informasi',
+                            'Minimal Checklist 1 Item PO',
+                            'warning'
+                        );
+                        return false;
+                }else{
+                    var id = arr_id;
+                    $('input[name="po_id"]').val(id);
+                }
+            });
+
+
+            $('#btn-filter').click( function() {
+                $('form#form').attr('action',"{{ route('purchasing.po.search') }}");
+                if($('form#form').valid()){
+                    $('form#form').submit();
+                }
+            });
+
+            $('#btn-export').click( function(e) {
+                $('input[name="statusExport"]').val('1');
+                e.preventDefault();
+                $('form#form').attr('action',"{{ route('purchasing.po.export') }}");
+                if($('form#form').valid()){
+                    $('form#form').submit();
+                }
+            });
+
+            $(document).on('click', "#btn-export-item", function(e) {
+                $('input[name="statusExport"]').val('0');
+                e.preventDefault();
+                $('form#form').attr('action',"{{ route('purchasing.po.export') }}");
+                if($('form#form').valid()){
+                    $('form#form').submit();
+                }
+            });
 
         });
 
-        $("#checkedAll").change(function(){
-            if(this.checked){
-                $(".checkSingle").each(function(){
-                    this.checked=true;
-                })
-            }else{
-                $(".checkSingle").each(function(){
-                    this.checked=false;
-                })
-            }
-        });
-
-        $(".checkSingle").click(function () {
-            if ($(this).is(":checked")){
-            var isAllChecked = 0;
-            $(".checkSingle").each(function(){
-                if(!this.checked)
-                isAllChecked = 1;
-            })
-            if(isAllChecked == 0){
-                $("#checkedAll").prop("checked", true);
-            }
-            }else {
-                $("#checkedAll").prop("checked", false);
-            }
-        });
-
-
-    });
-
-</script>
-@endsection
+        function printExternal(url) {
+            var printWindow = window.open(url, 'Print', 'left=200, top=200, width=950, height=800, toolbar=0, resizable=0');
+            printWindow.addEventListener('load', function() {
+                printWindow.print();
+            }, true);
+        }
+       
+    </script>
+@stop

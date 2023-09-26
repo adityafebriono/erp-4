@@ -21,8 +21,11 @@
 	}
 </style>
 <div class="mB-40">
-	<div class="bgc-white p-30 bd">
-		<div class="row mb-1 justify-content-end">
+	<div class="bgc-white p-20 bd">
+		<div class="row mb-3 justify-content-end">
+			<div class="col-sm-6 ">
+                <a href="{{ route('purchasing.po.index') }}" class="nav-link"> <i class="ti-arrow-left"></i> Kembali  </a>
+            </div>
 			<div class="col-sm-6">
 				<a class="btn btn-outline float-right" href="#" title="Print Data" onclick='printExternal("/purchasing/po_print/{{ Hashids::encode($po->id) }}/print")'><i class="ti-printer icon-lg"></i></a>
 			</div>

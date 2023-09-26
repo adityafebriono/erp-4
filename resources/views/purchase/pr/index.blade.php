@@ -15,19 +15,13 @@
 
     <div class="bgc-white bd bdrs-3 p-20 mB-20">
         <div class="row">
-            <div class="col-sm-6 ">
-                <a href="#" class="btn btn-info" data-toggle="collapse" data-target="#filter">
-                    <i class="ti-search"></i> Pencarian | Export Data
-                </a>
-            </div>
-            <div class="col-sm-6">
-
+            <div class="col-sm-12 ">
                 <form class="form-horizontal" target="_blank" action="{{ route('purchasing.pr.print.merge')}}" method='POST'>
                     {{ csrf_field() }}
                     <input type="hidden" name="pr_id">
                     <button type="submit" class="btn  btn-outline float-right  border ml-2" id="btnPrint"> <i class="ti-printer icon-lg"></i> PRINT</button>
                 </form>
-                
+                <a href="#" data-toggle="collapse" data-target="#filter"  class="btn btn-outline border float-right"> <i class="ti-search icon-lg"></i> FILTER | EXPORT</a>
             </div>
         </div>
         <hr>
@@ -77,6 +71,7 @@
                 </div>
             </form>
         </div>
+        
         <div class="row mb-3">
             @if(Auth::user()->data_access==1)
                 <div class="col-lg-2">
@@ -163,11 +158,13 @@
 
         <div id="showSelected"></div>
 
-        <div class="alert alert-info">
-            <b>INFORMASI</b>: Halaman ini menampilkan Data PR yang masih pending/parsial. Gunakan fitur pencarian untuk melihat PR yang sudah diterbitkan menjadi PO.
-        </div>
+        @if(Auth::user()->data_access==2)
+            <div class="alert alert-info">
+                <b>INFORMASI</b>: Halaman ini menampilkan Data PR yang masih pending/parsial. Gunakan fitur pencarian untuk melihat PR yang sudah diterbitkan menjadi PO.
+            </div>
+        @endif
 
-        <table id="dataTables" class="table table-bordered" cellspacing="0" width="100%">
+        <table id="dataTables" class="table table-bordered mt-5" cellspacing="0" width="100%">
             <thead>
                 <tr>
                     <th style="width:50px" class="text-center">
