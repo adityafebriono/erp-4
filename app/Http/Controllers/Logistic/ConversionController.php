@@ -91,7 +91,7 @@ class ConversionController extends Controller
             return getStatusData($result->status);
         })
         ->editColumn('created_at', function ($result) {
-            return $result->created_at ? with(new Carbon($result->created_at))->format('d/m/Y') : '';
+            return $result->created_at ? with(new Carbon($result->created_at))->format('d/m/Y H:i:s') : '';
         })
         ->rawColumns(['action', 'status'])
         ->make(true);
@@ -107,11 +107,15 @@ class ConversionController extends Controller
             $invID = explode(',',$request->get('inv_id'));
 
             $inventory = DB::table('inventories')
-            ->select('inventories.*','locations.name AS locationName',
-            'master_item_products.name AS productName', 'master_item_products.code AS productCode', 'master_item_products.part_number AS productPartNumber',
+            ->select('inventories.*',
+            'locations.name AS locationName',
+            'companies.name AS companyName',
+            'master_item_products.name AS productName', 
+            'master_item_products.code AS productCode', 'master_item_products.part_number AS productPartNumber',
             'measures.name AS unit')
             ->leftJoin('master_item_products', 'master_item_products.id', '=', 'inventories.product_id')
             ->leftJoin('locations', 'locations.id', '=', 'inventories.location_id')
+            ->leftJoin('companies', 'locations.company_id', '=', 'companies.id')
             ->leftJoin('measures', 'measures.id', '=', 'master_item_products.measure_inventory')
             ->whereIn('inventories.id',$invID)
             ->get();  
@@ -121,13 +125,14 @@ class ConversionController extends Controller
                 $location [] = $item->location_id;
                 $locationID   = $item->location_id;
                 $locationName = $item->locationName;
+                $companyName = $item->companyName;
             }
 
             if(count(array_unique($location)) === 1 ){
 
                 $locationID = $locationID;
                 $locationName = $locationName;
-                return view('logistic.conversion.create', compact('item','locationID','locationName', 'inventory'));
+                return view('logistic.conversion.create', compact('item','locationID','locationName', 'inventory','companyName'));
 
             }else{
                 return redirect()->back()
@@ -231,8 +236,7 @@ class ConversionController extends Controller
             \DB::update("UPDATE inventories SET stock_onhand = CASE {$onhand} END, out = CASE {$out} END, stock_status = CASE {$status} END WHERE id in ({$ids})");
             \DB::update('UPDATE inventories SET stock_onhand = CASE '.$conversion_onhand.' END, "in" = CASE '.$conversion_in.' END, stock_status = CASE '.$conversion_status.' END WHERE id in ('.$conversion_ids.')');
 
-            $invHistoryStock = [];
-            $invHistoryConversion = [];
+            $invHistoryStock = $invHistoryConversion = [];
 
             for($i=0;$i < count($product);$i++) {
 

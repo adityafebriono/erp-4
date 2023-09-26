@@ -404,6 +404,7 @@ Route::group(['prefix' => 'logistic', 'as' => 'logistic.', 'middleware'=>['auth'
     Route::get('get_stock/{product_id?}/{product_type?}/{location_id?}', ['uses' => 'Logistic\InventoryController@getQty', 'as' => 'get_stock'] );
     Route::get('get_stock_product/{product_id?}/{location_id?}', ['uses' => 'Logistic\InventoryController@getStock', 'as' => 'get_stock_product'] );
     Route::get('get_inventory/{location_id?}', ['uses' => 'Logistic\InventoryController@loadData', 'as' => 'inventory.get_data'] );
+    Route::get('get_data_inventory/{location_id?}', ['uses' => 'Logistic\InventoryController@getData', 'as' => 'inventory.getdata'] );
 
     Route::get('history/{id}', ['uses' => 'Logistic\InventoryController@history','as' => 'inventory.history']);
     Route::get('history_export/{id}', ['uses' => 'Logistic\InventoryController@history_export','as' => 'inventory.history.export']);

@@ -1304,6 +1304,47 @@ class InventoryController extends Controller
     }
 
 
+
+    public function getData($location_id = null,Request $request)
+    {
+
+        $query = DB::table('inventories')
+        ->select('inventories.*',
+            'master_item_products.name AS productName', 
+            'master_item_products.code AS productCode',
+            'master_item_products.part_number AS productPartNumber',
+            'measures.name AS unit'
+        )
+        ->leftJoin('master_item_products', 'master_item_products.id', '=', 'inventories.product_id')
+        ->leftJoin('measures', 'measures.id', '=', 'inventories.measure_id')
+        ->where('location_id', $location_id)
+        ->where(function ($query) use ($request) {
+            $query->where('master_item_products.name', 'ilike','%'.$request->q.'%')
+            ->orWhere('master_item_products.code', 'ilike','%'.$request->q.'%')
+            ->orWhere('master_item_products.part_number', 'ilike','%'.$request->q.'%');
+        })
+        ->get();
+
+        $result = array();
+        foreach ($query as $val) {
+            $result[] = array(
+                'id'          => $val->id,
+                'name'        => $val->productName,
+                'code'        => $val->productCode,
+                'rack'        => $val->code_rack,
+                'part_number' => $val->productPartNumber,
+                'unit'        => $val->unit,
+                'stock'       => $val->stock_onhand,
+                'stock_min'   => $val->stock_min,
+                'stock_max'   => $val->stock_max,
+                'location_id'   => $val->location_id
+            );
+        }
+        return response()->json($result);
+    }
+
+
+
     public function detail($uuid){
 
         $inv = DB::table('inventories')
@@ -1354,6 +1395,7 @@ class InventoryController extends Controller
         return view('logistic.inventory.qr', compact('qr'));
     }
 
+
     public function getStock($product_id, $location_id)
     {
 
@@ -1368,6 +1410,7 @@ class InventoryController extends Controller
         ->first();
         return response()->json($query);
     }
+
 
     public function import(Request $request){
 

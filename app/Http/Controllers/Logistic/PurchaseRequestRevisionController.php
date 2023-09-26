@@ -122,7 +122,7 @@ class PurchaseRequestRevisionController extends Controller
             "normal" => "Normal",
             "urgent" => "Urgent",
         );
-        $pr = PurchaseRequest::findOrFail($id['0']);
+        $pr = PurchaseRequest::findOrFail($id['0']);    
         $project   = Project::findOrFail($pr->project_id);
         $category = implode(',',$project->category);
       

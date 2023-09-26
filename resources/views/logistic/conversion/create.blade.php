@@ -21,6 +21,20 @@
             <h6>Konversi Satuan</h6>
             <hr class='mB-30'>
             <div class="form-group row">
+                <label  class="col-sm-2 text-right">Perusahaan<span class="text-danger">*</span></label>
+                <div class="col-sm-3">
+                    {{ $companyName }}
+                </div>
+            </div>
+
+            <div class="form-group row">
+                <label  class="col-sm-2 text-right">Warehouse</label>
+                <div class="col-sm-3">
+                    {{ $locationName }}
+                </div>
+            </div>
+
+            <div class="form-group row mt-4">
                 <label  class="col-sm-2 text-right">Operator <span class="text-danger">*</span></label>
                 <div class="col-sm-4">
                     {!! Form::text('operator', old('operator'), ['class' => 'form-control', 'required' => '']) !!}
@@ -30,12 +44,6 @@
                             {{ $errors->first('operator') }}
                         </p>
                     @endif
-                </div>
-            </div>
-            <div class="form-group row">
-                <label  class="col-sm-2 text-right">Lokasi<span class="text-danger">*</span></label>
-                <div class="col-sm-3">
-                    {!! Form::text('operator', $locationName, ['class' => 'form-control', 'required' => '','readonly' => 'readonly']) !!}
                 </div>
             </div>
 
@@ -119,7 +127,7 @@
             allowClear: true,
             minimumInputLength: 3,
             ajax: {
-                url:"{{ route('logistic.inventory.get_data') }}/" + $location.val(),
+                url:"{{ route('logistic.inventory.getdata') }}/" + $location.val(),
                 dataType: 'json',
                 delay: 250,
                 processResults: function (data) {

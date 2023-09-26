@@ -100,7 +100,7 @@
                     {data: 'status', name: 'status', orderable:false,searchable: false},
                     {data: 'action', name: 'action',orderable:false, searchable: false},
                 ],
-                "order": [[ 3, "desc" ]]
+                "order": [[ 2, "desc" ]]
             });
 
             $('#btn-filter').click( function() {
