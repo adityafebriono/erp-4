@@ -77,7 +77,8 @@
                                 {!! $item->productPartNumber != NULL ? '<small> PN: '.$item->productPartNumber.'</small>' : '' !!} 
                             </td>
                                 <td class="text-center">{{ $item->stock_onhand }} {{ $item->unit }}
-                                <input name="stock_qty[]" type="hidden"  class="form-control" value="{{ $item->stock_onhand }}">
+                                <input name="stock_out[]" type="hidden" class="form-control" value="{{ $item->out }}">
+                                <input name="stock_qty[]" type="hidden" class="form-control" value="{{ $item->stock_onhand }}">
                                 <input name="stock_min[]" type="hidden" class="form-control" value="{{ $item->stock_min }}">
                                 <input name="stock_max[]" type="hidden" class="form-control" value="{{ $item->stock_max }}">
                             </td>
@@ -97,6 +98,7 @@
                             <input name="conversion_stock[]" type="hidden" id="conversion_stock_{{ $no }}"  class="form-control" value="">
                             <input name="conversion_stock_min[]" type="hidden" id="conversion_stock_min_{{ $no }}"  class="form-control" value="">
                             <input name="conversion_stock_max[]" type="hidden" id="conversion_stock_max_{{ $no }}"  class="form-control" value="">
+                            <input name="conversion_stock_in[]" type="hidden" id="conversion_stock_in_{{ $no }}"  class="form-control" value="">
                         </tr>
                         @php
                             $no++;
@@ -146,6 +148,7 @@
                                 stock: item.stock,
                                 stock_min: item.stock_min,
                                 stock_max: item.stock_max,
+                                stock_in: item.in,
                             }
                         })
                     };
@@ -157,6 +160,7 @@
             $('#conversion_id_'+id).val($('#'+id).select2('data')[0].id);
             $('#conversion_unit_'+id).text($('#'+id).select2('data')[0].measure);
             $('#conversion_stock_'+id).val($('#'+id).select2('data')[0].stock);
+            $('#conversion_stock_in_'+id).val($('#'+id).select2('data')[0].stock_in);
             $('#conversion_stock_min_'+id).val($('#'+id).select2('data')[0].stock_min);
             $('#conversion_stock_max_'+id).val($('#'+id).select2('data')[0].stock_max);
         });

@@ -107,12 +107,15 @@ class ConversionController extends Controller
             $invID = explode(',',$request->get('inv_id'));
 
             $inventory = DB::table('inventories')
-            ->select('inventories.*',
-            'locations.name AS locationName',
-            'companies.name AS companyName',
-            'master_item_products.name AS productName', 
-            'master_item_products.code AS productCode', 'master_item_products.part_number AS productPartNumber',
-            'measures.name AS unit')
+            ->select(
+                'inventories.*',
+                'locations.name AS locationName',
+                'companies.name AS companyName',
+                'master_item_products.name AS productName', 
+                'master_item_products.code AS productCode', 
+                'master_item_products.part_number AS productPartNumber',
+                'measures.name AS unit'
+            )
             ->leftJoin('master_item_products', 'master_item_products.id', '=', 'inventories.product_id')
             ->leftJoin('locations', 'locations.id', '=', 'inventories.location_id')
             ->leftJoin('companies', 'locations.company_id', '=', 'companies.id')
@@ -205,7 +208,7 @@ class ConversionController extends Controller
             
             for($i=0;$i < count($product);$i++) {
                 $stock_onhand   = 0;
-                $stock_out      = $request->get('stock_qty')[$i];
+                $stock_out      = $request->get('stock_qty')[$i] + $request->get('stock_out')[$i];
                 $stock_status   = getStatusInventory($request->get('stock_max')[$i], $request->get('stock_min')[$i], $stock_onhand,'raw');
                 
                 $ids[]          = $request->get('inv_id')[$i];
@@ -214,7 +217,7 @@ class ConversionController extends Controller
                 $status[]       = "WHEN id = {$request->get('inv_id')[$i]} THEN '".$stock_status."'";
 
                 $con_onhand   = $request->get('conversion_stock')[$i] + $request->get('conversion_qty')[$i];
-                $con_in       = $request->get('conversion_qty')[$i];
+                $con_in       = $request->get('conversion_qty')[$i] + $request->get('conversion_stock_in')[$i];
                 $con_status   = getStatusInventory($request->get('conversion_stock_max')[$i], $request->get('conversion_stock_min')[$i], $con_onhand,'raw');
             
                 $conversion_ids[]         = $request->get('conversion_inv_id')[$i];

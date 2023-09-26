@@ -1337,7 +1337,9 @@ class InventoryController extends Controller
                 'stock'       => $val->stock_onhand,
                 'stock_min'   => $val->stock_min,
                 'stock_max'   => $val->stock_max,
-                'location_id'   => $val->location_id
+                'in'         => $val->in,
+                'out'         => $val->out,
+                'location_id' => $val->location_id
             );
         }
         return response()->json($result);
