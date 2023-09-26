@@ -133,6 +133,41 @@ class PurchaseRequisition extends Model
    }
 
 
+
+   public static function getStats($assign_id = null){
+
+      $where = '';
+      if($assign_id){
+          $where =  "
+          RIGHT JOIN
+            (SELECT pr_id 
+               FROM purchase_items 
+               WHERE purchase_items.po_status IN (0,2)
+               AND purchase_items.status = 4
+               AND purchase_items.assigned_id = ". $assign_id."
+               GROUP BY pr_id
+            ) t2 ON t2.pr_id = purchase_requisitions.id";
+      }
+      
+      $sql = "
+
+          SELECT 
+          COALESCE(SUM(CASE WHEN purchase_requisitions.status = 0 THEN 1 ELSE 0 END),0) AS elevated_po,
+          COALESCE(SUM(CASE WHEN purchase_requisitions.status = 1 THEN 1 ELSE 0 END),0) AS on_progress,
+          COALESCE(SUM(CASE WHEN purchase_requisitions.status = 2 THEN 1 ELSE 0 END),0) AS parsial,
+          COALESCE(SUM(CASE WHEN purchase_requisitions.status = 6 THEN 1 ELSE 0 END),0) AS revision,
+          COALESCE(SUM(CASE WHEN purchase_requisitions.status = 4 THEN 1 ELSE 0 END),0) AS done,
+          COALESCE(SUM(CASE WHEN purchase_requisitions.status = 5 THEN 1 ELSE 0 END),0) AS close
+          FROM purchase_requisitions
+          $where
+      ";
+      return DB::select( DB::raw($sql));
+
+  }
+
+
+
+
    public function searchableAs()
    {
        return 'purchase_requisition';

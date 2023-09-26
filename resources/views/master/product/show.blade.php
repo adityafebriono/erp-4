@@ -26,7 +26,7 @@
                 <div class="row">
                     <label class="col-sm-2">Kategori</label>
                     <div class="col-sm-4">
-                        : {{ $product->item->name }}
+                        : {{ ($product->item) ? $product->item->name  : ''}}
                     </div>
                 </div>
 
@@ -47,21 +47,21 @@
                 <div class="row">
                     <label class="col-sm-2">Brand</label>
                     <div class="col-sm-8">
-                        : {{ $product->brand->name }}
+                        : {{ ($product->brand) ? $product->brand->name : '' }}
                     </div>
                 </div>
 
                 <div class="row">
                     <label class="col-sm-2">Satuan</label>
                     <div class="col-sm-8">
-                        : {{ $product->measure->name }}
+                        : {{ ($product->measure) ? $product->measure->name : '' }}
                     </div>
                 </div>
 
                 <div class="row">
                     <label class="col-sm-2">Satuan Inventory</label>
                     <div class="col-sm-8">
-                        : {{ $product->measureInventory->name }}
+                        : {{ ($product->measureInventory) ? $product->measureInventory->name  : ''}}
                     </div>
                 </div>
 

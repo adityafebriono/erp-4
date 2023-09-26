@@ -74,7 +74,11 @@ class PrController extends Controller
         $type = $this->type;
         $status = $this->status;
         $project = Project::where('status', 1)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
-        return view('purchase.pr.index',compact('location','project','status','type'));
+        
+        if(Auth::user()->data_access==1) $statistic = PurchaseRequisition::getStats();
+        else $statistic = PurchaseRequisition::getStats(Auth::user()->id);
+
+        return view('purchase.pr.index',compact('location','project','status','type','statistic'));
     }
 
     public function datatables(Request $request)

@@ -235,7 +235,7 @@ function getStatusPR($status, $raw = null)
 		}
 	}else if ($status == 6) {
 		if ($raw == null) {
-			return "<span class='badge badge-danger'>Revisi</span>";
+			return "<span class='badge badge-purple'>Revisi</span>";
 		} else {
 			return "Revisi";
 		}

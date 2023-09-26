@@ -77,6 +77,89 @@
                 </div>
             </form>
         </div>
+        <div class="row mb-3">
+            @if(Auth::user()->data_access==1)
+                <div class="col-lg-2">
+                    <div class="layers bd p-20">
+                        <div class="layer w-100">
+                            <h6 class="mb-0">Elevated PO</h6>
+                        </div>
+                        <div class="layer w-100">
+                            <div class="peer peer-greed">
+                                <h5 class="font-weight-bold fa-2x mb-0 text-warning">{{ $statistic[0]->elevated_po }}</h5>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            @endif
+            <div class="col-lg-2">
+                <div class="layers bd p-20">
+                    <div class="layer w-100">
+                        <h6 class="mb-0">On Progress</h6>
+                    </div>
+                    <div class="layer w-100">
+                        <div class="peer peer-greed">
+                            <h5 class="font-weight-bold fa-2x mb-0 text-info">{{ $statistic[0]->on_progress }}</h5>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-2">
+                <div class="layers bd p-20">
+                    <div class="layer w-100">
+                        <h6 class="mb-0">Parsial</h6>
+                    </div>
+                    <div class="layer w-100">
+                        <div class="peer peer-greed">
+                            <h5 class="font-weight-bold fa-2x mb-0 text-primary ">{{ $statistic[0]->parsial }}</h5>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-2">
+                <div class="layers bd p-20">
+                    <div class="layer w-100">
+                        <h6 class="mb-0">Revisi</h6>
+                    </div>
+                    <div class="layer w-100">
+                        <div class="peer peer-greed">
+                            <h5 class="font-weight-bold fa-2x mb-0 text-purple">{{ $statistic[0]->revision }}</h5>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            @if(Auth::user()->data_access==1)
+
+                <div class="col-lg-2">
+                    <div class="layers bd p-20">
+                        <div class="layer w-100">
+                            <h6 class="mb-0">Close</h6>
+                        </div>
+                        <div class="layer w-100">
+                            <div class="peer peer-greed">
+                                <h5 class="font-weight-bold fa-2x mb-0 text-danger">{{ $statistic[0]->close }}</h5>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-2">
+                    <div class="layers bd p-20">
+                        <div class="layer w-100">
+                            <h6 class="mb-0">Done</h6>
+                        </div>
+                        <div class="layer w-100">
+                            <div class="peer peer-greed">
+                                <h5 class="font-weight-bold fa-2x mb-0 text-success">{{ $statistic[0]->done }}</h5>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            @endif
+
+        </div>
 
         <div id="showSelected"></div>
 
