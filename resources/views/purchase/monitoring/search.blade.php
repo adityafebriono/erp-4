@@ -35,7 +35,7 @@
                 <div class="bd p-20">
                     <div class="form-group row">
                         <div class="col-auto">
-                            <label>Tipe PR</label>
+                            <label>Purchaser</label>
                             {!! Form::select('assigned_id', $purchaser, $data['assigned_id'], ['class' => 'form-control select2']) !!}
                         </div>
                         <div class="col-auto">

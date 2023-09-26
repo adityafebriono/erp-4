@@ -52,7 +52,7 @@
 							<div class="col-sm-8">: <a href="{{ route('logistic.monitoring.dpm.detail', ['id' => Hashids::encode($po->dpm_id)]) }}" target="_blank"> {{ $po->dpm_no }} </a></div>
 						</div>
 						<div class="row">
-							<label class="col-sm-4">Departmen/Kapal </label>
+							<label class="col-sm-4">Departemen/Kapal </label>
 							<div class="col-sm-7">: {{ $po->department }}</div>
 						</div>
 						<div class="row">
