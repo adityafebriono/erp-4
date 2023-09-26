@@ -192,7 +192,7 @@
 							<td class="border-0">: {{ $po->pr_no }}</td>
 						</tr>
 						<tr>
-							<td class="border-0">Nama Departmen/Kapal</td>
+							<td class="border-0">Departemen/Kapal</td>
 							<td class="border-0">: {{ $po->department }}</td>
 						</tr>
 						@if ($po->delivery_date != NULL)
