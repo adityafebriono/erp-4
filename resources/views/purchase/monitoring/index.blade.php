@@ -104,7 +104,7 @@
                     {data: 'measure', name: 'measure', searchable: false},
                     {data: 'no_pr', name: 'purchase_requisitions.doc_no'},
                     {data: 'purchaser', name: 'users.name'},
-                    {data: 'type', name: 'type'},
+                    {data: 'type', name: 'purchase_requisitions.type'},
                     {data: 'created', name: 'purchases.created_at'},
                     {data: 'action', name: 'action', orderable: false, searchable: false}
                 ],
