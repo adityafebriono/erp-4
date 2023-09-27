@@ -23,7 +23,6 @@
 				'id' => 'form-spb'
 			])
 		!!}
-            <input type="hidden" name="location_id" value="{{ $spb->location_id }}">
 
             <div class="bgc-white p-30 bd">
 

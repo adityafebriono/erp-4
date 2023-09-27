@@ -236,7 +236,6 @@
 								])
 							!!}
 								<input type="hidden" name="tipe" value="{{ $spb->type }}">
-								<input type="hidden" name="location_id" value="{{ $spb->location_id }}">
 								<input class="btn btn-success text-uppercase fsz-sm fw-600"  type="submit" name="publish" id="btn-submit" value="Publish">
 							{!! Form::close() !!}
 						</div>
