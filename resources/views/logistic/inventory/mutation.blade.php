@@ -21,12 +21,12 @@
             <div class="mB-20 mT-10">
                 <div class="row">
                     <div class="col-sm-6">
-                        <a  href="{{ route('logistic.inventory.mutation.summary_month') }}" class="btn btn-outline border text-uppercase fsz-sm fw-600">
+                        <a  href="{{ route('logistic.inventory.mutation.summary_month') }}" class="btn btn-outline border-dark text-uppercase fsz-sm fw-600">
                             <i class="fa fa-database icon-lg"></i> Summary Bulanan
                         </a>
                     </div>
                     <div class="col-sm-6">
-                        <a  href="#" data-toggle="collapse" data-target="#filter" class="btn btn-outline border float-right text-uppercase fsz-sm fw-600">
+                        <a  href="#" data-toggle="collapse" data-target="#filter" class="btn btn-outline border-dark float-right text-uppercase fsz-sm fw-600">
                              FILTER | Export Data
                         </a>
                     </div>

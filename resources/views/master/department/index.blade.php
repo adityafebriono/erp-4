@@ -27,11 +27,11 @@
                 <a href="{{ route('department.create', ['id' => Hashids::encode($company->id)]) }}" class="btn btn-info">
                     {{ trans('app.add_button') }}
                 </a>
-                <a  href="{{ route('department.export',['id' => Hashids::encode($company->id)]) }}" class="btn btn-outline border float-right text-uppercase fsz-sm fw-600" aria-controls="export">
+                <a  href="{{ route('department.export',['id' => Hashids::encode($company->id)]) }}" class="btn btn-outline border-dark float-right text-uppercase fsz-sm fw-600" aria-controls="export">
                     <i class="fa fa-file-excel-o text-success icon-lg"></i> Export
                 </a>
                 @if(isAdministrator())
-                    <a href="{{ route('department.import',['id' => Hashids::encode($company->id)]) }}" class="btn btn-outline border float-right text-uppercase fsz-sm mr-2 fw-600">
+                    <a href="{{ route('department.import',['id' => Hashids::encode($company->id)]) }}" class="btn btn-outline border-dark float-right text-uppercase fsz-sm mr-2 fw-600">
                         <i class="fa fa-file-excel-o text-danger icon-lg"></i> Upload
                     </a>
                 @endif

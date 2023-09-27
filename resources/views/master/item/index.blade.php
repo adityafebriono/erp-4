@@ -29,7 +29,7 @@
                             Tambah
                         </a>
                     @endif
-                    <a href="{{ route('master.items.export')}}" class="btn btn-outline border float-right text-uppercase fsz-sm fw-600">
+                    <a href="{{ route('master.items.export')}}" class="btn btn-outline border-dark float-right text-uppercase fsz-sm fw-600">
                         <i class="fa fa-file-excel-o text-success icon-lg"></i> Export Data
                     </a>
                 </div>

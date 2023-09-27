@@ -1,5 +1,5 @@
 <div class="dropdown">
-  <button class="btn btn-outline border float-right dropdown-toggle pR-10 pL-10" type="button" id="dropdownMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+  <button class="btn btn-outline border-dark float-right dropdown-toggle pR-10 pL-10" type="button" id="dropdownMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
         Menu Master
   </button>
   <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">

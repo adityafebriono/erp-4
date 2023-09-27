@@ -18,7 +18,7 @@
         <a href="{{ route('logistic.spb.list') }}" class="btn btn-success text-uppercase fsz-sm fw-600">
             <i class="ti-plus"></i> Input SPB
         </a>
-        <a  href="#" data-toggle="collapse" data-target="#filter" class="btn btn-outline border float-right text-uppercase fsz-sm fw-600">
+        <a  href="#" data-toggle="collapse" data-target="#filter" class="btn btn-outline border-dark float-right text-uppercase fsz-sm fw-600">
             FILTER | EXPORT DATA
         </a>
     </div>

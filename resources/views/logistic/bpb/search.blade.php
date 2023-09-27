@@ -22,7 +22,7 @@
                 </a>
             </div>
             <div class="col-sm-6">
-                <a  href="#" data-toggle="collapse" data-target="#filter" class="btn btn-outline border float-right">
+                <a  href="#" data-toggle="collapse" data-target="#filter" class="btn btn-outline border-dark float-right">
                     Filter | Export Data
                </a>
             </div>

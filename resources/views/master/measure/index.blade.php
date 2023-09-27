@@ -27,11 +27,11 @@
                         TAMBAH
                     </a>
 
-                    <a  href="{{ route('master.measures.export') }}" class="btn btn-outline border float-right ml-2 text-uppercase fsz-sm fw-600" aria-controls="export">
+                    <a  href="{{ route('master.measures.export') }}" class="btn btn-outline border-dark float-right ml-2 text-uppercase fsz-sm fw-600" aria-controls="export">
                         <i class="fa fa-file-excel-o text-success icon-lg"></i> Export
                     </a>
                     @if(isAdministrator() || isAdministratorCompany())
-                        <a href="{{ route('master.measures.upload') }}" class="btn btn-outline border  float-right text-uppercase fsz-sm fw-600 ">
+                        <a href="{{ route('master.measures.upload') }}" class="btn btn-outline border-dark  float-right text-uppercase fsz-sm fw-600 ">
                             <i class="fa fa-file-excel-o text-danger icon-lg text-uppercase fsz-sm fw-600"></i> Upload
                         </a>
                     @endif

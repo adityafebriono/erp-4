@@ -50,14 +50,25 @@ class ItemProductController extends Controller
         return view('master.product.index',compact('item','brand','type'));
     }
 
-    public function datatables()
+    public function datatables(Request $request)
     {
 
         $result = DB::table('master_item_products')
-        ->select('master_item_products.*','master_item_brands.name AS brand','measures.name AS unit','users.name AS created_by')
+        ->select(
+            'master_item_products.*',
+            'master_item_brands.name AS brand',
+            'measures.name AS unit',
+            'users.name AS created_by'
+        )
         ->leftJoin('measures', 'measures.id', '=', 'master_item_products.measure_id')
         ->leftJoin('master_item_brands', 'master_item_brands.id', '=', 'master_item_products.brand_id')
         ->leftJoin('users', 'users.id', '=', 'master_item_products.created_by')
+        ->when(!empty($request->get('item_id')), function ($result) use ($request) {
+            return $result->where('master_item_products.item_id',$request->get('item_id'));
+        })
+        ->when(!empty($request->get('amp;brand_id')), function ($result) use ($request) {
+            return $result->where('master_item_products.brand_id',$request->get('amp;brand_id'));
+        })
         ->whereNull('deleted_at');
 
 
@@ -297,59 +308,17 @@ class ItemProductController extends Controller
 
     public function search(Request $request)
     {
+        $query = 'item_id='.$request->get('item_i').'&brand_id='.$request->get('brand_id');
      
         $data = $request->all();
         $search = "Cari Berdasarkan: ";
 
+        if($request->input('item_id')) $search .= "<strong> Kategori Produk: </strong>".getDataByID('master_items',$request->input('item_id'))->name;
+        if($request->input('brand_id')) $search .= "<strong> Merk: </strong>".getDataByID('master_item_brands',$request->input('brand_id'))->name;
 
-        if($request->input('item_id')){
-            $search .= "<strong> Kategori Produk: </strong>".getDataByID('master_items',$request->input('item_id'))->name;
-            $item_id = $request->input('item_id');
-        }else{
-            $item_id = "";
-        }
-     
-        if($request->input('brand_id')){
-            $search .= "<strong> Merk: </strong>".getDataByID('master_item_brands',$request->input('brand_id'))->name;
-            $brand_id = $request->input('brand_id');
-        }else{
-            $brand_id = "";
-        }
-
-        $query = DB::table('master_item_products')
-        ->select('master_item_products.*','master_item_products.name AS productName', 'master_item_products.code AS productCode', 
-        'master_item_products.part_number AS productPartNumber','master_item_brands.name AS productBrand','measures.name AS unit',
-        'users.name AS created_by'
-        )
-        ->leftJoin('master_item_brands', 'master_item_brands.id', '=', 'master_item_products.brand_id')
-        ->leftJoin('master_items', 'master_items.id', '=', 'master_item_products.item_id')
-        ->leftJoin('measures', 'measures.id', '=', 'master_item_products.measure_id')
-        ->leftJoin('users', 'users.id', '=', 'master_item_products.created_by')
-        ->when(!empty($data['product_name']), function ($query) use ($data) {
-            return $query->where('master_item_products.name','ilike', "%{$data['product_name']}%");
-        })
-        ->when(!empty($data['part_number']), function ($query) use ($data) {
-            return $query->where('master_item_products.part_number','ilike', "%{$data['part_number']}%");
-        })
-        ->when(!empty($data['item_id']), function ($query) use ($data) {
-            return $query->where('master_item_products.item_id',$data['item_id']);
-        })
-        ->when(!empty($data['brand_id']), function ($query) use ($data) {
-            return $query->where('master_item_brands.id',$data['brand_id']);
-        })
-        ->orderBy('master_items.name','ASC')
-        ->paginate(25);
-
-        $data = $query->appends(array(
-            'item_id'       => $item_id,
-            'brand_id'      => $brand_id,
-        ));
-
-        $item       = MasterItem::selectRaw("CONCAT (name,'  (', code,')') as level2,id")
-        ->orderBy('level2','ASC')->get()->pluck('level2', 'id')->prepend('Silahkan pilih...', '');
-
-        $brand   = DB::table('master_item_brands')->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
-        return view('master.product.search', compact('data', 'search','item','brand'));
+        $item = MasterItem::selectRaw("CONCAT (name,'  (', code,')') as level2,id")->orderBy('level2','ASC')->get()->pluck('level2', 'id')->prepend('Silahkan pilih...', '');
+        $brand = DB::table('master_item_brands')->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
+        return view('master.product.search', compact('data', 'search','item','brand','query'));
     }
 
     public function export(Request $request)

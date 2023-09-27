@@ -18,7 +18,7 @@
             <a href="{{ route('logistic.bpb.list') }}" class="btn btn-success">
                 Input BPB
             </a>
-            <a  href="#" data-toggle="collapse" data-target="#filter" class="btn btn-outline border float-right">
+            <a  href="#" data-toggle="collapse" data-target="#filter" class="btn btn-outline border-dark float-right">
                  Filter | Export Data
             </a>
         </div>

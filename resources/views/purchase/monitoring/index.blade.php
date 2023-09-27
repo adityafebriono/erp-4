@@ -16,7 +16,7 @@
 
     <div class="mB-20 row">
         <div class="col-lg-12">
-            <a href="#" data-toggle="collapse" data-target="#filter"  class="btn btn-outline border float-right"> <i class="ti-search icon-lg"></i> FILTER | EXPORT</a>
+            <a href="#" data-toggle="collapse" data-target="#filter"  class="btn btn-outline border-dark float-right"> <i class="ti-search icon-lg"></i> FILTER | EXPORT</a>
         </div>
     </div>
     <hr>

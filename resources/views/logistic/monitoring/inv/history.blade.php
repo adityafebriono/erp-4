@@ -18,7 +18,7 @@
 
 	<div class="col-sm-12">
         <div class="bgc-white p-30 bd">
-            <a href="#" class="btn btn-outline border fsz-sm fw-600  float-right mr-2 " data-toggle="collapse" data-target="#filter">
+            <a href="#" class="btn btn-outline border-dark fsz-sm fw-600  float-right mr-2 " data-toggle="collapse" data-target="#filter">
                 <i class="fa fa-file-excel-o text-success"></i> Export
             </a>
             <h6><a class="float-left" href="{{ route('logistic.inventory.index') }}"><i class="ti-arrow-left mR-10"></i></a> Inventory</h6>

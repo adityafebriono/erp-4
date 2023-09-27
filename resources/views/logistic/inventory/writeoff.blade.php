@@ -57,7 +57,7 @@
                 <hr>
 
                 @if($wo)
-                    <a  onclick="printExternal()" class="btn btn-outline border float-right text-uppercase fsz-sm fw-600">
+                    <a  onclick="printExternal()" class="btn btn-outline border-dark float-right text-uppercase fsz-sm fw-600">
                         <i class="ti-printer"></i> Print
                     </a>
                     <table id="dataTables" class="table table-striped table-bordered" cellspacing="0" width="100%">

@@ -24,7 +24,7 @@
                 <a href="{{ route('master.project.create') }}" class="btn btn-info">
                     {{ trans('app.add_button') }}
                 </a>
-                <a  href="{{ route('master.project.export') }}" class="btn btn-outline border float-right text-uppercase fsz-sm fw-600" aria-controls="export">
+                <a  href="{{ route('master.project.export') }}" class="btn btn-outline border-dark float-right text-uppercase fsz-sm fw-600" aria-controls="export">
                     <i class="fa fa-file-excel-o text-success icon-lg"></i> Export
                 </a>
             </div>

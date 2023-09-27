@@ -24,7 +24,7 @@
                     Tambah Transfer In
                 </a>
                
-                <a href="#" data-toggle="collapse" data-target="#export" class="btn btn-outline border float-right">
+                <a href="#" data-toggle="collapse" data-target="#export" class="btn btn-outline border-dark float-right">
                     FILTER | EXPORT DATA
                 </a>
              </div>

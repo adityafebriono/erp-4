@@ -23,7 +23,7 @@
                     </a>
                 </div>
                 <div class="col-sm-6">
-                    <a href="#" id="btnApprove" class="btn btn-outline border float-right  ml-2">
+                    <a href="#" id="btnApprove" class="btn btn-outline border-dark float-right  ml-2">
                         <i class="ti-check-box icon-lg"></i> Approve
                     </a>
                 </div>

@@ -27,7 +27,7 @@
                     <input type="hidden" name="pr_id">
                     <button type="submit" class="btn  btn-outline border float-right border ml-2" id="btnPrint"> <i class="ti-printer icon-lg"></i> PRINT</button>
                 </form>
-                <a href="#" data-toggle="collapse" data-target="#filter"  class="btn btn-outline border float-right"> <i class="ti-search icon-lg"></i> FILTER | EXPORT</a>
+                <a href="#" data-toggle="collapse" data-target="#filter"  class="btn btn-outline border-dark float-right"> <i class="ti-search icon-lg"></i> FILTER | EXPORT</a>
             </div>
         </div>
 

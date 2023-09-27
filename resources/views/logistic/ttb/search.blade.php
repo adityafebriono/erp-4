@@ -21,7 +21,7 @@
                 <h6><a class="float-left" href="{{ route('logistic.ttb.index') }}"><i class="ti-arrow-left mR-10"></i></a> {{ trans('Back') }}</h6>
             </div>
             <div class="col-sm-6">
-                <a href="#" data-toggle="collapse" data-target="#export" class="btn btn-outline border float-right">
+                <a href="#" data-toggle="collapse" data-target="#export" class="btn btn-outline border-dark float-right">
                     FILTER | EXPORT DATA
                </a>
             </div>

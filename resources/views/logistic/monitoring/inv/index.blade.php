@@ -19,7 +19,7 @@
         <div class="bgc-white p-20 bd">
             <div class="row">
                 <div class="col">
-                    <a  href="#" data-toggle="dropdown" class="dropdown-toggle btn btn-outline border text-uppercase fsz-sm fw-600 mr-2 float-right">
+                    <a  href="#" data-toggle="dropdown" class="dropdown-toggle btn btn-outline border-dark text-uppercase fsz-sm fw-600 mr-2 float-right">
                         <i class="fa fa-file-excel-o text-success icon-lg"></i> Download
                     </a>
                     <ul class="dropdown-menu">

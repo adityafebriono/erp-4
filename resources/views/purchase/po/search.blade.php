@@ -20,10 +20,10 @@
                 <a href="{{ route('purchasing.po.index') }}" class="nav-link"> <i class="ti-arrow-left"></i> Kembali  </a>
             </div>
             <div class="col-sm-6">
-                <a href="#" onclick="printAll()" class="btn btn-outline border float-right  ml-2">
+                <a href="#" onclick="printAll()" class="btn btn-outline border-dark float-right  ml-2">
                     <i class="ti-printer icon-lg"></i> Print
                 </a>
-                <a href="#" class="btn btn-outline border float-right" data-toggle="collapse" data-target="#filter">
+                <a href="#" class="btn btn-outline border-dark float-right" data-toggle="collapse" data-target="#filter">
                     <i class="ti-search icon-lg"></i> FILTER  | EXPORT
                 </a>
             </div>

@@ -19,9 +19,9 @@
                 <form class="form-horizontal" target="_blank" action="{{ route('purchasing.pr.print.merge')}}" method='POST'>
                     {{ csrf_field() }}
                     <input type="hidden" name="pr_id">
-                    <button type="submit" class="btn  btn-outline float-right  border ml-2" id="btnPrint"> <i class="ti-printer icon-lg"></i> PRINT</button>
+                    <button type="submit" class="btn btn-outline float-right border-dark ml-2" id="btnPrint"> <i class="ti-printer icon-lg"></i> PRINT</button>
                 </form>
-                <a href="#" data-toggle="collapse" data-target="#filter"  class="btn btn-outline border float-right"> <i class="ti-search icon-lg"></i> FILTER | EXPORT</a>
+                <a href="#" data-toggle="collapse" data-target="#filter"  class="btn btn-outline border-dark float-right"> <i class="ti-search icon-lg"></i> FILTER | EXPORT</a>
             </div>
         </div>
         <hr>

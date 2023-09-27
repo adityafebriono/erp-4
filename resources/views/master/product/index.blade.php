@@ -17,63 +17,32 @@
 
     <div class="col-sm-12">
         <div class="bgc-white p-20 bd">
-             @include('master.menulogistik')
-            <h6>Produk</h6>
+
+            <div class="mB-20 row">
+                <div class="col-lg-6">
+                    @can('master.product-action')
+                        <a href="{{ route('master.item_products.create') }}" class="btn btn-info text-uppercase fsz-sm fw-600">
+                            <i class="ti-plus"></i> Tambah
+                        </a>
+                    @endcan
+                </div>
+                <div class="col-lg-6">
+                    <a  href="#" data-toggle="collapse" data-target="#filter" class="btn btn-outline border-dark mL-3 float-right text-uppercase fsz-sm fw-600" aria-controls="filter">
+                        <i class="ti-search"></i> Filter | Export Data
+                    </a>
+                    @can('master.product-action')
+                        <a href="{{ route('master.item_products.upload') }}" class="btn btn-outline border-dark float-right text-uppercase fsz-sm fw-600">
+                            <i class="fa fa-file-excel-o text-danger icon-lg"></i> Upload
+                        </a>
+                    @endif
+                </div>
+            </div>
             <hr class="mB-30">
 
-            <div class="mB-20">
-                @can('master.product-action')
-                    <a href="{{ route('master.item_products.create') }}" class="btn btn-info text-uppercase fsz-sm fw-600">
-                        <i class="ti-plus"></i> Tambah
-                    </a>
-                @endcan
-
-                <a  href="#" data-toggle="collapse" data-target="#filter" class="btn btn-outline border mL-3 float-right text-uppercase fsz-sm fw-600" aria-controls="filter">
-                    <i class="ti-search"></i> Filter
-                </a>
-
-                <a  href="#" data-toggle="collapse" data-target="#export" class="btn btn-outline border  mL-3 float-right text-uppercase fsz-sm fw-600" aria-controls="export">
-                    <i class="fa fa-file-excel-o text-success icon-lg"></i> Export Data
-                </a>
-                @can('master.product-action')
-                    <a href="{{ route('master.item_products.upload') }}" class="btn btn-outline border  float-right text-uppercase fsz-sm fw-600">
-                        <i class="fa fa-file-excel-o text-danger icon-lg"></i> Upload
-                    </a>
-                @endif
-             </div>
-
-
             <div class="collapse mB-20 multi-collapse" id="filter" aria-expanded="false">
-                <form class="form-horizontal" action="{{ route('master.item_products.search')}}" method='GET'>
+                <form class="form-horizontal" method='GET' id="form">
                     {{ csrf_field() }}
-                    <div class="bgc-white bd bdrs-3 p-20">
-                        <h6>Form Pencarian </h6>
-                        <hr>
-                        <div class="form-group row">
-                            <div class="col-sm-3">
-                                <label>Kategori</label>
-                                {!! Form::select('item_id', $item, old('item_id'), ['class' => 'form-control select2 item']) !!}
-                            </div>
-                            <div class="col-sm-3">
-                                <label>Brand</label>
-                                {!! Form::select('brand_id', $brand, old('brand_id'), ['class' => 'form-control select2 brand']) !!}
-                            </div>
-                        </div>
-                        <div class="form-group row">
-                            <div class="col-sm-12" style="text-align: right">
-                                <button type="submit" class="btn btn-danger mt-4"><i class="fa fa-search" aria-hidden="true"></i> Cari</button>
-                            </div>
-                        </div>
-                    </div>
-                </form>
-            </div>
-
-            <div class="collapse mB-20 multi-collapse" id="export" aria-expanded="false">
-                <form class="form-horizontal" action="{{ route('master.item_products.export')}}" method='POST'>
-                    {{ csrf_field() }}
-                    <div class="bgc-white bd bdrs-3 p-20">
-                        <h6>Export Data</h6>
-                        <hr>
+                    <div class="bd bdrs-3 p-20">
                         <div class="row">
                             <div class="col-sm-3">
                                 <label>Kategori</label>
@@ -84,7 +53,8 @@
                                 {!! Form::select('brand_id', $brand, old('brand_id'), ['class' => 'form-control select2 brand']) !!}
                             </div>
                             <div class="col-sm-3">
-                                <button type="submit" class="btn btn-danger mt-4">Export</button>
+                                <button type="submit" class="btn btn-success mt-4" id="btn-export">Export</button>
+                                <button type="submit" class="btn btn-info mt-4"  id="btn-filter">Filter</button>
                             </div>
                         </div>
                     </div>
@@ -108,6 +78,7 @@
                 </thead>
 
             </table>
+            
         </div>
     </div>
 </div>
@@ -137,6 +108,21 @@
                 {data: 'action', name: 'action', orderable: false, searchable: false}
             ],
             "order": [[ 7, "desc" ]]
+        });
+
+        $('#btn-filter').click( function() {
+            $('form#form').attr('action',"{{ route('master.item_products.search') }}");
+            if($('form#form').valid()){
+                $('form#form').submit();
+            }
+        });
+
+        $('#btn-export').click( function(e) {
+            e.preventDefault();
+            $('form#form').attr('action',"{{ route('master.item_products.export') }}");
+            if($('form#form').valid()){
+                $('form#form').submit();
+            }
         });
     });
 </script>

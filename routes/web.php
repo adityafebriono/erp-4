@@ -26,7 +26,7 @@ Route::group(['prefix' => 'master', 'as' => 'master.', 'middleware'=>['auth']], 
     Route::get('item_products_search', ['uses' => 'Master\ItemProductController@search', 'as' => 'item_products.search'] );
     Route::get('item_products_upload', ['uses' => 'Master\ItemProductController@upload', 'as' => 'item_products.upload']);
     Route::post('item_products_import', ['uses' => 'Master\ItemProductController@import', 'as' => 'item_products.import']);
-    Route::post('item_products_export', ['uses' => 'Master\ItemProductController@export', 'as' => 'item_products.export'] );
+    Route::get('item_products_export', ['uses' => 'Master\ItemProductController@export', 'as' => 'item_products.export'] );
 
     Route::resource('measures', 'Master\MeasureController')->except(['show']);
     Route::post('measures_delete', ['uses' => 'Master\MeasureController@delete', 'as' => 'measures.delete']);

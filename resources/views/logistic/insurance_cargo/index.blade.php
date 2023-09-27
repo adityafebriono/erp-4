@@ -20,7 +20,7 @@
             <a href="{{ route('logistic.insurance_cargo.list') }}" class="btn btn-info">
                 Buat Asuransi
             </a>
-            <a  href="#" data-toggle="collapse" data-target="#export" class="btn btn-outline border float-right">
+            <a  href="#" data-toggle="collapse" data-target="#export" class="btn btn-outline border-dark float-right">
                 <i class="fa fa-file-excel-o text-success icon-lg"></i> Export Data
             </a>
         </div>
