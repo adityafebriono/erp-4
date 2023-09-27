@@ -86,8 +86,6 @@ class Bpb extends Model
 
 
 
-
-
    public static function getByID($id){
 
       $query = DB::table('bpb')

@@ -50,8 +50,7 @@ class BpbController extends Controller
         }
         $data = $request->all();
 
-        if(isAdministrator() || isAdmin() ) $result  = Bpb::getData($data);
-        else $result  = Bpb::getData($data, Auth::user()->id);
+        $result  = Bpb::getData($data);
 
        return  DataTables::of($result)
         ->addColumn('action', function ($result) {

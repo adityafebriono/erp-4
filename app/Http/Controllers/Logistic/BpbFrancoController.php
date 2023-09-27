@@ -64,8 +64,7 @@ class BpbFrancoController extends Controller
 
         $data = $request->all();
 
-        if(isAdministrator() || isAdmin() ) $result  = Bpb::getDataFranco($data);
-        else $result  = Bpb::getDataFranco($data, Auth::user()->id);
+        $result  = Bpb::getDataFranco($data);
 
         return  DataTables::of($result)
         ->addColumn('action', function ($result) {

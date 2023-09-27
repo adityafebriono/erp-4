@@ -109,10 +109,10 @@
             columns: [
                 {data: 'id'},
                 {data: 'doc_no', name: 'doc_no'},
-                {data: 'po_no', name: 'po_no'},
-                {data: 'dpm_no', name: 'dpm_no'},
+                {data: 'po_no', name: 'po.doc_no'},
+                {data: 'dpm_no', name: 'purchase_requisitions.dpm_no'},
                 {data: 'department', name: 'departments.name'},
-                {data: 'supplier', name: 'supplier'},
+                {data: 'supplier', name: 'suppliers.name'},
             ],
             'rowCallback': function(row, data, dataIndex){
                 var rowId = data['id'];

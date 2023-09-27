@@ -26,24 +26,25 @@ class BpbExport implements FromView
     {
 
         $query = DB::table('bpb_items')
-        ->select('bpb_items.*',
-        'spb_kolis.qty AS itemSPB',
-        'bpb.doc_no AS doc_no',
-        'bpb.created_at',
-        'po.doc_no AS noPO',
-        'purchase_requisitions.doc_no AS noPR',
-        'purchase_requisitions.dpm_no AS noDPM',
-        'spb.doc_no AS noSPB',
-        'lpb.doc_no AS noLPB',
-        'departments.name AS department',
-        'master_item_products.name AS productName',
-        'master_item_products.code AS productCode',
-        'purchase_items.notes', 
-        'master_item_products.part_number AS productPartNumber', 
-        'master_item_brands.name AS productBrand', 
-        'po_items.measure',
-        'po_items.price',
-        'po_items.price_discount'
+        ->select(
+            'bpb_items.*',
+            'spb_kolis.qty AS itemSPB',
+            'bpb.doc_no AS doc_no',
+            'bpb.created_at',
+            'po.doc_no AS noPO',
+            'purchase_requisitions.doc_no AS noPR',
+            'purchase_requisitions.dpm_no AS noDPM',
+            'spb.doc_no AS noSPB',
+            'lpb.doc_no AS noLPB',
+            'departments.name AS department',
+            'master_item_products.name AS productName',
+            'master_item_products.code AS productCode',
+            'purchase_items.notes', 
+            'master_item_products.part_number AS productPartNumber', 
+            'master_item_brands.name AS productBrand', 
+            'po_items.measure',
+            'po_items.price',
+            'po_items.price_discount'
         )
         ->leftJoin('spb_kolis', 'spb_kolis.id', '=', 'bpb_items.spb_item_id')
         ->leftJoin('lpb_items', 'lpb_items.id', '=', 'spb_kolis.spb_item_id')
@@ -57,7 +58,7 @@ class BpbExport implements FromView
         ->leftJoin('po', 'po_items.po_id', '=', 'po.id')
         ->leftJoin('purchase_requisitions', 'purchase_requisitions.id', '=', 'po.purchase_id')
         ->leftJoin('departments', 'departments.id', '=', 'purchase_requisitions.department_id')
-        ->whereNotNull('spb_id')
+        ->whereNotNull('spb_kolis.spb_id')
         ->when(!empty($this->start_date), function ($query) {
             if($this->end_date){
                 $start = date("Y-m-d",strtotime($this->start_date));

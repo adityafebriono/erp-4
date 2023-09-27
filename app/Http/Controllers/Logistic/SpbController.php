@@ -108,11 +108,12 @@ class SpbController extends Controller
 
         if (isAdministrator()) {
             $result = DB::table('lpb')
-            ->select('lpb.*', 
-            'po.doc_no AS po_no', 
-            'departments.name AS department', 
-            'purchase_requisitions.dpm_no AS dpm_no',
-            'suppliers.name AS supplier'
+            ->select(
+                'lpb.*', 
+                'po.doc_no AS po_no', 
+                'departments.name AS department', 
+                'purchase_requisitions.dpm_no AS dpm_no',
+                'suppliers.name AS supplier'
             )
             ->leftJoin('po', 'po.id', '=', 'lpb.po_id')
             ->leftJoin('purchase_requisitions', 'po.purchase_id', '=', 'purchase_requisitions.id')
@@ -133,7 +134,7 @@ class SpbController extends Controller
             ->leftJoin('purchase_requisitions', 'po.purchase_id', '=', 'purchase_requisitions.id')
             ->leftJoin('departments', 'departments.id', '=', 'purchase_requisitions.department_id')
             ->leftJoin('suppliers', 'suppliers.id', '=', 'po.supplier_id')
-            ->where('lpb.created_by', Auth::user()->id)
+            ->where('lpb.location_id', Auth::user()->location_id)
             ->where('lpb.status', 1)
             ->where('lpb.spb_status', 0)
             ->orderBy('lpb.created_at', 'DESC');
@@ -591,21 +592,33 @@ class SpbController extends Controller
             return abort(401);
         }
         $spb  = Spb::findOrFail($request->id);
-        $lpb  = explode(',',$spb->lpb_id);
+  
+        DB::beginTransaction();
 
-        for($i=0;$i < count($lpb);$i++) {
-            $ids[]    = $lpb[$i];
-            $cases[]  = "WHEN id = {$lpb[$i]} THEN 0";
+        try {
+            
+            if($spb->lpb_id){
+
+                $lpb  = explode(',',$spb->lpb_id);
+                for($i=0;$i < count($lpb);$i++) {
+                    $ids[]    = $lpb[$i];
+                    $cases[]  = "WHEN id = {$lpb[$i]} THEN 0";
+                }
+                $ids        = implode(',', $ids);
+                $cases      = implode(' ', $cases);
+                 \DB::update("UPDATE lpb SET spb_status = CASE {$cases} END WHERE id in ({$ids})");
+            }
+
+            if($request->action == 'reversal') $spb->update(array('status' => 4));
+            else $spb->delete();
+
+            DB::commit();
+            return redirect()->route('logistic.spb.index')->with(['success' => 'Delete Data Berhasil!']);
+        } catch (\Exception $e) {
+
+            DB::rollback();
+            return redirect()->back()->withInput()->withErrors(['error' => $e->getMessage()]);
         }
-        $ids        = implode(',', $ids);
-        $cases      = implode(' ', $cases);
-
-        \DB::update("UPDATE lpb SET spb_status = CASE {$cases} END WHERE id in ({$ids})");
-
-        if($request->action == 'reversal') $spb->update(array('status' => 4));
-        else $spb->delete();
-
-        return redirect()->route('logistic.spb.index')->with(['success' => 'Delete Data Berhasil!']);
 
     }
 
