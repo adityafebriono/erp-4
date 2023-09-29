@@ -22,12 +22,13 @@
             <h6><a class="float-left" href="{{ route('logistic.inventory.index') }}"><i class="ti-arrow-left mR-10"></i></a> Inventory</h6>
             <hr class="mB-30">
                 {!! Form::open(['method' => 'POST', 'route' => ['logistic.inventory.store'], 'files' => true]) !!}
-                
+
+                <input type="hidden" id="measure" name="measure_id">
                 <div class="form-group row">
                     <label class="col-sm-3 col-form-label text-right">Nama Produk<span class="text-danger">*</span></label>
                     <div class="col-sm-6">
                         <small>Nama Produk [PN/SPEC] [Kode] [Tipe]</small>
-                        <select name="product_id"  class="form-control select2 product mB-5" id="product_id"></select>
+                        <select name="product_id"  class="form-control select2 product mB-5" id="product"></select>
                         <span class="text-info" id="filter">Filter Kategori</span>
                         <div id="filter-form" style="display:none;margin-top:-10px">
                             <span class="text-default float-right mb-2" id="filter-hide"><i class="ti-close"></i></span>
@@ -35,6 +36,7 @@
                         </div>
                     </div>
                 </div>
+
 
                 <div class="form-group row">
                     <label class="col-sm-3 col-form-label text-right">Lokasi Gudang<span class="text-danger">*</span></label>
@@ -67,16 +69,28 @@
                 <div class="form-group row">
                     <label class="col-sm-3 col-form-label text-right">Setting Stock</label>
                     <div class="col-sm-2">
-                         <label>Stock Onhand (Awal)<span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <div class="input-group-prepend">
+                                <span class="input-group-text font-weight-bold">Onhand</span>
+                            </div>
                          <input type="number" value="{{ old('stock_onhand') }}" name="stock_onhand"  class="form-control" required onwheel="return false;">
+                        </div>
                     </div>
                     <div class="col-sm-2">
-                         <label>Min</label>
-                        <input type="number" value="{{ old('stock_min') }}" name="stock_min"  class="form-control" onwheel="return false;">
+                        <div class="input-group">
+                            <div class="input-group-prepend">
+                                <span class="input-group-text font-weight-bold">Min</span>
+                            </div>
+                            <input type="number" value="{{ old('stock_min') }}" name="stock_min"  class="form-control" onwheel="return false;">
+                        </div>
                     </div>
                     <div class="col-sm-2">
-                        <label>Max</label>
-                        <input type="number" value="{{ old('stock_max') }}" name="stock_max"  class="form-control" onwheel="return false;">
+                        <div class="input-group">
+                            <div class="input-group-prepend">
+                                <span class="input-group-text font-weight-bold">Max</span>
+                            </div>
+                            <input type="number" value="{{ old('stock_max') }}" name="stock_max"  class="form-control" onwheel="return false;">
+                        </div>
                     </div>
                 </div>
 
@@ -126,7 +140,6 @@
         $(document).ready(function() {
             
             var $category  = $('.category');
-            var $product = $(".product");
 
             $('#filter').click(function() {
                 $('#filter-form').show();
@@ -142,8 +155,8 @@
                 placeholder: "Silahkan Pilih Kategori...",
                 allowClear: true
             }).on('change', function() {
-                $product.empty();
-                $product.select2({
+               $("#product").empty();
+               $("#product").select2({
                     width: 'resolve',
                     placeholder: 'Cari produk dengan mengetik Nama Produk...',
                     minimumInputLength: 2,
@@ -162,9 +175,8 @@
                                     return {
                                         id: item.id,
                                         text: item.name + part_number,
-                                        measure: item.measure,
+                                        measure: item.measure_iventory,
                                         code: item.code,
-                                        description: item.description,
                                         item: item.item_id
                                     }
                                 })
@@ -172,10 +184,14 @@
                         },
                         cache: false
                     }
+                }).on('change', function() {
+                    var measure = $('#product').select2('data')[0].measure;
+
+                    $('#measure').val(measure);
                 });
             });
 
-            $product.select2({
+           $("#product").select2({
                 width: 'resolve',
                 placeholder: 'Cari produk dengan mengetik Nama Produk...',
                 minimumInputLength: 2,
@@ -194,9 +210,8 @@
                                 return {
                                     id: item.id,
                                     text: item.name + part_number,
-                                    measure: item.measure,
+                                    measure: item.measure_inventory,
                                     code: item.code,
-                                    description: item.description,
                                     item: item.item_id
                                 }
                             })
@@ -204,6 +219,11 @@
                     },
                     cache: false
                 }
+            }).on('change', function() {
+                console.log($('#product').select2('data')[0]);
+                 var measure = $('#product').select2('data')[0].measure;
+
+                $('#measure').val(measure);
             });
         });
     </script>

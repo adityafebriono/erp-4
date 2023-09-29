@@ -135,7 +135,7 @@
             <button class="btn btn-info text-uppercase fsz-sm fw-600" type="submit" name="save" value="submit" id="btn-draft"><i class="fa fa-save mR-10"></i>Save as Draft</button>
             @if($bpb->status==0)
                 <input type="hidden" value="0" name="status">
-                <button class="btn btn-danger text-uppercase fsz-sm fw-600"  type="submit" name="publish" id="btn-submit" value="submit"><i class="fa fa-send mR-10"></i>Publish BPB</button>
+                <button class="btn btn-danger text-uppercase fsz-sm fw-600 float-right"  type="submit" name="publish" id="btn-submit" value="submit"><i class="fa fa-send mR-10"></i>Publish BPB</button>
             @endif
         </div>
 

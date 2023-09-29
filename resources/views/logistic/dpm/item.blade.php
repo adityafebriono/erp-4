@@ -113,7 +113,7 @@
             <a href="#" onclick="history.back()" class="btn btn-light mr-1 text-uppercase fsz-sm fw-600">Kembali</a>
             <input class="btn btn-info text-uppercase fsz-sm fw-600" type="submit" name="save" id="btn-draft-dpm" value="Save as Draft">
             <input type="hidden" value="0" name="status">
-            <input class="btn btn-danger text-uppercase fsz-sm fw-600" type="submit" name="publish" id="btn-submit-dpm" value="Publish DPM">
+            <input class="btn btn-danger text-uppercase fsz-sm fw-600 float-right" type="submit" name="publish" id="btn-submit-dpm" value="Publish DPM">
         </div>
     {!! Form::close() !!}
 @stop

@@ -193,18 +193,6 @@
 							</div>
 						</div>
 
-						<div class="row">
-							<div class="col-sm-6">
-								<div class="row">
-									<label class="col-sm-4">Nama Purchaser </label>
-									@php 
-										$purchaser = getDataByID('users',$pr_item->assigned_id);
-									@endphp
-									<div class="col-sm-7">: {{ ($purchaser) ? $purchaser->name : 'Belum dilakukan Assign Purchaser' }}</div>
-								</div>
-							</div>
-						</div>
-
 						<table class="table table-bordered mt-2">
 								<thead>
 									<th>No</th>

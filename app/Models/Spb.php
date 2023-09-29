@@ -226,6 +226,7 @@ class Spb extends Model
 	     ->leftJoin('suppliers', 'suppliers.id', '=', 'po.supplier_id')
         ->leftJoin('departments', 'departments.id', '=', 'purchase_requisitions.department_ids')
         ->where('spb_kolis.spb_id', $id)
+        ->whereIn('po.status', array('4','5'))
         ->where('spb_kolis.status_insurance_'.$type, 0)
         ->orderBy('spb_kolis.no', 'ASC')
         ->get();

@@ -159,16 +159,16 @@ class Dashboard extends Model
     }
 
 
-    public static function getCountPRByCategories()
+    public static function getCountPRByProject()
     {
         $sql = "SELECT t1.name, t1.id, t2.num
-        FROM master_items t1 
+        FROM projects t1 
         LEFT JOIN (
-                SELECT purchase_requisitions.category_id, count(purchase_requisitions.id) As num
+                SELECT purchase_requisitions.project_id, count(purchase_requisitions.id) As num
                 FROM purchase_requisitions 
                 WHERE purchase_requisitions.status IN (0,2)
-                GROUP BY category_id
-            ) t2 ON t1.id = t2.category_id 
+                GROUP BY project_id
+            ) t2 ON t1.id = t2.project_id 
         ORDER BY num DESC";
 
         return DB::select( DB::raw($sql));

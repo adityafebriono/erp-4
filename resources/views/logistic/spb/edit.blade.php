@@ -206,7 +206,7 @@
             <input class="btn btn-info text-uppercase fsz-sm fw-600" type="submit" name="save" value="Save as Draft" id="btn-draft">
             @if($spb->status==0)
                 <input type="hidden" value="0" name="status">
-                <input class="btn btn-danger text-uppercase fsz-sm fw-600"  type="submit" name="publish" id="btn-submit" value="Publish SPB">
+                <input class="btn btn-danger text-uppercase fsz-sm fw-600 float-right"  type="submit" name="publish" id="btn-submit" value="Publish SPB">
             @endif
         </div>
 

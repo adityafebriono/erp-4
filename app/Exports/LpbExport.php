@@ -12,10 +12,9 @@ class LpbExport implements FromView
 {
 
 
-    public function __construct($doc_no = null, $category_id = null, $location_id = null,$start_date = null,$end_date = null)
+    public function __construct($project_id = null, $location_id = null,$start_date = null,$end_date = null)
     {
-        $this->doc_no          = $doc_no;
-        $this->category_id     = $category_id;
+        $this->project_id     = $project_id;
         $this->location_id     = $location_id;
         $this->start_date      = $start_date;
         $this->end_date        = $end_date;
@@ -32,10 +31,8 @@ class LpbExport implements FromView
         ->leftJoin('purchase_requisitions', 'purchase_requisitions.id', '=', 'purchase_items.pr_id')
         ->leftJoin('master_item_products', 'master_item_products.id', '=', 'purchase_items.product_id')
         ->leftJoin('master_item_brands', 'master_item_products.brand_id', '=', 'master_item_brands.id')
-        ->when(!empty($this->doc_no), function ($query) {
-            return $query->where('purchase_requisitions.doc_no',$this->doc_no);
-        })->when(!empty($this->category_id), function ($query) {
-            return $query->where('purchase_requisitions.category_id',$this->category_id);
+        ->when(!empty($this->project_id), function ($query) {
+            return $query->where('purchase_requisitions.project_id',$this->project_id);
         })->when(!empty($this->location_id), function ($query) {
             return $query->where('purchase_requisitions.location_id',$this->location_id);
         })->when(!empty($this->start_date), function ($query) {

@@ -427,6 +427,7 @@ class ItemProductController extends Controller
         return MasterItemProduct::where('category_id', $cat_id)->pluck('name', 'id');
     }
 
+
     public function loadData(Request $request,$cat_id = null)
     {
 
@@ -455,6 +456,8 @@ class ItemProductController extends Controller
                     $result[] = array(
                         'id' => $val->id, 
                         'measure' => $val->measure, 
+                        'measure_purchasing' => $val->measure_id, 
+                        'measure_inventory' => $val->measure_inventory, 
                         'brand' => ($val->brand) ? $val->brand : '-', 
                         'name' => $val->name, 
                         'code' => $val->code,

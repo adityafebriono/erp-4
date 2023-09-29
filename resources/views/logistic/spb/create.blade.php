@@ -218,7 +218,7 @@
         <a href="{{ route('logistic.spb.index') }}" class="btn btn-light mr-1 text-uppercase fsz-sm fw-600">{{ trans('Cancel') }}</a>
         <input class="btn btn-info text-uppercase fsz-sm fw-600" type="submit"  name="save" value="Save as Draft" id="btnDraft">
         <input type="hidden" value="0" name="status">
-        <input class="btn btn-danger text-uppercase fsz-sm fw-600" type="submit" name="publish" id="btnSubmit" value="Publish SPB">
+        <input class="btn btn-danger text-uppercase fsz-sm fw-600 float-right" type="submit" name="publish" id="btnSubmit" value="Publish SPB">
     </div>
     {!! Form::close() !!}
 

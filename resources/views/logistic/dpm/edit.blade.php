@@ -195,7 +195,7 @@
 		        <button type="submit" class="btn btn-primary text-uppercase fsz-sm fw-600" id="btn-draft-dpm" >Save As Draft</button>
                 <input type="hidden" value="0" name="status">
                 <input type="hidden" value="0" name="revision">
-                <input type="submit" class="btn btn-danger text-uppercase fsz-sm fw-600" name="publish" id="btn-submit-dpm" value="Publish DPM">
+                <input type="submit" class="btn btn-danger text-uppercase fsz-sm fw-600 float-right" name="publish" id="btn-submit-dpm" value="Publish DPM">
             @endif
             @if($pr->status==3)
                 <input type="hidden" value="1" name="status">

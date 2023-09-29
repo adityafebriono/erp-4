@@ -407,9 +407,9 @@
                 {data: 'action', name: 'action', orderable: false, searchable: false}
             ],
             @if(isAdministrator() || isAdministratorCompany() || isLocationAdministrator() ||  isEmployeeAdministrator() )
-                "order": [[ 15, "DESC" ]],
-            @else
                 "order": [[ 14, "DESC" ]],
+            @else
+                "order": [[ 13, "DESC" ]],
             @endif
 
             'rowCallback': function(row, data, dataIndex){

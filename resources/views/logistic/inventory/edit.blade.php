@@ -27,43 +27,63 @@
 				])
 			!!}
                 <div class="row">
-                    <label class="col-sm-3 text-right">Produk Name </label>
-                    <div class="col-sm-6">: {{ $inventory->productCode }} - {{ $inventory->productName }}
+                    <div class="col-lg-6">
+                        <div class="row">
+                            <label class="col-sm-3">Produk Name </label>
+                            <div class="col-sm-6">: {{ $inventory->productCode }} - {{ $inventory->productName }} </div>
+                        </div>
+                        <div class="row">
+                            <label class="col-sm-3">PN/SPEC </label>
+                            <div class="col-sm-4">: {{ $inventory->productPartNumber }}</div>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="row">
+                            <label class="col-sm-3">Lokasi Warehouse </label>
+                            <div class="col-sm-4">: {{ $inventory->location }}  </div>
+                        </div>
+                        <div class="row">
+                            <label class="col-sm-3">Stock Onhand</label>
+                            <div class="col-sm-2">: {{ $inventory->stock_onhand }} {{ $inventory->unit }}</div>
+                        </div>
                     </div>
                 </div>
-                <div class="row">
-                    <label class="col-sm-3 text-right">PN/SPEC </label>
-                    <div class="col-sm-4">: {{ $inventory->productPartNumber }}</div>
-                </div>
-                <div class="row">
-                    <label class="col-sm-3 text-right">Lokasi Warehouse </label>
-                    <div class="col-sm-4">: {{ $inventory->location }}  </div>
-                </div>
-                <div class="row">
-                    <label class="col-sm-3 text-right">Stock </label>
-                    <div class="col-sm-2">: {{ $inventory->stock_onhand }} {{ $inventory->unit }}</div>
+                <hr>
+               
+                <div class="alert alert-warning">
+                    <h6 class="alert-heading mb-0 font-weight-bold">INFORMASI</h6>
+                    Perubahan Stock Onhand dilakukan melalui fitur Adjustment Stok
                 </div>
 
-                <div class="form-group row">
-                    <label class="col-sm-3 col-form-label text-right">Rak</label>
+                <div class="form-group row mt-5">
+                    <label class="col-sm-2">Rak</label>
                     <div class="col-sm-4">
                         <input type="text" value="{{ $inventory->code_rack }}" name="code_rack"  class="form-control">
                     </div>
                 </div>
 
                 <div class="form-group row">
-                    <label class="col-sm-3 col-form-label text-right">Setting Stock</label>
+                    <label class="col-sm-2">Setting Stock</label>
                     <div class="col-sm-2">
-                         <label>Min</label>
-                        <input type="number" value="{{ $inventory->stock_min }}" name="stock_min"  class="form-control" onwheel="return false;">
+                        <div class="input-group">
+                            <div class="input-group-prepend">
+                                <span class="input-group-text font-weight-bold">Min</span>
+                            </div>
+                            <input type="number" value="{{ $inventory->stock_min }}" name="stock_min"  class="form-control" onwheel="return false;">
+                        </div>
+                       
                     </div>
                     <div class="col-sm-2">
-                        <label>Max</label>
-                        <input type="number" value="{{ $inventory->stock_max }}" name="stock_max"  class="form-control" onwheel="return false;">
+                        <div class="input-group">
+                            <div class="input-group-prepend">
+                                <span class="input-group-text font-weight-bold">Max</span>
+                            </div>
+                            <input type="number" value="{{ $inventory->stock_max }}" name="stock_max"  class="form-control" onwheel="return false;">
+                        </div>
                     </div>
                 </div>
                 <div class="form-group row">
-                    <label class="col-sm-3 col-form-label text-right">Tipe Inventory</label>
+                    <label class="col-sm-2">Tipe Inventory</label>
                     <div class="col-sm-4">
                         {!! Form::select('kind', $kind, old('kind'), ['class' => 'form-control select2', 'required' => '','id'=>'kind']) !!}
                         @if($inventory->kind == 'Dead Stock')
@@ -75,7 +95,7 @@
                 </div>
 
                 <div class="form-group row">
-                    <label class="col-sm-3 col-form-label text-right">Harga Satuan <br>
+                    <label class="col-sm-2">Harga Satuan <br>
                     <small>Berdasarkan PO </small></label>
                     <div class="col-sm-4">
                         <input type="text" value="{{ $inventory->price }}" name="price"  class="form-control currency">
@@ -83,7 +103,7 @@
                 </div>
 
                 <div class="form-group row">
-                    <label class="col-sm-3 col-form-label text-right">Status <span class="text-danger">*</span></label>
+                    <label class="col-sm-2">Status <span class="text-danger">*</span></label>
                     <div class="col-sm-6">
                         <input type="checkbox" name="status" class="switch switch-info" id="status" value="{{ $inventory->status or '0'}}">
                         <p class="help-block"></p>
@@ -95,12 +115,9 @@
                     </div>
                 </div>
                 <hr class="mt-5">
-                <div class="form-group row">
-                    <label class="col-sm-3 col-form-label text-right"></label>
-                    <div class="col-sm-8">
+                <div class="form-group">
                         <a href="{{ route('logistic.inventory.index') }}" class="btn btn-light text-uppercase fsz-sm fw-600">{{ trans('Cancel') }}</a>
                         {!! Form::submit(trans('Submit'), ['class' => 'btn btn-danger text-uppercase fsz-sm fw-600']) !!}
-                    </div>
                 </div>
 				
 			{!! Form::close() !!}
