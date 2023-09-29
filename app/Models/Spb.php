@@ -190,6 +190,7 @@ class Spb extends Model
         ->leftJoin('measures', 'measures.id', '=', 'master_item_products.measure_inventory')
 	     ->leftJoin('suppliers', 'suppliers.id', '=', 'po.supplier_id')
         ->where('spb_kolis.spb_id', $id)
+        ->whereIn('po.status', array('4','5'))
         ->whereIn('spb_kolis.bpb_status', [0,2])
         ->orderBy('no_koli', 'ASC')
         ->get();

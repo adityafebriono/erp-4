@@ -27,7 +27,7 @@
             <div class="d-block">
                 <ul class="nav nav-tabs" role="tablist">
                     <li class="nav-item">
-                        <a class="nav-link active" data-toggle="tab" href="#tab1" role="tab">Data TTB</a>
+                        <a class="nav-link active" data-toggle="tab" href="#tab1" role="tab">Data Adjustment</a>
                     </li>
                     <li class="nav-item">
                         <?php 
@@ -49,7 +49,7 @@
                             <div class="row">
                                 <label class="col-sm-4">Tanggal</label>
                                 <div class="col-sm-8">
-                                    : {{ date('d/m/Y',strtotime( $data->date_transaction)) }}
+                                    : {{ date('d/m/Y',strtotime( $data->created_at)) }}
                                 </div>
                             </div>
                            
