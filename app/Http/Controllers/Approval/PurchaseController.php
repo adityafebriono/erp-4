@@ -146,23 +146,22 @@ class PurchaseController extends Controller
             $increment = DB::table('purchase_requisitions')
             ->whereYear("created_at", date('Y'))
             ->where('location_id',$dpm->location_id)
-            ->get()
             ->count();
 
             $doc_no = explode('-',$dpm->doc_no);
             $num = sprintf("%'.05d", $increment + 1) ;
             $no_pr = "PR-".$doc_no['1']."-".$doc_no['2']."-".date('my')."-".$num;
 
-            $data_pr['doc_no']          = $no_pr;
-            $data_pr['dpm_no']          = $dpm->doc_no;
-            $data_pr['purchase_id']     = $dpm->id;
-            $data_pr['location_id']     = $dpm->location_id;
-            $data_pr['type']            = $dpm->type;
-            $data_pr['department_id']   = $dpm->department_id;
-            $data_pr['project_id']      = $dpm->project_id;
-            $data_pr['created_at']      = Carbon::today()->toDateString();
-
-            $pr = PurchaseRequisition::create($data_pr);
+            $pr = PurchaseRequisition::create([
+                'doc_no' => $no_pr,
+                'dpm_no' => $dpm->doc_no,
+                'purchase_id' => $dpm->id,
+                'location_id' => $dpm->location_id,
+                'type' => $dpm->type,
+                'department_id' => $dpm->department_id,
+                'project_id' => $dpm->project_id,
+                'created_at' => Carbon::today()->toDateString()
+            ]);
 
             $dataPRNotes = [];
             $product = $request->get('pr_item');
@@ -303,8 +302,6 @@ class PurchaseController extends Controller
                 $dataNotification['data_id']    = $dpm->id;
                 $notifications = Notification::create($dataNotification);
             }
-
-
         }
 
 

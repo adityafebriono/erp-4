@@ -153,7 +153,7 @@
                                                 <input name="dpm_item_id[]" type="hidden" value="{{ $item->id }}">
                                                 <small>Nama Produk [PN/SPEC] [Kode] [Merk]</small>
                                                 <select name="product_id[]" class="form-control select2 mB-5 productItem product" id="product_{{$no}}" required>
-                                                    <option value="{{$item->product_id}}" selected data-item="{{$pr->category_id}}" data-code="{{$item->productCode}}">{{$item->product}} {{$partNumber}} [{{$item->productCode}}]  [{{$item->productBrand}}]</option>
+                                                    <option value="{{$item->product_id}}" selected data-item="{{$category}}" data-code="{{$item->productCode}}">{{$item->product}} {{$partNumber}} [{{$item->productCode}}]  [{{$item->productBrand}}]</option>
                                                 </select>
                                             </td>
                                             <td>
@@ -471,7 +471,7 @@
                         placeholder: 'Cari produk dengan mengetik Nama Produk...',
                         minimumInputLength: 2,
                         ajax: {
-                            url:"{{ route('master.get_product') }}/" + $item.val(),
+                            url:"{{ route('master.get_products') }}/" + $item.val(),
                             dataType: 'json',
                             delay: 250,
                             processResults: function (data) {
@@ -500,20 +500,12 @@
                         $('#measure_{{$no}}').show();
                         $('.product_{{$no}}').css("background-color", "#fff");
 
-                        var item = $product.select2('data')[0].item;
                         var code = $product.select2('data')[0].code;
                         var measure = $product.select2('data')[0].measure;
 
                         $('#measure_{{$no}}').val(measure);
 
-                        $.ajax({
-                            url:"{{ route('master.get_item_detail') }}/"+item,
-                            method: "GET",
-                            dataType: 'json',
-                            success:function(data){
-                                $('#masteritem_{{$no}}').append(data.name);
-                            }
-                        });
+                    
              
                     });
 

@@ -143,10 +143,9 @@ class PurchaseRequestController extends Controller
             else $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
         }
        
-        $category = MasterItem::whereNull('deleted_at')->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
         $project  = DB::table('projects')->whereNull('deleted_at')->where('status',1)->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
 
-        return view('logistic.dpm.create', compact('department','location','category','project'));
+        return view('logistic.dpm.create', compact('department','location','project'));
     }
 
     public function create_item(Request $request)
@@ -178,7 +177,6 @@ class PurchaseRequestController extends Controller
             foreach ($item as $val){
                 $category_name []= $val->name;
             }
-            
             return view('logistic.dpm.item', compact('flag','location_id','department_id','project_id','type','category','category_name'));
         }else{
             return redirect()->back()->withInput()->withErrors(['error' => 'Perusahaan yang dipilih tidak sama']);
@@ -368,15 +366,13 @@ class PurchaseRequestController extends Controller
             $department = DB::table('departments')->where('company_id', Auth::user()->company_id)->where('status',1)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
         }
 
-        $category = MasterItem::whereNull('deleted_at')->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
-
         $pr = PurchaseRequest::getByID($id['0']);
         $project   = Project::findOrFail($pr->project_id);
         $category = implode(',',$project->category);
 
         $pr_items   = PurchaseRequest::getProductItem($id['0']);
         $pr_history = PurchaseRequestHistory::where('purchase_id',$pr->id)->where('jenis','hold')->latest()->first();
-        return view('logistic.dpm.edit', compact('pr','pr_items','department','category','flag','project','pr_history','type','category'));
+        return view('logistic.dpm.edit', compact('pr','pr_items','department','category','flag','project','pr_history','type'));
     }
 
     /**

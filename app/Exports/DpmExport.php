@@ -49,7 +49,7 @@ class DpmExport implements FromView
         ->leftJoin('suppliers', 'suppliers.id', '=', 'po.supplier_id')
         ->leftJoin('purchases', 'purchases.id', '=', 'purchase_items.purchase_id')
 	    ->leftJoin('purchase_requisitions','purchase_requisitions.id', '=' ,'purchase_items.pr_id')
-        ->leftJoin('users as purchaser', 'purchaser.id', '=', 'purchase_requisitions.assigned_id')
+        ->leftJoin('users as purchaser', 'purchaser.id', '=', 'purchase_items.assigned_id')
         ->leftJoin('locations', 'locations.id', '=', 'purchases.location_id')
         ->leftJoin('master_item_products', 'master_item_products.id', '=', 'purchase_items.product_id')
         ->leftJoin('master_item_brands', 'master_item_products.brand_id', '=', 'master_item_brands.id')

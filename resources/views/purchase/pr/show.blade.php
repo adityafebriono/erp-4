@@ -54,11 +54,11 @@
 						</div>
 						<div class="row">
 							<label class="col-sm-3">Kapal/Departemen </label>
-							<div class="col-sm-8">: {{ $pr->department->name }}</div>
+							<div class="col-sm-8">: {{ ($pr->department) ? $pr->department->name : '' }}</div>
 						</div>
 						<div class="row">
 							<label class="col-sm-3">Project </label>
-							<div class="col-sm-8">: {{ $pr->project->name  }}</div>
+							<div class="col-sm-8">: {{ ($pr->project) ? $pr->project->name : $pr->PurchaseRequest->project->name  }}</div>
 						</div>
 					</div>
 					<div class="col-sm-6">

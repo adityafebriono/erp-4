@@ -85,13 +85,13 @@ class PrController extends Controller
     {
         if(Auth::user()->data_access==1){
             $result = PurchaseRequisition::
-            selectRaw('purchase_requisitions.*,
-            departments.name AS department, 
-            projects.name AS project, 
-            users.name AS purchaser')
+            select(
+                'purchase_requisitions.*',
+                'departments.name AS department', 
+                'projects.name AS project'
+            )
             ->leftJoin('departments', 'departments.id', '=', 'purchase_requisitions.department_id')
             ->leftJoin('projects', 'projects.id', '=', 'purchase_requisitions.project_id')
-            ->leftJoin('users', 'users.id', '=', 'purchase_requisitions.assigned_id')
             ->when(!empty($request->get('amp;type')), function ($result) use ($request) {
                 return $result->where('purchase_requisitions.type',$request->get('amp;type'));
             })
@@ -114,13 +114,13 @@ class PrController extends Controller
             ->orderBy('purchase_requisitions.id','DESC');
         }else{
             $result = PurchaseRequisition::
-            selectRaw('purchase_requisitions.*,
-            departments.name AS department, 
-            projects.name AS project, 
-            users.name AS purchaser')
+            select(
+                'purchase_requisitions.*',
+                'departments.name AS department', 
+                'projects.name AS project'
+            )
             ->leftJoin('departments', 'departments.id', '=', 'purchase_requisitions.department_id')
             ->leftJoin('projects', 'projects.id', '=', 'purchase_requisitions.project_id')
-            ->leftJoin('users', 'users.id', '=', 'purchase_requisitions.assigned_id')
             ->when($request->get('mode')!='search', function ($result) use ($request) {
                  return $result->whereHas('PurchaseRequestItem', function($q){
                     $q->where('pr_status', 1)

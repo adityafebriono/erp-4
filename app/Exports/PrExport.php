@@ -37,7 +37,7 @@ class PrExport implements FromView
         ->leftJoin('purchase_requisitions', 'purchase_requisitions.id', '=', 'purchase_items.pr_id')
         ->leftJoin('master_item_products', 'master_item_products.id', '=', 'purchase_items.product_id')
         ->leftJoin('master_item_brands', 'master_item_products.brand_id', '=', 'master_item_brands.id')
-        ->leftJoin('users as purchaser', 'purchaser.id', '=', 'purchase_requisitions.assigned_id')
+        ->leftJoin('users as purchaser', 'purchaser.id', '=', 'purchase_items.assigned_id')
         ->leftJoin('departments', 'departments.id', '=', 'purchase_requisitions.department_id')
         ->when(!empty($filter['type']), function ($result) use ($filter) {
             return $result->where('purchase_requisitions.type',$filter['type']);
@@ -61,6 +61,7 @@ class PrExport implements FromView
             return $result->where('purchase_items.assigned_id', Auth::user()->id);
         })
         ->orderBy('purchase_requisitions.created_at','DESC')
+        ->orderBy('purchase_items.id','ASC')
         ->get();
 
         $result = [];

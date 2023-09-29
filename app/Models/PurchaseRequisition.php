@@ -167,7 +167,6 @@ class PurchaseRequisition extends Model
 
 
 
-
    public function searchableAs()
    {
        return 'purchase_requisition';
@@ -175,14 +174,6 @@ class PurchaseRequisition extends Model
 
    public function PurchaseRequest(){
       return $this->belongsTo('App\Models\PurchaseRequest','purchase_id');
-   }
-
-   public function category(){
-      return $this->belongsTo('App\Models\MasterItem','category_id');
-   }
-
-   public function purchaser(){
-      return $this->belongsTo('App\Models\User','assigned_id');
    }
 
    public function creator(){

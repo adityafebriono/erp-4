@@ -79,7 +79,6 @@ class PurchaseRequest extends Model
       $query = DB::table('purchases')
         ->select('purchases.*',
          'users.name AS created',
-         'master_items.name AS category',
          'departments.name AS department',
          'projects.name AS project',
          'locations.name AS location',
@@ -92,7 +91,6 @@ class PurchaseRequest extends Model
         ->leftJoin('departments', 'departments.id', '=', 'purchases.department_id')
         ->leftJoin('projects', 'projects.id', '=', 'purchases.project_id')
         ->leftJoin('locations', 'locations.id', '=', 'purchases.location_id')
-        ->leftJoin('master_items', 'master_items.id', '=', 'purchases.category_id')
         ->leftJoin('companies', 'companies.id', '=', 'locations.company_id')
         ->leftJoin('users', 'users.id', '=', 'purchases.created_by')
         ->where('purchases.id', $id)
@@ -158,10 +156,6 @@ class PurchaseRequest extends Model
 
    public function department(){
       return $this->belongsTo('App\Models\Department','department_id');
-   }
-
-   public function category(){
-      return $this->belongsTo('App\Models\MasterItem','category_id');
    }
 
    public function purchaseRequest(){
