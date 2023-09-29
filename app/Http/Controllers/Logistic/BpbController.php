@@ -123,11 +123,11 @@ class BpbController extends Controller
         $data['doc_no']  = $nomor;
         $data['created_by']  = Auth::user()->id;
 
-        DB::beginTransaction();
+        // DB::beginTransaction();
 
-        try {
+        // try {
 
-            $bpb = Bpb::create($data);
+            // $bpb = Bpb::create($data);
 
             $dataBPB = $cases =  $parsial = $parsialItem =  $qty_parsial =  $ids = [];
             $item = $request->get('spb_item_id');
@@ -136,7 +136,7 @@ class BpbController extends Controller
 
                 if (in_array($request->get('spb_item_id')[$i], $request->get('iscreateBPB'))) {
                     $dataBPB[] = [
-                        'bpb_id'        => $bpb->id,
+                        'bpb_id'        => 1,
                         'spb_item_id'   => $request->get('spb_item_id')[$i],
                         'pr_item_id'    => $request->get('pr_item_id')[$i],
                         'qty'           => $request->get('qty_bpb')[$i],
@@ -176,7 +176,7 @@ class BpbController extends Controller
                 $dataSPB['status'] = '3';
             }
 
-            BpbItem::insert($dataBPB);
+            // BpbItem::insert($dataBPB);
 
             $spb = Spb::findOrFail($request->get('spb_id'));
             $spb->update($dataSPB);
@@ -244,15 +244,15 @@ class BpbController extends Controller
                         }
                     }
                 }
-                InventoryHistory::insert($invHistory);
+                // InventoryHistory::insert($invHistory);
             }
 
-            DB::commit();
-            return redirect()->route('logistic.bpb.show',Hashids::encode($bpb->id))->with(['success' => 'Input BPB Berhasil!']);
-        } catch (\Exception $e) {
-            DB::rollback();
-            return redirect()->back()->withInput()->withErrors(['error' => $e->getMessage()]);
-        }
+            // DB::commit();
+        //     return redirect()->route('logistic.bpb.show',Hashids::encode($bpb->id))->with(['success' => 'Input BPB Berhasil!']);
+        // } catch (\Exception $e) {
+        //     DB::rollback();
+        //     return redirect()->back()->withInput()->withErrors(['error' => $e->getMessage()]);
+        // }
     }
 
 

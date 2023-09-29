@@ -13,13 +13,14 @@ class DpmExport implements FromView
 {
 
 
-    public function __construct($company_id = null, $location_id = null, $department_id = null,$start_date = null,$end_date = null)
+    public function __construct($company_id = null, $location_id = null, $department_id = null, $project_id = null, $start_date = null,$end_date = null)
     {
-        $this->company_id      = $company_id;
-        $this->location_id     = $location_id;
-        $this->department_id   = $department_id;
-        $this->start_date      = $start_date;
-        $this->end_date        = $end_date;
+        $this->company_id = $company_id;
+        $this->location_id = $location_id;
+        $this->department_id = $department_id;
+        $this->project_id = $project_id;
+        $this->start_date = $start_date;
+        $this->end_date  = $end_date;
     }
 
     public function view(): View
@@ -36,6 +37,7 @@ class DpmExport implements FromView
             'approved.name AS approved', 
             'locations.name AS location',
             'departments.name AS department',
+            'projects.name AS project',
             'po_items.id AS po_item_id','po.doc_no AS po_no','po_items.price AS po_price', 'po_items.discount AS po_discount', 'po.ppn AS po_ppn', 'po_items.qty AS po_qty', 'po_items.qty_parsial AS po_qty_parsial','po_items.lpb_status AS po_lpb_status', 'po.publish AS po_publish','po.delivery_date AS po_delivery_date',
             'suppliers.name AS po_supplier', 
             'purchaser.name AS purchaser',
@@ -57,6 +59,7 @@ class DpmExport implements FromView
         ->leftJoin('users as approved', 'users.id', '=', 'purchase_items.last_approved')
         ->leftJoin('users as rejected', 'users.id', '=', 'purchase_requisitions.rejected_by')
         ->leftJoin('departments', 'departments.id', '=', 'purchases.department_id')
+        ->leftJoin('projects', 'projects.id', '=', 'purchases.project_id')
         ->leftJoin('lpb_items', 'lpb_items.pr_item_id', '=', 'purchase_items.id')
         ->leftJoin('lpb', 'lpb_items.lpb_id', '=', 'lpb.id')
         ->leftJoin('spb_kolis', 'spb_kolis.pr_item_id', '=', 'purchase_items.id')
@@ -69,16 +72,17 @@ class DpmExport implements FromView
         })
         ->when(!empty($this->location_id), function ($query) {
             return $query->where('purchases.location_id',$this->location_id);
-        })->when(!empty($this->department_id), function ($query) {
+        })
+        ->when(!empty($this->department_id), function ($query) {
             return $query->where('purchases.department_id',$this->department_id);
-        })->when(!empty($this->start_date), function ($query) {
-            if($this->end_date){
-                $start = date("Y-m-d",strtotime($this->start_date));
-                $end   = date("Y-m-d",strtotime($this->end_date."+1 day"));
-                return $query->whereBetween('purchases.created_at', [$start , $end]);
-            }else{
-                return $query->where('purchases.created_at', $this->start_date);
-            }
+        })
+        ->when(!empty($this->project_id), function ($query) {
+            return $query->where('purchases.project_id',$this->project_id);
+        })
+        ->when(!empty($this->start_date), function ($query) {
+            $start = date("Y-m-d",strtotime($this->start_date));
+            $end   = date("Y-m-d",strtotime($this->end_date."+1 day"));
+            return $query->whereBetween('purchases.created_at', [$start , $end]);
         })
         ->orderby('purchase_items.id')
         ->orderby('purchases.created_at')

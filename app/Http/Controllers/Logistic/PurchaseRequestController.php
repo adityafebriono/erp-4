@@ -638,13 +638,13 @@ class PurchaseRequestController extends Controller
     public function export(Request $request)
     {
         $date = date('Y-m-d');
-        return Excel::download(new DpmExport($request->get('company_id'), $request->get('location_id'), $request->get('department_id'), $request->get('start_date'), $request->get('end_date')), 'Report-DPM-'.$date.'.xlsx');
+        return Excel::download(new DpmExport($request->get('company_id'), $request->get('location_id'), $request->get('department_id'), $request->get('project_id'), $request->get('start_date'), $request->get('end_date')), 'Report-DPM-'.$date.'.xlsx');
     }
 
     public function export_historical(Request $request)
     {
         $date = date('Y-m-d');
-        return Excel::download(new ApprovalHistoricalExport($request->get('company_id'), $request->get('location_id'), $request->get('department_id'), $request->get('start_date'), $request->get('end_date')), 'Report-Historical-Approval-DPM-'.$date.'.xlsx');
+        return Excel::download(new ApprovalHistoricalExport($request->get('company_id'), $request->get('location_id'), $request->get('department_id'), $request->get('project_id'), $request->get('start_date'), $request->get('end_date')), 'Report-Historical-Approval-DPM-'.$date.'.xlsx');
     }
 
     public function getJs($id)

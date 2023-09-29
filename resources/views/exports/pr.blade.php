@@ -11,6 +11,7 @@
             <th style="font-weight:bold">SATUAN</th>
             <th width="25" style="font-weight:bold">TIPE</th>
             <th width="25" style="font-weight:bold">DEPARTEMEN/KAPAL</th>
+            <th width="25" style="font-weight:bold">PROJECT</th>
             <th width="20" style="font-weight:bold">PURCHASER</th>
             <th style="font-weight:bold">TGL INPUT</th>
         </tr>
@@ -48,6 +49,7 @@
                 <td>{{ $item->measure }}</td>
                 <td>{{ strtoupper($item->type) }}</td>
                 <td>{{ $item->department }}</td>
+                <td>{{ $item->project}}</td>
                 <td>{{ $item->purchaser }}</td>
              	<td>{{ date('d/m/Y',strtotime( $item->created_at)) }}</td>
             </tr>

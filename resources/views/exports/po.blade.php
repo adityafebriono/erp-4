@@ -18,7 +18,9 @@
             <th style="font-weight:bold">DISKON</th>
             <th style="font-weight:bold">TOTAL</th>
             <th style="font-weight:bold">TGL PENGIRIMAN</th>
-	    <th style="font-weight:bold">TANGGAL INPUT PO</th>
+            <th style="font-weight:bold">TANGGAL INPUT PO</th>
+            <th style="font-weight:bold">PURCHASER</th>
+            <th style="font-weight:bold">PROJECT</th>
         </tr>
     </thead>
     <tbody>
@@ -70,6 +72,8 @@
                 </td>
                 <td>{{ date('d/m/Y',strtotime( $item->delivery_date)) }}</td>
             	<td>{{ date('d/m/Y',strtotime( $item->created_at)) }}</td>
+                <td>{{ $item->purchaser }}</td>
+                <td>{{ $item->project }}</td>
 		</tr>
             @php 
                 $first++;

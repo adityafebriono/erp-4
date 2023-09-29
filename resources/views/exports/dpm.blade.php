@@ -22,6 +22,7 @@
             <th style="font-weight:bold">TGL APPROVED</th>
             <th style="font-weight:bold">NEXT APPROVAL</th>
             <th style="font-weight:bold">DEPARTMENT</th>
+            <th style="font-weight:bold">PROJECT</th>
             <th style="font-weight:bold">STATUS</th>
             <th style="font-weight:bold">ALASAN REJECT DPM</th>
             <th style="font-weight:bold">CLOSE PR BY</th>
@@ -120,6 +121,7 @@
                 <td>{{ $dateApprove }}</td>
                 <td>{{ $nextApproval }}</td>
                 <td>{{ $item[0]->department }}</td>
+                <td>{{ $item[0]->project }}</td>
                 <td>{{ getStatusItemExportDPM($item[0]->status, $item[0]->pr_status, $item[0]->po_status,$item[0]->qty_parsial, $item[0]->po_lpb_status, $item[0]->po_qty_parsial, $item[0]->spb_status, $item[0]->bpb_status) }}</td>
 		        <td>{{ $item[0]->reason }}</td>
 		        <td>{{ $reject_by }}</td>

@@ -14,13 +14,14 @@ class ApprovalHistoricalExport implements FromView
 {
 
 
-    public function __construct($company_id = null, $location_id = null, $department_id = null,$start_date = null,$end_date = null)
+    public function __construct($company_id = null, $location_id = null, $department_id = null, $project_id = null, $start_date = null,$end_date = null)
     {
-        $this->company_id      = $company_id;
-        $this->location_id     = $location_id;
-        $this->department_id   = $department_id;
-        $this->start_date      = $start_date;
-        $this->end_date        = $end_date;
+        $this->company_id = $company_id;
+        $this->location_id = $location_id;
+        $this->department_id = $department_id;
+        $this->project_id = $project_id;
+        $this->start_date = $start_date;
+        $this->end_date  = $end_date;
     }
 
     public function view(): View
@@ -34,6 +35,7 @@ class ApprovalHistoricalExport implements FromView
         ->leftJoin('master_item_products', 'master_item_products.id', '=', 'purchase_items.product_id')
         ->leftJoin('master_item_brands', 'master_item_products.brand_id', '=', 'master_item_brands.id')
         ->leftJoin('departments', 'departments.id', '=', 'purchases.department_id')
+        ->leftJoin('projects', 'projects.id', '=', 'purchases.project_id')
         ->leftJoin('users', 'users.id', '=', 'purchase_notes.user_id')
         ->leftJoin('locations', 'locations.id', '=', 'purchases.location_id')
         ->when(!empty($this->company_id), function ($query) {
@@ -41,16 +43,17 @@ class ApprovalHistoricalExport implements FromView
         })
         ->when(!empty($this->location_id), function ($query) {
             return $query->where('purchases.location_id',$this->location_id);
-        })->when(!empty($this->department_id), function ($query) {
+        })
+        ->when(!empty($this->department_id), function ($query) {
             return $query->where('purchases.department_id',$this->department_id);
-        })->when(!empty($this->start_date), function ($query) {
-            if($this->end_date){
-                $start = date("Y-m-d",strtotime($this->start_date));
-                $end   = date("Y-m-d",strtotime($this->end_date."+1 day"));
-                return $query->whereBetween('purchases.created_at', [$start , $end]);
-            }else{
-                return $query->where('purchases.created_at', $this->start_date);
-            }
+        })
+        ->when(!empty($this->project_id), function ($query) {
+            return $query->where('purchases.project_id',$this->project_id);
+        })
+        ->when(!empty($this->start_date), function ($query) {
+            $start = date("Y-m-d",strtotime($this->start_date));
+            $end   = date("Y-m-d",strtotime($this->end_date."+1 day"));
+            return $query->whereBetween('purchases.created_at', [$start , $end]);
         })
         ->orderby('purchase_items.id')
         ->orderby('purchases.created_at')

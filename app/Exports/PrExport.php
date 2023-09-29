@@ -33,12 +33,15 @@ class PrExport implements FromView
         'master_item_products.part_number AS productPartNumber',
         'purchaser.name AS purchaser',
         'departments.name AS department',
-        'master_item_brands.name AS productBrand')
+        'projects.name AS project',
+        'master_item_brands.name AS productBrand'
+        )
         ->leftJoin('purchase_requisitions', 'purchase_requisitions.id', '=', 'purchase_items.pr_id')
         ->leftJoin('master_item_products', 'master_item_products.id', '=', 'purchase_items.product_id')
         ->leftJoin('master_item_brands', 'master_item_products.brand_id', '=', 'master_item_brands.id')
         ->leftJoin('users as purchaser', 'purchaser.id', '=', 'purchase_items.assigned_id')
         ->leftJoin('departments', 'departments.id', '=', 'purchase_requisitions.department_id')
+        ->leftJoin('projects', 'projects.id', '=', 'purchase_requisitions.project_id')
         ->when(!empty($filter['type']), function ($result) use ($filter) {
             return $result->where('purchase_requisitions.type',$filter['type']);
         })
@@ -46,8 +49,8 @@ class PrExport implements FromView
             $status = ($filter['status']=='null') ? 0 : $filter['status'];
             return $result->where('purchase_requisitions.status',$status);
         })
-        ->when(!empty($filter['category_id']), function ($result) use ($filter) {
-            return $result->where('purchase_requisitions.category_id',$filter['category_id']);
+        ->when(!empty($filter['project_id']), function ($result) use ($filter) {
+            return $result->where('purchase_requisitions.project_id',$filter['project_id']);
         })
         ->when(!empty($filter['location_id']), function ($result) use ($filter){
             return $result->where('purchase_requisitions.location_id',$filter['location_id']);
