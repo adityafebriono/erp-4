@@ -136,7 +136,7 @@ class BpbController extends Controller
 
                 if (in_array($request->get('spb_item_id')[$i], $request->get('iscreateBPB'))) {
                     $dataBPB[] = [
-                        'bpb_id'        => 1,
+                        'bpb_id'        => $bpb->id,
                         'spb_item_id'   => $request->get('spb_item_id')[$i],
                         'pr_item_id'    => $request->get('pr_item_id')[$i],
                         'qty'           => $request->get('qty_bpb')[$i],
