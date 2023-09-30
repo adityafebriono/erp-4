@@ -3,6 +3,7 @@
 ini_set('memory_limit', '-1');
 ini_set('max_execution_time', '10000');
 ini_set('max_input_vars', 3000);
+
 /**
  * Laravel - A PHP Framework For Web Artisans
  *

@@ -21,95 +21,18 @@
         <h6><a class="float-left" href="{{ route('logistic.spb.index') }}"><i class="ti-arrow-left mR-10"></i></a> {{ trans('Back') }}</h6>
         <hr class='mB-30'>
 
-        <div class="form-group row">
-            <label class="col-sm-2">Tanggal SPB <span class="text-danger">*</span></label>
-            <div class="col-sm-4">
-                {!! Form::date('date_transaction', old('date_transaction'), ['class' => 'form-control', 'placeholder' => '', 'required' => '']) !!}
-                <p class="help-block"></p>
-                @if($errors->has('date_transaction'))
-                    <p class="help-block">
-                        {{ $errors->first('date_transactionr') }}
-                    </p>
-                @endif
-            </div>
-        </div>
-
-        <div class="form-group row">
-            <label class="col-sm-2 ">Jenis SPB <span class="text-danger">*</span></label>
-            <div class="col-sm-4">
-                {!! Form::select('tipe', $type, old('type'), ['class' => 'form-control select2','id'=>'type', 'required' => '']) !!}
-            </div>
-            <div class="col-sm-4" id="cargo">
-                {!! Form::select('delivered_by', $ekspedisi, old('delivered_by'), ['class' => 'form-control select2','id' => 'expedition']) !!}
-                <input type="hidden" value="" id="delivered_pic" name="delivered_pic">
-                <input type="hidden" value="" id="delivered_pic_telp" name="delivered_pic_telp">
-            </div>
-        </div>
-
-
-        <div class="form-group row mb-4">
-            <label class="col-sm-2 "> Operator/Checker<span class="text-danger"> *</span></label>
-            <div class="col-sm-4">
-                <label>Operator</label>
-                {!! Form::select('operator', $operator, old('operator'), ['class' => 'form-control select2', 'required' => '','id' =>'operator']) !!}
-                <input type="hidden" value="" id="operator_sign" name="operator_sign">
-                <input type="hidden" value="" id="operator_name" name="operator_name">
-            </div>
-            <div class="col-sm-4">
-                <label>Checker</label>
-                {!! Form::select('checker', $operator, old('checker'), ['class' => 'form-control select2', 'required' => '','id' =>'checker']) !!}
-                <input type="hidden" value="" id="checker_sign" name="checker_sign">
-                <input type="hidden" value="" id="checker_name" name="checker_name">
-            </div>
-        </div>
-
-
-        <div class="form-group row">
-            <label class="col-sm-2 ">Penerima <span class="text-danger">*</span></label>
-            <div class="col-sm-4">
-                <div class="input-group w-100">
-                    <div class="input-group-prepend">
-                        <div class="input-group-text">Nama</div>
-                    </div>
-                    {!! Form::text('received_pic', old('received_pic'), ['class' => 'form-control', 'placeholder' => '', 'required' => '']) !!}
-                </div>
-            </div>
-            <div class="col-sm-4">
-                <div class="input-group w-100">
-                    <div class="input-group-prepend">
-                        <div class="input-group-text">Telp</div>
-                    </div>
-                    {!! Form::text('received_pic_telp', old('received_pic_telp'), ['class' => 'form-control', 'placeholder' => '', 'required' => '']) !!}
-                </div>
-            </div>
-        </div>
-        <div class="form-group row mb-4">
-            <label class="col-sm-2 ">Alamat Pengiriman</label>
-            <div class="col-sm-8">
-                {!! Form::textarea('address', old('address'), ['class' => 'form-control', 'placeholder' => '','rows' => 2]) !!}
-            </div>
-        </div>
-
-        <div class="form-group row mb-4">
-            <label class="col-sm-2 ">Catatan </label>
-            <div class="col-sm-8">
-                {!! Form::textarea('notes', old('notes'), ['class' => 'form-control', 'placeholder' => '','rows' => 2]) !!}
-            </div>
-        </div>
+        @include('logistic.spb.form')
 
         <div class="alert alert-info mT-3">
             <strong>CATATAN</strong> <br>
-           - No. Koli harus berurutan dan boleh sama. <br>
-           - Jumlah QTY Koli harus sama dengan QTY LPB.
+            - No. Koli harus berurutan dan boleh sama. <br>
+            - Jumlah QTY Koli harus sama dengan QTY LPB.
         </div>
         <div class="row mt-4">
             <div class="col-lg-12">
                 <div class="float-right">
-                    <input type="checkbox" id="is_koli" class="magic-checkbox mt-2" value="0">
-                    <label for="is_koli">Set jika No Koli 1 semua</label>
-
                     <input type="checkbox" id="is_qty" class="magic-checkbox mt-2" value="0">
-                    <label for="is_qty">Set QTY sama dengan LPB <br><small>(tidak ada pecah koli)</small></label>
+                    <label for="is_qty">Set QTY sama dengan LPB</label>
                 </div>
             </div>
         </div>
@@ -142,11 +65,11 @@
                                 <thead>
                                     <tr>
                                         <th style="width:50px">No</th>
-                                        <th>Nama Barang</th>
-                                        <th>Spesifikasi</th>
-                                        <th class="text-center">QTY</th>
-                                        <th class="text-center" style="width:400px">Koli</th>
-                                        <th class="text-center" style="width:200px">Notes</th>
+                                        <th style="width:30%">Nama Barang</th>
+                                        <th style="width:20%">Spesifikasi</th>
+                                        <th style="width:10%" class="text-center">QTY</th>
+                                        <th class="text-center" style="width:150px">QTY SPB</th>
+                                        <th style="width:200px">Notes</th>
                                     </tr>
                                 </thead>
                                 <?php
@@ -171,34 +94,12 @@
                                                 <td>{{ $val->specification }}</td>
                                                 <td>
                                                     {{ $val->qty }} {{ $val->measure }}
-                                                    <input  type="hidden" value="{{ $val->qty }}" class="form-control" name="qty_lpb_{{ $val->id }}" id="qty_lpb_{{ $val->id }}" >
+                                                    <input  type="hidden" value="{{ $val->qty }}" class="form-control" id="qty_lpb_{{ $val->id }}" >
                                                 </td>
                                                 <td>
-                                                    <table class="koli_{{ $val->id }}" style="width:100%">
-                                                        <thead>
-                                                            <tr>
-                                                                <th style="width:100px">No. Koli</th>
-                                                                <th>QTY</th>
-                                                                <th><a class="btn text-white btn-info btn-sm pull-right" onclick="addRow_{{ $val->id }}({{ $val->id }}, {{ $val->qty }})" data-toggle="tooltip" data-placement="top"  data-original-title="Tambah No Koli"><i class="ti-plus"></i></a></th>
-                                                            </tr>
-                                                        <tbody class="wrapper_{{ $val->id }}">
-                                                            <tr class="koli">
-                                                                <td>
-                                                                    <input type="number" class="form-control no_koli text-center" name="no_koli_{{ $val->id }}1[]" id="no_koli_{{ $val->id }}" required min="0" oninput="this.value = Math.abs(this.value)" value='' onwheel="return false;"/>
-                                                                    <input type="hidden" class="no_koli" name="no_koli_{{ $val->id }}[]" id="actual_no_koli_{{ $val->id }}" />
-                                                                </td>
-                                                                <td>
-                                                                    <input type="number" class="form-control qty_koli_{{ $val->id }}" name="qty_koli_{{ $val->id }}1[]"  id="qty_koli_{{ $val->id }}" required min="1" oninput="this.value = Math.abs(this.value)" onwheel="return false;"/>
-                                                                    <input type="hidden" name="qty_koli_{{ $val->id }}[]" id="actual_qty_koli_{{ $val->id }}" />
-                                                                </td>
-                                                            </tr>
-                                                        </tbody>
-                                                        <tfoot>
-                                                            <input type="hidden" id="total_qty_koli_{{ $val->id }}" value="0"/>
-                                                        </tfoot>
-                                                    </table>
+                                                    <input type="number" class="form-control qty_spb_{{ $val->id }}" name="qty_spb[]"  id="qty_spb_{{ $val->id }}" required min="1" oninput="this.value = Math.abs(this.value)" onwheel="return false;"/>
                                                 </td>
-                                                <td><textarea name="annotation[]" class="form-control"></textarea></td>
+                                                <td><textarea name="annotation[]" class="form-control"  placeholder="Cth. Nomor Koli, Berat Packing"></textarea></td>
                                             </tr>
                                             @php
                                                 $no++
@@ -230,66 +131,7 @@
 <script  type='text/javascript'>
 
 
-    <?php foreach ($lpb as $item) {
-        $lpbitem = getLPBItem($item->id);
-        foreach ($lpbitem as $val){
-        ?>
-
-            var i = 1;
-            function addRow_{{ $val->id }}($id, $val){
-                var id              = $id;
-                var val             = $val;
-                var wrapper         = $(".wrapper_"+$id);
-                i += 1;
-
-                $(wrapper).append(
-                    '<tr class="koli">' +
-                        '<td>'+
-                            '<input type="number" class="form-control text-center no_koli" name="no_koli_'+id+i+'[]" id="no_koli_'+id+i+'" required min="0" oninput="this.value = Math.abs(this.value)" onwheel="return false;"/>' +
-                            '<input type="hidden" name="no_koli_'+id+'[]" id="actual_no_koli_'+id+i+'"/>' +
-                        '</td>'+
-                        '<td>'+
-                            '<input type="number" class="form-control qty_koli_'+id+'" name="qty_koli_'+$id+i+'[]"  id="qty_koli_'+id+i+'"  required  min="1" oninput="this.value = Math.abs(this.value)" onwheel="return false;"/>' +
-                            '<input type="hidden" name="qty_koli_'+id+'[]" id="actual_qty_koli_'+id+i+'"/>' +
-                        '</td>'+
-                        '<td>'+
-                            '<a class="text-danger remove" ><i class="icon ti-trash"></i></a>'+
-                            '<div id="js_'+id+i+'" ></div>'+
-                        '</td>'+
-                    '</tr>'
-                );
-
-                $.ajax({
-                    url: "{{ route('spb.js') }}/"+id+"/"+val+"/"+i,
-                    type: "GET",
-                    success: function(data){
-                        $('#js_'+id+i).html(data);
-                    }
-                });
-            }
-
-        <?php }
-    } ?>
-
-    function isSequential(data) {
-        for (var i = 0; i<data.length; i++) {
-            if (data[i] != i+1) {
-                return false;
-                break;
-            }//if close
-        }//for close
-        return true;
-
-    }
-
-    function unique(list) {
-        var result = [];
-        $.each(list, function(i, e) {
-            if ($.inArray(e, result) == -1) result.push(e);
-        });
-        return result;
-    }
-
+   
 	$(document).ready(function() {
 
 
@@ -348,16 +190,6 @@
             }
         });
 
-        $("#is_koli").change(function(){
-            if (this.checked) {
-                $('#is_koli').prop('checked', true);
-                $(".no_koli").val('1');
-            } else {
-                $("#is_koli").val(0);
-                $(".no_koli").val('');
-            }
-        });
-
         $("#is_qty").change(function(){
             if (this.checked) {
                 $('#is_qty').prop('checked', true);
@@ -365,9 +197,7 @@
                     $lpbitem = getLPBItem($item->id);
                     foreach ($lpbitem as $val){ ?>
                         var qty  = $("#qty_lpb_{{$val->id}}").val();
-                        $(".qty_koli_{{$val->id}}").val(qty);
-                        $("#actual_qty_koli_{{$val->id}}").val(qty);
-                        $("#total_qty_koli_{{$val->id}}").val(qty);
+                        $("#qty_spb_{{$val->id}}").val(qty);
                     <?php }
                 } ?>
             } else {
@@ -375,9 +205,7 @@
                 <?php foreach ($lpb as $item) {
                     $lpbitem = getLPBItem($item->id);
                     foreach ($lpbitem as $val){ ?>
-                         $(".qty_koli_{{$val->id}}").val('');
-                         $("#actual_qty_koli_{{$val->id}}").val('');
-                         $("#total_qty_koli_{{$val->id}}").val('');
+                         $("#qty_spb_{{$val->id}}").val('');
                     <?php }
                 } ?>
             }
@@ -388,55 +216,11 @@
             var _this = $(this);
             var form = _this.parents('form');
 
-            var validform = '';
-            var countDataValid = 0;
-            var allData = 0;
-            <?php foreach ($lpb as $item) {
-                $lpbitem = getLPBItem($item->id); ?>
-                allData = allData + {{$lpbitem->count()}};
-            <?php } ?>
-            var arr = [];
-            $('.no_koli').each(function(){
-                var value = parseInt($(this).val());
-                arr.push(value);
-            });
+            var validform = true;
+        
 
-            var number  = unique(arr.sort(function(a,b){return a-b}));
-
-            if(isSequential(number)== false){
-                validform = false;
-                Swal.fire(
-                    'Informasi',
-                    'Terdapat No Koli yang tidak sesuai, mohon diperhatikan kembali',
-                    'warning'
-                );
-                return false;
-            }
-
-            <?php foreach ($lpb as $item) {
-                $lpbitem = getLPBItem($item->id);
-                foreach ($lpbitem as $val){ ?>
-                    var qtyLPB  = $("#qty_lpb_{{$val->id}}").val();
-                    var qtyKoli = $("#total_qty_koli_{{$val->id}}").val();
-                    if (parseInt(qtyLPB) == parseInt(qtyKoli) ){
-                        validform = true;
-                        countDataValid = countDataValid + 1;
-                    }else{
-                        $('.product_{{$val->id}}').css("background-color", "#ffd5d5");
-                        $('.product_{{$val->id}}').find('select').focus();
-                        validform = false;
-                        countDataValid = countDataValid + 0;
-                        Swal.fire(
-                            'Informasi',
-                            'Terdapat Item SPB yang belum sesuai dengan LPB, silahkan perbaiki pengisiian tersebut.',
-                            'warning'
-                        );
-                    }
-                <?php }
-                }
-            ?>
             e.preventDefault();
-            if (form.valid() && validform === true && countDataValid === allData) {
+            if (form.valid() && validform === true) {
                 Swal.fire({
                     title: 'Konfirmasi', // Opération Dangereuse
                     text: 'Apakah anda yakin melanjutkan ini?', // Êtes-vous sûr de continuer ?
@@ -462,57 +246,11 @@
             var _this = $(this);
             var form = _this.parents('form');
 
-            var validform = '';
-            var countDataValid = 0;
-            var allData = 0;
+            var validform = true;
 
-            <?php foreach ($lpb as $item) {
-                $lpbitem = getLPBItem($item->id); ?>
-                allData = allData + {{ $lpbitem->count() }};
-            <?php } ?>
-
-            var arr = [];
-            $('.no_koli').each(function(){
-                var value = parseInt($(this).val());
-                arr.push(value);
-            });
-            var number  = unique(arr.sort(function(a,b){return a-b}));
-
-            if(isSequential(number)== false){
-                validform = false;
-                Swal.fire(
-                    'Informasi',
-                    'Terdapat No Koli yang tidak sesuai, mohon diperhatikan kembali.',
-                    'warning'
-                );
-                return false;
-            }
-
-            <?php foreach ($lpb as $item) {
-                $lpbitem = getLPBItem($item->id);
-                foreach ($lpbitem as $val){ ?>
-                    var qtyLPB  = $("#qty_lpb_{{$val->id}}").val();
-                    var qtyKoli = $("#total_qty_koli_{{$val->id}}").val();
-                    if (parseInt(qtyLPB) == parseInt(qtyKoli) ){
-                        validform = true;
-                        countDataValid = countDataValid + 1;
-                    }else{
-                        $('.product_{{$val->id}}').css("background-color", "#ffd5d5");
-                        $('.product_{{$val->id}}').find('select').focus();
-                        validform = false;
-                        countDataValid = countDataValid + 0;
-                        Swal.fire(
-                            'Informasi',
-                            'Terdapat Item SPB yang belum sesuai dengan LPB, silahkan perbaiki pengisiian tersebut.',
-                            'warning'
-                        );
-                    }
-                <?php }
-                }
-            ?>
 
             e.preventDefault();
-            if (form.valid() && validform === true && countDataValid === allData) {
+            if (form.valid() && validform === true) {
                 Swal.fire({
                     title: 'Konfirmasi', // Opération Dangereuse
                     text: 'Apakah anda yakin melanjutkan ini?', // Êtes-vous sûr de continuer ?
@@ -531,61 +269,6 @@
                 });
             }
         });
-
-        $(document).on("click", "a.remove", function() {
-            $(this).parents("tr.koli").remove();
-            <?php foreach ($lpb as $item) {
-            $lpbitem = getLPBItem($item->id);
-                foreach ($lpbitem as $val) {  ?>
-                    var total_{{$val->id}}   = 0;
-                    var qty_spb_{{$val->id}} = $(".qty_koli_{{$val->id}}");
-                        for(var i=0;i<qty_spb_{{$val->id}}.length;i++){
-                            total_{{$val->id}} += parseInt(qty_spb_{{$val->id}}[i].value);
-                        }
-                    $("#total_qty_koli_{{$val->id}}").val(total_{{$val->id}});
-                <?php }
-            }
-            ?>
-        });
-
-
-        <?php foreach ($lpb as $item) {
-            $lpbitem = getLPBItem($item->id);
-                foreach ($lpbitem as $val) {  ?>
-                    var qty_lpb_{{$val->id}} = "{{$val->qty}}";
-                    $("#qty_koli_{{$val->id}}").keyup(function(){
-                        $('.product_{{$val->id}}').css("background-color", "#fff");
-                        var qty_spb_{{$val->id}} = $(".qty_koli_{{$val->id}}");
-                        var total_{{$val->id}}   = 0;
-
-                        for(var i=0;i<qty_spb_{{$val->id}}.length;i++){
-                            total_{{$val->id}} += parseInt(qty_spb_{{$val->id}}[i].value);
-                        }
-                        console.log(total_{{$val->id}});
-                        if(parseInt(total_{{$val->id}}) > parseInt(qty_lpb_{{$val->id}})){
-                            Swal.fire(
-                            'Peringatan!',
-                                'QTY SPB tidak boleh melebihi QTY LPB',
-                                'warning'
-                            );
-                            $('.product_{{$val->id}}').css("background-color", "#ffd5d5");
-                            $("#qty_koli_{{$val->id}}").val('');
-                        }else{
-                            var val = $(this).val();
-                            $("#actual_qty_koli_{{$val->id}}").val(val);
-                            $("#total_qty_koli_{{$val->id}}").val(total_{{$val->id}});
-                        }
-                    });
-
-                    $("#no_koli_{{$val->id}}").keyup(function(){
-                        var val = $(this).val();
-                        $("#actual_no_koli_{{$val->id}}").val(val);
-                    });
-
-                <?php }
-            }
-        ?>
-
 
         $('#type').select2({
             placeholder: "Silahkan Pilih Tipe SPB...",
@@ -615,7 +298,6 @@
             }else{
                 $('#cargo').hide();
             }
-
         });
 
 

@@ -166,7 +166,7 @@ class SpbController extends Controller
 
         $lpb_id = implode(',', $lpbID);
         $ekspedisi  = DB::table('expeditions')->pluck('name','id')->prepend('Pilih Ekspedisi', '');
-        $operator   = DB::table('spb_operators')->pluck('name','id')->prepend('Silahkan pilih...', '');
+        $operator   = DB::table('spb_operators')->pluck('name','name')->prepend('Silahkan pilih...', '');
         $type = $this->type;
 
         return view('logistic.spb.create', compact('lpb','ekspedisi','lpb_id','type','operator'));
@@ -208,6 +208,9 @@ class SpbController extends Controller
         if (! Gate::allows('spb')) {
             return abort(401);
         }
+
+        $data = $request->all();
+
         if ($request->get('status')==1) {
             $increment = Spb::whereYear("publish", date('Y'))
             ->where('status','!=', 0)
@@ -223,22 +226,10 @@ class SpbController extends Controller
             $data['status'] = 0;
         }
 
-        $data['delivered_by']  = $request->get('delivered_by');
-        $data['delivered_pic'] = $request->get('delivered_pic');
-        $data['delivered_pic_telp'] = $request->get('delivered_pic_telp');
-        $data['received_pic'] = $request->get('received_pic');
-        $data['received_pic_telp']  = $request->get('received_pic_telp');
-        $data['doc_no'] = $no_spb;
-        $data['notes']  = $request->get('notes');
-        $data['lpb_id'] = $request->get('lpbID');
-        $data['type']  = $request->get('tipe');
-        $data['operator']  = $request->get('operator_name');
-        $data['operator_sign'] = $request->get('operator_sign');
-        $data['checker'] = $request->get('checker_name');
-        $data['checker_sign'] = $request->get('checker_sign');
-        $data['date_transaction'] = $request->get('date_transaction');
-        $data['address'] = $request->get('address');
+        $data['lpb_id']  = $request->get('lpbID');
         $data['created_by']  = Auth::user()->id;
+        $data['doc_no'] = $no_spb;
+
 
         DB::beginTransaction();
 
@@ -247,26 +238,23 @@ class SpbController extends Controller
             $spb = Spb::create($data);
 
             $product = $request->get('lpb_item_id');
-
+            $dataItemSPB = [];
+            
             for($i=0;$i < count($product);$i++) {
                 $lpb_item_id    = $request->get('lpb_item_id')[$i];
-                $koli           = $request->get('no_koli_'.$lpb_item_id);
-                $dataSPBKoli  = [];
-                for ($r=0;$r < count($koli);$r++){
-                    $dataSPBKoli [] = [
-                        'spb_item_id'            => $request->get('lpb_item_id')[$i],
-                        'no'                     => $request->get('no_koli_'.$lpb_item_id)[$r],
-                        'qty'                    => $request->get('qty_koli_'.$lpb_item_id)[$r],
-                        'spb_id'                 => $spb->id,
-                        'lpb_id'                 => $request->get('lpb_spb_id')[$i],
-                        'location_id'            => $request->get('location_id')[$i],
-                        'pr_item_id'             => $request->get('pr_item_id')[$i],
-                        'annotation'             => $request->get('annotation')[$i],
-                        'uuid'                   => Str::uuid()
-                    ];
-                }
-                SpbKoli::insert($dataSPBKoli);
+
+                $dataItemSPB [] = [
+                    'spb_item_id' => $request->get('lpb_item_id')[$i],
+                    'qty' => $request->get('qty_spb')[$i],
+                    'spb_id' => $spb->id,
+                    'lpb_id' => $request->get('lpb_spb_id')[$i],
+                    'location_id' => $request->get('location_id')[$i],
+                    'pr_item_id' => $request->get('pr_item_id')[$i],
+                    'annotation' => $request->get('annotation')[$i],
+                    'uuid' => Str::uuid()
+                ];
             }
+            SpbKoli::insert($dataItemSPB);
 
             $lpb_id = $request->get('lpbID');
             \DB::update("UPDATE lpb SET spb_status = 1 WHERE id IN ($lpb_id)");
@@ -424,31 +412,20 @@ class SpbController extends Controller
 
         $spb->update($data);
 
-        $ids = $annotation  = [];
+        $ids = $annotation = $qty = [];
+        $product = $request->get('lpb_item_id');
 
-        $product = $request->get('lpb_spb_id');
         for($i=0;$i < count($product);$i++) {
-
             $ids[] = $request->get('lpb_item_id')[$i];
-            $annotation[]  = "WHEN lpb_item_id = {$request->get('lpb_item_id')[$i]} THEN '".$request->get('annotation')[$i]."'";
-
-            $lpb_item_id = $request->get('lpb_item_id')[$i];
-
-            $koli = $request->get('id_koli_'.$lpb_item_id);
-            $idKoli = $no = $qty =[];
-
-            for($r=0;$r < count($koli);$r++){
-                $idKoli[] = $request->get('id_koli_'.$lpb_item_id)[$r];
-                $no[] = "WHEN id = {$request->get('id_koli_'.$lpb_item_id)[$r]} THEN ".$request->get('no_koli_'.$lpb_item_id)[$r];
-                $qty[] = "WHEN id = {$request->get('id_koli_'.$lpb_item_id)[$r]} THEN ".$request->get('qty_koli_'.$lpb_item_id)[$r];
-            }
-            $idKoli    = implode(',', $idKoli);
-            $no  = implode(' ', $no);
-            $qty = implode(' ', $qty);
-
-            \DB::update("UPDATE spb_kolis SET no = CASE {$no} END, qty = CASE {$qty} END WHERE id in ({$idKoli})");
-
+            $annotation[] = "WHEN spb_item_id = {$request->get('lpb_item_id')[$i]} THEN '".$request->get('annotation')[$i]."'";
+            $qty[] = "WHEN spb_item_id = {$request->get('lpb_item_id')[$i]} THEN ".$request->get('qty_spb')[$i];
         }
+
+        $ids = implode(',', $ids);
+        $qty = implode(' ', $qty);
+        $annotation = implode(' ', $annotation);
+
+        \DB::update("UPDATE spb_kolis SET qty = CASE {$qty} END , annotation = CASE {$annotation} END WHERE id in ({$ids})");
 
         $dataHistory =  array(
             'spb_id' => $spb->id,
@@ -522,30 +499,20 @@ class SpbController extends Controller
 
         $spb->update($data);
 
-        $ids = $annotation = [];
+        $ids = $annotation = $qty = [];
+        $product = $request->get('lpb_item_id');
 
-        $product = $request->get('lpb_spb_id');
         for($i=0;$i < count($product);$i++) {
-
             $ids[] = $request->get('lpb_item_id')[$i];
-            $annotation[] = "WHEN lpb_item_id = {$request->get('lpb_item_id')[$i]} THEN '".$request->get('annotation')[$i]."'";
-
-            $lpb_item_id = $request->get('lpb_item_id')[$i];
-            $koli = $request->get('id_koli_'.$lpb_item_id);
-
-            $idKoli = $no = $qty = [];
-            for($r=0;$r < count($koli);$r++){
-                $idKoli[]   = $request->get('id_koli_'.$lpb_item_id)[$r];
-                $no[]       = "WHEN id = {$request->get('id_koli_'.$lpb_item_id)[$r]} THEN ".$request->get('no_koli_'.$lpb_item_id)[$r];
-                $qty[]      = "WHEN id = {$request->get('id_koli_'.$lpb_item_id)[$r]} THEN ".$request->get('qty_koli_'.$lpb_item_id)[$r];
-            }
-            $idKoli    = implode(',', $idKoli);
-            $no  = implode(' ', $no);
-            $qty = implode(' ', $qty);
-
-            \DB::update("UPDATE spb_kolis SET no = CASE {$no} END, qty = CASE {$qty} END WHERE id in ({$idKoli})");
-          
+            $annotation[] = "WHEN spb_item_id = {$request->get('lpb_item_id')[$i]} THEN '".$request->get('annotation')[$i]."'";
+            $qty[] = "WHEN spb_item_id = {$request->get('lpb_item_id')[$i]} THEN ".$request->get('qty_spb')[$i];
         }
+
+        $ids = implode(',', $ids);
+        $qty = implode(' ', $qty);
+        $annotation = implode(' ', $annotation);
+
+        \DB::update("UPDATE spb_kolis SET qty = CASE {$qty} END , annotation = CASE {$annotation} END WHERE id in ({$ids})");
 
         $dataHistory =  array(
             'spb_id' => $spb->id,

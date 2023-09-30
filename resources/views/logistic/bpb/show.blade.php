@@ -59,7 +59,6 @@
 				<tr>
 					<th style="width:50px">No</th>
 					<th style="width:300px">Nama Barang</th>
-					<th >No. Koli</th>
 					<th >QTY</th>
 					<th style="width:150px">Nomor DPM</th>
 					<th style="width:150px">Nomor PO</th>
@@ -80,7 +79,6 @@
 								{!! $item->productPartNumber != NULL ? '<small> PN: '.$item->productPartNumber.'</small>' : '' !!} 
 								{!! $item->productBrand != NULL ? '<small>Brand: '.$item->productBrand.'</small>' : '' !!}
 							</td>
-							<td>{{ $item->no_koli }}</td>
 							<td>{{ $item->qty }} {{ $item->measure }}</td>
 							<td>{{ $item->noDPM }}</td>
 							<td>{{ $item->noPO }}</td>

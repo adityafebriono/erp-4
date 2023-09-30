@@ -58,7 +58,6 @@
                             <th rowspan="2" style="width:50px"><input class="magic-checkbox" name="checkedAll" id="checkedAll" type="checkbox"><label for="checkedAll"></label>  </th>
 							<th>Nama Barang</th>
 							<th style="width:200px" >Spesifikasi</th>
-							<th class="text-center">No. Koli</th>
 							<th class="text-center" style="min-width:100px">QTY </th>
                             <th class="text-center">SATUAN</th>
 							<th class="text-center">Nomor DPM</th>
@@ -91,7 +90,6 @@
 						                <input name="product_id[]" type="hidden" value="{{ $data->productID }}" >
                                     </td>
 									<td>{{ $data->specification }}</td>
-									<td class="text-center">{{ $data->no_koli }}</td>
                                     <td class="text-center">
                                         @if ($data->bpb_status == 2)
                                             <table class="table border-0">

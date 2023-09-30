@@ -801,7 +801,7 @@ function getItemSPB($id)
 			'po.doc_no AS noPO',
 			'purchase_requisitions.dpm_no AS noDPM',
 			'departments.name AS department',
-			'lpb_items.qty AS qty',
+			'lpb_items.qty AS qtyLpb',
 			'master_item_products.id AS productID',
 			'po_items.qty as qtyPO',
 			'po_items.price as price',

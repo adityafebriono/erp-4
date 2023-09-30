@@ -176,7 +176,6 @@
 							<tr>
 								<th style="width:50px">No</th>
 								<th>Nama Barang</th>
-								<th class="text-center">No. Koli</th>
 								<th class="text-center">QTY</th>
 								<th class="text-center">DPM</th>
 								<th class="text-center">PO </th>
@@ -200,7 +199,6 @@
 											{!! $data->productBrand != NULL ? '<small>Brand: '.$data->productBrand.'</small>' : '' !!}
 											<br>{!! $data->specification !!}
 										</td>
-										<td class="text-center">{{ $data->no_koli }}</td>
 										<td class="text-center">{{ $data->qtyKoli }} {{ $data->measure }}</td>
 										<td class="text-center">{{ $data->noDPM  }}</td>
 										<td>{{ $data->noPO }}</td>

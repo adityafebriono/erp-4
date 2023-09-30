@@ -64,7 +64,6 @@
 					<th style="width:50px">No</th>
 					<th>Nama Barang</th>
 					<th>Spesifikasi</th>
-					<th class="text-center">No. Koli</th>
 					<th class="text-center">QTY</th>
 					<th class="text-center">SATUAN</th>
 					<th class="text-center">Nomor DPM</th>
@@ -95,7 +94,6 @@
                                 {!! $item->productBrand != NULL ? '<small>Brand: '.$item->productBrand.'</small>' : '' !!}
 							</td>
 							<td>{{ $item->specification }}</td>
-							<td>{{ $item->no_koli }}</td>
 							<td class="text-center">
 								@if ($item->bpb_status == 2)
 									<table class="table border-0">
