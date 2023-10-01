@@ -94,7 +94,6 @@
                         <th style="width:50px">No</th>
                         <th>Nama Barang</th>
                         <th>Catatan/Spesifikasi</th>
-                        <th class="text-center">No. Koli</th>
                         <th class="text-center">QTY</th>
                         <th class="text-center">Harga</th>
                         <th class="text-center">Supplier</th>
@@ -115,7 +114,6 @@
                                     {{ $val->productCode }} - {{ $val->product }} <br><small>PN/SPEC: {{ $val->productPartNumber }} | Brand: {{ $val->productBrand }}</small>
                                 </td>
                                 <td>{{ $val->notes }}</td>
-								<td>{{ $val->noKoli }}</td>
                                 <td>{{ $val->qtyKoli }} {{ $val->measure }}</td>
                                 <td>
                                     {{ number_format($val->price ,2,".",',') }}
@@ -138,13 +136,13 @@
             </table>
            
             
-
+        <hr>
         <div class="mt-4">
             <a href="{{ route('logistic.insurance_unit.index') }}" class="btn btn-light mr-1 text-uppercase fsz-sm fw-600">{{ trans('Cancel') }}</a>
             <input class="btn btn-info text-uppercase fsz-sm fw-600" type="submit" name="save" value="Save as Draft"  id="btn-draft">
             @if($insurance->status==0)
                 <input type="hidden" value="0" name="status">
-                <input class="btn btn-danger  text-uppercase fsz-sm fw-600"  type="submit" name="publish" id="btn-submit" value="Publish">
+                <input class="btn btn-danger  text-uppercase fsz-sm fw-600 float-right"  type="submit" name="publish" id="btn-submit" value="Publish">
             @endif
         </div>
 

@@ -87,29 +87,13 @@ class InsuranceCargoController extends Controller
     public function create(Request $request)
     {
         $spb = DB::table('spb')
-        ->select('spb.*',
-        'locations.company_id AS companyID',
-        'companies.alias AS companyCode'
-        )
-        ->leftJoin('locations', 'locations.id', '=', 'spb.location_id')
-        ->leftJoin('companies', 'companies.id', '=', 'locations.company_id')
+        ->select('spb.*')
         ->whereIn('spb.id', $request->spb_id)
         ->get();
 
-        $companyID = [];
-        foreach($spb as $item){
-            $companyID []= $item->companyID;
-            $companyCode = $item->companyCode;
-            $company_id = $item->companyID;
-        }
-
-        if(count(array_unique( $companyID )) === 1){
-            $spb_id = implode(',',$request->spb_id);
-            $ekspedisi  = DB::table('expeditions')->pluck('name','id');
-            return view('logistic.insurance_cargo.create', compact('spb','spb_id','ekspedisi','companyCode','company_id'));
-        }else{
-            return redirect()->back()->withErrors(['error' => 'Perusahaan yang dipilih berbeda']);
-        }
+        $spb_id = implode(',',$request->spb_id);
+        $ekspedisi  = DB::table('expeditions')->pluck('name','id');
+        return view('logistic.insurance_cargo.create', compact('spb','spb_id','ekspedisi'));
         
     }
 
@@ -134,10 +118,10 @@ class InsuranceCargoController extends Controller
                 ->get();
 
             $num = sprintf("%'.03d", count($increment) + 1) ;
-            $doc_no = "INS-CARGO-".$request->get('companyCode')."-".date('dmy')."-".$num;
+            $doc_no = "INS-CARGO-".date('dmy')."-".$num;
         }else{
             $data['status'] = 0;
-            $doc_no = "INS-CARGO-".$request->get('companyCode')."-".date('dmy')."-DRAFT";
+            $doc_no = "INS-CARGO-".date('dmy')."-DRAFT";
         }
 
 
@@ -253,11 +237,7 @@ class InsuranceCargoController extends Controller
         }
 
         $insurance = InsuranceCargo::findOrFail($id);
-
         $data = $request->all();
-
-        $doc_no = explode('-',$insurance->doc_no);
-        $company = $doc_no['2'];
 
         if ($request->get('status')==1) {
             $data['status']    = 1;
@@ -267,10 +247,10 @@ class InsuranceCargoController extends Controller
                 ->where('status','!=', 0)
                 ->get();
             $num = sprintf("%'.03d", count($increment) + 1) ;
-            $doc_no = "INS-CARGO-".$company."-".date('dmy')."-".$num;
+            $doc_no = "INS-CARGO-".date('dmy')."-".$num;
         }else{
             $data['status'] = 0;
-            $doc_no = "INS-CARGO-".$company."-".date('dmy')."-DRAFT";
+            $doc_no = "INS-CARGO-".date('dmy')."-DRAFT";
         }
 
 

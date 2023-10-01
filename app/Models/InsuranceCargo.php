@@ -57,7 +57,7 @@ class InsuranceCargo extends Model
             'po.doc_no AS noPO','purchase_requisitions.dpm_no AS noDPM',
             'spb.doc_no AS noSPB',
             'lpb.doc_no AS noLPB',
-            'spb_kolis.id AS idKoli', 'spb_kolis.no AS noKoli', 'spb_kolis.qty AS qtyKoli','spb_kolis.annotation',
+            'spb_kolis.id AS idKoli','spb_kolis.qty AS qtyKoli','spb_kolis.annotation',
             'suppliers.name AS supplier',
             'po_items.price as price','po_items.measure',
             'master_item_products.name AS product','purchase_items.notes','master_item_products.code AS productCode', 'master_item_products.part_number AS productPartNumber', 'master_item_brands.name AS productBrand')

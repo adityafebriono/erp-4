@@ -472,7 +472,6 @@
 							<th style="width:50px">No</th>
 							<th>Nama Barang</th>
 							<th>Spesifikasi</th>
-							<th class="text-center">No. Koli</th>
 							<th class="text-center">QTY</th>
 							<th style="width:150px">Nomor PR</th>
 							<th style="width:150px">Nomor PO</th>
@@ -495,7 +494,6 @@
 									<td>{{ $no }}</td>
 									<td>[{{ $data->productCode }}] - {{ $data->product }} <br><small>PN/SPEC: {{ $data->productPartNumber }}  | Brand: {{ $data->productBrand }}</small></td>
 									<td>{{ $data->specification }}</td>
-									<td class="text-center">{{ $data->noKoli }}</td>
 									<td class="text-center">{{ $data->qtyKoli }} {{ $data->measure }}</td>
 									<td>{{ $data->noPR }}</td>
 									<td>{{ $data->noPO }}</td>
@@ -578,7 +576,6 @@
 											<tr>
 												<td>{{ $no }}</td>
 												<td>[{{ $itemlist->productCode }}] - {{ $itemlist->product }} <br><small>PN/SPEC: {{ $itemlist->productPartNumber }} | Brand: {{ $itemlist->productBrand }}</small> <br> <small>Spesifikasi: {{ $itemlist->specification }}</small></td>
-												<td>{{ $itemlist->noKoli }}</td>
 												<td>{{ $itemlist->qty }} {{ $itemlist->measure }}</td>
 												<td>{{ $itemlist->noPR }}</td>
 												<td>{{ $itemlist->noPO }}</td>

@@ -13,7 +13,6 @@
             <th width="15" style="font-weight:bold">PN/SPEC</th>
             <th width="15" style="font-weight:bold">MERK</th>
             <th width="25" style="font-weight:bold">SPESIFIKASI</th>
-            <th style="font-weight:bold">NO KOLI</th>
             <th style="font-weight:bold">QTY</th>
             <th style="font-weight:bold">SATUAN</th>
             <th style="font-weight:bold">HARGA</th>
@@ -68,7 +67,6 @@
                 <td>{{ $item->productPartNumber }}</td>
                 <td>{{ $item->productBrand }}</td>
                 <td>{{ $item->specification }}</td>
-                <td>{{ $item->noKoli }}</td>
                 <td>{{ $item->qtyKoli }}</td>
                 <td>{{ $item->measure }}</td>
                 <td>{{ number_format($item->price ,2,".",',') }}</td>

@@ -847,7 +847,6 @@ function getSPBKoli($id)
 	$query = DB::table('spb_kolis')
 		->select(
 			'spb_kolis.id AS idKoli',
-			'spb_kolis.no AS noKoli',
 			'spb_kolis.qty AS qtyKoli',
 			'spb_kolis.annotation',
 			'suppliers.name AS supplier',
@@ -935,7 +934,6 @@ function getBPBKoli($id)
 		->select(
 			'bpb_items.*',
 			'spb_kolis.id AS idKoli',
-			'spb_kolis.no AS noKoli',
 			'spb_kolis.qty AS qtyKoli',
 			'spb_kolis.annotation',
 			'po.doc_no AS noPO',
@@ -973,7 +971,6 @@ function getSPBInsurance($id, $type)
 	$query = DB::table('spb_kolis')
 		->select(
 			'spb_kolis.id AS idKoli',
-			'spb_kolis.no AS noKoli',
 			'spb_kolis.qty AS qtyKoli',
 			'spb_kolis.annotation',
 			'suppliers.name AS supplier',
@@ -1321,8 +1318,6 @@ function getSPBKoliByLPB($id)
 	$query = DB::table('spb_kolis')
 		->select(
 			'spb_kolis.id AS idKoli',
-			'spb_kolis.no AS noKoli',
-			'spb_kolis.qty AS qtyKoli',
 			'spb_kolis.annotation',
 			'suppliers.name AS supplier',
 			'po.doc_no AS noPO',
@@ -1364,7 +1359,6 @@ function getBPBKoliByLPB($id)
 		->select(
 			'bpb_items.*',
 			'spb_kolis.id AS idKoli',
-			'spb_kolis.no AS noKoli',
 			'spb_kolis.qty AS qtyKoli',
 			'spb_kolis.annotation',
 			'po.doc_no AS noPO',
@@ -1404,7 +1398,6 @@ function getBPBItemByID($id, $bpb_id)
 		->select(
 			'bpb_items.*',
 			'spb_kolis.id AS idKoli',
-			'spb_kolis.no AS noKoli',
 			'spb_kolis.qty AS qtyKoli',
 			'spb_kolis.annotation',
 			'po.doc_no AS noPO',

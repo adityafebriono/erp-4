@@ -205,7 +205,6 @@ class Spb extends Model
         ->select(
         'spb_kolis.uuid AS uuid',
         'spb_kolis.id AS idKoli',
-        'spb_kolis.no AS noKoli',
         'spb_kolis.qty AS qtyKoli',
         'spb_kolis.annotation',
         'suppliers.name AS supplier',

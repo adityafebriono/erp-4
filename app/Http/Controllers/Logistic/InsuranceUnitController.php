@@ -140,10 +140,10 @@ class InsuranceUnitController extends Controller
                 ->get();
 
             $num = sprintf("%'.03d", count($increment) + 1) ;
-            $doc_no = "INS-UNIT-".$request->get('companyCode')."-".date('dmy')."-".$num;
+            $doc_no = "INS-UNIT-".date('dmy')."-".$num;
         }else{
             $data['status']        = 0;
-            $doc_no = "INS-UNIT-".$request->get('companyCode')."-".date('dmy')."-DRAFT";
+            $doc_no = "INS-UNIT-".date('dmy')."-DRAFT";
         }
 
         $data['doc_no']           = $doc_no;
@@ -266,9 +266,6 @@ class InsuranceUnitController extends Controller
 
         $insurance = InsuranceUnit::findOrFail($id);
 
-        $doc_no = explode('-',$insurance->doc_no);
-        $company = $doc_no['2'];
-
         $data = $request->all();
 
         if ($request->get('status')==1) {
@@ -280,10 +277,10 @@ class InsuranceUnitController extends Controller
                 ->get();
 
             $num = sprintf("%'.03d", count($increment) + 1) ;
-            $doc_no = "INS-CARGO-".$company."-".date('dmy')."-".$num;
+            $doc_no = "INS-CARGO-".date('dmy')."-".$num;
         }else{
             $data['status']        = 0;
-            $doc_no = "INS-CARGO-".$company."-".date('dmy')."-DRAFT";
+            $doc_no = "INS-CARGO-".date('dmy')."-DRAFT";
         }
 
         $data['doc_no']             = $doc_no;

@@ -16,8 +16,6 @@
 @section('content')
     {!! Form::open(['method' => 'POST', 'route' => ['logistic.insurance_cargo.store'], 'id' => 'formInsurance']) !!}
     <input type="hidden" name="spbID" value="{{ $spb_id }}">
-    <input type="hidden" name="companyCode" value="{{ $companyCode }}">
-    <input type="hidden" name="companyID" value="{{ $company_id }}">
 	<div class="bgc-white p-30 bd">
 
         <h6 class='mT-10'>Form Asuransi Cargo</h6>
@@ -106,7 +104,6 @@
                                                     <th style="width:200px">Nama Barang</th>
                                                     <th>Spesifikasi</th>
                                                     <th class="text-center">QTY</th>
-                                                    <th class="text-center" style="width:50px">No Koli</th>
                                                     <th class="text-center">No. DPM</th>
                                                     <th class="text-center">No. PO</th>
                                                     <th class="text-center">Supplier</th>
@@ -130,7 +127,6 @@
                                                             </td>
                                                             <td>{{ $val->specification }}</td>
                                                             <td>{{ $val->qtyKoli }} {{ $val->measure }}</td>
-                                                            <td>{{ $val->noKoli }}</td>
                                                             <td>{{ $val->noDPM }}</td>
                                                             <td>{{ $val->noPO }}</td>
                                                             <td>{{ $val->supplier }}</td>
@@ -169,7 +165,7 @@
         <a href="{{ route('logistic.insurance_cargo.index') }}" class="btn btn-light text-uppercase fsz-sm fw-600">{{ trans('Cancel') }}</a>
         <input class="btn btn-info text-uppercase fsz-sm fw-600" type="submit" name="save" value="Save as Draft"  id="btn-draft">
         <input type="hidden" value="0" name="status">
-        <input class="btn btn-danger text-uppercase fsz-sm fw-600" type="submit" name="publish" id="btn-submit" value="Publish">
+        <input class="btn btn-danger text-uppercase fsz-sm fw-600 float-right" type="submit" name="publish" id="btn-submit" value="Publish">
     </div>
     {!! Form::close() !!}
 

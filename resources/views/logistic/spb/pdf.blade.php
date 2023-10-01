@@ -60,12 +60,6 @@
 			</tr>
 		</table>
 		<hr>
-		@php
-			$koli = [];
-		@endphp
-		@foreach ($spb_items as $data)
-			<?php $koli []= $data->no_koli;?>
-		@endforeach
 
 		<table style="width:100%;">
 			<tr>
@@ -105,10 +99,6 @@
 				<td class="border-0" style="width:33.3%"></td>
 				<td class="border-0" style="width:33.3%">
 					<table style="width:100%">
-						<tr>
-							<td style="font-weight:bold;"> TOTAL </td>
-							<td>: {{ max($koli) }} KOLI</td>
-						</tr>
 						<tr>
 							<td style="font-weight:bold;">Jenis SPB </td>
 							<td>: {{ $spb->type }} </td>

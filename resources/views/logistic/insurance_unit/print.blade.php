@@ -80,7 +80,6 @@
 					<th style="width:50px">No</th>
 					<th style="width:400px">Nama Barang</th>
 					<th class="text-center">QTY </th>
-					<th >No. Koli</th>
 					<th class="text-center">No. DPM</th>
 					<th class="text-center">No. PO</th>
 					<th class="text-center">No. SPB</th>
@@ -115,7 +114,6 @@
 								<br><small>{{ $item->notes }}</small>
 							</td>
 							<td>{{ $item->qtyKoli }} {{ $item->measure }}</td>
-							<td>{{ $item->noKoli }}</td>
 							<td>{{ $item->noDPM }}</td>
 							<td>{{ $item->noPO }}</td>
 							<td>{{ $item->noSPB }}</td>

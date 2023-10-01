@@ -105,7 +105,6 @@
                                                     <th style="width:200px">Nama Barang</th>
                                                     <th>Spesifikasi</th>
                                                     <th class="text-center">QTY</th>
-                                                    <th class="text-center" style="width:100px">Bale</th>
                                                     <th class="text-center">No. DPM</th>
                                                     <th class="text-center">No. PO</th>
                                                     <th class="text-center">Annontation</th>
@@ -133,7 +132,6 @@
                                                             </td>
                                                             <td>{{ $val->specification }}</td>
                                                             <td>{{ $val->qtyKoli }} {{ $val->measure }}</td>
-                                                            <td>{{ $val->noKoli }}</td>
                                                             <td>{{ $val->noDPM }}</td>
                                                             <td>{{ $val->noPO }}</td>
                                                             <td>{{ $val->annotation }}</td>
@@ -172,7 +170,7 @@
         <a href="{{ route('logistic.insurance_unit.index') }}" class="btn btn-light mr-1 text-uppercase fsz-sm fw-600">{{ trans('Cancel') }}</a>
         <input class="btn btn-info text-uppercase fsz-sm fw-600" type="submit" name="save" value="Save as Draft"  id="btn-draft">
         <input type="hidden" value="0" name="status">
-        <input class="btn btn-danger  text-uppercase fsz-sm fw-600" type="submit" name="publish" id="btn-submit" value="Publish">
+        <input class="btn btn-danger  text-uppercase fsz-sm fw-600 float-right" type="submit" name="publish" id="btn-submit" value="Publish">
     </div>
     {!! Form::close() !!}
 

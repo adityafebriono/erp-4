@@ -68,7 +68,6 @@
                 <td>{{ $item->productPartNumber }}</td>
                 <td>{{ $item->productBrand }}</td>
                 <td>{{ $item->specification }}</td>
-                <td>{{ $item->noKoli }}</td>
                 <td>{{ $item->qtyKoli }}</td>
                 <td>{{ $item->measure }}</td>
                 <td>{{ number_format($item->price,2,".",',') }}</td>

@@ -53,7 +53,6 @@
 					<th>Nama Barang</th>
 					<th>Catatan/Spesifikasi</th>
 					<th class="text-center">QTY </th>
-					<th >No. Koli</th>
 					<th class="text-center">No. DPM</th>
 					<th class="text-center">No. PO</th>
 					<th class="text-center">No. SPB</th>
@@ -86,7 +85,6 @@
 							<td>[{{ $item->productCode }}] - {{ $item->product }} <br><small>PN/SPEC: {{ $item->productPartNumber }} | Brand: {{ $item->productBrand }}</small></td>
 							<td>{{ $item->notes }}</td>
 							<td>{{ $item->qtyKoli }} {{ $item->measure }}</td>
-							<td>{{ $item->noKoli }}</td>
 							<td>{{ $item->noDPM }}</td>
 							<td>{{ $item->noPO }}</td>
 							<td>{{ $item->noSPB }}</td>
@@ -104,7 +102,7 @@
 			</tbody>
 			<tfoot>
 				<tr>
-					<td class="text-right font-weight-bold" colspan="13">TOTAL</td>
+					<td class="text-right font-weight-bold" colspan="12">TOTAL</td>
 					<td class="text-right font-weight-bold">  {{ number_format($totalharga ,2,".",',') }} </td>
 				</tr>
 			</tfoot>

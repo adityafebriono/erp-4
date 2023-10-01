@@ -24,10 +24,9 @@
         @include('logistic.spb.form')
 
         <div class="alert alert-info mT-3">
-            <strong>CATATAN</strong> <br>
-            - No. Koli harus berurutan dan boleh sama. <br>
-            - Jumlah QTY Koli harus sama dengan QTY LPB.
+            LPB.
         </div>
+
         <div class="row mt-4">
             <div class="col-lg-12">
                 <div class="float-right">

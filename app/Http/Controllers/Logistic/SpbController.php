@@ -641,7 +641,6 @@ class SpbController extends Controller
         $query = DB::table('spb_kolis')
 	    ->select(
             'spb_kolis.id AS idKoli', 
-            'spb_kolis.no AS noKoli', 
             'spb_kolis.qty AS qtyKoli', 
             'spb_kolis.annotation',
             'suppliers.name AS supplier',
@@ -711,7 +710,6 @@ class SpbController extends Controller
                     'Merek'             => $data->productBrand,
                     'Quantity'          => $data->qtyKoli,
                     'Satuan'            => $data->measure,
-                    'No Koli'     	    => $data->noKoli,
                     'Kapal/Departemen'  => $data->department,
                     'Catatan' 	    => $data->annotation,
                     'Status' 	    =>  getStatusSPB($data->status,'raw')
