@@ -27,7 +27,7 @@
     <input type="hidden" value="{{ $pr->id }}" name="pr_id">
     <input type="hidden" value="{{ $pr->location_id }}" id="location_id">
     <input type="hidden" name="category_id" id="category_id" value="{{$category}}">
-    <input type="hidden" name="statusPR" value="{{$statusPR}}">
+    <input type="hidden" name="statusPR" value="{{ $statusPR }}">
 
     <div class="bgc-white p-30 bd">
 

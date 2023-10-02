@@ -117,7 +117,6 @@ class PurchaseRequestRevisionController extends Controller
             "petty_cash" => "Petty Cash",
             "po" => "PO",
         );
-   
         $flag = array(
             "normal" => "Normal",
             "urgent" => "Urgent",
@@ -130,6 +129,7 @@ class PurchaseRequestRevisionController extends Controller
         $pr_history = PurchaseRequestHistory::where('purchase_id',$pr->id)->where('jenis','hold')->latest()->first();
         $statusPR = 'full';
         if(count($pr->PurchaseRequestItem) != count($pr_items)) $statusPR = 'parsial';
+
         return view('logistic.dpm_revision.edit', compact('pr','pr_items','flag','pr_history','type','category','statusPR'));
     }
 
@@ -165,7 +165,7 @@ class PurchaseRequestRevisionController extends Controller
         
         $pr->update($data);
 
-        if($request->get('product_id_new')){
+        if($request->get('product_id_new')){        
             $dataPR = [];
             $itemList = $request->get('product_id_new');
 
@@ -185,10 +185,10 @@ class PurchaseRequestRevisionController extends Controller
                 ];
             }
 
-            $purchase_items = PurchaseRequestItem::insert($dataPR);
+            PurchaseRequestItem::insert($dataPR);
         }
 
-        $dpm_ids = $product_id = $flag = $needed_on_date = $notes  = $measure  = $qty  = $position = $status = $step = [];
+        $dpm_ids = $product_id = $flag = $needed_on_date = $notes  = $measure  = $qty  = $position = [];
 
         $itemListOld = $request->get('product_id');
 
@@ -209,8 +209,6 @@ class PurchaseRequestRevisionController extends Controller
         $notes    = implode(' ', $notes);
         $measure  = implode(' ', $measure);
         $qty      = implode(' ', $qty);
-        $status   = implode(' ', $status);
-        $step     = implode(' ', $step);
 
         \DB::update("UPDATE purchase_items SET 
             product_id  = CASE {$product_id} END, 
@@ -225,11 +223,9 @@ class PurchaseRequestRevisionController extends Controller
         $dataHistory['purchase_id'] = $pr->id;
         $dataHistory['user_id'] = Auth::user()->id;
         $dataHistory['jenis'] = 'update';
-        $dataHistory['message'] = 'Perbaikan DPM-RP';
+        $dataHistory['message'] = 'Perbaikan DPM-PR';
 
         PurchaseRequestHistory::create($dataHistory);
-        
-        $data['type'] = $request->get('type');
 
         if($request->get('statusPR') == 'parsial') {
             $purchase_requisitions->update(
@@ -246,36 +242,20 @@ class PurchaseRequestRevisionController extends Controller
             ));
         }
 
-        if ($request->get('status')==1 || $request->get('revision')==1 ) {
-            $content = "Terdapat pengajuan DPM dengan Nomor: ". $pr->doc_no. " yang menunggu approval anda. Mohon segara untuk melakukan approval dengan login kedalam aplikasi ERP Shipping.";
-            $msgData = array(
-                'title'         => 'Konfirmasi Approval DPM',
-                'content'       => $content,
-                'name'          => $approval->name,
-                'email'         => $approval->email,
-                'no_dpm'        => $pr->doc_no
+        $purchasing = getAdminPurchasing();
+
+        $email = $dataNotification = [];
+        foreach($purchasing as $val){
+            $dataNotification[] = array(
+                'title'     => "Perbaikan DPM-PR",
+                'link'      => "/purchasing/pr_show/".Hashids::encode($purchase_requisitions->id),
+                'data_id'   => $purchase_requisitions->id,
+                'content'   => "Terdapat Perbaikan DOM-PR dengan nomor: ". $purchase_requisitions->doc_no,
+                'user_id'   => $val->id
             );
-            if (config('app.mail_status')=='on' && $approval->notification_email) {
-                Mail::send('emails.notification', $msgData, function ($message) use ($msgData) {
-                    $message->to($msgData['email'], $msgData['name'])->subject('Pengajuan DPM dengan no: '.  $msgData['no_dpm']);
-                });
-            }
-
-            $dataNotification['title']      = "Approval DPM";
-            $dataNotification['link']       = "/approval/purchase_set/".Hashids::encode($pr->id);
-            $dataNotification['data_id']    = $pr->id;
-            $dataNotification['content']    =  "Terdapat pengajuan DPM dengan nomor: ". $pr->doc_no;
-            $dataNotification['user_id']    = $approval->user_id;
-            Notification::create($dataNotification);
         }
-
-        if ($request->get('revision')==1) {
-            $notification = Notification::where(['user_id' => Auth::user()->id, 'data_id' => $pr->id, 'status' => 0])->first();
-            if($notification){
-                $data['status'] = 1;
-                $notification->update($data);
-            }
-        }
+        
+        Notification::insert($dataNotification);
 
         return redirect()->route('purchase_revision.index')->with(['success' => 'Revisi DPM-PR Berhasil!']);
 

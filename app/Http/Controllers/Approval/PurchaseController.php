@@ -193,7 +193,7 @@ class PurchaseController extends Controller
             }
 
             $purchase_notes = PurchaseRequestNotes::insert($dataPRNotes);
-            $purchasing = getPurchaser();
+            $purchasing = getAdminPurchasing();
 
             $email = [];
             $dataNotification = [];
@@ -203,7 +203,8 @@ class PurchaseController extends Controller
                 }
                 $dataNotification[] = array(
                     'title'     => "Konfirmasi PR",
-                    'link'      => "purchasing.pr",
+                    'link'      => "/purchasing/pr_show/".Hashids::encode($pr->id),
+                    'data_id'   => $pr->id,
                     'content'   => "Terdapat pengajuan PR dengan nomor: ". $no_pr,
                     'user_id'   => $val->id
                 );

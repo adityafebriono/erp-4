@@ -559,8 +559,13 @@ function getDPMLog($id)
 
 function getPurchaser()
 {
-	$users = DB::table('users')->where('type', 5)->where('data_access', NULL)
-		->get();
+	$users = DB::table('users')->where('type', 4)->where('data_access', NULL)->get();
+	return $users;
+}
+
+function getAdminPurchasing()
+{
+	$users = DB::table('users')->where('type', 4)->where('data_access', 1)->get();
 	return $users;
 }
 

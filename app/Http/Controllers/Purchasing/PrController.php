@@ -487,6 +487,16 @@ class PrController extends Controller
 
         PurchaseRequestHistory::create($dataHistory);
 
+        $dataNotification = array(
+            'title'     => "Perbaikan DPM-PR",
+            'link'      => "/purchase_revision_edit/".Hashids::encode($pr->purchase_id),
+            'data_id'   => $pr->purchase_id,
+            'content'   => "Terdapat Perbaikan DOM-PR dengan nomor: ". $pr->doc_no,
+            'user_id'   => $dpm->created_by
+        );
+        
+        Notification::insert($dataNotification);
+
         return redirect()->route('purchasing.pr')->with(['success' =>'Berhasil melakukan permintaan Revisi PR']);
 
     }
