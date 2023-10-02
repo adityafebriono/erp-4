@@ -213,133 +213,110 @@ class PoController extends Controller
      */
     public function store(Request $request)
     {   
-        $approval = getApprovalPurchasing($request->get('company_id'),1);
-
-        if ($request->get('status')==1) {
-            $increment = DB::table('po')
-            ->whereYear("publish", date('Y'))
-            ->where('status','!=', 0)
-            ->where('company_id',$request->get('company_id'))
-            ->count();
-
-            $num = sprintf("%'.05d", $increment + 1) ;
-
-            $no_po = "PO-".$request->get('company_code')."-JKT-".date('my')."-".$num;
-
-            $data['step']       = 1;
-            $data['position']  = $approval->user_id;
-            $data['status']    = 1;
-            $data['publish']   = date('Y-m-d');
-            $dataHistory['jenis']   = 'insert';
-
-        } else {
-            $no_po = "PO-".$request->get('company_code')."-JKT-".date('my')."-DRAFT";
-            $data['status']        = 0;
-            $dataHistory['jenis']  = 'draft';
-        }
-
-        $data['doc_no'] = $no_po;
-        $data['purchase_id']        = $request->get('pr_id');
-        $data['delivery_date']      = $request->get('delivery_date');
-        $data['due_date_payment']   = $request->get('due_date_payment');
-        $data['payment_term_id']    = $request->get('payment_term_id');
-        $data['payment_method']     = $request->get('payment_method');
-        $data['po_term_id']         = $request->get('po_term_id');
-        $data['po_note']            = $request->get('po_note');
-        $data['price_term']         = $request->get('price_term');
-        $data['currency']           = $request->get('currency');
-        $data['price_term_location']= $request->get('price_term_location');
-        $data['notes']              = $request->get('notes');
-        $data['supplier_id']        = $request->get('supplier_id');
-        $data['supplier_contact_id']= $request->get('supplier_contact_id');
-        $data['send_expense_ppn']   = $request->get('send_expense_ppn');
-        $data['send_expense']       = str_replace(",", "", $request->get('send_expense'));
-        $data['company_id']         = $request->get('company_id');
-
-        $discount_amount = floatval(str_replace(",", "", $request->get('discount_amount')));
-        $data['discount_amount']    = $discount_amount;
-        $data['discount_type']      = $request->get('discount_type');
-        $data['discount_item']      = $request->get('discount_item');
-
-        if($request->get('price_term') == 'FRANCO' && $request->get('price_term_location') != 'JAKARTA') $data['type'] = 'non_lpb';
-        else $data['type'] = 'lpb';
-
-
-        $payment_amount     = 0;
-        $product            = $request->get('product_id');
-
-        for ($i=0;$i < count($product);$i++) {
-            if (in_array($request->get('pr_item_id')[$i], $request->get('iscreatePO'))) {
-                if ($request->get('is_item_ppn')==1) {
-                    $price      = str_replace(",", "", $request->get('price')[$i]);
-                    $itemprice  =  ($price * 100/110);
-                }else{
-                    $itemprice  = str_replace(",", "", $request->get('price')[$i]);
-                }
-                $diskon     = $request->get('qty')[$i] *  $itemprice * ($request->get('diskon_item')[$i] / 100);
-                $payment_amount += $request->get('qty')[$i] * floatval($itemprice) - $diskon;
-            }
-        }
-
-        if ($request->get('discount_type')==1) {
-            $discount_amount = $payment_amount * ($discount_amount/100);
-        }
-
-        $netto = $payment_amount - $discount_amount;
-
-        $ppn = 0;
-        if ($request->get('ppn')==1 || $request->get('is_item_ppn')==1) {
-            $data['ppn'] = 11;
-            $ppn = (11/100) * $netto;
-        }
-
-        $pph = 0;
-        if ($request->get('pph')) {
-            $data['pph'] = $request->get('pph');
-            $pph = ($request->get('pph')/100) * $netto;
-        }
-
-        $send_expense = 0;
-        if ($request->get('send_expense')) {
-            if ($request->get('send_expense_ppn') == 1) {
-                $send_expense_ppn = (11/100) * $send_expense ;
-                $send_expense = $send_expense_ppn + $send_expense ;
-            }else{
-                $send_expense = str_replace(",", "", $request->get('send_expense'));
-            }
-        }
-
-        $dp = DB::table('payment_terms')
-            ->where("id", $request->get('payment_term_id'))
-            ->first();
-
-        $data['payment_amount']  = $netto + $ppn + $pph + $send_expense;
-        $data['dp_percentage']   = $dp->dp_percentage;
-        $data['down_payment']    = floatval(($data['payment_amount'] * $dp->dp_percentage)/100) ;
-        $data['created_by']      = Auth::user()->id;
-        $data['discount_item']   = ($request->get('discount_item')=='1') ? true : false;
-
-        $discount_item = 0;
-        if ($request->get('discount_item')=='1') {
-            $discountTotal = floatval(str_replace(",", "", $request->get('discount_amount')));
-            $discount_item = $discountTotal/count( $request->get('iscreatePO'));
-        }
+       
 
         DB::beginTransaction();
 
         try {
 
+            $data = $request->all();
+            $approval = getApprovalPurchasing($request->get('company_id'),1);
+
+            if ($request->get('status')==1) {
+                $increment = DB::table('po')
+                ->whereYear("publish", date('Y'))
+                ->where('status','!=', 0)
+                ->where('company_id',$request->get('company_id'))
+                ->count();
+    
+                $num = sprintf("%'.05d", $increment + 1) ;
+    
+                $no_po = "PO-".$request->get('company_code')."-JKT-".date('my')."-".$num;
+    
+                $data['step']       = 1;
+                $data['position']  = $approval->user_id;
+                $data['status']    = 1;
+                $data['publish']   = date('Y-m-d');
+                $dataHistory['jenis']   = 'insert';
+    
+            } else {
+                $no_po = "PO-".$request->get('company_code')."-JKT-".date('my')."-DRAFT";
+                $data['status']  = 0;
+                $dataHistory['jenis']  = 'draft';
+            }
+    
+            $discount_amount = floatval(str_replace(",", "", $request->get('discount_amount')));
+
+            $data['doc_no'] = $no_po;
+            $data['discount_amount']  = $discount_amount;
+            $data['send_expense'] = str_replace(",", "", $request->get('send_expense'));
+    
+            if($request->get('price_term') == 'FRANCO' && $request->get('price_term_location') != 'JAKARTA') $data['type'] = 'non_lpb';
+            else $data['type'] = 'lpb';
+    
+            $payment_amount = 0;
+            $product  = $request->get('product_id');
+    
+            for ($i=0;$i < count($product);$i++) {
+                if (in_array($request->get('pr_item_id')[$i], $request->get('iscreatePO'))) {
+                    if ($request->get('is_item_ppn')==1) {
+                        $price      = str_replace(",", "", $request->get('price')[$i]);
+                        $itemprice  =  ($price * 100/110);
+                    }else{
+                        $itemprice  = str_replace(",", "", $request->get('price')[$i]);
+                    }
+                    $diskon     = $request->get('qty')[$i] *  $itemprice * ($request->get('diskon_item')[$i] / 100);
+                    $payment_amount += $request->get('qty')[$i] * floatval($itemprice) - $diskon;
+                }
+            }
+    
+            if ($request->get('discount_type')==1) {
+                $discount_amount = $payment_amount * ($discount_amount/100);
+            }
+    
+            $netto = $payment_amount - $discount_amount;
+    
+            $ppn = 0;
+            if ($request->get('ppn')==1 || $request->get('is_item_ppn')==1) {
+                $data['ppn'] = 11;
+                $ppn = (11/100) * $netto;
+            }
+    
+            $pph = 0;
+            if ($request->get('pph')) {
+                $data['pph'] = $request->get('pph');
+                $pph = ($request->get('pph')/100) * $netto;
+            }
+    
+            $send_expense = 0;
+            if ($request->get('send_expense')) {
+                if ($request->get('send_expense_ppn') == 1) {
+                    $send_expense_ppn = (11/100) * $send_expense ;
+                    $send_expense = $send_expense_ppn + $send_expense ;
+                }else{
+                    $send_expense = str_replace(",", "", $request->get('send_expense'));
+                }
+            }
+    
+            $dp = DB::table('payment_terms')
+                ->where("id", $request->get('payment_term_id'))
+                ->first();
+    
+            $data['payment_amount']  = $netto + $ppn + $pph + $send_expense;
+            $data['dp_percentage']   = $dp->dp_percentage;
+            $data['down_payment']    = floatval(($data['payment_amount'] * $dp->dp_percentage)/100) ;
+            $data['created_by']      = Auth::user()->id;
+            $data['discount_item']   = ($request->get('discount_item')=='1') ? true : false;
+    
+            $discount_item = 0;
+            if ($request->get('discount_item')=='1') {
+                $discountTotal = floatval(str_replace(",", "", $request->get('discount_amount')));
+                $discount_item = $discountTotal/count( $request->get('iscreatePO'));
+            }
+
             $po = PurchaseOrder::create($data);
+            $dataPO  = $dataPR  = $cases = $qty_parsial = $ids = [];
 
-            $dataPO  = [];
-            $dataPR  = [];
-            $cases   = [];
-            $parsial = [];
-            $parsialItem = [];
-            $qty_parsial = [];
-            $ids         = [];
-
-            $product = $request->get('product_id');
 
             for ($i=0;$i < count($product);$i++) {
                 if (in_array($request->get('pr_item_id')[$i], $request->get('iscreatePO'))) {
@@ -374,16 +351,11 @@ class PoController extends Controller
                     if ($request->get('qty')[$i] == $request->get('qty_pr')[$i] || $request->get('qty_pr')[$i] < $request->get('qty')[$i]) {
                         $cases[]        = "WHEN id = {$request->get('pr_item_id')[$i]} THEN 1";
                         $qty_parsial [] = "WHEN id = {$request->get('pr_item_id')[$i]} THEN 0";
-                        $parsial[]      = '1';
                     } else {
                         $qtyParsial = ($request->get('qty_pr')[$i] - $request->get('qty')[$i]);
                         $cases[]        = "WHEN id = {$request->get('pr_item_id')[$i]} THEN 2";
                         $qty_parsial [] = "WHEN id = {$request->get('pr_item_id')[$i]} THEN ".$qtyParsial;
-                        $parsial[]      = '2';
                     }
-                    $parsialItem[]      = '1';
-                } else {
-                    $parsialItem[]      = '2';
                 }
             }
 
@@ -393,20 +365,11 @@ class PoController extends Controller
 
             \DB::update("UPDATE purchase_items SET po_status = CASE {$cases} END, qty_parsial = CASE {$qty_parsial} END WHERE id in ({$ids})");
 
-            if (in_array('2', $parsial) || in_array('2', $parsialItem)) {
-                $dataPR['status'] = '2';
-            } else {
-                $dataPR['status'] = '4';
-            }
-
-            $pr = PurchaseRequisition::findOrFail($request->get('pr_id'));
-            $pr->update($dataPR);
-
-            $po_items = PurchaseOrderItem::insert($dataPO);
+            PurchaseOrderItem::insert($dataPO);
 
             $dataHistory['po_id'] = $po->id;
             $dataHistory['user_id'] = Auth::user()->id;
-            $po_history = PurchaseOrderHistory::create($dataHistory);
+            PurchaseOrderHistory::create($dataHistory);
 
             if ($request->get('status')==1) {
 
@@ -432,6 +395,10 @@ class PoController extends Controller
             }
 
             DB::commit();
+
+            if(checkParsialPR($request->get('purchase_id')) == true) PurchaseRequisition::findOrFail($request->get('purchase_id'))->update(array('status' => 2));
+            else PurchaseRequisition::findOrFail($request->get('purchase_id'))->update(array('status' => 4));
+
             return redirect()->route('purchasing.po.show', Hashids::encode($po->id))->with(['success' => 'Pembuatan Data PO Berhasil!']);
 
         } catch (\Exception $e) {
@@ -470,6 +437,9 @@ class PoController extends Controller
             $data['status'] = 1;
             $notification->update($data);
         }
+      
+        $po = PurchaseOrder::findOrFail($id['0']);
+        $po_items   = PurchaseOrder::getProductItem($id['0']);
 
         $currency       = DB::table('currencies')->orderBy('name','ASC')->get()->pluck('name', 'name')->prepend('Silahkan pilih...', '');
         $payment_term   = DB::table('payment_terms')->orderBy('name','ASC')->where('status',1)->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
@@ -485,20 +455,6 @@ class PoController extends Controller
             '0' => 'Currency'
         );
 
-        $po = DB::table('po')
-        ->select('po.*','suppliers.name AS supplier','purchase_requisitions.location_id AS locationID',
-            'supplier_contacts.name AS supplierPIC','supplier_contacts.telp AS supplierTelp',
-            'locations.name AS location','companies.name AS company', 'companies.alias AS company_code', 'companies.id AS company_id'
-        )
-        ->leftJoin('suppliers', 'suppliers.id', '=', 'po.supplier_id')
-        ->leftJoin('purchase_requisitions','purchase_requisitions.id','po.purchase_id')
-        ->leftJoin('locations', 'locations.id', '=', 'purchase_requisitions.location_id')
-        ->leftJoin('companies', 'companies.id', '=', 'locations.company_id')
-        ->leftJoin('supplier_contacts', 'suppliers.id', '=', 'supplier_contacts.supplier_id')
-        ->where('po.id', $id['0'])
-        ->first();
-
-        $po_items   = PurchaseOrder::getProductItem($id['0']);
 
         return view('purchase.po.edit', compact('measure','po','po_items','payment_method','payment_term','price_term','po_term','currency','price_term_location','discount_type','po_note'));
     }
@@ -514,239 +470,204 @@ class PoController extends Controller
     {
 
         $po = PurchaseOrder::findOrFail($id);
-        $data = $request->all();
-        $approval = getApprovalPurchasing($request->get('company_id'),1);
 
-        if ($approval) {
+        DB::beginTransaction();
 
-            if ($request->get('status')==1 || $request->get('status')==3) {
-
+        try {
+                $data = $request->all();
+                $approval = getApprovalPurchasing($po->company_id,1);
 
                 if($request->get('status')==1 ){
                     $increment = DB::table('po')
-                        ->leftJoin('purchase_requisitions', 'po.purchase_id', '=', 'purchase_requisitions.id')
-                        ->leftJoin('locations', 'locations.id', '=', 'purchase_requisitions.location_id')
-                        ->leftJoin('companies', 'companies.id', '=', 'locations.company_id')
-                        ->whereYear("po.publish", date('Y'))
-                        ->where('po.status','!=', 0)
-                        ->where('companies.id',$request->get('company_id'))
-                        ->count();
+                    ->whereYear("publish", date('Y'))
+                    ->where('status','!=', 0)
+                    ->where('company_id',$po->company_id)
+                    ->count();
 
                     $num    = sprintf("%'.05d", $increment + 1) ;
                     $no_po  = str_replace("DRAFT",$num,$po->doc_no);
                     $data['doc_no']    = $no_po;
-                }
 
-                $data['step']      = 1;
-                $data['position']  = $approval->user_id;
-                $data['status']    = 1;
-                $data['publish']   = date('Y-m-d');
+                    $data['step']      = 1;
+                    $data['position']  = $approval->user_id;
+                    $data['status']    = 1;
+                    $data['publish']   = date('Y-m-d');
 
-                $dataHistory['jenis']   = 'publish';
+                    $dataHistory['jenis']   = 'publish';
 
-                $dataNotification['title']      = "Approval PO";
-                $dataNotification['link']       = "/approval/po_set/".Hashids::encode($po->id);
-                $dataNotification['data_id']    = $po->id;
-                $dataNotification['content']    =  "Terdapat pengajuan PO dengan nomor: ". $po->doc_no;
-                $dataNotification['user_id']    = $approval->user_id;
-                $notifications = Notification::create($dataNotification);
+                    $dataNotification['title']      = "Approval PO";
+                    $dataNotification['link']       = "/approval/po_set/".Hashids::encode($po->id);
+                    $dataNotification['data_id']    = $po->id;
+                    $dataNotification['content']    =  "Terdapat pengajuan PO dengan nomor: ". $po->doc_no;
+                    $dataNotification['user_id']    = $approval->user_id;
+                    $notifications = Notification::create($dataNotification);
 
-            }else{
-                $data['status']        = 0;
-                $dataHistory['jenis']  = 'update';
-            }
-
-            $data['purchase_id']        = $request->get('pr_id');
-            $data['delivery_date']      = $request->get('delivery_date');
-            $data['due_date_payment']   = $request->get('due_date_payment');
-            $data['payment_term_id']    = $request->get('payment_term_id');
-            $data['payment_method']     = $request->get('payment_method');
-            $data['po_term_id']         = $request->get('po_term_id');
-            $data['po_note']            = $request->get('po_note');
-            $data['price_term']         = $request->get('price_term');
-            $data['currency']           = $request->get('currency');
-            $data['price_term_location']  = $request->get('price_term_location');
-            $data['notes']                = $request->get('notes');
-            $data['supplier_id']          = $request->get('supplier_id');
-            $data['supplier_contact_id']  = $request->get('supplier_contact_id');
-            $data['send_expense_ppn']     = $request->get('send_expense_ppn');
-            $data['company_id']           = $request->get('company_id');
-            $data['send_expense']         = str_replace(",", "", $request->get('send_expense'));
-            $discount_amount = floatval( str_replace(",", "", $request->get('discount_amount')));
-            $data['discount_amount']  = $discount_amount;
-            $data['discount_type'] = $request->get('discount_type');
-            $data['discount_item'] = ($request->get('discount_item')=='1') ? true : false;
-
-            if($request->get('price_term') == 'FRANCO' && $request->get('price_term_location') != 'JAKARTA') $data['type'] = 'non_lpb';
-            else $data['type'] = 'lpb';
-
-            $payment_amount     = 0;
-            $product            = $request->get('product_id');
-            for($i=0;$i < count($product);$i++) {
-                if ($request->get('is_item_ppn') == 1) {
-                    $price      = str_replace(",", "", $request->get('price')[$i]);
-                    $itemprice  = ($price * 100/110);
-                } else {
-                    $itemprice  = str_replace(",", "", $request->get('price')[$i]);
-                }
-                $diskon     = $request->get('qty')[$i] *  $itemprice * ($request->get('diskon_item')[$i] / 100);
-                $payment_amount  += $request->get('qty')[$i] * floatval($itemprice) - $diskon;
-            }
-
-            if($request->get('discount_type')==1){
-                $discount_amount = $payment_amount * ($discount_amount/100);
-            }
-
-            $netto = $payment_amount - $discount_amount;
-
-            $ppn = 0;
-            if($request->get('ppn')==11){
-                $data['ppn'] = 11;
-                $ppn = (11/100) * $netto;
-            }else{
-                $data['ppn'] = 0;
-            }
-
-            $pph = 0;
-            if($request->get('pph')){
-                $data['pph'] = $request->get('pph');
-                $pph = ($request->get('pph')/100) * $netto;
-            }
-
-            $send_expense = 0;
-            if ($request->get('send_expense')) {
-                if ($request->get('send_expense_ppn') == 1) {
-                    $send_expense_ppn = (11/100) * $send_expense ;
-                    $send_expense = $send_expense_ppn + $send_expense ;
                 }else{
-                    $send_expense = str_replace(",", "", $request->get('send_expense'));
+                    $data['status']        = 0;
+                    $dataHistory['jenis']  = 'update';
                 }
-            }
 
-            $dp = DB::table('payment_terms')
-                    ->where("id", $request->get('payment_term_id'))
-                    ->first();
+            
+                $data['send_expense'] = str_replace(",", "", $request->get('send_expense'));
+                $discount_amount = floatval( str_replace(",", "", $request->get('discount_amount')));
+                $data['discount_amount']  = $discount_amount;
+                $data['discount_item'] = ($request->get('discount_item')=='1') ? true : false;
 
-            $data['payment_amount']  =  $netto + $ppn + $pph + $send_expense;
-            $data['dp_percentage']   =  $dp->dp_percentage;
-            $data['down_payment']    =  floatval(( $data['payment_amount'] * $dp->dp_percentage)/100) ;
-            $data['updated_by']      = Auth::user()->id;
+                if($request->get('price_term') == 'FRANCO' && $request->get('price_term_location') != 'JAKARTA') $data['type'] = 'non_lpb';
+                else $data['type'] = 'lpb';
 
-            $data['payment_amount']  =  $netto + $ppn + $pph + $send_expense;
-
-            // print_r($data).exit();
-            $po->update($data);
-
-
-            $dataPR = [];
-            $cases  = [];
-            $parsial = [];
-            $parsialItem = [];
-            $qty_parsial = [];
-            $ids = [];
-
-            $po_ids = $po_qty = $po_specification = $po_price =$po_diskon = [];
-            $product = $request->get('product_id');
-
-            $discount_item = 0;
-            if ($request->get('discount_item')=='1') {
-                $discountTotal = floatval(str_replace(",", "", $request->get('discount_amount')));
-                $discount_item = $discountTotal/count($product);
-            }
-
-
-            for($i=0;$i < count($product);$i++) {
-                if ($request->get('is_item_ppn')==1) {
-                    $price      = str_replace(",", "", $request->get('price')[$i]);
-                    $item_price  = ($price * 100/110);
-                } else {
-                    $item_price  = str_replace(",", "", $request->get('price')[$i]);
+                $payment_amount     = 0;
+                $product            = $request->get('product_id');
+                for($i=0;$i < count($product);$i++) {
+                    if ($request->get('is_item_ppn') == 1) {
+                        $price      = str_replace(",", "", $request->get('price')[$i]);
+                        $itemprice  = ($price * 100/110);
+                    } else {
+                        $itemprice  = str_replace(",", "", $request->get('price')[$i]);
+                    }
+                    $diskon     = $request->get('qty')[$i] *  $itemprice * ($request->get('diskon_item')[$i] / 100);
+                    $payment_amount  += $request->get('qty')[$i] * floatval($itemprice) - $diskon;
                 }
-                
-                if ($request->get('discount_type')==1) {
-                    $price = str_replace(",", "", $request->get('price')[$i]);
-                    $price_after_discount  = $price - ($price * ($discount_item/100));
+
+                if($request->get('discount_type')==1){
+                    $discount_amount = $payment_amount * ($discount_amount/100);
+                }
+
+                $netto = $payment_amount - $discount_amount;
+
+                $ppn = 0;
+                if($request->get('ppn')==11){
+                    $data['ppn'] = 11;
+                    $ppn = (11/100) * $netto;
                 }else{
-                    $price_after_discount = str_replace(",", "", $request->get('price')[$i])-$discount_item;
+                    $data['ppn'] = 0;
                 }
 
-                $diskon_item  = ($request->get('diskon_item')[$i]) ? $request->get('diskon_item')[$i] : 0;
-
-                $po_ids[]               = $request->get('po_item_id')[$i];
-                $po_qty[]               = "WHEN id = {$request->get('po_item_id')[$i]} THEN ".$request->get('qty_po')[$i];
-                $po_specification[]     = "WHEN id = {$request->get('po_item_id')[$i]} THEN '".$request->get('specification')[$i]."'";
-                $po_price[]             = "WHEN id = {$request->get('po_item_id')[$i]} THEN ". str_replace(",", "", $item_price);
-                $po_price_discount[]    = "WHEN id = {$request->get('po_item_id')[$i]} THEN ".$price_after_discount;
-                $po_diskon[]            = "WHEN id = {$request->get('po_item_id')[$i]} THEN ".$diskon_item;
-
-                $ids[]    = $request->get('pr_item_id')[$i];
-
-                if ($request->get('qty')[$i] == $request->get('qty_po')[$i] || $request->get('qty_po')[$i] > $request->get('qty')[$i]) {
-                    $cases[]        = "WHEN id = {$request->get('pr_item_id')[$i]} THEN 1";
-                    $qty_parsial [] = "WHEN id = {$request->get('pr_item_id')[$i]} THEN 0";
-                    $parsial[]      = '1';
-                } else {
-                    $qtyParsial = ($request->get('qty_po')[$i] - $request->get('qty')[$i]);
-                    $cases[]        = "WHEN id = {$request->get('pr_item_id')[$i]} THEN 2";
-                    $qty_parsial [] = "WHEN id = {$request->get('pr_item_id')[$i]} THEN ".$qtyParsial;
-                    $parsial[]      = '2';
+                $pph = 0;
+                if($request->get('pph')){
+                    $data['pph'] = $request->get('pph');
+                    $pph = ($request->get('pph')/100) * $netto;
                 }
 
-            }
-
-            $po_ids             = implode(',', $po_ids);
-            $po_qty             = implode(' ', $po_qty);
-            $po_specification   = implode(' ', $po_specification);
-            $po_price           = implode(' ', $po_price);
-            $po_price_discount  = implode(' ', $po_price_discount);
-            $po_diskon          = implode(' ', $po_diskon);
-
-            \DB::update("UPDATE po_items SET qty  = CASE {$po_qty} END, discount = CASE {$po_diskon} END, specification = CASE {$po_specification} END,  price = CASE {$po_price} END, price_discount = CASE {$po_price_discount} END WHERE id in ({$po_ids})");
-
-            $ids        = implode(',', $ids);
-            $cases      = implode(' ', $cases);
-            $qty_parsial= implode(' ', $qty_parsial);
-
-            \DB::update("UPDATE purchase_items SET po_status  = CASE {$cases} END, qty_parsial = CASE {$qty_parsial} END WHERE id in ({$ids})");
-           
-            $pr = PurchaseRequisition::findOrFail($request->get('pr_id'));
-
-            if($pr->status == 4){
-                if(in_array('2',$parsial)) {
-                    $dataPR['status'] = '2';
-                }else{
-                    $dataPR['status'] = '4';
+                $send_expense = 0;
+                if ($request->get('send_expense')) {
+                    if ($request->get('send_expense_ppn') == 1) {
+                        $send_expense_ppn = (11/100) * $send_expense ;
+                        $send_expense = $send_expense_ppn + $send_expense ;
+                    }else{
+                        $send_expense = str_replace(",", "", $request->get('send_expense'));
+                    }
                 }
-                $pr->update($dataPR);
-            }
 
-            $dataHistory['po_id']   = $po->id;
-            $dataHistory['user_id'] = Auth::user()->id;
-            $po_history = PurchaseOrderHistory::create($dataHistory);
+                $dp = DB::table('payment_terms')
+                        ->where("id", $request->get('payment_term_id'))
+                        ->first();
 
-            if($request->get('status')==1 ){
+                $data['payment_amount'] =  $netto + $ppn + $pph + $send_expense;
+                $data['dp_percentage'] =  $dp->dp_percentage;
+                $data['down_payment'] =  floatval(( $data['payment_amount'] * $dp->dp_percentage)/100) ;
+                $data['updated_by'] = Auth::user()->id;
+                $data['payment_amount'] =  $netto + $ppn + $pph + $send_expense;
 
-                $content = "Terdapat pengajuan PO dengan Nomor: ".  $po->doc_no. " yang menunggu approval anda. Mohon segara untuk melakukan approval dengan login kedalam aplikasi ERP Shipping.";
-                $msgData = array(
-                    'title'         => 'Konfirmasi Approval PO',
-                    'content'       => $content,
-                    'name'          => $approval->name,
-                    'email'         => $approval->email,
-                    'no_po'         => $po->doc_no
-                );
-                if (config('app.mail_status')=='on' && $approval->notification_email == '1') {
-                    Mail::send('emails.notification', $msgData, function ($message) use ($msgData) {
-                        $message->to($msgData['email'], $msgData['name'])->subject('Pengajuan PO dengan no: '.  $msgData['no_po']);
-                    });
+                $po->update($data);
+
+
+                $dataPR = $cases = $qty_parsial = $ids = [];
+
+                $po_ids = $po_qty = $po_specification = $po_price = $po_diskon = [];
+                $product = $request->get('product_id');
+
+                $discount_item = 0;
+                if ($request->get('discount_item')=='1') {
+                    $discountTotal = floatval(str_replace(",", "", $request->get('discount_amount')));
+                    $discount_item = $discountTotal/count($product);
                 }
-            }
+
+
+                for($i=0;$i < count($product);$i++) {
+                    if ($request->get('is_item_ppn')==1) {
+                        $price      = str_replace(",", "", $request->get('price')[$i]);
+                        $item_price  = ($price * 100/110);
+                    } else {
+                        $item_price  = str_replace(",", "", $request->get('price')[$i]);
+                    }
+                    
+                    if ($request->get('discount_type')==1) {
+                        $price = str_replace(",", "", $request->get('price')[$i]);
+                        $price_after_discount  = $price - ($price * ($discount_item/100));
+                    }else{
+                        $price_after_discount = str_replace(",", "", $request->get('price')[$i])-$discount_item;
+                    }
+
+                    $diskon_item  = ($request->get('diskon_item')[$i]) ? $request->get('diskon_item')[$i] : 0;
+
+                    $po_ids[]               = $request->get('po_item_id')[$i];
+                    $po_qty[]               = "WHEN id = {$request->get('po_item_id')[$i]} THEN ".$request->get('qty_po')[$i];
+                    $po_specification[]     = "WHEN id = {$request->get('po_item_id')[$i]} THEN '".$request->get('specification')[$i]."'";
+                    $po_price[]             = "WHEN id = {$request->get('po_item_id')[$i]} THEN ". str_replace(",", "", $item_price);
+                    $po_price_discount[]    = "WHEN id = {$request->get('po_item_id')[$i]} THEN ".$price_after_discount;
+                    $po_diskon[]            = "WHEN id = {$request->get('po_item_id')[$i]} THEN ".$diskon_item;
+
+                    $ids[]    = $request->get('pr_item_id')[$i];
+
+                    if ($request->get('qty')[$i] == $request->get('qty_po')[$i] || $request->get('qty_po')[$i] > $request->get('qty')[$i]) {
+                        $cases[]        = "WHEN id = {$request->get('pr_item_id')[$i]} THEN 1";
+                        $qty_parsial [] = "WHEN id = {$request->get('pr_item_id')[$i]} THEN 0";
+                    } else {
+                        $qtyParsial = ($request->get('qty_po')[$i] - $request->get('qty')[$i]);
+                        $cases[]        = "WHEN id = {$request->get('pr_item_id')[$i]} THEN 2";
+                        $qty_parsial [] = "WHEN id = {$request->get('pr_item_id')[$i]} THEN ".$qtyParsial;
+                    }
+
+                }
+
+                $po_ids             = implode(',', $po_ids);
+                $po_qty             = implode(' ', $po_qty);
+                $po_specification   = implode(' ', $po_specification);
+                $po_price           = implode(' ', $po_price);
+                $po_price_discount  = implode(' ', $po_price_discount);
+                $po_diskon          = implode(' ', $po_diskon);
+
+                \DB::update("UPDATE po_items SET qty  = CASE {$po_qty} END, discount = CASE {$po_diskon} END, specification = CASE {$po_specification} END,  price = CASE {$po_price} END, price_discount = CASE {$po_price_discount} END WHERE id in ({$po_ids})");
+
+                $ids        = implode(',', $ids);
+                $cases      = implode(' ', $cases);
+                $qty_parsial= implode(' ', $qty_parsial);
+
+                \DB::update("UPDATE purchase_items SET po_status  = CASE {$cases} END, qty_parsial = CASE {$qty_parsial} END WHERE id in ({$ids})");
+    
+
+                $dataHistory['po_id']   = $po->id;
+                $dataHistory['user_id'] = Auth::user()->id;
+                $po_history = PurchaseOrderHistory::create($dataHistory);
+
+                if($request->get('status')==1 ){
+
+                    $content = "Terdapat pengajuan PO dengan Nomor: ".  $po->doc_no. " yang menunggu approval anda. Mohon segara untuk melakukan approval dengan login kedalam aplikasi ERP Shipping.";
+                    $msgData = array(
+                        'title'         => 'Konfirmasi Approval PO',
+                        'content'       => $content,
+                        'name'          => $approval->name,
+                        'email'         => $approval->email,
+                        'no_po'         => $po->doc_no
+                    );
+                    if (config('app.mail_status')=='on' && $approval->notification_email == '1') {
+                        Mail::send('emails.notification', $msgData, function ($message) use ($msgData) {
+                            $message->to($msgData['email'], $msgData['name'])->subject('Pengajuan PO dengan no: '.  $msgData['no_po']);
+                        });
+                    }
+                }
+
+            DB::commit();
+
+            if(checkParsialPR($po->purchase_id) == true) PurchaseRequisition::findOrFail($po->purchase_id)->update(array('status' => 2));
+            else PurchaseRequisition::findOrFail($po->purchase_id)->update(array('status' => 4));
 
             return redirect()->route('purchasing.po.show', Hashids::encode($po->id))->with(['success' => 'Pembuatan PO Data Berhasil!']);
+        } catch (\Exception $e) {
 
-        }else{
-            return redirect()->back()
-            ->withInput($request->input())
-            ->withErrors(['Approval Rule tidak ditemukan']);
+            DB::rollback();
+            return redirect()->back()->withInput()->withErrors(['error' => $e->getMessage()]);
         }
 
     }
@@ -757,57 +678,64 @@ class PoController extends Controller
       
 
         $po = PurchaseOrder::findOrFail($id);
+        DB::beginTransaction();
 
-        $data = $request->all();
-        $approval = getApprovalPurchasing($request->get('company_id'),1);
-
-
-        $increment = DB::table('po')
-        ->leftJoin('purchase_requisitions', 'po.purchase_id', '=', 'purchase_requisitions.id')
-        ->leftJoin('locations', 'locations.id', '=', 'purchase_requisitions.location_id')
-        ->whereYear("po.publish", date('Y'))
-        ->where('po.status','!=', 0)
-        ->where('locations.company_id',$request->get('company_id'))
-        ->get()
-        ->count();
-
-        $num    = sprintf("%'.05d", $increment + 1) ;
-        $no_po  = str_replace("DRAFT",$num,$po->doc_no);
-        $data['doc_no']    = $no_po;
-        $data['step']      = 1;
-        $data['position']  = $approval->user_id;
-        $data['status']    = 1;
-        $data['publish']   = date('Y-m-d');
+        try {
+            $data = $request->all();
+            $approval = getApprovalPurchasing($po->company_id,1);
 
 
-        $dataNotification['title']      = "Approval PO";
-        $dataNotification['link']       = "approval.po.index";
-        $dataNotification['content']    =  "Terdapat pengajuan PO dengan nomor: ". $po->doc_no;
-        $dataNotification['user_id']    = $approval->user_id;
-        Notification::create($dataNotification);
-        $po->update($data);
+            $increment = DB::table('po')
+            ->whereYear("publish", date('Y'))
+            ->where('status','!=', 0)
+            ->where('company_id',$po->company_id)
+            ->count();
 
-        $dataHistory['jenis']   = 'publish';
-        $dataHistory['po_id']   = $po->id;
-        $dataHistory['user_id'] = Auth::user()->id;
-        PurchaseOrderHistory::create($dataHistory);
+            $num    = sprintf("%'.05d", $increment + 1) ;
+            $no_po  = str_replace("DRAFT",$num,$po->doc_no);
+            $data['doc_no']    = $no_po;
+            $data['step']      = 1;
+            $data['position']  = $approval->user_id;
+            $data['status']    = 1;
+            $data['publish']   = date('Y-m-d');
 
 
-        $content = "Terdapat pengajuan PO dengan Nomor: ".  $po->doc_no. " yang menunggu approval anda. Mohon segara untuk melakukan approval dengan login kedalam aplikasi ERP Shipping.";
-        $msgData = array(
-            'title'         => 'Konfirmasi Approval PO',
-            'content'       => $content,
-            'name'          => $approval->name,
-            'email'         => $approval->email,
-            'no_po'         => $po->doc_no
-        );
-        if (config('app.mail_status')=='on' && $approval->notification_email == '1') {
-            Mail::send('emails.notification', $msgData, function ($message) use ($msgData) {
-                $message->to($msgData['email'], $msgData['name'])->subject('Pengajuan PO dengan no: '.  $msgData['no_po']);
-            });
+            $dataNotification['title']      = "Approval PO";
+            $dataNotification['link']       = "approval.po.index";
+            $dataNotification['content']    =  "Terdapat pengajuan PO dengan nomor: ". $po->doc_no;
+            $dataNotification['user_id']    = $approval->user_id;
+            Notification::create($dataNotification);
+            $po->update($data);
+
+            $dataHistory['jenis']   = 'publish';
+            $dataHistory['po_id']   = $po->id;
+            $dataHistory['user_id'] = Auth::user()->id;
+            PurchaseOrderHistory::create($dataHistory);
+
+
+            $content = "Terdapat pengajuan PO dengan Nomor: ".  $po->doc_no. " yang menunggu approval anda. Mohon segara untuk melakukan approval dengan login kedalam aplikasi ERP Shipping.";
+            $msgData = array(
+                'title'         => 'Konfirmasi Approval PO',
+                'content'       => $content,
+                'name'          => $approval->name,
+                'email'         => $approval->email,
+                'no_po'         => $po->doc_no
+            );
+
+            if (config('app.mail_status')=='on' && $approval->notification_email == '1') {
+                Mail::send('emails.notification', $msgData, function ($message) use ($msgData) {
+                    $message->to($msgData['email'], $msgData['name'])->subject('Pengajuan PO dengan no: '.  $msgData['no_po']);
+                });
+            }
+
+            DB::commit();
+
+            return redirect()->route('purchasing.po.show', Hashids::encode($po->id))->with(['success' => 'Pembuatan PO Data Berhasil!']);
+        } catch (\Exception $e) {
+
+            DB::rollback();
+            return redirect()->back()->withInput()->withErrors(['error' => $e->getMessage()]);
         }
-
-        return redirect()->route('purchasing.po.show',Hashids::encode($po->id))->with(['success' => 'Pembuatan PO Berhasil!']);
 
     }
 

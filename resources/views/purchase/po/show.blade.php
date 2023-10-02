@@ -312,15 +312,11 @@
 						</form>
 
 						{!! Form::model($po, [
-						'action' => ['Purchasing\PoController@publish', $po->id],
-						'method' => 'POST',
+							'action' => ['Purchasing\PoController@publish', $po->id],
+							'method' => 'POST',
 						])
-						!!}
-						<input name="pr_id" type="hidden" value="{{ $po->purchase_id }}">
-						<input name="location_id" type="hidden" value="{{ $po->locationID }}">
-						<input name="company_id" type="hidden" value="{{ $po->company_id }}">
-						<input type="hidden" value="1" name="status">
-						<input class="btn btn-success  text-uppercase fsz-sm fw-600" type="submit" name="publish" id="btn-submit" value="Publish">
+							!!}
+							<input class="btn btn-success  text-uppercase fsz-sm fw-600" type="submit" name="publish" id="btn-submit" value="Publish">
 						{!! Form::close() !!}
 					</div>
 

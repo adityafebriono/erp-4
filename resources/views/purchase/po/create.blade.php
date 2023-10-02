@@ -15,7 +15,7 @@
 
 @section('content')
     {!! Form::open(['method' => 'POST', 'route' => ['purchasing.po.store'], 'id' => 'form-pr']) !!}
-    <input name="pr_id" type="hidden" value="{{ $pr->id }}">
+    <input name="purchase_id" type="hidden" value="{{ $pr->id }}">
     <input name="location_id" type="hidden" value="{{ $pr->location_id }}">
     <input name="company_id" type="hidden" value="{{ $pr->company_id }}">
     <input name="company_code" type="hidden" value="{{ $pr->company_code }}">

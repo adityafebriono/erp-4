@@ -289,14 +289,10 @@ class PrController extends Controller
     {
 
         $id = Hashids::decode($id);
+        $pr = PurchaseRequisition::getByID($id['0']);
 
-        $pr         = PurchaseRequisition::getByID($id['0']);
-
-        if(Auth::user()->data_access==2){
-            $pr_items   = PurchaseRequestItem::getItem($id['0'], Auth::user()->id);
-        }else{
-            $pr_items   = PurchaseRequestItem::getItem($id['0']);
-        }
+        if(Auth::user()->data_access==2) $pr_items = PurchaseRequestItem::getItem($id['0'], Auth::user()->id);
+        else $pr_items = PurchaseRequestItem::getItem($id['0']);
         
         if($pr->is_seen == NULL && Auth::user()->data_access==2){
             $prUpdate= PurchaseRequisition::findOrFail($id['0']);
@@ -412,7 +408,10 @@ class PrController extends Controller
             $dataNotification['user_id']    = $request->get('assigned_id');
             $notifications = Notification::create($dataNotification);
             
-            $pr->update(array('status' => 1));
+            $pr->update([
+                'type' => $request->get('type'),
+                'status' => 1
+            ]);
             return redirect()->route('purchasing.pr.assign',['id' => Hashids::encode($request->get('id'))])->with(['success' =>'Assigned PR Berhasil!']);
         }
     }

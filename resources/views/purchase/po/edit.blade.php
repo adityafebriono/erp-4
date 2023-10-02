@@ -24,11 +24,8 @@
                 'id'    => 'formPR'
 			])
 		!!}
-        <input name="pr_id" type="hidden" value="{{ $po->purchase_id }}">
-        <input name="location_id" type="hidden" value="{{ $po->locationID }}">
-        <input name="company_id" type="hidden" value="{{ $po->company_id }}">
 
-		<div class="bgc-white p-30 bd">
+        <div class="bgc-white p-30 bd">
             <h6>Edit {{$po->doc_no}}</h6>
             <hr class='mB-30'>
 
@@ -39,7 +36,7 @@
                         <label class="col-sm-3">Nama Supplier <span class="text-danger">*</span></label>
                         <div class="col-sm-8">
                             <select name="supplier_id"  class="form-control select2 supplier">
-                                <option value="{{ $po->supplier_id }}" selected>{{ $po->supplier }}</option>
+                                <option value="{{ $po->supplier_id }}" selected>{{ $po->supplier->name }}</option>
                             </select>
                         </div>
                     </div>
@@ -47,7 +44,7 @@
                         <label class="col-sm-3">PIC Supplier <span class="text-danger">*</span></label>
                         <div class="col-sm-8">
                             <select name="supplier_contact_id" class="select2 form-control supplier_pic" required >
-                                <option value="{{ $po->supplier_contact_id }}" selected>{{ $po->supplierPIC }}</option>
+                                <option value="{{ $po->supplier_contact_id }}" selected>{{ $po->supplierContact->name }}</option>
                             </select>
                         </div>
                     </div>

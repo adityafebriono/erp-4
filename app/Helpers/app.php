@@ -639,6 +639,20 @@ function getDataByID($table, $id)
 	return $data;
 }
 
+
+function checkParsialPR($pr_id){
+	$data = DB::table('purchase_items')
+	->select('*')
+	->where('pr_status', 1)
+	->where('pr_id', $pr_id)
+	->whereIn('po_status', [0,2])
+	->get();
+	
+	if(count($data)) return true;
+	else return false;
+}
+
+
 function getDataByIDParam($table, $param, $value)
 {
 	$data = DB::table($table)
