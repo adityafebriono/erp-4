@@ -3,8 +3,8 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-
 use Illuminate\Support\Facades\DB;
+use Auth;
 
 class PurchaseRequisition extends Model
 {
@@ -189,7 +189,8 @@ class PurchaseRequisition extends Model
    }
 
    public function PurchaseRequestItem(){
-      return $this->hasMany('App\Models\PurchaseRequestItem','pr_id')->orderBy('id','ASC');
+      if(Auth::user()->data_access==2) return $this->hasMany('App\Models\PurchaseRequestItem','pr_id')->where('assigned_id',Auth::user()->id)->orderBy('id','ASC');
+      else return $this->hasMany('App\Models\PurchaseRequestItem','pr_id')->orderBy('id','ASC');
    }
 
    public function location(){

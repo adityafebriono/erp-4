@@ -161,7 +161,7 @@
 											<td>
 												{{ ($item->product) ? $item->product->name : '' }}
 												<br>
-												{{ ($item->product) ? 'PN: '. $item->product->part_number  : '' }}  
+												{{ ($item->product) ? 'PN/Spec: '. $item->product->part_number  : '' }}  
 												Brand: {{ ($item->product) ? ($item->product->brand) ? $item->product->brand->name : '-' : '-' }}
 											</td>
 											<td>

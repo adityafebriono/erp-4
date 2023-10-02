@@ -160,7 +160,7 @@
 											<td>
 												{{ $item->product }}
 												<br>
-												{{ $item->productPartNumber != NULL ? 'PN: '.$item->productPartNumber : '' }}  
+												{{ $item->productPartNumber != NULL ? 'PN/Spec: '.$item->productPartNumber : '' }}  
 												{{ $item->productBrand != NULL ? 'Brand: '.$item->productBrand : '' }}
 											</td>
 											<td>
