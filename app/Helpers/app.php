@@ -1319,6 +1319,7 @@ function getSPBKoliByLPB($id)
 		->select(
 			'spb_kolis.id AS idKoli',
 			'spb_kolis.annotation',
+			'spb_kolis.qty AS qtyKoli',
 			'suppliers.name AS supplier',
 			'po.doc_no AS noPO',
 			'purchase_requisitions.doc_no AS noPR',
