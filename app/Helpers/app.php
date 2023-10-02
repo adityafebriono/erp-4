@@ -1331,7 +1331,7 @@ function getBPBItemByDPM($id)
 }
 
 
-function getSPBKoliByLPB($id)
+function getSPBKoliByLPB($spb_id,$lpb_id)
 {
 
 	$query = DB::table('spb_kolis')
@@ -1365,7 +1365,8 @@ function getSPBKoliByLPB($id)
 		->leftJoin('master_item_brands', 'master_item_brands.id', '=', 'master_item_products.brand_id')
 		->leftJoin('suppliers', 'suppliers.id', '=', 'po.supplier_id')
 		->leftJoin('departments', 'departments.id', '=', 'purchase_requisitions.department_id')
-		->where('spb_kolis.lpb_id', $id)
+		->where('spb_kolis.spb_id', $spb_id)
+		->where('spb_kolis.lpb_id', $lpb_id)
 		->orderBy('spb_kolis.no', 'ASC')
 		->get();
 	return $query;

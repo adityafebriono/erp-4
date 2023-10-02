@@ -483,7 +483,7 @@
 					</thead>
 					<tbody>
 							<?php
-								$spb_items=getSPBKoliByLPB($item['lpb_id']);
+								$spb_items=getSPBKoliByLPB($item['spb_id'],$item['lpb_id']);
 							?>
 
 							@php
