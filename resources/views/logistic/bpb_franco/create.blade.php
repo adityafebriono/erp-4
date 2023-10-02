@@ -49,18 +49,22 @@
             </div>
         </div>
         <hr>
-
-        <div class="form-group row mt-3">
-            <label class="col-sm-2 ">Penerima <span class="text-danger">*</span></label>
-            <div class="col-sm-4">
-                {!! Form::text('received_by', old('received_by'), ['class' => 'form-control', 'placeholder' => '', 'required' => '']) !!}
+        <div class="row mt-5">
+            <div class="col-lg-6">
+                <div class="form-group row">
+                    <label class="col-sm-3">Penerima <span class="text-danger">*</span></label>
+                    <div class="col-sm-8">
+                        {!! Form::text('received_by', old('received_by'), ['class' => 'form-control', 'placeholder' => '', 'required' => '']) !!}
+                    </div>
+                </div>
             </div>
-        </div>
-
-        <div class="form-group row mb-4">
-            <label class="col-sm-2 ">Catatan </label>
-            <div class="col-sm-8">
-                {!! Form::textarea('notes', old('notes'), ['class' => 'form-control', 'placeholder' => '','rows' => 2]) !!}
+            <div class="col-lg-6">
+                <div class="form-group row">
+                    <label class="col-sm-3">Catatan </label>
+                    <div class="col-sm-9">
+                        {!! Form::textarea('notes', old('notes'), ['class' => 'form-control', 'placeholder' => '','rows' => 2]) !!}
+                    </div>
+                </div>
             </div>
         </div>
 

@@ -29,36 +29,36 @@
             <div class="bgc-white p-30 bd">
             <h6><a class="float-left" href="{{ route('logistic.bpb.index') }}"><i class="ti-arrow-left mR-10"></i></a> {{ trans('Back') }}</h6>
             <hr class='mB-30'>
-        
-
-            <div class="form-group row">
-                <label class="col-sm-2 ">SPB Nomor</label>
-                <div class="col-sm-4">
-                    <strong>{{ ($bpb->spb) ? $bpb->spb->doc_no : '' }}</strong>
+                
+            <h6 class="icon-lg"><strong>{{ ($bpb->spb) ? $bpb->spb->doc_no : '' }}</strong></h6>
+            <div class="row mt-5">
+                <div class="col-lg-6">
+                    <div class="form-group row">
+                        <label class="col-sm-3">Penerima <span class="text-danger">*</span></label>
+                        <div class="col-sm-8">
+                            {!! Form::text('received_by', old('received_by'), ['class' => 'form-control', 'placeholder' => '', 'required' => '']) !!}
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="form-group row mb-4">
+                        <label class="col-sm-3">Catatan </label>
+                        <div class="col-sm-9">
+                            {!! Form::textarea('notes', old('notes'), ['class' => 'form-control', 'placeholder' => '','rows' => 2]) !!}
+                        </div>
+                    </div>
                 </div>
             </div>
-
-            <div class="form-group row">
-                <label class="col-sm-2 ">Penerima <span class="text-danger">*</span></label>
-                <div class="col-sm-4">
-                    {!! Form::text('received_by', old('received_by'), ['class' => 'form-control', 'placeholder' => '', 'required' => '']) !!}
-                </div>
-            </div>
-
-            <div class="form-group row mb-4">
-                <label class="col-sm-2 ">Catatan </label>
-                <div class="col-sm-6">
-                    {!! Form::textarea('notes', old('notes'), ['class' => 'form-control', 'placeholder' => '','rows' => 2]) !!}
-                </div>
-            </div>
-
-            <div class="alert alert-info mT-30">
-                Dengan melakukan Publish BPB maka QTY Produk akan otomatis masuk ke dalam Inventory, jika terdapat Data Inventory akan mulakukan update Stock, jika belum terdapat pada data Inventory akan insert Data<br>
-            </div>
+           
+            <div class="alert alert-info mT-4">
+                <strong>INFORMASI</strong> <br>
+                 - Jika produk terdapat pada inventory maka akan menambahkan pada Stock On Hand (SOH), Jika ada maka akan menambahkan produk baru pada inventory. <br>
+                 - Jika QTY atau Item produk yang diterima tidak sesuai, bisa dilakukan BPB Parsial.
+             </div>
             <?php
                 $no =  explode('-',$bpb->doc_no);
             ?>
-            <table class="table table-bordered">
+            <table class="table table-bordered mt-4">
 			<thead>
 				<tr>
 					<th style="width:50px">No</th>

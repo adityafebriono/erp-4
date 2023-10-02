@@ -193,17 +193,9 @@
 										<div class="border p-10">
 											{{ $t_kepada }}<br>
 											<strong>{{ $po->supplier->name }}</strong><br>
-											{{ ($po->supplierContact) ? $po->supplierContact->name : '' }} 
-											<table style="width:100%;margin-left:-5px">
-												<tr>
-													<td class="border-0">{{ $t_phone }}</td>
-													<td class="border-0">: {{ ($po->supplierContact) ? $po->supplierContact->telp : '' }}</td>
-												</tr>
-												<tr>
-													<td class="border-0">Email</td>
-													<td class="border-0">: {{ ($po->supplierContact) ? $po->supplierContact->email : '' }}</td>
-												</tr>
-											</table>
+											{{ ($po->supplierContact) ? $po->supplierContact->name : '' }} <br>
+											Telp:  {{ ($po->supplierContact) ? $po->supplierContact->telp : '' }}<br>
+											Email: {{ ($po->supplierContact) ? $po->supplierContact->email : '' }}
 										</div>
 									</td>
 								</tr>
