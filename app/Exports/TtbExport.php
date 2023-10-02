@@ -49,7 +49,7 @@ class TtbExport implements FromView
         ->leftJoin('projects', 'projects.id', '=', 'inventory_ttbs.project_id')
         ->leftJoin('departments', 'departments.id', '=', 'inventory_ttbs.department_id')
         ->leftJoin('master_item_products', 'master_item_products.id', '=', 'inventories.product_id')
-        ->leftJoin('measures', 'measures.id', '=', 'master_item_products.measure_id')
+        ->leftJoin('measures', 'measures.id', '=', 'inventories.measure_id')
         ->when(!empty($this->department_id), function ($query) {
             return $query->where('inventory_ttbs.department_id',$this->department_id);
         })

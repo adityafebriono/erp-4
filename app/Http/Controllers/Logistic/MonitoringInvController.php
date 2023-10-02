@@ -92,7 +92,7 @@ class MonitoringInvController extends Controller
         ->leftJoin('locations', 'locations.id', '=', 'inventories.location_id')
         ->leftJoin('master_item_products', 'master_item_products.id', '=', 'inventories.product_id')
         ->leftJoin('master_item_brands', 'master_item_brands.id', '=', 'master_item_products.brand_id')
-        ->leftJoin('measures', 'measures.id', '=', 'master_item_products.measure_id');
+        ->leftJoin('measures', 'measures.id', '=', 'inventories.measure_id');
 
         if (isAdministratorCompany()) {
             $result->leftJoin('companies', 'companies.id', '=', 'locations.company_id')

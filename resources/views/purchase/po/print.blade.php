@@ -23,23 +23,6 @@
 			font-family: "Tahoma";
 		}
 
-		header {
-			width: 100% !important;
-			height: 2.2in;
-			top: 0;
-		}
-
-		footer,
-		aside,
-		nav,
-		form,
-		iframe,
-		.menu,
-		.hero,
-		.adslot {
-			display: none;
-		}
-
 		.table-bordered th,
 		.table-bordered td,
 		.border {
@@ -218,270 +201,270 @@
 
 	 <tbody class="report-content">
 	   <tr>
-		  <td class="report-content-cell">
-			 <div class="main">
-				<table class="table table-bordered" style="width:100%">
-					<thead>
-						<tr>
-							<th class="text-center text-uppercase" style="width:30px">No</th>
-							<th class="text-center text-uppercase" style="width:300px">{{ $t_item }}</th>
-							<th class="text-center text-uppercase" style="width:350px">{{ $t_spesifikasi }}</th>
-							<th colspan="2" class="text-center text-uppercase" >QTY</th>
-							<th class="text-center text-uppercase" style="min-width:150px">{{ $t_harga }} </th>
-							<th class="text-center text-uppercase" style="min-width:30px">DISC @if($po->discount_type == 1) (%) @endif</th>
-							<th class="text-center text-uppercase" style="min-width:150px">{{ $t_total }}</th>
-						</tr>
-					</thead>
-					<tbody>
-						@php
-						$no = 1;
-						$subtotal = 0;
-						@endphp
-						@foreach ($po_items as $item)
-						<tr>
-							<td style="text-align:center">{{ $no }}</td>
-							<td>{{ $item->product }} {!! $item->productPartNumber != NULL ? '<br> PN/Spec: '.$item->productPartNumber : '' !!} </td>
-							<td>
-								{!! $item->specification !!} <br>
-								{{ $item->productBrand != NULL ? 'Brand: '.$item->productBrand : '' }}
-							</td>
-							<td class="text-right" style="border-right:0 !important;">{{ $item->qty }}</td>
-							<td class="text-left" style="border-left:0 !important;">{{ $item->measure }}</td>
-							<td>
-								<div class="currency" data-content="{{ $po->currencysymbol }}"> {{  format_number($item->price) }} </div>
-							</td>
-							<td class="text-center">
-								@if($po->discount_amount == 0 && $po->discount_type == 0) 
-									<div class="currency" data-content="{{ $po->currencysymbol }}"> </div>
-								@endif
-								{{ format_number($item->discount) }}
-							</td>
-							<td class="text-right">
-								<div class="currency" data-content="{{ $po->currencysymbol }}">
+		  	<td class="report-content-cell">
+				<div class="main">
+					<table class="table table-bordered" style="width:100%">
+						<thead>
+							<tr>
+								<th class="text-center text-uppercase" style="width:30px">No</th>
+								<th class="text-center text-uppercase" style="width:300px">{{ $t_item }}</th>
+								<th class="text-center text-uppercase" style="width:350px">{{ $t_spesifikasi }}</th>
+								<th colspan="2" class="text-center text-uppercase" >QTY</th>
+								<th class="text-center text-uppercase" style="min-width:150px">{{ $t_harga }} </th>
+								<th class="text-center text-uppercase" style="min-width:30px">DISC @if($po->discount_type == 1) (%) @endif</th>
+								<th class="text-center text-uppercase" style="min-width:150px">{{ $t_total }}</th>
+							</tr>
+						</thead>
+						<tbody>
+							@php
+							$no = 1;
+							$subtotal = 0;
+							@endphp
+							@foreach ($po_items as $item)
+							<tr>
+								<td style="text-align:center">{{ $no }}</td>
+								<td>{{ $item->product }} {!! $item->productPartNumber != NULL ? '<br> PN/Spec: '.$item->productPartNumber : '' !!} </td>
+								<td>
+									{!! $item->specification !!} <br>
+									{{ $item->productBrand != NULL ? 'Brand: '.$item->productBrand : '' }}
+								</td>
+								<td class="text-right" style="border-right:0 !important;">{{ $item->qty }}</td>
+								<td class="text-left" style="border-left:0 !important;">{{ $item->measure }}</td>
+								<td>
+									<div class="currency" data-content="{{ $po->currencysymbol }}"> {{  format_number($item->price) }} </div>
+								</td>
+								<td class="text-center">
+									@if($po->discount_amount == 0 && $po->discount_type == 0) 
+										<div class="currency" data-content="{{ $po->currencysymbol }}"> </div>
+									@endif
+									{{ format_number($item->discount) }}
+								</td>
+								<td class="text-right">
+									<div class="currency" data-content="{{ $po->currencysymbol }}">
+										<?php
+											$total = $item->price * $item->qty - (($item->price * $item->qty) *  $item->discount / 100);
+											echo format_number($total) 
+										?>
+									</div>
+								</td>
+							</tr>
+							@php
+							$subtotal += $total;
+							$no++;
+							@endphp
+							@endforeach
+							<tr>
+								<td colspan="5" style="border-bottom:0 !important;border-top:0 !important">
+									<table class="border-0">
+										<tr>
+											<td class="border-0 p-0" style="width: 200px;border:none !important">{{ $t_payment_method }}</td>
+											<td class="border-0 p-0" style="border:none !important">: {{ $po->payment_method }}</td>
+										</tr>
+									</table>
+								</td>
+								<td colspan="2">Sub Total</td>
+								<td class="text-right">
+									<div class="currency" data-content="{{ $po->currencysymbol }}"> {{ format_number($subtotal)}} </div>
+								</td>
+							</tr>
+							<tr>
+								<td colspan="5" style="border-bottom:0 !important;border-top:0 !important">
+									<table>
+										<tr>
+											<td class="border-0 p-0" style="width: 200px;border:none !important">{{ $t_price_term }}</td>
+											<td class="border-0 p-0" style="border:none !important">: {{ $po->price_term }} {{ $po->price_term_location }}</td>
+										</tr>
+									</table>
+								</td>
+								<td colspan="2">{{ $t_diskon }}
+									@if ($po->discount_item == false &&  $po->discount_type == 1 &&  $po->discount_amount != 0) 
+										<small>{{ $po->discount_amount  }}%</small>
+									@endif
+								</td>
+								<td class="text-right">
 									<?php
-										$total = $item->price * $item->qty - (($item->price * $item->qty) *  $item->discount / 100);
-										echo format_number($total) 
+										$total_discount = 0;	
+										if ($po->discount_item == false) {
+											$total_discount = $po->discount_amount;
+											if ($po->discount_type == 1) $total_discount = $subtotal * ($po->discount_amount / 100);
+										}
 									?>
-								</div>
-							</td>
-						</tr>
-						@php
-						$subtotal += $total;
-						$no++;
-						@endphp
-						@endforeach
-						<tr>
-							<td colspan="5" style="border-bottom:0 !important;border-top:0 !important">
-								<table class="border-0">
-									<tr>
-										<td class="border-0 p-0" style="width: 200px;border:none !important">{{ $t_payment_method }}</td>
-										<td class="border-0 p-0" style="border:none !important">: {{ $po->payment_method }}</td>
-									</tr>
-								</table>
-							</td>
-							<td colspan="2">Sub Total</td>
-							<td class="text-right">
-								<div class="currency" data-content="{{ $po->currencysymbol }}"> {{ format_number($subtotal)}} </div>
-							</td>
-						</tr>
-						<tr>
-							<td colspan="5" style="border-bottom:0 !important;border-top:0 !important">
-								<table>
-									<tr>
-										<td class="border-0 p-0" style="width: 200px;border:none !important">{{ $t_price_term }}</td>
-										<td class="border-0 p-0" style="border:none !important">: {{ $po->price_term }} {{ $po->price_term_location }}</td>
-									</tr>
-								</table>
-							</td>
-							<td colspan="2">{{ $t_diskon }}
-								@if ($po->discount_item == false &&  $po->discount_type == 1 &&  $po->discount_amount != 0) 
-									<small>{{ $po->discount_amount  }}%</small>
-								@endif
-							</td>
-							<td class="text-right">
-								<?php
-									$total_discount = 0;	
-									if ($po->discount_item == false) {
-										$total_discount = $po->discount_amount;
-										if ($po->discount_type == 1) $total_discount = $subtotal * ($po->discount_amount / 100);
-									}
-								?>
-								<div class="currency" data-content="{{ $po->currencysymbol }}"> {{ format_number($total_discount) }} </div>
-							</td>
-						</tr>
-						<tr>
-							<td colspan="5" style="border-bottom:0 !important;border-top:0 !important">
-								<table>
-									<tr>
-										<td class="border-0 p-0" style="width: 200px;border:none !important">{{ $t_payment_term }}</td>
-										<td class="border-0 p-0" style="border:none !important">: {{ $po->payment_term }}</td>
-									</tr>
-								</table>
-							</td>
-							<td colspan="2">Netto</td>
-							<td class="text-right">
-								<div class="currency" data-content="{{ $po->currencysymbol }}">
-									<?php
-									$netto = $subtotal - $total_discount;
-									echo format_number($netto);
-									?>
-								</div>
-							</td>
-						</tr>
-						<tr>
-							<td colspan="5" rowspan="5" style="vertical-align:top !important;border-bottom:0 !important;border-top:0 !important">
-								<table>
-									<tr>
-										<td class="border-0 p-0" style="width: 200px;border:none !important">{{ $t_notes }} </td>
-										<td class="border-0 p-0" style="border:none !important">: {{ $po->notes }}</td>
-									</tr>
-								</table>
-							</td>
-							<td colspan="2">PPH <small>({{ $po->pph }} %)</small></td>
-							<td class="text-right">
-								<div class="currency" data-content="{{ $po->currencysymbol }}">
-									(<?php
-										$pph = 	($po->pph / 100) * $netto;
-										echo ($po->currency=='IDR') ? format_number(numberPrecision($pph)) : format_number($pph);
-										?>)
-								</div>
-							</td>
-						</tr>
-						<tr>
-			
-							<td colspan="2">{{ $t_tax }} <small>(11%)</small></td>
-							<td class="text-right">
-								<div class="currency" data-content="{{ $po->currencysymbol }}">
-									<?php
-									$ppn = 0;
-									if ($po->ppn == "11") {
-										$ppn = 	(11 / 100) * $netto;
-										echo ($po->currency=='IDR') ? format_number(numberPrecision($ppn)) : format_number($ppn);
-									}
-									?>
-								</div>
-							</td>
-						</tr>
-			
-						<?php
-						$send_expense = $po->send_expense;
-						$send_expense_ppn_caption = '';
-						if ($po->send_expense_ppn == 1) {
-							$send_expense_ppn_caption = "+ PPN 11%";
-							$send_expense_ppn = (11 / 100) * $send_expense;
-							$send_expense = $send_expense_ppn + $send_expense;
-						}
-						?>
-						<tr>
-							<td colspan="2">{{ $t_delivery_price }} <small>{{ $send_expense_ppn_caption }}</small></td>
-							<td class="text-right">
-								<div class="currency" data-content="{{ $po->currencysymbol }}">
-									{{ ($po->currency=='IDR') ? format_number(numberPrecision($send_expense)) :  format_number($send_expense) }}
-								</div>
-							</td>
-						</tr>
-						<tr>
-							<td colspan="2">Total</td>
-							<td class="text-right">
-								<div class="currency" data-content="{{ $po->currencysymbol }}">
-									<?php
-									$total = ($netto + $ppn + $send_expense) - $pph;
-									echo ($po->currency=='IDR') ? format_number(numberPrecision($total)) : format_number($total);
-									?>
-								</div>
-							</td>
-						</tr>
-						<tr>
-							<td colspan="2">{{ $t_downpayment }}</td>
-							<td class="text-right">
-								<div class="currency" data-content="{{ $po->currencysymbol }}"> {{ ($po->currency=='IDR') ? format_number(numberPrecision($po->down_payment)) : format_number($po->down_payment) }} </div>
-							</td>
-						</tr>
-						<tr>
-							<td colspan="5" rowspan="3" style="padding: 0px !important;">
-								<table>
-									<tr>
-										<td style="border-bottom:0 !important;border-top:0 !important;border-left:0 !important">
-											{{ $t_confirm }} <br>
-											{{ $t_confirm_name }}: <br>
-											{{ $t_confirm_date }}: <br>
-											{!! $t_confirm_caption !!}
-										</td>
-										<td style="border-bottom:0 !important;border-top:0 !important;border-right:0 !important">
-											<span class="font-weight-bold">{{ $t_po_term }}: </span> <br>
-											{!! $po->po_termDescription !!}
-										</td>
-									</tr>
-								</table>
-							</td>
+									<div class="currency" data-content="{{ $po->currencysymbol }}"> {{ format_number($total_discount) }} </div>
+								</td>
+							</tr>
+							<tr>
+								<td colspan="5" style="border-bottom:0 !important;border-top:0 !important">
+									<table>
+										<tr>
+											<td class="border-0 p-0" style="width: 200px;border:none !important">{{ $t_payment_term }}</td>
+											<td class="border-0 p-0" style="border:none !important">: {{ $po->payment_term }}</td>
+										</tr>
+									</table>
+								</td>
+								<td colspan="2">Netto</td>
+								<td class="text-right">
+									<div class="currency" data-content="{{ $po->currencysymbol }}">
+										<?php
+										$netto = $subtotal - $total_discount;
+										echo format_number($netto);
+										?>
+									</div>
+								</td>
+							</tr>
+							<tr>
+								<td colspan="5" rowspan="5" style="vertical-align:top !important;border-bottom:0 !important;border-top:0 !important">
+									<table>
+										<tr>
+											<td class="border-0 p-0" style="width: 200px;border:none !important">{{ $t_notes }} </td>
+											<td class="border-0 p-0" style="border:none !important">: {{ $po->notes }}</td>
+										</tr>
+									</table>
+								</td>
+								<td colspan="2">PPH <small>({{ $po->pph }} %)</small></td>
+								<td class="text-right">
+									<div class="currency" data-content="{{ $po->currencysymbol }}">
+										(<?php
+											$pph = 	($po->pph / 100) * $netto;
+											echo ($po->currency=='IDR') ? format_number(numberPrecision($pph)) : format_number($pph);
+											?>)
+									</div>
+								</td>
+							</tr>
+							<tr>
+				
+								<td colspan="2">{{ $t_tax }} <small>(11%)</small></td>
+								<td class="text-right">
+									<div class="currency" data-content="{{ $po->currencysymbol }}">
+										<?php
+										$ppn = 0;
+										if ($po->ppn == "11") {
+											$ppn = 	(11 / 100) * $netto;
+											echo ($po->currency=='IDR') ? format_number(numberPrecision($ppn)) : format_number($ppn);
+										}
+										?>
+									</div>
+								</td>
+							</tr>
+				
+							<?php
+							$send_expense = $po->send_expense;
+							$send_expense_ppn_caption = '';
+							if ($po->send_expense_ppn == 1) {
+								$send_expense_ppn_caption = "+ PPN 11%";
+								$send_expense_ppn = (11 / 100) * $send_expense;
+								$send_expense = $send_expense_ppn + $send_expense;
+							}
+							?>
+							<tr>
+								<td colspan="2">{{ $t_delivery_price }} <small>{{ $send_expense_ppn_caption }}</small></td>
+								<td class="text-right">
+									<div class="currency" data-content="{{ $po->currencysymbol }}">
+										{{ ($po->currency=='IDR') ? format_number(numberPrecision($send_expense)) :  format_number($send_expense) }}
+									</div>
+								</td>
+							</tr>
+							<tr>
+								<td colspan="2">Total</td>
+								<td class="text-right">
+									<div class="currency" data-content="{{ $po->currencysymbol }}">
+										<?php
+										$total = ($netto + $ppn + $send_expense) - $pph;
+										echo ($po->currency=='IDR') ? format_number(numberPrecision($total)) : format_number($total);
+										?>
+									</div>
+								</td>
+							</tr>
+							<tr>
+								<td colspan="2">{{ $t_downpayment }}</td>
+								<td class="text-right">
+									<div class="currency" data-content="{{ $po->currencysymbol }}"> {{ ($po->currency=='IDR') ? format_number(numberPrecision($po->down_payment)) : format_number($po->down_payment) }} </div>
+								</td>
+							</tr>
+							<tr>
+								<td colspan="5" rowspan="3" style="padding: 0px !important;">
+									<table>
+										<tr>
+											<td style="border-bottom:0 !important;border-top:0 !important;border-left:0 !important">
+												{{ $t_confirm }} <br>
+												{{ $t_confirm_name }}: <br>
+												{{ $t_confirm_date }}: <br>
+												{!! $t_confirm_caption !!}
+											</td>
+											<td style="border-bottom:0 !important;border-top:0 !important;border-right:0 !important">
+												<span class="font-weight-bold">{{ $t_po_term }}: </span> <br>
+												{!! $po->po_termDescription !!}
+											</td>
+										</tr>
+									</table>
+								</td>
+								<td colspan="2" class="text-center">
+									<span class="text-center font-weight-bold">{{ $t_prepared }}:</span>
+								</td>
+								<td class="text-center" style="vertical-align:bottom;">
+									<span class="text-center font-weight-bold">{{ $t_approved }}:</span>
+				
+								</td>
+							</tr>
+							<tr>
+								<td colspan="2" class="text-center">
+									<br>
+									<br>
+									<br>
+									<br>
+									<br>
+								</td>
+								<td class="text-center" style="vertical-align:bottom;">
+									<br>
+									<br>
+									<br>
+									<br>
+									<br>
+								</td>
+							</tr>
 							<td colspan="2" class="text-center">
-								<span class="text-center font-weight-bold">{{ $t_prepared }}:</span>
+								<span style="text-transform:capitalize">{{ strtolower($po->created) }}</span>
+								@if ($po->status != 3 && $po->approved_by != NULL)
+								/ <span style="text-transform:capitalize">{{ strtolower(getUserByID($po->approved_by)) }}</span>
+								@endif
 							</td>
 							<td class="text-center" style="vertical-align:bottom;">
-								<span class="text-center font-weight-bold">{{ $t_approved }}:</span>
-			
+								Lim Liana Sarwono
 							</td>
-						</tr>
-						<tr>
-							<td colspan="2" class="text-center">
-								<br>
-								<br>
-								<br>
-								<br>
-								<br>
-							</td>
-							<td class="text-center" style="vertical-align:bottom;">
-								<br>
-								<br>
-								<br>
-								<br>
-								<br>
-							</td>
-						</tr>
-						<td colspan="2" class="text-center">
-							<span style="text-transform:capitalize">{{ strtolower($po->created) }}</span>
-							@if ($po->status != 3 && $po->approved_by != NULL)
-							/ <span style="text-transform:capitalize">{{ strtolower(getUserByID($po->approved_by)) }}</span>
-							@endif
-						</td>
-						<td class="text-center" style="vertical-align:bottom;">
-							Lim Liana Sarwono
-						</td>
-						</tr>
-						<tr>
-							<td colspan="8">{{ $t_finance }}</td>
-						</tr>
-						<tr>
-							<td colspan="8" class="border-0" style="padding:0 !important">
-								<table class="border-0 table m-0">
-									<tr>
-										<td class="text-center font-weight-bold" style="width:16.6%;border-bottom:0 !important;border-top:0 !important;border-left:0 !important;">{{ $t_date }}</td>
-										<td class="text-center font-weight-bold" style="width:16.6%;border-bottom:0 !important;border-top:0 !important;">{{ $t_bank }}</td>
-										<td class="text-center font-weight-bold" style="width:16.6%;border-bottom:0 !important;border-top:0 !important;">{{ $t_voucher }}</td>
-										<td class="text-center font-weight-bold" style="width:16.6%;border-bottom:0 !important;border-top:0 !important;">{{ $t_cek }} </td>
-										<td class="text-center font-weight-bold" style="width:16.6%;border-bottom:0 !important;border-top:0 !important;">{{ $t_jumlah }}</td>
-										<td class="text-center font-weight-bold" style="width:16.6%;border-bottom:0 !important;border-top:0 !important;border-right:0 !important;">{{ $t_paraf }}</td>
-									</tr>
-									<tr>
-										<td class="text-center" style="border-bottom:0 !important;border-left:0 !important;"><br> <br> <br></td>
-										<td class="text-center" style="border-bottom:0 !important;"><br> <br> <br></td>
-										<td class="text-center" style="border-bottom:0 !important;"><br> <br> <br></td>
-										<td class="text-center" style="border-bottom:0 !important;"><br> <br> <br></td>
-										<td class="text-center" style="border-bottom:0 !important;"><br> <br> <br></td>
-										<td class="text-center" style="border-bottom:0 !important;border-right:0 !important;"><br> <br> <br></td>
-									</tr>
-								</table>
-							</td>
-						</tr>
-			
-					</tbody>
-				</table>
-				<small>
-					{{ $t_nodpm }} : {{ $po->dpm_no }} / 
-					{{ $last_print }} : {!! Carbon\Carbon::parse($po->last_print)->formatLocalized('%A, %d %B %Y Pukul %H:%M:%S') !!}
-				</small>
-			 </div>
-		   </td>
+							</tr>
+							<tr>
+								<td colspan="8">{{ $t_finance }}</td>
+							</tr>
+							<tr>
+								<td colspan="8" class="border-0" style="padding:0 !important">
+									<table class="border-0 table m-0">
+										<tr>
+											<td class="text-center font-weight-bold" style="width:16.6%;border-bottom:0 !important;border-top:0 !important;border-left:0 !important;">{{ $t_date }}</td>
+											<td class="text-center font-weight-bold" style="width:16.6%;border-bottom:0 !important;border-top:0 !important;">{{ $t_bank }}</td>
+											<td class="text-center font-weight-bold" style="width:16.6%;border-bottom:0 !important;border-top:0 !important;">{{ $t_voucher }}</td>
+											<td class="text-center font-weight-bold" style="width:16.6%;border-bottom:0 !important;border-top:0 !important;">{{ $t_cek }} </td>
+											<td class="text-center font-weight-bold" style="width:16.6%;border-bottom:0 !important;border-top:0 !important;">{{ $t_jumlah }}</td>
+											<td class="text-center font-weight-bold" style="width:16.6%;border-bottom:0 !important;border-top:0 !important;border-right:0 !important;">{{ $t_paraf }}</td>
+										</tr>
+										<tr>
+											<td class="text-center" style="border-bottom:0 !important;border-left:0 !important;"><br> <br> <br></td>
+											<td class="text-center" style="border-bottom:0 !important;"><br> <br> <br></td>
+											<td class="text-center" style="border-bottom:0 !important;"><br> <br> <br></td>
+											<td class="text-center" style="border-bottom:0 !important;"><br> <br> <br></td>
+											<td class="text-center" style="border-bottom:0 !important;"><br> <br> <br></td>
+											<td class="text-center" style="border-bottom:0 !important;border-right:0 !important;"><br> <br> <br></td>
+										</tr>
+									</table>
+								</td>
+							</tr>
+				
+						</tbody>
+					</table>
+					<small>
+						{{ $t_nodpm }} : {{ $po->dpm_no }} / 
+						{{ $last_print }} : {!! Carbon\Carbon::parse($po->last_print)->formatLocalized('%A, %d %B %Y Pukul %H:%M:%S') !!}
+					</small>
+				</div>
+		   	</td>
 		</tr>
 	  </tbody>
  </table>
