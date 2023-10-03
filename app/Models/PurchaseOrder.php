@@ -231,7 +231,7 @@ class PurchaseOrder extends Model
         ->leftJoin('purchase_items', 'purchase_items.id', '=', 'po_items.pr_item_id')
         ->leftJoin('po', 'po_items.po_id', '=', 'po.id')
         ->where('po_items.po_id', $id)
-        ->whereIn('po.status', array('4','5'))
+        ->whereIn('po.status', array('2','4'))
         ->where('po_items.lpb_status', '!=' , 1)
         ->get();
       return $query;
