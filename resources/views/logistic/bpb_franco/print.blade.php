@@ -52,6 +52,10 @@
 							<td class="border-0 p-0">: {{ $bpb->purchaseOrder->doc_no }}  </td>
 						</tr>
 						<tr>
+							<td class="border-0 p-0">Nomor DPM</td>
+							<td class="border-0 p-0">: {{ ($bpb->purchaseOrder) ? $bpb->purchaseOrder->purchaseRequisition->dpm_no : '' }}  </td>
+						</tr>
+						<tr>
 							<td class="border-0 p-0">Supplier</td>
 							<td class="border-0 p-0">: {{ ($bpb->purchaseOrder) ? $bpb->purchaseOrder->supplier->name : ''  }}  </td>
 						</tr>

@@ -100,7 +100,7 @@ class BpbFrancoController extends Controller
     {
         $id = Hashids::decode($request->id);
         $po = PurchaseOrder::findOrFail($id['0']);
-        $po_items = PurchaseOrder::getProductItemLPB($id['0']);
+        $po_items = PurchaseOrder::getProductItemFranco($id['0']);
 
         return view('logistic.bpb_franco.create', compact('po','po_items'));
     }

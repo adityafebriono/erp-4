@@ -28,21 +28,25 @@
 				</div>
 				<div class="row">
 					<label class="col-sm-3">No. PO </label>
-					<div class="col-sm-8">: {{ $bpb->purchaseOrder->doc_no }} </div>
+					<div class="col-sm-8">: {{ ($bpb->purchaseOrder) ? $bpb->purchaseOrder->doc_no : '' }} </div>
 				</div>
 				<div class="row">
-					<label class="col-sm-3">Kapal/Departemen </label>
-					<div class="col-sm-8">: {{ $bpb->purchaseOrder->purchaseRequisition->department->name }}</div>
+					<label class="col-sm-3">No. DPM </label>
+					<div class="col-sm-8">: {{ ($bpb->purchaseOrder) ? $bpb->purchaseOrder->purchaseRequisition->dpm_no : '' }} </div>
 				</div>
 			</div>
 			<div class="col-sm-6">
 				<div class="row">
+					<label class="col-sm-3">Kapal/Departemen </label>
+					<div class="col-sm-8">: {{ ($bpb->purchaseOrder) ? $bpb->purchaseOrder->purchaseRequisition->department->name : '' }}</div>
+				</div>
+				<div class="row">
 					<label class="col-sm-3">Project </label>
-					<div class="col-sm-8">: {{ $bpb->purchaseOrder->purchaseRequisition->project->name }}</div>
+					<div class="col-sm-8">: {{ ($bpb->purchaseOrder) ? $bpb->purchaseOrder->purchaseRequisition->project->name : '' }}</div>
 				</div>
 				<div class="row">
 					<label class="col-sm-3">Supplier</label>
-					<div class="col-sm-8">: {{ $bpb->purchaseOrder->supplier->name }}</div>
+					<div class="col-sm-8">: {{ ($bpb->purchaseOrder) ? $bpb->purchaseOrder->supplier->name  : ''}}</div>
 				</div>
 			</div>
 		</div>

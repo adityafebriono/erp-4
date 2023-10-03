@@ -229,13 +229,44 @@ class PurchaseOrder extends Model
         ->leftJoin('master_item_products', 'master_item_products.id', '=', 'po_items.product_id')
         ->leftJoin('master_item_brands', 'master_item_products.brand_id', '=', 'master_item_brands.id')
         ->leftJoin('purchase_items', 'purchase_items.id', '=', 'po_items.pr_item_id')
+        ->leftJoin('po', 'po_items.po_id', '=', 'po.id')
         ->where('po_items.po_id', $id)
+        ->whereIn('po.status', array('4','5'))
         ->where('po_items.lpb_status', '!=' , 1)
         ->get();
       return $query;
 
    }
 
+
+
+   public static function getProductItemFranco($id){
+
+      $query = DB::table('po_items')
+        ->select(
+         'po_items.*',
+         'po_items.price as price',
+         'po_items.price_discount AS price_after_discount',
+         'po_items.discount AS price_discount',
+         'master_item_products.name AS product',
+         'master_item_products.id AS productID',
+         'master_item_products.code AS productCode',
+         'master_item_products.conversion AS productConversion', 
+         'master_item_products.part_number AS productPartNumber',
+         'master_item_products.measure_inventory AS productMeasure',  
+         'master_item_brands.name AS productBrand'
+         )
+        ->leftJoin('master_item_products', 'master_item_products.id', '=', 'po_items.product_id')
+        ->leftJoin('master_item_brands', 'master_item_products.brand_id', '=', 'master_item_brands.id')
+        ->leftJoin('purchase_items', 'purchase_items.id', '=', 'po_items.pr_item_id')
+        ->leftJoin('po', 'po_items.po_id', '=', 'po.id')
+        ->where('po_items.po_id', $id)
+        ->whereIn('po.status', array('2','4'))
+        ->where('po_items.lpb_status', '!=' , 1)
+        ->get();
+      return $query;
+
+   }
 
 
    public static function gethistory($id){
