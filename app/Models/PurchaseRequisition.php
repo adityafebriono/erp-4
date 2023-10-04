@@ -155,7 +155,7 @@ class PurchaseRequisition extends Model
           COALESCE(SUM(CASE WHEN purchase_requisitions.status = 0 THEN 1 ELSE 0 END),0) AS elevated_po,
           COALESCE(SUM(CASE WHEN purchase_requisitions.status = 1 THEN 1 ELSE 0 END),0) AS on_progress,
           COALESCE(SUM(CASE WHEN purchase_requisitions.status = 2 THEN 1 ELSE 0 END),0) AS parsial,
-          COALESCE(SUM(CASE WHEN purchase_requisitions.status = 6 THEN 1 ELSE 0 END),0) AS revision,
+          COALESCE(SUM(CASE WHEN purchase_requisitions.status = 3 THEN 1 ELSE 0 END),0) AS revision,
           COALESCE(SUM(CASE WHEN purchase_requisitions.status = 4 THEN 1 ELSE 0 END),0) AS done,
           COALESCE(SUM(CASE WHEN purchase_requisitions.status = 5 THEN 1 ELSE 0 END),0) AS close
           FROM purchase_requisitions
