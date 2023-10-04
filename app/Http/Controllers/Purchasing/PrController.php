@@ -53,7 +53,7 @@ class PrController extends Controller
             'null' => 'Elevated PO',
             '1'  => 'On Progress',
             '2' => 'PR Parsial',
-            '3' => 'Perbaikan',
+            '3' => 'Revisi',
             '4' => 'Done',
             '5' => 'Close',
         );
@@ -467,13 +467,15 @@ class PrController extends Controller
 
     public function revision(Request $request)
     {
-        $data['status'] = 6;
+        $data['status'] = 3;
 
         $pr = PurchaseRequisition::findOrFail($request->get('pr_id'));
         $pr->update($data);
 
+        $dataDPM['status'] = 6;
+
         $dpm = PurchaseRequest::findOrFail($pr->purchase_id);
-        $dpm->update($data);
+        $dpm->update($dataDPM);
 
         $dataHistory['purchase_id'] = $pr->purchase_id;
         $dataHistory['user_id'] = Auth::user()->id;

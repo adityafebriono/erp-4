@@ -76,7 +76,7 @@ class PurchaseRequestRevisionController extends Controller
        
         return  DataTables::of($result)
         ->addColumn('action', function ($result) {
-            if($result->status == 6) $action = "<a href='".route('purchase_revision.edit', Hashids::encode($result->id))."' title='".trans('Edit')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-pencil-alt icon-lg'> </a>";
+            if($result->status == 3) $action = "<a href='".route('purchase_revision.edit', Hashids::encode($result->id))."' title='".trans('Edit')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-pencil-alt icon-lg'> </a>";
             else $action = "<a href='".route('purchase_request.edit', Hashids::encode($result->id))."' title='".trans('Edit')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-pencil-alt icon-lg'> </a>";
 
             return '<div class="btn-group">'.$action.'</div>';

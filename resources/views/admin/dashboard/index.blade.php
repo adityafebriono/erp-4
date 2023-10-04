@@ -5,7 +5,7 @@
     <div class="row gap-20 pos-r">
         <div class="col-4">
 
-            <div class="layers bd bgc-white mb-3">
+            <div class="layers bd mb-3" style="background: #ffffe0">
                 <div class="p-20 w-100">
                     <div class="layer w-100 mB-10">
                         <h6 class="lh-1">Pengumuman</h6>
