@@ -91,12 +91,25 @@
                 {!! Form::open(['method' => 'POST', 'route' => ['purchasing.pr.reassign'], 'id' => 'form-pr']) !!}
                     <input name="id" type="hidden" value="{{ $pr->id }}">
                     
-					<div class="row mt-4">
-						<label class="col-lg-2">Purchaser</label>
-						<div class="col-lg-4">
-							{!! Form::select('assigned_id', $purchaser, '', ['class' => 'form-control select2','required' => 'required']) !!}
-						</div>
-					</div>
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <div class="row mt-4">
+                                <label class="col-lg-3">Purchaser</label>
+                                <div class="col-lg-6">
+                                    {!! Form::select('assigned_id', $purchaser, '', ['class' => 'form-control select2','required' => 'required']) !!}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="row mt-4">
+                                <label class="col-lg-3">Tipe PR</label>
+                                <div class="col-lg-6">
+                                    {!! Form::select('type', $type, $pr->type, ['class' => 'form-control select2','required' => 'required']) !!}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
 					<div class="alert alert-info my-4">
 						<p class="m-0">Item PR dapat dilakukan Re-assing Purchaser selama belum dibuatkan PO. Silahkan Checklist Item PR yang akan di Re-assign</p>
 					 </div>

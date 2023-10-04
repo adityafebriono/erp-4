@@ -93,7 +93,7 @@
                         <th>Tipe DPM</th>
                         <th>Tgl Input</th>
                         <th>Status</th>
-                        <th>Aksi</th>
+                        <th style="width: 120px">Aksi</th>
                     </tr>
                 </thead>
             </table>
