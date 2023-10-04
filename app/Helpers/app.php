@@ -217,9 +217,9 @@ function getStatusPR($status, $raw = null)
 		}
 	} else if ($status == 3) {
 		if ($raw == null) {
-			return "<span class='badge badge-purple'>Perbaikan</span>";
+			return "<span class='badge badge-purple'>Revisi</span>";
 		} else {
-			return "Perbaikan";
+			return "Revisi";
 		}
 	} else if ($status == 4) {
 		if ($raw == null) {
