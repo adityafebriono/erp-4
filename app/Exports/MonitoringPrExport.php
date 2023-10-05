@@ -61,6 +61,7 @@ class MonitoringPrExport implements FromView
                 $end   = date("Y-m-d",strtotime($this->end_date."+1 day"));
                 return $query->whereBetween('purchase_requisitions.created_at', [$start , $end]);
         })  
+        ->whereIn('purchase_requisitions.status', array(1,2))
         ->where('purchase_items.status', 4)
         ->where('purchase_items.po_status', 0)
         ->whereNotNull('purchase_items.assigned_id')

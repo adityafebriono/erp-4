@@ -58,7 +58,7 @@ class PurchaseOrder extends Model
       ->when(!empty($request['amp;start_date']), function ($query) use ($request) {
           $start = date("Y-m-d",strtotime($request['amp;start_date']));
           $end   = date("Y-m-d",strtotime($request['amp;end_date']."+1 day"));
-          return $query->whereBetween('purchase_requisitions.created_at', [$start , $end]);
+          return $query->whereBetween('po.created_at', [$start , $end]);
       })
       ->where('po.status','!=', 10);
       return $query;
