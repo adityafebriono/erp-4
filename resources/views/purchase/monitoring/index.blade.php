@@ -67,7 +67,7 @@
         </form>
     </div>
 
-    <div class="alert alert-warning">Monitoring Item PR digunakan untuk memonitoring PR yang sudah di-assign namun belum dibuatkan PO</div>
+    <div class="alert alert-warning">Monitoring Item PR digunakan untuk memonitoring PR yang sudah di-assign namun belum dibuatkan PO atau Set Selesai untuk PR dengan tipe IM/Petty Cash</div>
     <table id="dataTables" class="table table-striped table-bordered" cellspacing="0" width="100%">
         <thead>
             <tr>

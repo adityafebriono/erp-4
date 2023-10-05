@@ -74,6 +74,7 @@ class MonitoringItemController extends Controller
         ->leftJoin('departments', 'purchase_requisitions.department_id', '=', 'departments.id')
         ->leftJoin('purchases', 'purchases.id', '=', 'purchase_items.purchase_id')
         ->leftJoin('users', 'users.id', '=', 'purchase_items.assigned_id')
+        ->whereIn('purchase_requisitions.status', array(1,2))
         ->where('purchase_items.status', 4)
         ->where('purchase_items.po_status', 0)
         ->whereNotNull('purchase_items.assigned_id')
