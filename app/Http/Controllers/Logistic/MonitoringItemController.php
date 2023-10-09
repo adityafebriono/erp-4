@@ -130,7 +130,7 @@ class MonitoringItemController extends Controller
 
        return  DataTables::of($result)
         ->addColumn('action', function ($result) {
-            $url_view = "<a href='".route('logistic.monitoring.item.detail', ['id' => Hashids::encode($result->purchase_id)])."' title='".trans('app.show_title')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-eye icon-lg'></span> </a>";
+            $url_view = "<a href='".route('logistic.monitoring.dpm.detail', ['id' => Hashids::encode($result->purchase_id)])."' title='".trans('app.show_title')."' data-toggle='tooltip' target='_blank' class='btn btn-outline'><span class='ti-eye icon-lg'></span> </a>";
             return '<div class="btn-group">'.$url_view.'</div>';
 
         })
@@ -148,59 +148,6 @@ class MonitoringItemController extends Controller
 
     }
 
-
-    public function detail($id)
-    {
-       
-        $id = Hashids::decode($id);
-        $dpm        = PurchaseRequest::getByID($id['0']);
-        $dpm_items  = PurchaseRequest::getProductItem($id['0']);
-
-        $pr         = PurchaseRequisition::getByDPM($id['0']);
-        $po         = PurchaseOrder::getByDPM($id['0']);
-
-        $lpb        = Lpb::getByDPM($id['0']);
-
-        $lpb_id = [];
-        $spb = [];
-        foreach($lpb as $val){
-            $lpb_id []= $val->id;
-        }
-
-        $spb    = Spb::getByLPBItem($lpb_id);
-
-        $spb_data = [];
-        $spb_item_id = [];
-        foreach($spb as $val){
-            $spb_item_id[] = $val->spb_item_id;
-            $spb_data[$val->spb_id]['doc_no']  = $val->doc_no;
-            $spb_data[$val->spb_id]['spb_id']  = $val->spb_id;
-            $spb_data[$val->spb_id]['lpb_id']  = $val->lpb_id;
-            $spb_data[$val->spb_id]['created'] = $val->created;
-            $spb_data[$val->spb_id]['created_at'] = $val->created_at;
-            $spb_data[$val->spb_id]['type']    = $val->type;
-        }
-
-        $bpb    = Bpb::getByLPBItem($spb_item_id);
-
-
-        $bpb_data = [];
-        $spb_kolis_id = [];
-        foreach($bpb as $val){
-            $spb_kolis_id[] = $val->spb_item_id;
-            $bpb_data[$val->bpb_id]['doc_no']  = $val->doc_no;
-            $bpb_data[$val->bpb_id]['bpb_id']  = $val->bpb_id;
-            //$bpb_data[$val->bpb_id]['spb_item_id'] = $val->spb_item_id;
-            $bpb_data[$val->bpb_id]['spb_item_id'] = $spb_kolis_id;
-            $bpb_data[$val->bpb_id]['spb_no']  = $val->spb_no;
-            $bpb_data[$val->bpb_id]['created'] = $val->created;
-            $bpb_data[$val->bpb_id]['created_at'] = $val->created_at;
-            $bpb_data[$val->bpb_id]['received_by']    = $val->received_by;
-        }
-
-        return view('logistic.monitoring.item.show', compact('dpm','dpm_items','pr','po','lpb','spb_data','bpb_data'));
-
-    }
 
 
     public function search(Request $request)

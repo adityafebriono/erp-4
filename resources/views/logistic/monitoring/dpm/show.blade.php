@@ -112,7 +112,14 @@
 		@if(count($bpb_data) > 0)
 			<li class="arrow" style="padding: 20px 0px;font-size: 20px;"><i class="ti-arrow-right"></i></li>
 			<li class="nav-item">
-				<a style="border: 2px solid #ddd;border-radius: 0;padding: 10px 12px; font-size:14px" class="nav-link" id="bpb-tab" data-toggle="tab" href="#bpb" role="tab" aria-controls="bpb" aria-selected="false">{{ count($bpb_data) }}  BPB <br><small>Berita Penerimaan Barang</small></a>
+				<a style="border: 2px solid #ddd;border-radius: 0;padding: 10px 12px; font-size:14px" class="nav-link" id="bpb-tab" data-toggle="tab" href="#bpb" role="tab" aria-controls="bpb" aria-selected="false">{{ count($bpb_data) }}  BPB<br><small>Berita Penerimaan Barang Jakarta</small></a>
+			</li>
+		@endif
+
+		@if(count($bpb_franco) > 0)
+			<li class="arrow" style="padding: 20px 0px;font-size: 20px;"><i class="ti-arrow-right"></i></li>
+			<li class="nav-item">
+				<a style="border: 2px solid #ddd;border-radius: 0;padding: 10px 12px; font-size:14px" class="nav-link" id="bpb-tab" data-toggle="tab" href="#bpb-franco" role="tab" aria-controls="bpb-franco" aria-selected="false">{{ count($bpb_franco) }}  BPB Lokal<br><small>Berita Penerimaan Barang Lokal</small></a>
 			</li>
 		@endif
 
@@ -534,7 +541,6 @@
 			@if(count($bpb_data) > 0)
 
 				<div class="tab-pane fade" id="bpb" role="tabpanel" aria-labelledby="bpb-tab">
-
 					@foreach ($bpb_data as $item)
 						<div class="bd p-20 mt-5" style="background: #f8f9fa;">
 							<div class="row">
@@ -612,6 +618,85 @@
 					@endforeach
 				</div>
 			@endif
+
+
+			@if(count($bpb_franco) > 0)
+
+			<div class="tab-pane fade" id="bpb-franco" role="tabpanel" aria-labelledby="bpb-franco-tab">
+				@foreach ($bpb_franco as $item)
+					<div class="bd p-20 mt-5" style="background: #f8f9fa;">
+						<div class="row">
+							<div class="col-sm-12">
+								<a class="btn btn-outline float-right" href="{{ route('logistic.bpb.show',Hashids::encode($item->id)) }}" title="Detail BPB"><i class="ti ti-eye text-success icon-lg"></i></a>
+								<h6 class="font-weight-bold mB-10">{{ $item->doc_no }}</h6>
+								<hr>
+							</div>
+						</div>
+
+						<div class="row">
+							<div class="col-sm-6">
+								<div class="row">
+									<label class="col-sm-4">No. PB </label>
+									<div class="col-sm-7">: {{ $item->noPO }}</div>
+								</div>
+								<div class="row">
+									<label class="col-sm-4">Dibuat Oleh</label>
+									<div class="col-sm-7">: {{ $item->created }} [ {{ idDate($item->created_at) }}]
+									</div>
+								</div>
+							</div>
+							<div class="col-sm-6">
+								<div class="row">
+									<label class="col-sm-3">Penerima</label>
+									<div class="col-sm-8">:
+										{{ $item->received_by }}
+									</div>
+								</div>
+							</div>
+						</div>
+
+
+						<h6 class="mT-30">Daftar Barang</h6>
+						<table class="table table-bordered">
+							<thead>
+								<tr>
+									<th style="width:50px">No</th>
+									<th style="width:400px">Nama Barang</th>
+									<th class="text-center">QTY</th>
+									<th class="text-center">STN</th>
+									<th>Nomor PR</th>
+									<th>Nomor DPM</th>
+									<th class="text-center">Catatan </th>
+								</tr>
+
+							</thead>
+							<tbody>
+								<?php
+									$no = 1;
+									$bpb_items_list = getProductFrancoItem($item->id);
+								?>
+								@foreach ($bpb_items_list as $itemlist)
+										<tr>
+											<td>{{ $no }}</td>
+											<td>[{{ $itemlist->productCode }}] - {{ $itemlist->product }} <br><small>PN/SPEC: {{ $itemlist->productPartNumber }} | Brand: {{ $itemlist->productBrand }}</small></td>
+											<td>{{ $itemlist->qty }}</td>
+											<td>{{ $itemlist->measure }}</td>
+											<td>{{ $itemlist->noPR }}</td>
+											<td>{{ $itemlist->noDPM }}</td>
+											<td>{{ $itemlist->description }}</td>
+										</tr>
+										<?php $no++; ?>
+								@endforeach
+							</tbody>
+						</table>
+
+					</div>
+				@endforeach
+			</div>
+
+			@endif
+
+
 
 		</div>
 

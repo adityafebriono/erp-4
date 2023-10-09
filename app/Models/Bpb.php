@@ -228,6 +228,24 @@ class Bpb extends Model
    }
 
 
+   public static function getBpbFranco($id){
+
+      $query = DB::table('bpb')
+      ->select('bpb.*',
+         'users.name AS created',
+         'po.doc_no AS noPO',
+      )
+      ->leftJoin('po', 'po.id', '=', 'bpb.po_id')
+      ->leftJoin('users', 'users.id', '=', 'bpb.created_by')
+      ->whereIn('po.id', $id)
+      ->get();
+
+      return $query;
+
+   }
+   
+
+
    public function BpbItem(){
       return $this->hasMany('App\Models\BpbItem','bpb_id');
    }

@@ -144,9 +144,7 @@ class MonitoringController extends Controller
 
         $bpb = Bpb::getByLPBItem($spb_item_id);
 
-
-        $bpb_data = [];
-        $spb_kolis_id = [];
+        $bpb_data = $spb_kolis_id = [];
         foreach($bpb as $val){
             $spb_kolis_id[] = $val->spb_item_id;
             $bpb_data[$val->bpb_id]['doc_no']  = $val->doc_no;
@@ -157,8 +155,13 @@ class MonitoringController extends Controller
             $bpb_data[$val->bpb_id]['created_at'] = $val->created_at;
             $bpb_data[$val->bpb_id]['received_by']    = $val->received_by;
         }
+        $po_id = [];
+        foreach($po as $val){
+            $po_id []= $val->id;
+        }
+        $bpb_franco = Bpb::getBPBFranco($po_id);
 
-        return view('logistic.monitoring.dpm.show', compact('dpm','dpm_items','pr','po','lpb','spb_data','bpb_data','pr_history'));
+        return view('logistic.monitoring.dpm.show', compact('dpm','dpm_items','pr','po','lpb','spb_data','bpb_data','pr_history','bpb_franco'));
 
     }
 
