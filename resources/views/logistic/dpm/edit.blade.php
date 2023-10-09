@@ -192,13 +192,13 @@
         <div class="mt-4">
             <a href="{{ route('purchase_request.index') }}" class="btn btn-light  text-uppercase fsz-sm fw-600">{{ trans('Cancel') }}</a>
             @if($pr->status==0)
-		        <button type="submit" class="btn btn-primary text-uppercase fsz-sm fw-600" id="btn-draft-dpm" >Save As Draft</button>
-                <input type="hidden" value="0" name="status">
+		        <input type="submit" class="btn btn-primary text-uppercase fsz-sm fw-600" id="btn-draft-dpm" value="Save As Draft">
+                <input type="hidden" value="0" name="status" id="status-dpm">
                 <input type="hidden" value="0" name="revision">
                 <input type="submit" class="btn btn-danger text-uppercase fsz-sm fw-600 float-right" name="publish" id="btn-submit-dpm" value="Publish DPM">
             @endif
             @if($pr->status==3)
-                <input type="hidden" value="1" name="status">
+                <input type="hidden" value="1" name="status" id="status-dpm">
                 <input type="hidden" value="1" name="revision">
                 <input type="submit" class="btn btn-danger text-uppercase fsz-sm fw-600" name="publish" id="btn-submit-dpm" value="Revisi DPM">
             @endif
@@ -317,7 +317,7 @@
 
 
             $(document).on('click', "#btn-submit-dpm", function(e) {
-                $('input[name="status"]').val('1');
+                $('#status-dpm').val('1');
                 var _this = $(this);
                 var form = _this.parents('form');
 
@@ -380,7 +380,6 @@
             });
 
             $(document).on('click', "#btn-draft-dpm", function(e) {
-                $('input[name="status"]').val('0');
                 var _this = $(this);
                 var form = _this.parents('form');
 

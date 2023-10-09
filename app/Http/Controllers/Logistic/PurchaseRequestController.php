@@ -213,7 +213,6 @@ class PurchaseRequestController extends Controller
                 ->whereYear("publish", date('Y'))
                 ->where('location_id',$request->get('location_id'))
                 ->where('status','!=', 0)
-                ->get()
                 ->count();
 
                 $num = sprintf("%'.05d", $increment + 1) ;
@@ -222,7 +221,6 @@ class PurchaseRequestController extends Controller
                 $data['status']    = 1;
                 $data['publish']   = date('Y-m-d H:i:s');
                 $dataHistory['jenis']   = 'insert';
-
 
             }else{
                 $no_dpm = "DPM-".$company."-".$location->alias."-".date('my')."-DRAFT";
@@ -389,7 +387,6 @@ class PurchaseRequestController extends Controller
         }
 
         $pr = PurchaseRequest::findOrFail($id);
-
         $approval = getApprovalLogistic($request->get('location_id'), 1);
 
         if($approval){
@@ -398,7 +395,6 @@ class PurchaseRequestController extends Controller
                 ->whereYear("publish", date('Y'))
                 ->where('location_id',$request->get('location_id'))
                 ->where('status','!=', 0)
-                ->get()
                 ->count();
 
                 $location   = $request->get('location_alias');
