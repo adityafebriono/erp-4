@@ -179,7 +179,7 @@ class Bpb extends Model
         ->leftJoin('purchase_items', 'purchase_items.id', '=', 'po_items.pr_item_id')
         ->leftJoin('master_item_products', 'master_item_products.id', '=', 'purchase_items.product_id')
         ->leftJoin('master_item_brands', 'master_item_brands.id', '=', 'master_item_products.brand_id')
-        ->leftJoin('purchase_requisitions', 'purchase_requisitions.id', '=', 'purchase_items.purchase_id')
+        ->leftJoin('purchase_requisitions', 'purchase_requisitions.id', '=', 'purchase_items.pr_id')
         ->where('bpb_items.bpb_id', $id)
         ->orderBy('idPO', 'ASC')
         ->get();

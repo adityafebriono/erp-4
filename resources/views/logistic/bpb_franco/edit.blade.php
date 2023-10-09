@@ -24,7 +24,6 @@
 				'id' => 'bpb_update',
 			])
 		!!}
-		<input type="hidden" name="locationID" value="{{$bpb->location_id}}">
         <input type="hidden" name="po_id" value="{{ $bpb->po_id }}">
 
             <div class="bgc-white p-30 bd">
