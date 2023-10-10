@@ -25,6 +25,7 @@ return [
     'company_telp' => env('COMPANY_TELP', 'Laravel'),
     'company_logo' => env('COMPANY_LOGO', 'Laravel'),
 
+    'purchaser_admin_id' => env('PURCHASER_ADMIN_ID',215),
 
     /*
     |--------------------------------------------------------------------------

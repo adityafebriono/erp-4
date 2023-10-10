@@ -184,7 +184,7 @@ class PurchaseController extends Controller
                 $dataPR['qty']  = $request->get('qty')[$i];
                 $dataPR['last_approved_at'] =  date('Y-m-d H:i:s');
                 $dataPR['last_approved']    = Auth::user()->id;
-                $dataPR['assigned_id']  = ($dpm->type == 'po') ? NULL : 215;
+                $dataPR['assigned_id']  = ($dpm->type == 'po') ? NULL : config('app.purchaser_admin_id');
 
                 $dataPRNotes[] = [
                     'user_id'       => Auth::user()->id,
