@@ -73,6 +73,9 @@ class PurchaseController extends Controller
             $url_approval = "<a href='".route('approval.purchase.set', ['id' => Hashids::encode($result->id)])."' title='".trans('app.show_title')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-thumb-up icon-lg'></span> </a>";
             return '<div class="btn-group">'.$url_approval.'</div>';
         })
+        ->editColumn('type', function ($result) {
+            return ($result->type) ? strtoupper($result->type) : '-';
+        })
         ->editColumn('updated_at', function ($result) {
             return $result->updated_at ? with(new Carbon($result->updated_at))->format('d/m/Y H:i:s') : '';
         })
@@ -160,6 +163,7 @@ class PurchaseController extends Controller
                 'type' => $dpm->type,
                 'department_id' => $dpm->department_id,
                 'project_id' => $dpm->project_id,
+                'status' => ($dpm->type == 'po') ? NULL : 1,
                 'created_at' => Carbon::today()->toDateString()
             ]);
 
@@ -180,6 +184,7 @@ class PurchaseController extends Controller
                 $dataPR['qty']  = $request->get('qty')[$i];
                 $dataPR['last_approved_at'] =  date('Y-m-d H:i:s');
                 $dataPR['last_approved']    = Auth::user()->id;
+                $dataPR['assigned_id']  = ($dpm->type == 'po') ? NULL : 215;
 
                 $dataPRNotes[] = [
                     'user_id'       => Auth::user()->id,

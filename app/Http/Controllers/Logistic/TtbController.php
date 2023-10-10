@@ -603,40 +603,47 @@ class TtbController extends Controller
 
         try {
 
-            if(count($data)){
+            if($ttb->status == 0){
+                $ttb->delete();
+            }else{
+                if(count($data)){
 
-                $ids = $stock = $in = $status = $invHistory = [];
-                foreach($data as $val){
-                    $stock_onhand = $val->stock_onhand + $val->qty;
-                    $stock_in = $val->in + $val->qty;
-                    $stock_status = getStatusInventory($val->stock_max, $val->stock_min, $stock_onhand,'raw');
-                    
-                    $ids[] = $val->inventory_id;
-                    $stock[] = "WHEN id = {$val->inventory_id} THEN $stock_onhand";
-                    $in[] = "WHEN id = {$val->inventory_id} THEN $stock_in";
-                    $status[] = "WHEN id = {$val->inventory_id} THEN '".$stock_status."'";
-
-                    $invHistory[] = [
-                        'inventory_id'=> $val->inventory_id,
-                        'qty_in' => $val->qty,
-                        'qty_awal' => $val->stock_onhand,
-                        'message' => 'REV-'.$ttb->doc_no,
-                        'description'   => 'Reversal from '. $ttb->doc_no
-                    ];
+                    $ids = $stock = $in = $status = $invHistory = [];
+                    foreach($data as $val){
+                        $stock_onhand = $val->stock_onhand + $val->qty;
+                        $stock_in = $val->in + $val->qty;
+                        $stock_status = getStatusInventory($val->stock_max, $val->stock_min, $stock_onhand,'raw');
+                        
+                        $ids[] = $val->inventory_id;
+                        $stock[] = "WHEN id = {$val->inventory_id} THEN $stock_onhand";
+                        $in[] = "WHEN id = {$val->inventory_id} THEN $stock_in";
+                        $status[] = "WHEN id = {$val->inventory_id} THEN '".$stock_status."'";
+    
+                        $invHistory[] = [
+                            'inventory_id'=> $val->inventory_id,
+                            'qty_in' => $val->qty,
+                            'qty_awal' => $val->stock_onhand,
+                            'message' => 'REV-'.$ttb->doc_no,
+                            'description'   => 'Reversal from '. $ttb->doc_no
+                        ];
+                    }
+    
+                    $ids  = implode(',', $ids);
+                    $stock = implode(' ', $stock);
+                    $in = implode(' ', $in);
+                    $status = implode(' ', $status);
+    
+                    \DB::update('UPDATE inventories SET stock_onhand = CASE '.$stock.' END, "in" = CASE '.$in.' END, stock_status = CASE '.$status.' END WHERE id in ('.$ids.')');
+                    InventoryHistory::insert($invHistory);
                 }
-
-                $ids  = implode(',', $ids);
-                $stock = implode(' ', $stock);
-                $in = implode(' ', $in);
-                $status = implode(' ', $status);
-
-                \DB::update('UPDATE inventories SET stock_onhand = CASE '.$stock.' END, "in" = CASE '.$in.' END, stock_status = CASE '.$status.' END WHERE id in ('.$ids.')');
-                InventoryHistory::insert($invHistory);
+    
+                $ttb->update([
+                    'status' => 2
+                ]);
             }
+            
 
-            $ttb->update([
-                'status' => 2
-            ]);
+
 
             DB::commit();
             return redirect()->route('logistic.ttb.index')->with(['success' => 'Reversal Data Berhasil!']);

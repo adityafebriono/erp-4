@@ -21,6 +21,7 @@
                     <tr>
                         <th>No. DPM</th>
                         <th>Kapal/Departemen</th>
+                        <th>Tipe</th>
                         <th>Dibuat Oleh</th>
                         <th>Tgl Input</th>
                         <th>Aksi</th>
@@ -47,6 +48,7 @@
                 columns: [
                     {data: 'doc_no', name: 'doc_no'},
                     {data: 'department', name: 'departments.name'},
+                    {data: 'type', name: 'type'},
                     {data: 'created', name: 'created', searchable: false},
                     {data: 'updated_at', name: 'updated_at'},
                     {data: 'action', name: 'action', orderable: false, searchable: false}
