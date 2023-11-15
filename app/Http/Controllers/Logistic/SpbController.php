@@ -385,7 +385,7 @@ class SpbController extends Controller
 
         $param = $request->get('param');
         if(isset($param) && $param !='revision') abort(404);
-        if($param =='revision') return view('logistic.spb.revision', compact('spb','lpb','ekspedisi','type','operator'));
+        if($param =='revision') return view('logistic.spb.revision', compact('spb','lpb','ekspedisi','type','operator','company'));
         else return view('logistic.spb.edit', compact('spb','lpb','ekspedisi','type','operator','company'));
         
     }
