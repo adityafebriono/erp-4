@@ -39,7 +39,10 @@ class Spb extends Model
           return $query->where('spb.created_by', $user);
       })
       ->when(!empty($request['type']), function ($query) use ($request) {
-          return $query->where('spb.type',$request['type']);
+         return $query->where('spb.type',$request['type']);
+      })
+      ->when(!empty($request['amp;company_id']), function ($query) use ($request) {
+         return $query->where('spb.company_id',$request['amp;company_id']);
       })
       ->when(!empty($request['amp;start_date']), function ($query) use ($request) {
           $start = date("Y-m-d",strtotime($request['amp;start_date']));

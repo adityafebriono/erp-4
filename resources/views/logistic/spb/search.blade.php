@@ -39,6 +39,10 @@
                             <label>Tipe SPB</label>
                             {!! Form::select('type', $type, isset($data['type']) ? $data['type'] : '', ['class' => 'form-control select2', 'id'=>'type']) !!}
                         </div>
+                        <div class="col-sm-3">
+                            <label>Cost SPB</label>
+                            {!! Form::select('company_id', $company, isset($data['company_id']) ? $data['company_id'] : '', ['class' => 'form-control select2']) !!}
+                        </div>
                         <div class="col-sm-4">
                             <label>Periode</label>
                             <div class="input-group w-100">

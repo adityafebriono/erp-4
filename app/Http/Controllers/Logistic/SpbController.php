@@ -48,7 +48,9 @@ class SpbController extends Controller
             return abort(401);
         }
         $type = $this->type;
-        return view('logistic.spb.index', compact('type'));
+        $company   = DB::table('companies')->pluck('name','id')->prepend('Silahkan pilih...', '');
+        
+        return view('logistic.spb.index', compact('type','company'));
     }
 
     public function datatables (Request $request)
@@ -599,17 +601,19 @@ class SpbController extends Controller
             return abort(401);
         }
 
-        $query = 'type='.$request->get('type').'&start_date='.$request->get('start_date').'&end_date='. $request->get('end_date');
+        $query = 'type='.$request->get('type').'&company_id='. $request->get('company_id').'&start_date='.$request->get('start_date').'&end_date='. $request->get('end_date');
        
         $data = $request->all();
 
         $search = "Cari Berdasarkan: ";
         if($request->input('type')) $search .= "<strong> Tipe: </strong>".$request->input('type');
-        if($request->input('location_id')) $search .= "<strong> Lokasi: </strong>".getDataByID('locations',$request->input('location_id'))->name;
+        if($request->input('company_id')) $search .= "<strong> Cost SPB: </strong>".getDataByID('companies',$request->input('company_id'))->name;
         if($request->input('start_date') || $request->input('end_date')) $search .= "<strong> Periode: </strong>".$request->input('start_date'). " - ". $request->input('end_date');
 
         $type = $this->type;
-        return view('logistic.spb.search', compact('data', 'search','query','type'));
+        $company   = DB::table('companies')->pluck('name','id')->prepend('Silahkan pilih...', '');
+
+        return view('logistic.spb.search', compact('data', 'search','query','type','company'));
     }
 
 
@@ -653,7 +657,8 @@ class SpbController extends Controller
             'lpb.doc_no AS noLPB',
             'po_items.price as price',
             'master_item_products.name AS product', 'master_item_products.id AS productID',
-            'departments.name AS department', 'po_items.specification',
+            'companies.name AS company', 
+            'po_items.specification',
             'suppliers.id AS supplierID',
             'master_item_products.code AS productCode', 
             'master_item_products.part_number AS productPartNumber',
@@ -672,8 +677,8 @@ class SpbController extends Controller
         ->leftJoin('master_item_products', 'master_item_products.id', '=', 'lpb_items.product_id')
         ->leftJoin('master_item_brands', 'master_item_brands.id', '=', 'master_item_products.brand_id')
         ->leftJoin('suppliers', 'suppliers.id', '=', 'po.supplier_id')
-        ->leftJoin('departments', 'departments.id', '=', 'purchase_requisitions.department_id')
         ->leftJoin('spb', 'spb.id', '=', 'spb_kolis.spb_id')
+        ->leftJoin('companies', 'companies.id', '=', 'spb.company_id')
  	    ->leftJoin('users', 'users.id', '=', 'spb.created_by')
  	    ->leftJoin('expeditions', 'expeditions.id', '=', 'spb.delivered_by')
         ->when(!empty($data['type']), function ($query) use ($data) {
@@ -703,6 +708,7 @@ class SpbController extends Controller
 		            'Nomor LPB'	        => $data->noLPB,
                     'Tanggal SPB'     => dateTextMySQL2ID($data->date_transaction),
                     'Jenis SPB'         => $data->type,
+                    'Cost SPB' 	        => $data->company,
                     'Nama Ekspedisi'    => $data->expedition,
                     'Supplier'          => $data->supplier,
                     'Dibuat'            => $data->created,
