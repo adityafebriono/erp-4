@@ -167,9 +167,11 @@ class SpbController extends Controller
         $lpb_id = implode(',', $lpbID);
         $ekspedisi  = DB::table('expeditions')->pluck('name','id')->prepend('Pilih Ekspedisi', '');
         $operator   = DB::table('spb_operators')->pluck('name','name')->prepend('Silahkan pilih...', '');
+        $company   = DB::table('companies')->pluck('name','id')->prepend('Silahkan pilih...', '');
+
         $type = $this->type;
 
-        return view('logistic.spb.create', compact('lpb','ekspedisi','lpb_id','type','operator'));
+        return view('logistic.spb.create', compact('lpb','ekspedisi','lpb_id','type','operator','company'));
         
     }
 
@@ -336,7 +338,7 @@ class SpbController extends Controller
 
         $id = Hashids::decode($id);
 
-        $spb         = Spb::getByID($id['0']);
+        $spb         = Spb::findOrFail($id['0']);
         $spb_items   = Spb::getProductItem($id['0']);
         $spb_history = Spb::getHistory($id['0']);
         $supplier  = getSupplierByLPB($spb->lpb_id);
@@ -377,11 +379,12 @@ class SpbController extends Controller
         $operator = DB::table('spb_operators')->pluck('name','name')->prepend('Silahkan pilih..');
         $ekspedisi = DB::table('expeditions')->pluck('name','id')->prepend('Pilih Ekspedisi', '');
         $type = $this->type;
+        $company   = DB::table('companies')->pluck('name','id')->prepend('Silahkan pilih...', '');
 
         $param = $request->get('param');
         if(isset($param) && $param !='revision') abort(404);
         if($param =='revision') return view('logistic.spb.revision', compact('spb','lpb','ekspedisi','type','operator'));
-        else return view('logistic.spb.edit', compact('spb','lpb','ekspedisi','type','operator'));
+        else return view('logistic.spb.edit', compact('spb','lpb','ekspedisi','type','operator','company'));
         
     }
 
@@ -615,7 +618,7 @@ class SpbController extends Controller
 
         $id = Hashids::decode($id);
 
-        $spb         = Spb::getByID($id['0']);
+        $spb         = Spb::findOrFail($id['0']);
         $spb_items   = Spb::getProductItem($id['0']);
         $supplier    = getSupplierByLPB($id['0']);
 

@@ -34,11 +34,12 @@
 				<div class="tab-pane active" id="tab1" role="tabpanel" aria-labelledby="tab1">
 
 
-					<table style="width:100%;text-align:center;margin-top:20px">
+					<table style="width:100%;margin-top:20px">
 						<tr>
-							<td class="border-0 text-center">
+							<td class="border-0">
 								<span style="font-weight:bold; font-size: 17px;text-decoration:underline"> SURAT PENGANTAR BARANG </span><br>
-								<span style="font-weight:bold; font-size: 14px;">{{ $spb->doc_no }}</span>
+								<span style="font-weight:bold; font-size: 14px;">{{ $spb->doc_no }}</span> <br>
+								<span style="font-weight:bold; font-size: 14px;">{{ ($spb->company) ? $spb->company->name : ''}}</span>
 							</td>
 						</tr>
 					</table>
@@ -49,8 +50,8 @@
 							<td class="border-0" style="width:33.3%">
 								Kepada Yth, <br>
 								@if($spb->type =="SPB Cargo"  || $spb->type =="SPB Hand Carry" )
-									<strong>{{ $spb->expedition }}</strong><br>
-									{{ $spb->expeditionAddress }}
+									<strong>{{ ($spb->expedition) ? $spb->expedition->name : '' }}</strong><br>
+									{{ ($spb->expedition) ? $spb->expedition->address : '' }}
 									<table class="border-0">
 										<tr>
 											<td class="border-0 p-0">Up</td>

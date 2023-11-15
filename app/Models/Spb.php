@@ -280,4 +280,16 @@ class Spb extends Model
       return $this->hasMany('App\Models\SpbKoli','spb_id');
    }
 
+   public function creator(){
+      return $this->belongsTo('App\User','created_by');
+   }
+
+   public function company(){
+      return $this->belongsTo('App\Models\Company','company_id');
+   }
+
+   public function expedition(){
+      return $this->belongsTo('App\Models\Expedition','delivered_by');
+   }
+
 }

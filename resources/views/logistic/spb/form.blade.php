@@ -38,6 +38,13 @@
         </div>
     </div>
 
+    <div class="form-group row mb-4">
+        <label class="col-sm-3"> Cost SPB<span class="text-danger"> *</span></label>
+        <div class="col-sm-8">
+            {!! Form::select('company_id', $company, old('company_id'), ['class' => 'form-control select2', 'required' => '']) !!}
+        </div>
+    </div>
+
 </div>
 <div class="col-lg-6">
 
