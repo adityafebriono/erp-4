@@ -258,7 +258,7 @@
 									@elseif($spb->type == 'SPB Hand Carry') 
 										{{ $supplier->name }}
 									@else 
-										{{ $spb->expedition }}
+										{{ ($spb->expedition) ? $spb->expedition->name : '' }}
 									@endif
 								</td>
 								<td class="p-0 text-center text-uppercase">Logistic Site</td>
