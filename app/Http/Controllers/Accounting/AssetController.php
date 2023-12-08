@@ -114,7 +114,10 @@ class AssetController extends Controller
             if($request->get('time_method')=='number') $loop = $request->get('number_entry');
             else $loop = get_interval_in_month($request->get('ending_date'),$request->get('date_input'),'month') / $request->get('number_sequence');
 
-            $gross_value = str_replace(",", "", $request->get('gross_value')) - str_replace(",", "", $request->get('salvage_value'));
+            $grossValue = ( $request->get('gross_value')) ? str_replace(",", "", $request->get('gross_value')) : 0;
+            $salvageValue = ( $request->get('salvage_value')) ? str_replace(",", "", $request->get('salvage_value')) : 0;
+
+            $gross_value = $grossValue  - $salvageValue;
             if($request->get('compute_method')=='linier') $depreciation_val =  $gross_value/$loop;
             else $depreciation_val =  $gross_value;
 
