@@ -97,15 +97,18 @@ class MonitoringInvController extends Controller
         if (isAdministratorCompany()) {
             $result->leftJoin('companies', 'companies.id', '=', 'locations.company_id')
             ->where('locations.company_id', Auth::user()->company_id)
-            ->where('inventories.is_local', false);
+            ->where('inventories.is_local', false)
+            ->where('inventories.deleted',false);
         }elseif(isAdministratorLocation() || isEmployee() ){
             $location = Auth::user()->location_id;
             $result->leftJoin('companies', 'companies.id', '=', 'locations.company_id')
             ->where('inventories.location_id',$location )
-            ->where('inventories.is_local', false);
+            ->where('inventories.is_local', false)
+            ->where('inventories.deleted',false);
         } else{
             $result->leftJoin('companies', 'companies.id', '=', 'locations.company_id')
-            ->where('inventories.is_local', false);
+            ->where('inventories.is_local', false)
+            ->where('inventories.deleted',false);
         }
 
 

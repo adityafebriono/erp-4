@@ -1,13 +1,13 @@
 @extends('layouts.app')
 
 @section('page-header')
-    Purchase Order Notes 
+    PIC Logistic
 @endsection
 
 @section('breadcrumbs')
     <ol class="breadcrumb">
         <li class="breadcrumb-item"><a href="{{ route(ADMIN . '.dashboard') }}">Home</a></li>
-        <li class="breadcrumb-item active" aria-current="page">Purchase Order Notes</li>
+        <li class="breadcrumb-item active" aria-current="page">PIC Logistic</li>
     </ol>
 @endsection
 

@@ -164,11 +164,43 @@ class PurchaseController extends Controller
                 'department_id' => $dpm->department_id,
                 'project_id' => $dpm->project_id,
                 'status' => ($dpm->type == 'po') ? NULL : 1,
-                'created_at' => Carbon::today()->toDateString()
+                'created_at' => Carbon::now()
             ]);
 
             $dataPRNotes = [];
             $product = $request->get('pr_item');
+            
+            $approvalFilePath = null;
+            // cek jika file diupload
+            if ($request->hasFile('approval_dpm_file')) 
+            {
+                $file = $request->file('approval_dpm_file');
+
+                // validasi file
+                $request->validate([
+                    'approval_dpm_file' => 'required|mimes:pdf|max:5120' 
+                ]);
+
+                // buat nama file
+                $randomNumber = mt_rand(1000000000, 9999999999); 
+                $filename = 'Approval-DPM-' . $randomNumber . '.' . $file->getClientOriginalExtension();
+
+                // buat path direktori
+                $year = date('Y');
+                $month = date('M');
+                $folder = "uploads/approval_dpm/{$year}/{$month}";
+
+                // simpan ke storage
+                $path = $request->file('approval_dpm_file')->storeAs(
+                    'uploads/approval_dpm/' . date('Y') . '/' . date('M'),
+                    $filename,
+                    'public'
+                );
+
+                // simpan path di DB
+                $approvalFilePath = "/{$folder}/{$filename}";
+            }
+
 
             for($i=0;$i < count($product);$i++) {
 
@@ -191,7 +223,8 @@ class PurchaseController extends Controller
                     'notes'         => $request->get('reason')[$i],
                     'message'       => $notesMessage,
                     'pr_item_id'    => $request->get('pr_item')[$i],
-                    'created_at'    =>  date('Y-m-d H:i:s')
+                    'created_at'    =>  date('Y-m-d H:i:s'),
+                    'approval_dpm_file' => $approvalFilePath
                 ];
                 $pr_item->update($dataPR);
 
@@ -229,11 +262,11 @@ class PurchaseController extends Controller
                 'no_pr'     => $no_pr,
                 'email'     => $email,
             );
-            if (config('app.mail_status')=='on') {
-                Mail::send('emails.notification', $msgData, function ($message) use ($msgData) {
-                    $message->to($msgData['email'])->subject('Pengajuan PR dengan no: '. $msgData['no_pr']);
-                });
-            }
+            // if (config('app.mail_status')=='on') {
+            //     Mail::send('emails.notification', $msgData, function ($message) use ($msgData) {
+            //         $message->to($msgData['email'])->subject('Pengajuan PR dengan no: '. $msgData['no_pr']);
+            //     });
+            // }
 
 
         }
@@ -242,8 +275,55 @@ class PurchaseController extends Controller
             if($status == 1){
                 $approval = getApprovalLogistic($dpm->location_id, $pr_step+1);
                 $position = $approval->user_id;
+
+                // API WA APPROVAL
+                $user_db = DB::table('users')->where('id',$position)->first();
+                $pr_items = DB::table('purchase_items')
+                    ->select('purchase_items.*',
+                        'master_item_brands.name AS productBrand',
+                        'master_items.name AS item',
+                        'master_item_products.name as product',
+                        'master_item_products.name AS product',
+                        'master_item_products.code AS productCode',
+                        'master_item_products.part_number AS productPartNumber',
+                        'measures.name AS measure'
+                    )
+                    ->leftJoin('master_item_products', 'master_item_products.id', '=', 'purchase_items.product_id')
+                    ->leftJoin('master_item_brands', 'master_item_brands.id', '=', 'master_item_products.brand_id')
+                    ->leftJoin('master_items', 'master_items.id', '=', 'master_item_products.item_id')
+                    ->leftJoin('measures', 'master_item_products.measure_id', '=', 'measures.id')
+                    ->whereIn('purchase_items.id',$product)
+                    ->get();
+
+                $body = "```Dear Pak ".getUserByID($user_db->id).",```\n\n```Mohon Lakukan Approval DPM Berikut:```\n";
+                $body .= "```".$dpm->doc_no."```\n";
+                $body .= "```Tipe : ".strtoupper($dpm->type)."```\n\n";
+                $body .= "```Daftar Item :```\n";
+                foreach($pr_items as $a){
+                    $body .= "- ```".$a->product;
+                    $body .= " [".$a->qty;
+                    $body .= " ".$a->measure."]```\n";
+                }
+                $body .= "\n> ```Link Approval Via Web:``` _https://erp.haritashipping.com/approval/purchase_";
+                $bodyS = $body;
+                if($user_db->is_whatsapp === true && $user_db->telp != null && $dpm->type != 'petty_cash'){
+                    sendWhatsapp($user_db->telp, $bodyS);
+                }
+
             }else{
                 $position = Auth::user()->id;
+
+                // NOTIF WHATSAPP REJECT
+                $user_db_ = DB::table('users')->where('id',$dpm->creator->id)->first();
+                if($user_db_){
+                    $body = "```Dear User ".getUserByID($user_db_->id).",```\n\n```Mohon Lakukan Pengecekan Reject Item DPM Berikut:```\n";
+                    $body .= "```".$dpm->doc_no."```\n";
+                    $body .= "```Tipe : ".strtoupper($dpm->type)."```\n";
+                    $bodyS = $body;
+                    if($user_db_->is_whatsapp === true && $user_db_->telp != null){
+                        sendWhatsapp($user_db_->telp, $bodyS);
+                    }
+                }
             }
 
             $product = $request->get('pr_item');
@@ -295,11 +375,11 @@ class PurchaseController extends Controller
                 $dataNotification['content']    =  "Terdapat pengajuan DPM dengan nomor: ". $dpm->doc_no;
                 $dataNotification['user_id']    = $approval->user_id;
                 $notifications = Notification::create($dataNotification);
-                if (config('app.mail_status')=='on' && $approval->notification_email == 1 ) {
-                    Mail::send('emails.notification', $msgData, function ($message) use ($msgData) {
-                        $message->to($msgData['email'], $msgData['name'])->subject('Pengajuan DPM dengan no: '.  $msgData['no_dpm']);
-                    });
-                }
+                // if (config('app.mail_status')=='on' && $approval->notification_email == 1 ) {
+                //     Mail::send('emails.notification', $msgData, function ($message) use ($msgData) {
+                //         $message->to($msgData['email'], $msgData['name'])->subject('Pengajuan DPM dengan no: '.  $msgData['no_dpm']);
+                //     });
+                // }
             }else{
                 $dataNotification['title']      = "Reject DPM";
                 $dataNotification['link']       = "/logistic/monitoring_detail/".Hashids::encode($dpm->id);
@@ -339,10 +419,23 @@ class PurchaseController extends Controller
                     'no_dpm'        => $dpm->doc_no
                 );
 
-                if (config('app.mail_status')=='on' && $dpm->creator->notification_email == 1 ) {
-                    Mail::send('emails.notification', $msgData, function ($message) use ($msgData) {
-                        $message->to($msgData['email'], $msgData['name'])->subject('Hold DPM dengan no: '.  $msgData['no_dpm']);
-                    });
+                // if (config('app.mail_status')=='on' && $dpm->creator->notification_email == 1 ) {
+                //     Mail::send('emails.notification', $msgData, function ($message) use ($msgData) {
+                //         $message->to($msgData['email'], $msgData['name'])->subject('Hold DPM dengan no: '.  $msgData['no_dpm']);
+                //     });
+                // }
+
+                // NOTIF WA HOLD
+                $user_db_ = DB::table('users')->where('id',$dpm->creator->id)->first();
+                if($user_db_){
+                    $body = "```Dear User ".getUserByID($user_db_->id).",```\n\n```Mohon Lakukan Perbaikan Hold DPM Berikut:```\n";
+                    $body .= "```".$dpm->doc_no."```\n";
+                    $body .= "```Tipe : ".strtoupper($dpm->type)."```\n";
+                    $body .= "```Alasan Hold: ".($request->get('message') ?? '-')."```\n\n";
+                    $bodyS = $body;
+                    if($user_db_->is_whatsapp === true && $user_db_->telp != null){
+                        sendWhatsapp($user_db_->telp, $bodyS);
+                    }
                 }
             }
 

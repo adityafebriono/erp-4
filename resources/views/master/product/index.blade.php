@@ -24,6 +24,9 @@
                         <a href="{{ route('master.item_products.create') }}" class="btn btn-info text-uppercase fsz-sm fw-600">
                             <i class="ti-plus"></i> Tambah
                         </a>
+                        <a href="{{ route('master.item_products.create_multiple') }}" class="btn btn-info text-uppercase fsz-sm fw-600">
+                            <i class="ti-plus"></i> Tambah Multiple
+                        </a>
                     @endcan
                 </div>
                 <div class="col-lg-6">
@@ -53,7 +56,12 @@
                                 {!! Form::select('brand_id', $brand, old('brand_id'), ['class' => 'form-control select2 brand']) !!}
                             </div>
                             <div class="col-sm-3">
-                                <button type="submit" class="btn btn-success mt-4" id="btn-export">Export</button>
+                                @php
+                                    use Illuminate\Support\Facades\Gate;
+                                @endphp
+                                @if(GATE::allows('master.product-action'))
+                                    <button type="submit" class="btn btn-success mt-4" id="btn-export">Export</button>
+                                @endif
                                 <button type="submit" class="btn btn-info mt-4"  id="btn-filter">Filter</button>
                             </div>
                         </div>
@@ -101,10 +109,10 @@
                 {data: 'name', name: 'name'},
                 {data: 'part_number', name: 'part_number'},
                 {data: 'brand', name: 'master_item_brands.name'},
-                {data: 'unit', name: 'unit',  orderable: false, searchable: false},
+                {data: 'unit', name: 'measures.name',  orderable: false, searchable: true},
                 {data: 'status', name: 'status', searchable: false},
                 {data: 'created_by', name: 'users.name'},
-                {data: 'updated_at', name: 'updated_at'},
+                {data: 'updated_at', name: 'updated_at', searchable: false},
                 {data: 'action', name: 'action', orderable: false, searchable: false}
             ],
             "order": [[ 7, "desc" ]]

@@ -108,7 +108,7 @@
 								[{{ $item->productCode }}] {{ $item->product }} {!! $item->productPartNumber != NULL ? '<br><small> PN: '.$item->productPartNumber.'</small>' : '' !!}
                                 {!! $item->productBrand != NULL ? '<small>Brand: '.$item->productBrand.'</small>' : '' !!}
 							</td>
-							<td>{{ $item->specification }}</td>
+							<td>{!! $item->specification !!}</td>
 							<td class="text-center">
 								@if ($item->lpb_status == 2)
 								    {{$item->qty_parsial}}

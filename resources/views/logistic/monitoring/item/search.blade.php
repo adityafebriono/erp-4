@@ -36,23 +36,31 @@
                 <h6>Form Pencarian </h6>
                 <hr>
                 <div class="form-group row">
-                    <div class="col-sm-3">
+                    <div class="col-sm-2">
+                        <label>Company</label>
+                        {!! Form::select('company_id', $company, old('company_id'), ['class' => 'form-control select2','id'=>'company_id']) !!}
+                    </div>
+                    <div class="col-sm-2">
                         <label>Lokasi</label>
                         @if(isAdministrator() || isAdministratorCompany() || isAdmin())
                             {!! Form::select('location_id', $location, old('location_id'), ['class' => 'form-control select2', 'id'=>'location_id']) !!}
                         @elseif(isAdministratorLocation())
-                            <input type="text" readonly class="form-control" value="{{ getDataByID('locations',Auth::user()->location_id )->name }}">
+                            <input type="text" readonly class="form-control" value="{{ getDataByID('locations',Auth::user()->location_id )->name ?? '-' }}">
                             <input type="hidden" name="location_id" id="location_id" value="{{ Auth::user()->location_id }}">
                         @else
-                            <input type="text" readonly class="form-control" value="{{ getDataByID('locations',Auth::user()->location_id)->name }}">
+                            <input type="text" readonly class="form-control" value="{{ getDataByID('locations',Auth::user()->location_id)->name ?? '-' }}">
                             <input type="hidden" name="location_id" id="location_id" value="{{Auth::user()->location_id}}">
                         @endif
                     </div>
-                    <div class="col-sm-3">
+                    <div class="col-sm-2">
+                        <label>Department</label>
+                        {!! Form::select('department_id', $department, old('department_id'), ['class' => 'form-control select2','id'=>'department_id']) !!}
+                    </div>
+                    <div class="col-sm-2">
                         <label>Tipe DPM</label>
                         {!! Form::select('type_dpm', $type, $type_dpm, ['class' => 'form-control select2']) !!}
                     </div>
-                    <div class="col-sm-4">
+                    <div class="col-sm-3">
                         <label>Periode</label>
                         <div class="input-group w-100">
                             <input type="text" name="start_date" class="form-control datepicker m-r-n-1" placeholder="mm/dd/yyyy" id="inlineDate" value="{{ date('m/d/Y') }}">
@@ -75,7 +83,6 @@
             <thead>
                 <tr>
                     <th>Nama Barang</th>
-                    <th>PN/SPEC</th>
                     <th>No. DPM</th>
                     <th>Kapal/Departemen</th>
                     <th>Status</th>
@@ -87,8 +94,13 @@
             <tbody>
                 @foreach ($pr as $item)
                     <tr >
-                        <td>{{ $item->product }}</td>
-                        <td>{{ $item->part_number }}</td>
+                        <td>
+                            {{ $item->product }} <br>
+                            <small>
+                            PN: {{$item->part_number?? ' -'}} <br>
+                            Brand : {{$item->brand?? ' -'}}
+                            </small>
+                        </td>
                         <td>{{ $item->no_dpm }}</td>
                         <td>{{ $item->department }}</td>
                         <td>{!! getStatusItemDPM($item->status, $item->pr_status, $item->po_status, $item->qty_parsial, $item->statusDPM, $item->type); !!}</td>

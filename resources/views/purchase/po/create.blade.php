@@ -45,7 +45,7 @@
                         <select name="payment_term_id" class="select2 form-control payment_term" required ></select>
                     </div>
                     <div class="col-sm-2">
-                        <input type="checkbox" name="ppn" id="ppn" class="magic-checkbox" value="0"><label for="ppn"> PPN </label>
+                        <input type="checkbox" name="ppn" id="ppn" class="magic-checkbox" value={{0}}><label for="ppn"> PPN </label>
                     </div>
                 </div>
 
@@ -73,7 +73,7 @@
                         {!! Form::select('price_term_location', $price_term_location, old('price_term_location'), ['class' => 'form-control select2 price_term_location', 'required' => '']) !!}
                     </div>
                 </div>
-                
+
                 <div class="form-group row">
                     <label class="col-sm-3">Tgl & Biaya Pengiriman </label>
                     <div class="col-sm-4">
@@ -109,13 +109,20 @@
                     </div>
                 </div>
 
-                <div class="form-group row">
-                    <label class="col-sm-3 col-form-label text-right">Catatan </label>
-                    <div class="col-sm-8">
-                         {!! Form::select('po_note', $po_note, old('po_note'), ['class' => 'form-control select2 po_note', 'required' => '']) !!}
-                         {!! Form::textarea('notes', old('notes'), ['class' => 'form-control notes', 'rows' => 5, 'placeholder' => '','style' => 'display:none']) !!}
-                    </div>
-                </div>
+				<div class="form-group row">
+						<label class="col-sm-3 col-form-label text-right">Kontak PIC</label>
+						<div class="col-sm-8">
+							{!! Form::select('po_note', $po_note, old('po_note'), ['class' => 'form-control select2 po_note', 'required' => '']) !!}
+							<textarea class="form-control notes" rows="5" readonly>{!! old('notes') !!}</textarea>
+						</div>
+					</div>
+					<div class="form-group row">
+						<label class="col-sm-3 col-form-label text-right">Catatan </label>
+						<div class="col-sm-8">
+							<input id="notes" type="hidden" name="notes" value="" class="form-control">
+							<trix-editor style="max-width: 300px;" input="notes"></trix-editor>
+						</div>
+				</div>
 
                 <div class="form-group row">
                     <label class="col-sm-3 col-form-label text-right">Bahasa</label>
@@ -131,7 +138,7 @@
                     </div>
                 </div>
 
-             
+
 
             </div>
         </div>
@@ -146,13 +153,13 @@
                 <div class="col-sm-2">
                     {!! Form::text('discount_amount', 0, ['class' => 'form-control currency text-right', 'placeholder' => '','id' => 'discountPO']) !!}
                 </div>
-               
+
                 <div class="col-sm-3" id="discount_item_wrapper">
                     <input type="checkbox" name="discount_item" id="discount_item" class="switch switch-info" value="0"> <label for="discount_item">Diskon Untuk Semua Item</label>
                 </div>
             </div>
 
-        
+
         <hr>
         <div class="alert alert-info">
            - Checklist Daftar Barang dan Masukan harga pada Item product yang akan diterbitkan Purchase Order (PO) <br>
@@ -163,7 +170,7 @@
         <div class="row mt-4">
             <div class="col-lg-12">
                 <div class="float-right">
-                    <input type="checkbox" name="is_item_ppn" id="is_item_ppn" class="magic-checkbox" value="0"> 
+                    <input type="checkbox" name="is_item_ppn" id="is_item_ppn" class="magic-checkbox" value="0">
                     <label for="is_item_ppn">Checklist jika harga satuan include PPN</label>
                 </div>
                 <h6 class='mT-10'>DAFTAR ITEM</h6>
@@ -173,18 +180,18 @@
         <div class="row mt-4">
             <table class="table table-bordered">
                 <thead>
-                    <tr class="bg-grey-custome">
+					<tr class="bg-grey-custome">
                         <th style="width:50px">
                             <input class="magic-checkbox" name="checkedAll" id="checkedAll" type="checkbox"> <label for="checkedAll"></label>
                         </th>
-                        <th style="width:400px" colspan="2">ITEM</th>
-                        <th style="min-width:300px">SPESIFIKASI</th>
-                        <th style="width:120px">QTY</th>
-                        <th>SATUAN</th>
+                        <th colspan="2">ITEM | SPEC</th>
+                        <th style="width:250px">CATATAN</th>
+                        <th style="width:100px">QTY</th>
+                        <th style="width: 70px">SATUAN</th>
                         <th style="width:150px">HARGA SATUAN</th>
-                        <th style="width:100px">DISC (%)</th>
+                        <th style="width:80px">DISC (%)</th>
                         <th style="width:200px">TOTAL</th>
-                    </tr>
+					</tr>
                 </thead>
                 <tbody class="item_form">
                     @if (count($pr_items) > 0)
@@ -197,7 +204,7 @@
                                     <td>
                                         <input type="checkbox" name="iscreatePO[]"  class="checkSingle magic-checkbox"  value="{{ $item->id }}" id="checkbox_{{ $item->id }}"><label for="checkbox_{{ $item->id }}"></label>
                                     </td>
-                                    <td style="width:70px"> 
+                                    <td style="width:70px">
                                         @if(getDPMLog($item->purchase_id) > 0)
                                             <a href="#" value="{{ action('Logistic\PurchaseRequestController@getPrItemNotes',['id'=>$item->id]) }}" class="icon-lg modalMd" title="Show Data" data-toggle="modal" data-target="#modalMd"><span class="ti-eye text-danger"></span></a>
                                         @else
@@ -206,29 +213,36 @@
                                         <a href="#" value="{{ action('Purchasing\PoController@getItems',['id'=>$item->product_id]) }}" class="icon-lg modalMdPO ml-1" data-toggle="modal" data-target="#modalHistoryPO"><span class="ti-shopping-cart text-muted"></span></a>
                                     </td>
                                     <td>
-                                         {{ $item->product }} 
-                                         <br>
-                                         {!! $item->productPartNumber != NULL ? 'PN: '.$item->productPartNumber : '' !!}  
-                                         {{ $item->productBrand != NULL ? 'Brand: '.$item->productBrand : '' }}
-                                        <input name="product_id[]" type="hidden" value="{{ $item->product_id }}"> 
+                                        {{ $item->product }}
+                                        <br>
+                                        {!! $item->productPartNumber != NULL ? 'PN: '.$item->productPartNumber : 'PN: -' !!}
+                                        <br>
+                                        {{ $item->productBrand != NULL ? 'Brand: '.$item->productBrand : 'Brand: -' }}
+                                       <input name="product_id[]" type="hidden" value="{{ $item->product_id }}">
                                     </td>
                                     <td>
-                                        <textarea name="specification[]" class="form-control mb-2">{{$item->notes}}</textarea> 
+									    <input id="specificationzz{{$item->id}}" type="hidden" name="specification[]" value="{{$item->notes}}">
+										<div style="width: 250px;">
+											<trix-editor input="specificationzz{{$item->id}}"></trix-editor>
+										</div>
+										{{--<textarea name="specification[]" class="form-control mb-2">{{$item->notes}}</textarea> --}}
                                     </td>
                                     <td>
                                         @if ($item->po_status == 2)
-                                            <input type="number" name="qty[]" class="form-control qty text-right" value="{{$item->qty_parsial}}"  min="1" oninput="this.value = Math.abs(this.value)" id="qty_{{ $item->id }}" onwheel="return false;" onkeypress="return event.charCode >= 48">
+                                            <input type="number" name="qty[]" class="form-control qty text-right" value="{{$item->qty_parsial}}"  min="0" oninput="this.value = Math.abs(this.value)" id="qty_{{ $item->id }}" onwheel="return false;" onkeypress="return event.charCode >= 48">
+                                            <small>Qty Partial: {{$item->qty_parsial}}</small>
                                             <input name="qty_pr[]" type="hidden" value="{{$item->qty_parsial}}"  id='qty_po_{{$item->id}}'>
                                         @else
-                                            <input type="number" name="qty[]" class="form-control qty text-right" value="{{$item->qty}}"  min="1" oninput="this.value = Math.abs(this.value)" id="qty_{{ $item->id }}" onwheel="return false;" onkeypress="return event.charCode >= 48">
+                                            <input type="number" name="qty[]" class="form-control qty text-right" value="{{$item->qty}}"  min="0" oninput="this.value = Math.abs(this.value)" id="qty_{{ $item->id }}" onwheel="return false;" onkeypress="return event.charCode >= 48">
+                                            <small>Qty Partial: {{$item->qty}}</small>
                                             <input name="qty_pr[]" type="hidden" value="{{$item->qty}}"  id='qty_po_{{$item->id}}'>
                                         @endif
-                                        <input name="measure_id[]" type="hidden" value="{{ $item->measure }}">
+                                        <input name="measure_id[]" type="hidden" value="{{ $item->measure}}">
                                     </td>
                                     <td>{{ $item->measure }}</td>
                                     <td><input type="text" name="price[]" class="form-control text-right currency price next_price" value="0"  id="price_{{ $item->id }}" > </td>
-                                    <td><input type="number" name="diskon_item[]" class="form-control text-right diskon" value="0" min="0" id="discount_{{ $item->id }}" data-id="{{ $item->id }}" onwheel="return false;"  oninput="validity.valid||(value='');"> </td>
-                                    <td><input type="text" readonly class="form-control text-right totalPrice"  id="totalPrice_{{ $item->id }}" value="0"> </td>
+                                    <td><input type="number" name="diskon_item[]" class="form-control text-right diskon" value="0" id="discount_{{ $item->id }}" data-id="{{ $item->id }}" min="0" step="0.01" max="100" onwheel="return false;"> </td>
+                                    <td><input type="text" name="total_price[]" readonly class="form-control text-right totalPrice"  id="totalPrice_{{ $item->id }}" value="0"> </td>
                                 </tr>
                                 @php
                                     $no++
@@ -244,11 +258,11 @@
                 </tfoot>
             </table>
         </div>
-        
+
     </div>
     <div class="mt-4">
         <a href="{{ route('purchasing.po.index') }}" class="btn btn-light text-uppercase fsz-sm fw-600">{{ trans('Cancel') }}</a>
-        <input class="btn btn-info text-uppercase fsz-sm fw-600" type="submit" name="save" value="Save as Draft" id="btn-draft-po" >
+        {{-- <input class="btn btn-info text-uppercase fsz-sm fw-600" type="submit" name="save" value="Save as Draft" id="btn-draft-po" > --}}
         <input type="hidden" value="0" name="status">
         <input class="btn btn-danger text-uppercase fsz-sm fw-600" type="submit" name="publish" id="btn-submit-po" value="Publish">
     </div>
@@ -291,7 +305,12 @@
 @section('js')
 
 <script  type='text/javascript'>
-
+    window.addEventListener("pageshow", function (event) {
+        if (event.persisted) {
+        window.location.reload();
+        }
+    });
+    
     function calculatePrice(id){
         var price     = $("#price_"+id).val().replace(/\,/g,'');
         var diskon = $("#discount_"+id).val();
@@ -369,7 +388,7 @@
                     $(".diskon").val(0);
                     $(".diskon" ).prop('readonly', false);
                     calculatePrice(id)
-                }) 
+                })
             }else {
                 $("#discount_item_wrapper").show();
                 if(discountPO > 100) {
@@ -392,7 +411,7 @@
                 $(".diskon").val(discountPO);
                 $(".diskon" ).prop('readonly', true);
                 calculatePrice(id)
-            })  
+            })
             calculateSum();
         });
 
@@ -414,7 +433,7 @@
                     $(".diskon").val(discountPO);
                     var id = $(this).attr('data-id');
                     calculatePrice(id)
-                }) 
+                })
             }
             calculateSum();
         });
@@ -427,25 +446,25 @@
                             'Informasi',
                             'Maksimal Discount adalah 100%',
                             'warning'
-                        );   
+                        );
                     $("#discountPO").val(0);
                     $(".diskon").each(function(){
                         $(".diskon").val(0);
-                    }) 
+                    })
                 }
             }
         });
 
 
         $("#is_item_ppn").change(function(){
-                
+
             if (this.checked) {
                 if($('#ppn').val()=='1'){
                     Swal.fire(
                         'Informasi',
                         'PPN pada supplier aktif, silahkan gunakan salah satu PPN pada supplier atau PPN pada item harga satuan',
                         'info'
-                    );   
+                    );
                     $('#is_item_ppn').prop('checked', false);
                     $("#is_item_ppn").val(0);
                 }else{
@@ -465,7 +484,7 @@
                         'Informasi',
                         'PPN pada item harga satuan aktif, silahkan gunakan salah satu PPN pada supplier atau PPN pada item harga satuan',
                         'info'
-                    );   
+                    );
                     $('#ppn').prop('checked', false);
                     $("#ppn" ).attr('value', '0');
                 }else {
@@ -477,7 +496,7 @@
                 $("#ppn" ).attr('value', '0');
             }
         });
-      
+
 
         $(".due_date_payment").datepicker().on('change', function() {
             checkDate($(this).datepicker('getDate'));
@@ -519,7 +538,7 @@
                 success:function(data) {
                     $('.notes').empty();
                     $('.notes').show();
-                    $('.notes').val(data.description); 
+                    $('.notes').val(data.description);
                 }
             });
             $(this).valid();
@@ -606,11 +625,11 @@
                 type:'GET',
                 success:function(data) {
                     supplier_pic.empty();
-					supplier_pic.append($("<option></option>").attr("value", "").text("Silahkan pilih...")); 
+					supplier_pic.append($("<option></option>").attr("value", "").text("Silahkan pilih..."));
                     $.each(data, function(value, key) {
                         supplier_pic.append($("<option></option>").attr("value", value).text(key)); // name refers to the objects value when you do you ->lists('name', 'id') in laravel
                     });
-                    supplier_pic.select2(); 
+                    supplier_pic.select2();
                 }
             });
 
@@ -622,11 +641,11 @@
                     $.each(data, function(value, key) {
                         payment_term.append($("<option></option>").attr("value", value).text(key)); // name refers to the objects value when you do you ->lists('name', 'id') in laravel
                     });
-                    payment_term.select2().val(is_payment).trigger('change'); 
+                    payment_term.select2().val(is_payment).trigger('change');
                 }
             });
-           
-            if(is_ppn === 1){
+
+            if(is_ppn === 1 || is_ppn === 11 || is_ppn === 12){
                 $('#ppn').prop('checked', true);
                 $("#ppn" ).attr('value', '1');
             }else{
@@ -640,7 +659,7 @@
                         'Informasi',
                         'PPN pada item harga satuan aktif, silahkan gunakan salah satu PPN pada supplier atau PPN pada item harga satuan',
                         'info'
-                    );   
+                    );
                     $('#ppn').prop('checked', false);
                     $("#ppn" ).attr('value', '0');
                 }else {
@@ -651,7 +670,7 @@
                 $('#ppn').prop('checked', false);
                 $("#ppn" ).attr('value', '0');
             }
-           
+
         });
 
 
@@ -659,11 +678,11 @@
             if(this.checked){
                 $(".checkSingle").each(function(){
                     this.checked=true;
-                })              
+                })
             }else{
                 $(".checkSingle").each(function(){
                     this.checked=false;
-                })              
+                })
             }
         });
 
@@ -673,17 +692,17 @@
             $(".checkSingle").each(function(){
                 if(!this.checked)
                 isAllChecked = 1;
-            })              
+            })
             if(isAllChecked == 0){
-                 $("#checkedAll").prop("checked", true); 
-            }     
+                 $("#checkedAll").prop("checked", true);
+            }
             }else {
                 $("#checkedAll").prop("checked", false);
             }
         });
 
-        $("#form-pr").validate({ 
-            rules: { 
+        $("#form-pr").validate({
+            rules: {
                     payment_method: "required",
                     due_date_payment: "required",
                     supplier_id: "required",
@@ -697,11 +716,11 @@
             },
             invalidHandler: function(form, validator) {
                 var errors = validator.numberOfInvalids();
-                if (errors) {                    
+                if (errors) {
                     validator.errorList[0].element.focus();
                 }
             }
-        }); 
+        });
 
 
 
@@ -710,8 +729,8 @@
             var _this = $(this);
             var form = _this.parents('form');
 
-            $("#form-pr").validate({ 
-                rules: { 
+            $("#form-pr").validate({
+                rules: {
                         payment_method: "required",
                         due_date_payment: "required",
                         supplier_id: "required",
@@ -725,7 +744,7 @@
                 },
                 invalidHandler: function(form, validator) {
                     var errors = validator.numberOfInvalids();
-                    if (errors) {                    
+                    if (errors) {
                         validator.errorList[0].element.focus();
                     }
                 }
@@ -773,7 +792,7 @@
                 onfocusout: false,
                 invalidHandler: function(form, validator) {
                     var errors = validator.numberOfInvalids();
-                    if (errors) {                    
+                    if (errors) {
                         validator.errorList[0].element.focus();
                     }
                 }
@@ -788,7 +807,7 @@
                 );
                 return false;
             }
-            
+
             e.preventDefault();
             if (form.valid() ) {
                 Swal.fire({
@@ -808,7 +827,7 @@
                     }
                 });
             }
-            
+
         });
 
         function checkDate(val) {
@@ -825,7 +844,10 @@
             }
         }
 
-   
+
     });
-    </script>
+        document.addEventListener('trix-file-accept', function(e){
+        e.preventDefault();
+    });
+	</script>
 @stop

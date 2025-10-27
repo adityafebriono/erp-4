@@ -59,6 +59,13 @@
                 </div>
 
                 <div class="form-group row">
+                    <label class="col-sm-3 col-form-label text-right">Area<span class="text-danger">*</span></label>
+                    <div class="col-sm-4">
+                        {!! Form::select('area_id', $area, old('area_id'), ['class' => 'form-control select2','id' => 'area_id']) !!}
+                    </div>
+                </div>
+
+                <div class="form-group row">
                     <label class="col-sm-3 col-form-label text-right">Telepon<span class="text-danger">*</span></label>
                     <div class="col-sm-4">
                         {!! Form::text('telp', old('telp'), ['class' => 'form-control', 'placeholder' => '', 'required' => '']) !!}

@@ -26,6 +26,7 @@
                 <tr>
                     <th>Nomor PO</th>
                     <th>Nomor DPM</th>
+                    <th>Lokasi</th>
                     <th>Project</th>
                     <th>Department</th>
                     <th>Aksi</th>
@@ -64,6 +65,7 @@
             columns: [
                 {data: 'doc_no', name: 'doc_no'},
                 {data: 'dpm_no', name: 'purchase_requisitions.dpm_no'},
+                {data: 'location', name: 'locations.name',searchable: true},
                 {data: 'project', name: 'projects.name'},
                 {data: 'department', name: 'departments.name'},
                 {data: 'action', name: 'action', orderable: false, searchable: false}

@@ -76,7 +76,7 @@
 		<table class="table table-bordered mt-2">
 			<thead>
 				<th class="text-uppercase" style="width:80px">No</th>
-				<th class="text-uppercase" style="width:400px !important">Item</th>
+				<th class="text-uppercase">Item</th>
 				<th class="text-center text-uppercase" style="width:150px" colspan="2">QTY</th>
 				<th class="text-uppercase" style="width:250px !important">Catatan</th>
 			</thead>
@@ -93,6 +93,7 @@
 						<td class="text-left" style="border-left:0 !important">{{ $item->unit }}</td>
 						<td>{{ $item->description }}</td>
 					</tr>
+    				@php  $no++ @endphp
 				@endforeach
 			</tbody>
 		</table>

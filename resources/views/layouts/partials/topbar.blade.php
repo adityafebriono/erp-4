@@ -7,8 +7,10 @@
     <div class="header-container">
         <ul class="nav-left">
             <li>
-                <a class="logo" href="{{ route(ADMIN . '.dashboard') }}"> <img src="/images/{{ config('app.logo') }}" alt="" ></a>
-             </li>
+                <a class="logo" href="{{ route(ADMIN . '.dashboard') }}" style="display: inline-block; max-width: 240px; max-height: 60px; overflow: hidden;">
+                    <img src="/images/{{ config('app.logo') }}" alt="" style="max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; border-radius: 10px;">
+                </a>
+            </li>
             @include('layouts.partials.menu')
         </ul>
         <ul class="nav-right">

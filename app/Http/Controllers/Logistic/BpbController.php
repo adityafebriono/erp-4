@@ -26,10 +26,12 @@ use Illuminate\Support\Str;
 use Auth;
 use Maatwebsite\Excel\Facades\Excel;
 use Rap2hpoutre\FastExcel\FastExcel;
+use App\Traits\UploadTrait;
+
 
 class BpbController extends Controller
 {
-
+    use UploadTrait;
     /**
      * Display a listing of User.
      *
@@ -37,44 +39,49 @@ class BpbController extends Controller
      */
     public function index()
     {
-        if (! Gate::allows('bpb')) {
+        if (Gate::allows('bpb') || Gate::allows('bpb_monitoring')) {
+            return view('logistic.bpb.index');
+        }else{
             return abort(401);
         }
-        return view('logistic.bpb.index');
     }
 
     public function datatables(Request $request)
     {
-        if (! Gate::allows('bpb')) {
+        if (Gate::allows('bpb') || Gate::allows('bpb_monitoring')) {
+            $data = $request->all();
+    
+            $result  = Bpb::getData($data);
+    
+           return  DataTables::of($result)
+            ->addColumn('action', function ($result) {
+                $url_edit = "<a href='".route('logistic.bpb.edit', Hashids::encode($result->id))."' title='".trans('Edit')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-pencil icon-lg'></span> </a>";
+                $url_view = "<a href='".route('logistic.bpb.show', Hashids::encode($result->id))."' title='".trans('app.show_title')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-eye icon-lg'></span> </a>";
+                $url_delete = "<form class='delete' action='".route('logistic.bpb.delete', ['id' => $result->id])."' method='POST'>
+                                    ".csrf_field()."
+                                    <button class='btn btn-outline text-danger' title='".trans('app.delete_title')."' data-toggle='tooltip'><i class='ti-trash icon-lg'></i></button>
+                                </form>";
+                if(Gate::allows('bpb_monitoring')){
+                    return '<div class="btn-group">'.$url_view.'</div>';
+                }else{
+                    if($result->status==0){
+                        return '<div class="btn-group">'.$url_edit .$url_view .$url_delete.'</div>';
+                    }else{
+                        return '<div class="btn-group">'.$url_view.'</div>';
+                    }
+                }
+            })
+            ->editColumn('status', function ($result) {
+                return getStatusData($result->status);
+            })
+            ->editColumn('created_at', function ($result) {
+                return $result->created_at  ? with(new Carbon($result->created_at ))->format('d/m/Y H:i:s' ) : '';
+            })
+            ->rawColumns(['action', 'status'])
+            ->make(true);
+        }else{
             return abort(401);
         }
-        $data = $request->all();
-
-        $result  = Bpb::getData($data);
-
-       return  DataTables::of($result)
-        ->addColumn('action', function ($result) {
-            $url_edit = "<a href='".route('logistic.bpb.edit', Hashids::encode($result->id))."' title='".trans('Edit')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-pencil icon-lg'></span> </a>";
-            $url_view = "<a href='".route('logistic.bpb.show', Hashids::encode($result->id))."' title='".trans('app.show_title')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-eye icon-lg'></span> </a>";
-            $url_delete = "<form class='delete' action='".route('logistic.bpb.delete', ['id' => $result->id])."' method='POST'>
-                                ".csrf_field()."
-                                <button class='btn btn-outline text-danger' title='".trans('app.delete_title')."' data-toggle='tooltip'><i class='ti-trash icon-lg'></i></button>
-                            </form>";
-            if($result->status==0){
-                return '<div class="btn-group">'.$url_edit .$url_view .$url_delete.'</div>';
-            }else{
-                return '<div class="btn-group">'.$url_view.'</div>';
-            }
-        })
-        ->editColumn('status', function ($result) {
-            return getStatusData($result->status);
-        })
-        ->editColumn('created_at', function ($result) {
-            return $result->created_at  ? with(new Carbon($result->created_at ))->format('d/m/Y H:i:s' ) : '';
-        })
-        ->rawColumns(['action', 'status'])
-        ->make(true);
-
     }
 
     /**
@@ -106,14 +113,14 @@ class BpbController extends Controller
         $data = $request->all();
 
         if ($request->get('status')==1) {
-            $increment = Bpb::whereYear("publish", date('Y'))
+            $increment = Bpb::whereYear("created_at", date('Y'))
             ->whereNull('po_id')
             ->where('status','!=', 0)
             ->count();
 
             $nomor = "BPB-JKT-".date('my')."-".sprintf("%'.05d", $increment + 1) ;
             $data['status'] = 1;
-            $data['publish'] = date('Y-m-d');
+            $data['publish'] = date('Y-m-d H:i:s');
 
         }else{
             $nomor = "BPB-JKT-".date('my')."-DRAFT";
@@ -170,13 +177,13 @@ class BpbController extends Controller
                 \DB::update("UPDATE spb_kolis SET bpb_status = CASE {$cases} END, qty_parsial = CASE {$qty_parsial} END WHERE id in ({$ids})");
             }
 
+            BpbItem::insert($dataBPB);
+            
             if (in_array('2', $parsial) || in_array('2', $parsialItem)) {
                 $dataSPB['status'] = '2';
             } else {
                 $dataSPB['status'] = '3';
             }
-
-            BpbItem::insert($dataBPB);
 
             $spb = Spb::findOrFail($request->get('spb_id'));
             $spb->update($dataSPB);
@@ -259,13 +266,14 @@ class BpbController extends Controller
 
     public function show($id)
     {
-        if (! Gate::allows('bpb')) {
+        if (Gate::allows('bpb') || Gate::allows('bpb_monitoring')) {
+            $id = Hashids::decode($id);
+            $bpb = Bpb::findOrFail($id['0']);
+            $bpb_items = Bpb::getProductItem($id['0']);
+            return view('logistic.bpb.show', compact('bpb', 'bpb_items'));
+        }else{
             return abort(401);
         }
-        $id = Hashids::decode($id);
-        $bpb = Bpb::findOrFail($id['0']);
-        $bpb_items = Bpb::getProductItem($id['0']);
-        return view('logistic.bpb.show', compact('bpb', 'bpb_items'));
     }
 
     /**
@@ -308,7 +316,7 @@ class BpbController extends Controller
 
             if ($request->get('status')==1) {
 
-                $increment = Bpb::whereYear("publish", date('Y'))
+                $increment = Bpb::whereYear("created_at", date('Y'))
                 ->whereNull('po_id')
                 ->where('status','!=', 0)
                 ->count();
@@ -316,7 +324,7 @@ class BpbController extends Controller
                 $nomor = "BPB-JKT-".date('my')."-".sprintf("%'.05d", $increment + 1) ;
                 $data['doc_no']    = $nomor;
                 $data['status']    = 1;
-                $data['publish']   = date('Y-m-d');
+                $data['publish']   = date('Y-m-d H:i:s');
             }else{
                 $data['status'] = 0;
             }
@@ -514,7 +522,7 @@ class BpbController extends Controller
         $bpb = Bpb::findOrFail($id);
         $data = $request->all();
         
-        $increment = Bpb::whereYear("publish", date('Y'))
+        $increment = Bpb::whereYear("created_at", date('Y'))
         ->whereNull('po_id')
         ->where('status','!=', 0)
         ->count();
@@ -522,7 +530,7 @@ class BpbController extends Controller
         $nomor = "BPB-JKT-".date('my')."-".sprintf("%'.05d", $increment + 1) ;
         $data['doc_no'] = $nomor;
         $data['status'] = 1;
-        $data['publish'] = date('Y-m-d');
+        $data['publish'] = date('Y-m-d H:i:s');
         $data['updated_by']  = Auth::user()->id;
 
         DB::beginTransaction();
@@ -607,16 +615,17 @@ class BpbController extends Controller
 
     public function search(Request $request)
     {
-        if (! Gate::allows('bpb')) {
+        if (Gate::allows('bpb') || Gate::allows('bpb_monitoring')) {
+            $query = 'start_date='.$request->get('start_date').'&end_date='. $request->get('end_date');
+            $data = $request->all();
+            $search = "Cari Berdasarkan: ";
+            if($request->input('start_date') || $request->input('end_date')) $search .= "<strong> Periode: </strong>".$request->input('start_date'). " - ". $request->input('end_date');
+    
+            return view('logistic.bpb.search', compact('query', 'search','data'));
+        }else{
             return abort(401);
         }
 
-        $query = 'start_date='.$request->get('start_date').'&end_date='. $request->get('end_date');
-        $data = $request->all();
-        $search = "Cari Berdasarkan: ";
-        if($request->input('start_date') || $request->input('end_date')) $search .= "<strong> Periode: </strong>".$request->input('start_date'). " - ". $request->input('end_date');
-
-        return view('logistic.bpb.search', compact('query', 'search','data'));
     }
 
 
@@ -650,7 +659,7 @@ class BpbController extends Controller
             return abort(401);
         }
 
-        $result = Spb::whereIn('status', [1,2])
+        $result = Spb::whereIn('status', [1,2])->where('receipt_type','=','bpb')
         ->orderBy('created_at', 'DESC');
             
         return  DataTables::of($result)
@@ -658,10 +667,19 @@ class BpbController extends Controller
             return $result->updated_at ? with(new Carbon($result->updated_at))->format('d/m/Y') : '';
         })
         ->addColumn('action', function ($result) {
-            $url = "<a href='".route('logistic.bpb.create', ['id' => Hashids::encode($result->id)])."' data-toggle='tooltip' class='btn btn-danger btn-sm font-weight-bold mr-1'><span class='ti-file'></span> BUAT BPB </a>";
+            $url = "";
+            if($result->receipt_type == 'bpb'){
+                $url = "<a href='".route('logistic.bpb.create', ['id' => Hashids::encode($result->id)])."' data-toggle='tooltip' class='btn btn-danger btn-sm font-weight-bold mr-1'><span class='ti-file'></span> BUAT BPB </a>";
+            }
             return '<div>'.$url.'</div>';
         })
-        ->rawColumns(['action'])
+        ->editColumn('type', function ($result) {
+            $pickup = null;
+            if($result->is_pickup == true) $pickup = ' [Pick Up]';
+            $typeee = $result->type. ' '.$pickup;
+            return $typeee;
+        })
+        ->rawColumns(['action','type'])
         ->make(true);
     }
 
@@ -690,6 +708,38 @@ class BpbController extends Controller
     {
         $date = date('Y-m-d');
         return Excel::download(new BpbExport($request->get('doc_no'),$request->get('location_id'), $request->get('department_id'), $request->get('start_date'), $request->get('end_date')), 'Report-BPB-'.$date.'.xlsx');
+    }
+
+    public function getDokumenBpbById($id){
+        $id_ = Hashids::decode($id);
+        $result = DB::table('bpb')
+        ->select('*')
+        ->where('id','=',$id_)
+        ->first();
+        return response()->json($result);
+    }
+    public function uploadDokumenBpb(Request $request)
+    {
+        if (! Gate::allows('bpb')) {
+            return abort(401);
+        }
+
+        $id = $request->get('bpb_id');
+        $bpb = Bpb::findOrFail($id);
+        $data = $request->all();
+        if ($request->hasFile('attachment_file')) {
+            $file = $request->file('attachment_file');
+            $name = 'BPB-'.time();
+            $folder = '/uploads/bpb/attachment_bpb/'.date('Y').'/';
+            $filePath = $folder . $name. '.' . $file->getClientOriginalExtension();
+            $this->uploadOne($file, $folder, 'public', $name);
+            $data['attachment_file'] = $filePath;
+
+            //TIDAK ADA BPB HISTORIES
+        }
+        $bpb->update($data);
+
+        return redirect()->route('logistic.bpb.index')->with('success', 'Update Attachment Dokumen <a href="' . route('logistic.bpb.show', Hashids::encode($bpb->id)) . '" title="' . trans('app.show_title') . '" data-toggle="tooltip">'.$bpb->doc_no.'</a> Berhasil');
     }
 
 }

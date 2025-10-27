@@ -16,12 +16,17 @@
     <div class="bgc-white bd bdrs-3 p-20 mB-20">
         <div class="row">
             <div class="col-sm-12 ">
-                <form class="form-horizontal" target="_blank" action="{{ route('purchasing.pr.print.merge')}}" method='POST'>
-                    {{ csrf_field() }}
-                    <input type="hidden" name="pr_id">
-                    <button type="submit" class="btn btn-outline float-right border-dark ml-2" id="btnPrint"> <i class="ti-printer icon-lg"></i> PRINT</button>
-                </form>
-                <a href="#" data-toggle="collapse" data-target="#filter"  class="btn btn-outline border-dark float-right"> <i class="ti-search icon-lg"></i> FILTER | EXPORT</a>
+                @php
+                    use Illuminate\Support\Facades\Gate;
+                @endphp
+                @if(!Gate::allows('pr_monitoring'))
+                    <form class="form-horizontal" target="_blank" action="{{ route('purchasing.pr.print.merge')}}" method='POST'>
+                        {{ csrf_field() }}
+                        <input type="hidden" name="pr_id">
+                        <button type="submit" class="btn btn-outline float-right border-dark ml-2" id="btnPrint"> <i class="ti-printer icon-lg"></i> PRINT</button>
+                    </form>
+                    <a href="#" data-toggle="collapse" data-target="#filter"  class="btn btn-outline border-dark float-right"> <i class="ti-search icon-lg"></i> FILTER | EXPORT</a>
+                @endif
             </div>
         </div>
         <hr>
@@ -74,113 +79,201 @@
         
         <div class="row mb-3">
             @if(Auth::user()->data_access==1)
-                <div class="col-lg-2">
-                    <div class="layers bd p-20">
-                        <div class="layer w-100">
-                            <h6 class="mb-0">Elevated PO</h6>
-                        </div>
-                        <div class="layer w-100">
-                            <div class="peer peer-greed">
-                                <h5 class="font-weight-bold fa-2x mb-0 text-warning">{{ $statistic[0]->elevated_po }}</h5>
+            <div class="col-lg-3 mb-3">
+                <form id="filterForm0" action="{{ route('purchasing.pr.search') }}" method="GET">
+                    <input type="hidden" name="status" value="null">
+                    <input type="hidden" name="type" value="">
+                    <input type="hidden" name="project_id" value="">
+                    <input type="hidden" name="location_id" value="">
+                    <input type="hidden" name="start_date" value="">
+                    <input type="hidden" name="end_date" value="">
+                    <div class="layers bd p-20" id="clickableDiv0" style="background-color: hsla(0, 0%, 86%, 0.247); cursor: pointer;">
+                        <div>
+                            <div class="layer w-100">
+                                <h6 class="mb-0">Elevated To PO</h6>
+                            </div>
+                            <div class="layer w-100">
+                                <div class="peer peer-greed">
+                                    <h5 class="font-weight-bold fa-2x mb-0 text-warning">{{ $statistic[0]->elevated_po }}</h5>
+                                </div>
                             </div>
                         </div>
                     </div>
-                </div>
+                </form>
+            </div>
             @endif
-            <div class="col-lg-2">
-                <div class="layers bd p-20">
-                    <div class="layer w-100">
-                        <h6 class="mb-0">On Progress</h6>
-                    </div>
-                    <div class="layer w-100">
-                        <div class="peer peer-greed">
-                            <h5 class="font-weight-bold fa-2x mb-0 text-info">{{ $statistic[0]->on_progress }}</h5>
+            <div class="col-lg-3 mb-3">
+                <form id="filterForm1" action="{{ route('purchasing.pr.search') }}" method="GET">
+                    <input type="hidden" name="status" value="1">
+                    <input type="hidden" name="type" value="">
+                    <input type="hidden" name="project_id" value="">
+                    <input type="hidden" name="location_id" value="">
+                    <input type="hidden" name="start_date" value="">
+                    <input type="hidden" name="end_date" value="">
+                    <div class="layers bd p-20" id="clickableDiv1" style="background-color: hsla(0, 0%, 86%, 0.247); cursor: pointer;">
+                        <div>
+                            <div class="layer w-100">
+                                <h6 class="mb-0">On Proggress</h6>
+                            </div>
+                            <div class="layer w-100">
+                                <div class="peer peer-greed">
+                                    <h5 class="font-weight-bold fa-2x mb-0 text-info">{{ $statistic[0]->on_progress }}</h5>
+                                </div>
+                            </div>
                         </div>
                     </div>
-                </div>
+                </form>
+            </div>
+            
+
+            <div class="col-lg-3 mb-3">
+                <form id="filterForm2" action="{{ route('purchasing.pr.search') }}" method="GET">
+                    <input type="hidden" name="status" value="2">
+                    <input type="hidden" name="type" value="">
+                    <input type="hidden" name="project_id" value="">
+                    <input type="hidden" name="location_id" value="">
+                    <input type="hidden" name="start_date" value="">
+                    <input type="hidden" name="end_date" value="">
+                    <div class="layers bd p-20" id="clickableDiv2" style="background-color: hsla(0, 0%, 86%, 0.247); cursor: pointer;">
+                        <div>
+                            <div class="layer w-100">
+                                <h6 class="mb-0">Parsial</h6>
+                            </div>
+                            <div class="layer w-100">
+                                <div class="peer peer-greed">
+                                    <h5 class="font-weight-bold fa-2x mb-0 text-primary">{{ $statistic[0]->parsial }}</h5>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
             </div>
 
-            <div class="col-lg-2">
-                <div class="layers bd p-20">
-                    <div class="layer w-100">
-                        <h6 class="mb-0">Parsial</h6>
-                    </div>
-                    <div class="layer w-100">
-                        <div class="peer peer-greed">
-                            <h5 class="font-weight-bold fa-2x mb-0 text-primary ">{{ $statistic[0]->parsial }}</h5>
+            <div class="col-lg-3 mb-3">
+                <form id="filterForm3" action="{{ route('purchasing.pr.search') }}" method="GET">
+                    <input type="hidden" name="status" value="3">
+                    <input type="hidden" name="type" value="">
+                    <input type="hidden" name="project_id" value="">
+                    <input type="hidden" name="location_id" value="">
+                    <input type="hidden" name="start_date" value="">
+                    <input type="hidden" name="end_date" value="">
+                    <div class="layers bd p-20" id="clickableDiv3" style="background-color: hsla(0, 0%, 86%, 0.247); cursor: pointer;">
+                        <div>
+                            <div class="layer w-100">
+                                <h6 class="mb-0">Revisi</h6>
+                            </div>
+                            <div class="layer w-100">
+                                <div class="peer peer-greed">
+                                    <h5 class="font-weight-bold fa-2x mb-0 text-purple">{{ $statistic[0]->revision }}</h5>
+                                </div>
+                            </div>
                         </div>
                     </div>
-                </div>
-            </div>
-
-            <div class="col-lg-2">
-                <div class="layers bd p-20">
-                    <div class="layer w-100">
-                        <h6 class="mb-0">Revisi</h6>
-                    </div>
-                    <div class="layer w-100">
-                        <div class="peer peer-greed">
-                            <h5 class="font-weight-bold fa-2x mb-0 text-purple">{{ $statistic[0]->revision }}</h5>
-                        </div>
-                    </div>
-                </div>
+                </form>
             </div>
             @if(Auth::user()->data_access==1)
 
-                <div class="col-lg-2">
-                    <div class="layers bd p-20">
-                        <div class="layer w-100">
-                            <h6 class="mb-0">Close</h6>
-                        </div>
-                        <div class="layer w-100">
-                            <div class="peer peer-greed">
-                                <h5 class="font-weight-bold fa-2x mb-0 text-danger">{{ $statistic[0]->close }}</h5>
+            <div class="col-lg-3 mb-3">
+                <form id="filterForm5" action="{{ route('purchasing.pr.search') }}" method="GET">
+                    <input type="hidden" name="status" value="5">
+                    <input type="hidden" name="type" value="">
+                    <input type="hidden" name="project_id" value="">
+                    <input type="hidden" name="location_id" value="">
+                    <input type="hidden" name="start_date" value="">
+                    <input type="hidden" name="end_date" value="">
+                    <div class="layers bd p-20" id="clickableDiv5" style="background-color: hsla(0, 0%, 86%, 0.247); cursor: pointer;">
+                        <div>
+                            <div class="layer w-100">
+                                <h6 class="mb-0">Close</h6>
+                            </div>
+                            <div class="layer w-100">
+                                <div class="peer peer-greed">
+                                    <h5 class="font-weight-bold fa-2x mb-0 text-danger">{{ $statistic[0]->close }}</h5>
+                                </div>
                             </div>
                         </div>
                     </div>
-                </div>
+                </form>
+            </div>
 
-                <div class="col-lg-2">
-                    <div class="layers bd p-20">
-                        <div class="layer w-100">
-                            <h6 class="mb-0">Done</h6>
-                        </div>
-                        <div class="layer w-100">
-                            <div class="peer peer-greed">
-                                <h5 class="font-weight-bold fa-2x mb-0 text-success">{{ $statistic[0]->done }}</h5>
+
+            {{-- NEW --}}
+
+            <div class="col-lg-3 mb-3">
+                <form id="filterForm6" action="{{ route('purchasing.pr.search') }}" method="GET">
+                    <input type="hidden" name="status" value="6">
+                    <input type="hidden" name="type" value="">
+                    <input type="hidden" name="project_id" value="">
+                    <input type="hidden" name="location_id" value="">
+                    <input type="hidden" name="start_date" value="">
+                    <input type="hidden" name="end_date" value="">
+                    <div class="layers bd p-20" id="clickableDiv6" style="background-color: hsla(0, 0%, 86%, 0.247); cursor: pointer;">
+                        <div>
+                            <div class="layer w-100">
+                                <h6 class="mb-0">Closed Parsial</h6>
+                            </div>
+                            <div class="layer w-100">
+                                <div class="peer peer-greed">
+                                    <h5 class="font-weight-bold fa-2x mb-0 text-danger">{{ $statistic[0]->close_parsial }}</h5>
+                                </div>
                             </div>
                         </div>
                     </div>
-                </div>
+                </form>
+            </div>
+
+            <div class="col-lg-3 mb-3">
+                <form id="filterForm4" action="{{ route('purchasing.pr.search') }}" method="GET">
+                    <input type="hidden" name="status" value="4">
+                    <input type="hidden" name="type" value="">
+                    <input type="hidden" name="project_id" value="">
+                    <input type="hidden" name="location_id" value="">
+                    <input type="hidden" name="start_date" value="">
+                    <input type="hidden" name="end_date" value="">
+                    <div class="layers bd p-20" id="clickableDiv4" style="background-color: hsla(0, 0%, 86%, 0.247); cursor: pointer;">
+                        <div>
+                            <div class="layer w-100">
+                                <h6 class="mb-0">Done</h6>
+                            </div>
+                            <div class="layer w-100">
+                                <div class="peer peer-greed">
+                                    <h5 class="font-weight-bold fa-2x mb-0 text-success">{{ $statistic[0]->done }}</h5>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
             @endif
-
         </div>
 
         <div id="showSelected"></div>
 
-        @if(Auth::user()->data_access==2)
-            <div class="alert alert-info">
-                <b>INFORMASI</b>: Halaman ini menampilkan Data PR yang masih pending/parsial. Gunakan fitur pencarian untuk melihat PR yang sudah diterbitkan menjadi PO.
-            </div>
-        @endif
-
-        <table id="dataTables" class="table table-bordered mt-5" cellspacing="0" width="100%">
-            <thead>
-                <tr>
-                    <th style="width:50px" class="text-center">
-                        <input class="magic-checkbox" name="select_all" type="checkbox"> <label></label>
-                    </th>
-                    <th style="width:220px">No. PR</th>
-                    <th style="width:220px">No. DPM</th>
-                    <th>Project</th>
-                    <th>Kapal/Departemen</th>
-                    <th>Tipe DPM</th>
-                    <th>Tgl Input</th>
-                    <th>Status</th>
-                    <th style="width: 120px">Aksi</th>
-                </tr>
-            </thead>
-        </table>
+        
+        <div class="table-responsive mt-5">
+            @if(Auth::user()->data_access==2)
+                <div class="alert alert-info">
+                    <b>INFORMASI</b>: Halaman ini menampilkan Data PR yang masih pending/parsial. Gunakan fitur pencarian untuk melihat PR yang sudah diterbitkan menjadi PO.
+                </div>
+            @endif
+            <table id="dataTables" class="table table-bordered table-hover mt-5" cellspacing="0" width="100%">
+                <thead>
+                    <tr>
+                        <th style="width:50px" class="text-center">
+                            <input class="magic-checkbox" name="select_all" type="checkbox"> <label></label>
+                        </th>
+                        <th style="width:220px">No. PR</th>
+                        <th style="width:220px">No. DPM</th>
+                        <th>Project</th>
+                        <th>Kapal/Departemen</th>
+                        <th>Tipe DPM</th>
+                        <th>Tgl Input</th>
+                        <th>Status</th>
+                        <th style="width: 120px">Aksi</th>
+                    </tr>
+                </thead>
+            </table>
+        </div>
     </div>
 
 <div class="modal fade" tabindex="-1" role="dialog" id="modalClose">
@@ -241,6 +334,29 @@
     }
     
     $(document).ready(function() {
+
+        $('#clickableDiv6').click(function() {
+            $('#filterForm6').submit();
+        });
+
+        $('#clickableDiv5').click(function() {
+            $('#filterForm5').submit();
+        });
+        $('#clickableDiv4').click(function() {
+            $('#filterForm4').submit();
+        });
+        $('#clickableDiv3').click(function() {
+            $('#filterForm3').submit();
+        });
+        $('#clickableDiv2').click(function() {
+            $('#filterForm2').submit();
+        });
+        $('#clickableDiv1').click(function() {
+            $('#filterForm1').submit();
+        });
+        $('#clickableDiv0').click(function() {
+            $('#filterForm0').submit();
+        });
 
         $('#btn-filter').click( function() {
             $('form#form').attr('action',"{{ route('purchasing.pr.search') }}");

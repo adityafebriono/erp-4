@@ -75,8 +75,9 @@
 </head>
 	
 <body onload="window.print()">
-	
-	@foreach($pr_data as $pr)
+	@php $i = 0;
+	@endphp
+	@foreach($pr_data as $prItem)
 	<table class="report-container">
 		<thead class="report-header">
 			<tr>
@@ -85,14 +86,14 @@
 						<table class="table border-0">
 							<tr>
 								<td class="border-0" style="width:50%"> 
-									<strong>{{ ($pr->location) ? $pr->location->company->name : '' }}</strong><br>
-									{!!  ($pr->location) ? $pr->location->company->address : '' !!}<br>
-									Telp. {{  ($pr->location) ? $pr->location->company->telp : ''}} Fax. {{  ($pr->location) ? $pr->location->company->fax : '' }}
+									<strong>{{ ($prItem->location) ? $prItem->location->company->name : '' }}</strong><br>
+									{!!  ($prItem->location) ? $prItem->location->company->address : '' !!}<br>
+									Telp. {{  ($prItem->location) ? $prItem->location->company->telp : ''}} Fax. {{  ($prItem->location) ? $prItem->location->company->fax : '' }}
 								</td>
 								<td class="border-0 text-right" style="width:50%"> 
 									<span class="text-bold" style="font-size: 17px;text-decoration:underline"> PURCHASE REQUISITION </span> <br>
-									<span class="text-bold" style="font-weight:bold; font-size: 17px;"> {{ $pr->doc_no }} </span> <br>
-									Tanggal Terbit : {{  date('d M Y', strtotime($pr->created_at))  }}
+									<span class="text-bold" style="font-weight:bold; font-size: 17px;"> {{ $prItem->doc_no }} </span> <br>
+									Tanggal Terbit : {{  date('d M Y', strtotime($prItem->created_at))  }}
 								</td>
 							</tr>
 						</table>
@@ -102,15 +103,15 @@
 									<table class="table">
 										<tr>
 											<td class="border-0 p-0">Nomor DPM</td>
-											<td class="border-0 p-0">: {{  $pr->dpm_no }} </td>
+											<td class="border-0 p-0">: {{  $prItem->dpm_no }} </td>
 										</tr>
 										<tr>
 											<td class="border-0 p-0">Departemen </td>
-											<td class="border-0 p-0">: {{ ($pr->department) ? $pr->department->name : '' }} </td>
+											<td class="border-0 p-0">: {{ ($prItem->department) ? $prItem->department->name : '' }} </td>
 										</tr>
 										<tr>
 											<td class="border-0 p-0">Project </td>
-											<td class="border-0 p-0">: {{ ($pr->project) ?  $pr->project->name : ''}} </td>
+											<td class="border-0 p-0">: {{ ($prItem->project) ?  $prItem->project->name : ''}} </td>
 										</tr>
 									</table>
 								</td>
@@ -118,15 +119,15 @@
 									<table class="table">
 										<tr>
 											<td class="border-0 p-0">Tipe DPM</td>
-											<td class="border-0 p-0">: {{ ($pr->PurchaseRequest) ? strtoupper($pr->PurchaseRequest->type) : '' }} </td>
+											<td class="border-0 p-0">: {{ ($prItem->PurchaseRequest) ? strtoupper($prItem->PurchaseRequest->type) : '' }} </td>
 										</tr>
 										<tr>
 											<td class="border-0 p-0">Deskripsi DPM</td>
-											<td class="border-0 p-0">: {{ ($pr->PurchaseRequest) ? $pr->PurchaseRequest->description : '' }} </td>
+											<td class="border-0 p-0">: {{ ($prItem->PurchaseRequest) ? $prItem->PurchaseRequest->description : '' }} </td>
 										</tr>
 										<tr>
 											<td class="border-0 p-0">DPM Dibuat Oleh </td>
-											<td class="border-0 p-0">: {{ ($pr->PurchaseRequest) ? ($pr->PurchaseRequest->creator) ? $pr->PurchaseRequest->creator->name : ''  : ''}}</td>
+											<td class="border-0 p-0">: {{ ($prItem->PurchaseRequest) ? ($prItem->PurchaseRequest->creator) ? $prItem->PurchaseRequest->creator->name : ''  : ''}}</td>
 										</tr>
 									</table>
 								</td>
@@ -155,7 +156,7 @@
 									@php
 										$no = 1
 									@endphp
-									@forelse($pr->PurchaseRequestItem as $item)
+									@forelse($prItem->PurchaseRequestItem as $item)
 										<tr data-entry-id="{{ $item->id }}">
 											<td>{{ $no }}</td>
 											<td>
@@ -167,14 +168,14 @@
 											<td>
 												{!! $item->notes !!}
 											</td>
-											@if ($item->po_status == 2)
+											<!-- @if ($item->po_status == 2)
 												<td>{{ $item->qty_parsial }} {{ $item->measure }}</td>
-											@else
+											@else -->
 												<td>{{ $item->qty}} {{ $item->measure }}</td>
-											@endif
+											<!-- @endif -->
 											<td>{{ $item->flag == "normal" ? "Normal" : "Urgent" }}</td>
 											<td>{{ date('d/m/Y',strtotime( $item->needed_on_date)) }}</td>
-											<td>{!! getStatusItemPR($item->pr_status, $item->po_status, $item->qty_parsial,$pr->PurchaseRequest->type,'raw') !!} </td>
+											<td>{!! getStatusItemPR($item->pr_status, $item->po_status, $item->qty_parsial,$prItem->PurchaseRequest->type,'raw') !!} </td>
 										</tr>
 										@php
 											$no++
@@ -186,6 +187,22 @@
 									@endforelse
 							</tbody>
 						</table>
+
+						{{-- @if ($pr[$i]->mr_file)
+							@if($num_page[$i] == 1)
+								<div class="purchase_page" style="display: flex; justify-content: center;">
+									<img src="{{ asset('storage/mr_file/'.$pr[$i]->doc_no.'.jpg') }}" style="width:70%;height:70%"> 
+								</div>
+							@else
+								@for ($j = 0; $j < $num_page[$i]; $j++)
+									<div class="purchase_page" style="display: flex; justify-content: center;">
+										<img src="{{ asset('storage/mr_file/'.$pr[$i]->doc_no.'-'.$j.'.jpg') }}" style="width:70%;height:70%">
+									</div>
+								@endfor
+							@endif
+						@endif --}}
+
+						@php $i++ @endphp
 					</div>
 				</td>
 				</tr>

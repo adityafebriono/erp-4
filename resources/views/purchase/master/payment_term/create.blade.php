@@ -63,6 +63,18 @@
                             @endif
                         </div>
                     </div>
+                    <div class="form-group row">
+                        <label class="col-sm-3 col-form-label text-right"> Format Body Email  </label>
+                        <div class="col-sm-2">
+                            {!! Form::select('type_body_email', $type_body_email, old('type_body_email'), ['class' => 'form-control select2']) !!}
+                            <p class="help-block"></p>
+                            @if($errors->has('type_body_email'))
+                                <p class="help-block">
+                                    {{ $errors->first('type_body_email') }}
+                                </p>
+                            @endif
+                        </div>
+                    </div>
 
                     <div class="form-group row">
                         <label class="col-sm-3 col-form-label text-right">Status <span class="text-danger">*</span></label>

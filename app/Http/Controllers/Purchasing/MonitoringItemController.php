@@ -51,7 +51,26 @@ class MonitoringItemController extends Controller
         $type = $this->type;
         $project = Project::where('status', 1)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
         $purchaser = User::where('type',4)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Pilih Purchaser…', '');
-        return view('purchase.monitoring.index',compact('location','type','project','purchaser'));
+		$cekData = DB::table('purchase_items')
+            ->leftJoin('users', 'users.id', '=', 'purchase_items.assigned_id')
+            ->leftJoin('purchase_requisitions', 'purchase_requisitions.id', '=', 'purchase_items.pr_id')
+            ->whereIn('purchase_requisitions.status', array(1,2))
+            ->where('purchase_items.status', 4)
+            ->where('purchase_items.po_status','=',0)
+            ->whereNotNull('purchase_items.assigned_id')
+            ->where('users.type',4)
+            ->select('users.name','users.type', 'purchase_items.assigned_id', DB::raw('COUNT(purchase_items.assigned_id) as count'))
+            ->orderBy('users.name','ASC')
+            ->when(Auth::user()->data_access == 2, function ($query) {
+                return $query->where('users.id', Auth::user()->id);
+            })
+            ->groupBy('purchase_items.assigned_id', 'users.name','users.type');
+        if(isAdministratorCompany()){
+            $cekData->leftJoin('locations','locations.id','=','purchase_requisitions.location_id')
+            ->where('locations.company_id','=',Auth::user()->company_id);
+        }
+        $data = $cekData->get();
+        return view('purchase.monitoring.index',compact('location','type','project','purchaser','data'));
     }
 
     public function datatables(Request $request)
@@ -67,7 +86,8 @@ class MonitoringItemController extends Controller
             'purchases.created_at AS created',
             'purchase_requisitions.status AS statusPR',
             'master_item_products.name AS product',
-            'users.name AS purchaser'
+            'users.name AS purchaser',
+			'master_item_products.part_number AS PN'
         )
         ->leftJoin('master_item_products', 'master_item_products.id', '=', 'purchase_items.product_id')
         ->leftJoin('purchase_requisitions', 'purchase_requisitions.id', '=', 'purchase_items.pr_id')
@@ -78,6 +98,9 @@ class MonitoringItemController extends Controller
         ->where('purchase_items.status', 4)
         ->where('purchase_items.po_status', 0)
         ->whereNotNull('purchase_items.assigned_id')
+		->when(Auth::user()->data_access == 2, function ($query) {
+            return $query->where('users.id', Auth::user()->id);
+		})
         ->when(!empty($request->get('assigned_id')), function ($result) use ($request) {
             return $result->where('purchase_items.assigned_id',$request->get('assigned_id'));
         })
@@ -96,11 +119,20 @@ class MonitoringItemController extends Controller
             return $result->whereBetween('purchase_requisitions.created_at', [$start , $end]);
         });
 
+        if(isAdministratorCompany()){
+            $result->leftJoin('locations','locations.id','=','purchase_requisitions.location_id')
+            ->where('locations.company_id','=',Auth::user()->company_id);
+        }
+
        return  DataTables::of($result)
         ->addColumn('action', function ($result) {
-            $url_view = "<a href='".route('purchasing.monitoring_pr.detail', Hashids::encode($result->pr_id))."' title='".trans('app.show_title')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-eye icon-lg'></span> </a>";
+            // $url_view = "<a href='".route('purchasing.monitoring_pr.detail', Hashids::encode($result->pr_id))."' title='".trans('app.show_title')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-eye icon-lg'></span> </a>";
+            $url_view = "<a href='".route('purchasing.pr.show', Hashids::encode($result->pr_id))."' target='_blank' title='".trans('app.show_title')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-eye icon-lg'></span> </a>";
             return '<div class="btn-group">'.$url_view.'</div>';
-
+        })
+        ->editColumn('no_pr', function ($result) {
+            $url_pr = "<a target='_blank' href='".route('purchasing.monitoring_pr.detail', Hashids::encode($result->pr_id))."' title='Detail PR' data-toggle='tooltip'>".$result->no_pr."</a>";
+            return $url_pr;
         })
         ->editColumn('product', function ($result) {
             $part_number = '';
@@ -116,7 +148,7 @@ class MonitoringItemController extends Controller
         ->addColumn('status', function ($result) {
             return getStatusItemPR($result->pr_status, $result->po_status, $result->qty_parsial, $result->type);
         })
-        ->rawColumns(['action', 'status','product'])
+        ->rawColumns(['action', 'status','product','no_pr'])
         ->make(true);
 
     }
@@ -154,8 +186,26 @@ class MonitoringItemController extends Controller
         $type = $this->type;
         $project = Project::where('status', 1)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
         $purchaser = User::where('type',4)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Pilih Purchaser…', '');
-
-        return view('purchase.monitoring.search', compact('data','location', 'search','type','purchaser','query','project'));
+		$cekData2 = DB::table('purchase_items')
+            ->leftJoin('users', 'users.id', '=', 'purchase_items.assigned_id')
+            ->leftJoin('purchase_requisitions', 'purchase_requisitions.id', '=', 'purchase_items.pr_id')
+            ->whereIn('purchase_requisitions.status', array(1,2))
+            ->where('purchase_items.status', 4)
+            ->where('purchase_items.po_status','=',0)
+            ->whereNotNull('purchase_items.assigned_id')
+            ->where('users.type',4)
+            ->when(Auth::user()->data_access == 2, function ($query) {
+                return $query->where('users.id', Auth::user()->id);
+            })
+            ->select('users.name', 'purchase_items.assigned_id', DB::raw('COUNT(purchase_items.assigned_id) as count'))
+            ->orderBy('users.name','ASC')
+            ->groupBy('purchase_items.assigned_id', 'users.name');
+        if(isAdministratorCompany()){
+            $cekData2->leftJoin('locations','locations.id','=','purchase_requisitions.location_id')
+            ->where('locations.company_id','=',Auth::user()->company_id);
+        }
+        $data2 = $cekData2->get();
+        return view('purchase.monitoring.search', compact('data','location', 'search','type','purchaser','query','project','data2'));
     }
 
 

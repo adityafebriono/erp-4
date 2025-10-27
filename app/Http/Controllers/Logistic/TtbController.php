@@ -126,6 +126,7 @@ class TtbController extends Controller
             ->leftJoin('measures', 'measures.id', '=', 'inventories.measure_id')
             ->leftJoin('master_item_brands', 'master_item_products.brand_id', '=', 'master_item_brands.id')
             ->whereIn('inventories.id',$invID)
+			->orderByRaw(DB::raw("array_position(ARRAY[" . implode(',', $invID) . "], inventories.id)"))
             ->get();  
 
             $location = $checkStock = [];
@@ -178,7 +179,7 @@ class TtbController extends Controller
        
         if ($request->get('status')==1) {
             $increment = DB::table('inventory_ttbs')
-            ->whereYear("publish", date('Y'))
+            ->whereYear("created_at", date('Y'))
             ->where('is_local', false)
             ->where('status', '!=', 0)
             ->where('location_id',$request->get('location_id'))
@@ -285,14 +286,14 @@ class TtbController extends Controller
 
                 InventoryHistory::insert($invHistory);
 
-                if (config('app.mail_status')=='on' && count($productUrgentStock)) {
-                    Mail::send('emails.inv_stock', $msgData, function ($message) use ($msgData) {
-                        $message->to($msgData['email'], $msgData['name'])
-                        ->subject('Informasi Stock Urgent Order');
-                        $message->cc($msgData['emailCC'], $name = null)
-                        ->subject('Informasi Stock Urgent Order');
-                     });
-                }
+                // if (config('app.mail_status')=='on' && count($productUrgentStock)) {
+                //     Mail::send('emails.inv_stock', $msgData, function ($message) use ($msgData) {
+                //         $message->to($msgData['email'], $msgData['name'])
+                //         ->subject('Informasi Stock Urgent Order');
+                //         $message->cc($msgData['emailCC'], $name = null)
+                //         ->subject('Informasi Stock Urgent Order');
+                //      });
+                // }
             }
 
             DB::commit();
@@ -348,7 +349,7 @@ class TtbController extends Controller
 
             if ($request->get('status')==1) {
                 $increment = DB::table('inventory_ttbs')
-                ->whereYear("publish", date('Y'))
+                ->whereYear("created_at", date('Y'))
                 ->where('is_local', false)
                 ->where('status', '!=', 0)
                 ->where('location_id', $ttb->location_id)
@@ -454,14 +455,14 @@ class TtbController extends Controller
                     'product'       => $productUrgentStock
                 );
                 
-                if (config('app.mail_status')=='on' && count($productUrgentStock)) {
-                    Mail::send('emails.inv_stock', $msgData, function ($message) use ($msgData) {
-                        $message->to($msgData['email'], $msgData['name'])
-                        ->subject('Informasi Stock Urgent Order');
-                        $message->cc($msgData['emailCC'], $name = null)
-                        ->subject('Informasi Stock Urgent Order');
-                    });
-                }
+                // if (config('app.mail_status')=='on' && count($productUrgentStock)) {
+                //     Mail::send('emails.inv_stock', $msgData, function ($message) use ($msgData) {
+                //         $message->to($msgData['email'], $msgData['name'])
+                //         ->subject('Informasi Stock Urgent Order');
+                //         $message->cc($msgData['emailCC'], $name = null)
+                //         ->subject('Informasi Stock Urgent Order');
+                //     });
+                // }
 
             }
 
@@ -567,26 +568,26 @@ class TtbController extends Controller
 
             InventoryHistory::insert($invHistoryNew);
 
-            if (config('app.mail_status')=='on' && count($productUrgentStock)) {
+            // if (config('app.mail_status')=='on' && count($productUrgentStock)) {
 
-                $email_inventory = config('app.mail_inventory');
-                $emailCC         = explode(",",$location->email);
-                $msgData = array(
-                    'title'         => 'Informasi Stock Urgent Order',
-                    'emailCC'       => $emailCC,
-                    'no_ttb'        => $ttb->doc_no,
-                    'email'         => $location->email,
-                    'name'          => $location->name,
-                    'product'       => $productUrgentStock
-                );
+            //     $email_inventory = config('app.mail_inventory');
+            //     $emailCC         = explode(",",$location->email);
+            //     $msgData = array(
+            //         'title'         => 'Informasi Stock Urgent Order',
+            //         'emailCC'       => $emailCC,
+            //         'no_ttb'        => $ttb->doc_no,
+            //         'email'         => $location->email,
+            //         'name'          => $location->name,
+            //         'product'       => $productUrgentStock
+            //     );
                 
-                Mail::send('emails.inv_stock', $msgData, function ($message) use ($msgData) {
-                    $message->to($msgData['email'], $msgData['name'])
-                    ->subject('Informasi Stock Urgent Order');
-                    $message->cc($msgData['emailCC'], $name = null)
-                    ->subject('Informasi Stock Urgent Order');
-                });
-            }
+            //     Mail::send('emails.inv_stock', $msgData, function ($message) use ($msgData) {
+            //         $message->to($msgData['email'], $msgData['name'])
+            //         ->subject('Informasi Stock Urgent Order');
+            //         $message->cc($msgData['emailCC'], $name = null)
+            //         ->subject('Informasi Stock Urgent Order');
+            //     });
+            // }
         }
        
         return redirect()->route('logistic.ttb.index')->with(['success' => 'Berhasil melakukan TTB!']);

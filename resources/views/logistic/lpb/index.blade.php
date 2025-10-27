@@ -14,12 +14,15 @@
 @section('content')
 
 <div class="bgc-white bd bdrs-3 p-20 mB-20">
-
+    @php
+        use Illuminate\Support\Facades\Gate;
+    @endphp
     <div class="mB-20">
-        <a href="{{ route('logistic.lpb.list') }}" class="btn btn-success text-uppercase fsz-sm fw-600">
-            <i class="ti-plus"></i> Input LPB
-        </a>
-       
+        @if(!GATE::allows('lpb_monitoring'))
+            <a href="{{ route('logistic.lpb.list') }}" class="btn btn-success text-uppercase fsz-sm fw-600">
+                <i class="ti-plus"></i> Input LPB
+            </a>
+        @endif
         <a  href="#" data-toggle="collapse" data-target="#filter" class="btn btn-outline border-dark float-right text-uppercase fsz-sm fw-600">
             FILTER | EXPORT DATA
         </a>
@@ -57,7 +60,9 @@
                     </div>
                     <div class="col-sm-3">
                         <button type="submit" class="btn btn-info mt-4" id="btn-filter">FILTER</button>
-                        <button type="submit" class="btn btn-danger mt-4" id="btn-export">EXPORT</button>
+                        @if(!GATE::allows('lpb_monitoring'))
+                            <button type="submit" class="btn btn-danger mt-4" id="btn-export">EXPORT</button>
+                        @endif
                     </div>
                 </div>
             </div>
@@ -65,11 +70,11 @@
         </form>
     </div>
 
-    <div class="alert alert-info">
-        <b>INFORMASI</b>: Halaman ini menampilkan Data LPB tahun berjalan. Gunakan fitur pencarian untuk melihat Histori LPB dengan status lainnya.
-    </div>
-
-    <div class="tbl-responsive mt-5">
+    
+    <div class="table-responsive mt-5">
+        <div class="alert alert-info">
+            <b>INFORMASI</b>: Halaman ini menampilkan Data LPB tahun berjalan. Gunakan fitur pencarian untuk melihat Histori LPB dengan status lainnya.
+        </div>
         <table id="dataTables" class="table table-striped table-bordered" cellspacing="0" width="100%">
             <thead>
                 <tr>
@@ -78,7 +83,8 @@
                     <th>No. PR</th>
                     <th>No. DPM</th>
                     <th>Penerima</th>
-                    <th>Dibuat</th>
+                    <th>Dibuat Oleh</th>
+                    <th>Tgl Buat</th>
                     <th>Status</th>
                     <th></th>
                 </tr>
@@ -87,11 +93,48 @@
     </div>
 </div>
 
+<div class="modal fade" id="closeModal" tabindex="-1" role="dialog" aria-labelledby="cancelModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="cancelModalLabel">Close LPB</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="cancelForm" action="" method="POST">
+                    <?= csrf_field(); ?>
+                    <div class="form-group">
+                        <label for="reason">Alasan Close LPB<span class="text-danger">*</span> :</label>
+                        <input id="reason" type="hidden" name="reason" value="" class="form-control" required>
+                        <trix-editor input="reason"></trix-editor>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-danger" id="submitClose">Submit</button>
+            </div>
+        </div>
+    </div>
+</div>
 
 @endsection
 
 @section('js')
     <script>
+        document.getElementById('submitClose').addEventListener('click', function() {
+            const reasonInput = document.getElementById('reason');
+            if (reasonInput.value.trim() !== '') {
+                const form = document.querySelector('.update');
+                const modalForm = document.getElementById('cancelForm');
+                modalForm.action = form.action;
+                modalForm.submit();
+            } else {
+                alert('Alasan pembatalan harus diisi!');
+            }
+        });
+
         $(document).ready(function() {
             $('#dataTables').DataTable({
                 processing: true,
@@ -104,11 +147,12 @@
                     {data: 'pr_no', name: 'purchase_requisitions.doc_no'},
                     {data: 'dpm_no', name: 'purchase_requisitions.dpm_no'},
                     {data: 'received_by', name: 'received_by'},
+                    {data: 'created_by', name: 'created_by'},
                     {data: 'created_at', name: 'created_at', searchable: false},
                     {data: 'status', name: 'status', searchable: false},
                     {data: 'action', name: 'action', orderable: false, searchable: false}
                 ],
-                "order": [[ 5, "DESC" ]]
+                "order": [[ 6, "DESC" ]]
             });
 
             $('#btn-filter').click( function() {
@@ -125,7 +169,10 @@
                     $('form#form').submit();
                 }
             });
-            
+
         });
+        document.addEventListener('trix-file-accept', function(e){
+            e.preventDefault();
+        });
     </script>
 @stop

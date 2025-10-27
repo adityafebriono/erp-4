@@ -26,10 +26,11 @@ use Illuminate\Support\Str;
 use Auth;
 use Maatwebsite\Excel\Facades\Excel;
 use Rap2hpoutre\FastExcel\FastExcel;
+use App\Traits\UploadTrait;
 
 class BpbFrancoController extends Controller
 {
-
+    use UploadTrait;
     /**
      * Display a listing of User.
      *
@@ -37,58 +38,62 @@ class BpbFrancoController extends Controller
      */
     public function index()
     {
-        if (! Gate::allows('bpb')) {
+        if (Gate::allows('bpb') || Gate::allows('bpb_monitoring')) {
+            if(isAdministrator() || isAdmin() ){
+                $location    = DB::table('locations')
+                ->selectRaw("CONCAT (locations.name,' - ', companies.alias) as name, locations.id")
+                ->leftjoin('companies','companies.id','=','locations.company_id')
+                ->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
+            }elseif(isAdministratorCompany()){
+                $location = DB::table('locations')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
+            }elseif(isAdministratorLocation()){
+                $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
+            }else{
+                $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
+            }
+    
+            return view('logistic.bpb_franco.index',compact('location'));
+        }else{
             return abort(401);
         }
-        if(isAdministrator() || isAdmin() ){
-            $location    = DB::table('locations')
-            ->selectRaw("CONCAT (locations.name,' - ', companies.alias) as name, locations.id")
-            ->leftjoin('companies','companies.id','=','locations.company_id')
-            ->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
-        }elseif(isAdministratorCompany()){
-            $location = DB::table('locations')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
-        }elseif(isAdministratorLocation()){
-            $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
-        }else{
-            $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
-        }
-
-        return view('logistic.bpb_franco.index',compact('location'));
     }
 
     public function datatables(Request $request)
     {
-        if (! Gate::allows('bpb')) {
+        if (Gate::allows('bpb') || Gate::allows('bpb_monitoring')) {
+            $data = $request->all();
+    
+            $result  = Bpb::getDataFranco($data);
+    
+            return  DataTables::of($result)
+            ->addColumn('action', function ($result) {
+                $url_edit = "<a href='".route('logistic.bpb_franco.edit', Hashids::encode($result->id))."' title='".trans('Edit')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-pencil icon-lg'></span> </a>";
+                $url_view = "<a href='".route('logistic.bpb_franco.show', Hashids::encode($result->id))."' title='".trans('app.show_title')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-eye icon-lg'></span> </a>";
+                $url_delete = "<form class='delete' action='".route('logistic.bpb_franco.delete', ['id' => $result->id])."' method='POST'>
+                                    ".csrf_field()."
+                                    <button class='btn btn-outline text-danger' title='".trans('app.delete_title')."' data-toggle='tooltip'><i class='ti-trash icon-lg'></i></button>
+                                </form>";
+                if(Gate::allows('bpb_monitoring')){
+                    return '<div class="btn-group">'.$url_view.'</div>';
+                }else{
+                    if($result->status==0){
+                        return '<div class="btn-group">'.$url_edit .$url_view .$url_delete.'</div>';
+                    }else{
+                        return '<div class="btn-group">'.$url_view.'</div>';
+                    }
+                }
+            })
+            ->editColumn('status', function ($result) {
+                return getStatusData($result->status);
+            })
+            ->editColumn('created_at', function ($result) {
+                return $result->created_at  ? with(new Carbon($result->created_at ))->format('d/m/Y H:i:s' ) : '';
+            })
+            ->rawColumns(['action', 'status'])
+            ->make(true);
+        }else{
             return abort(401);
         }
-
-        $data = $request->all();
-
-        $result  = Bpb::getDataFranco($data);
-
-        return  DataTables::of($result)
-        ->addColumn('action', function ($result) {
-            $url_edit = "<a href='".route('logistic.bpb_franco.edit', Hashids::encode($result->id))."' title='".trans('Edit')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-pencil icon-lg'></span> </a>";
-            $url_view = "<a href='".route('logistic.bpb_franco.show', Hashids::encode($result->id))."' title='".trans('app.show_title')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-eye icon-lg'></span> </a>";
-            $url_delete = "<form class='delete' action='".route('logistic.bpb_franco.delete', ['id' => $result->id])."' method='POST'>
-                                ".csrf_field()."
-                                <button class='btn btn-outline text-danger' title='".trans('app.delete_title')."' data-toggle='tooltip'><i class='ti-trash icon-lg'></i></button>
-                            </form>";
-            if($result->status==0){
-                return '<div class="btn-group">'.$url_edit .$url_view .$url_delete.'</div>';
-            }else{
-                return '<div class="btn-group">'.$url_view.'</div>';
-            }
-        })
-        ->editColumn('status', function ($result) {
-            return getStatusData($result->status);
-        })
-        ->editColumn('created_at', function ($result) {
-            return $result->created_at  ? with(new Carbon($result->created_at ))->format('d/m/Y H:i:s' ) : '';
-        })
-        ->rawColumns(['action', 'status'])
-        ->make(true);
-
     }
 
     /**
@@ -115,14 +120,14 @@ class BpbFrancoController extends Controller
         $data = $request->all();
 
         if ($request->get('status')==1) {
-            $increment = Bpb::whereYear("publish", date('Y'))
+            $increment = Bpb::whereYear("created_at", date('Y'))
             ->whereNull('spb_id')
             ->where('status','!=', 0)
             ->count();
 
             $nomor = "BPB-FRANCO-".date('my')."-". sprintf("%'.05d", $increment + 1) ;
             $data['status']    = 1;
-            $data['publish']   = date('Y-m-d');
+            $data['publish']   = date('Y-m-d H:i:s');
 
         }else{
             $nomor = "BPB-FRANCO-".date('my')."-DRAFT";
@@ -267,14 +272,15 @@ class BpbFrancoController extends Controller
 
     public function show($id)
     {
-        if (! Gate::allows('bpb')) {
+        if (Gate::allows('bpb') || Gate::allows('bpb_monitoring')) {
+            $id = Hashids::decode($id);
+            $bpb  = Bpb::findOrFail($id['0']);
+            $bpb_items  = Bpb::getProductFrancoItem($id['0']);
+            
+            return view('logistic.bpb_franco.show', compact('bpb', 'bpb_items'));
+        }else{
             return abort(401);
         }
-        $id = Hashids::decode($id);
-        $bpb  = Bpb::findOrFail($id['0']);
-        $bpb_items  = Bpb::getProductFrancoItem($id['0']);
-
-        return view('logistic.bpb_franco.show', compact('bpb', 'bpb_items'));
     }
 
     /**
@@ -315,7 +321,7 @@ class BpbFrancoController extends Controller
 
         if ($request->get('status')==1) {
 
-            $increment = Bpb::whereYear("publish", date('Y'))
+            $increment = Bpb::whereYear("created_at", date('Y'))
             ->whereNull('spb_id')
             ->where('status','!=', 0)
             ->count();
@@ -323,7 +329,7 @@ class BpbFrancoController extends Controller
             $nomor = "BPB-FRANCO-".date('my')."-".sprintf("%'.05d", $increment + 1) ;
             $data['doc_no']    = $nomor;
             $data['status']    = 1;
-            $data['publish']   = date('Y-m-d');
+            $data['publish']   = date('Y-m-d H:i:s');
         }else{
             $data['status']        = 0;
         }
@@ -526,7 +532,7 @@ class BpbFrancoController extends Controller
 
         $data = $request->all();
 
-        $increment = Bpb::whereYear("publish", date('Y'))
+        $increment = Bpb::whereYear("created_at", date('Y'))
         ->whereNull('spb_id')
         ->where('status','!=', 0)
         ->count();
@@ -534,7 +540,7 @@ class BpbFrancoController extends Controller
         $nomor = "BPB-FRANCO-".date('my')."-".sprintf("%'.05d", $increment + 1) ;
         $data['doc_no']    = $nomor;
         $data['status']    = 1;
-        $data['publish']   = date('Y-m-d');
+        $data['publish']   = date('Y-m-d H:i:s');
 
         $dataInv = [];
         $invHistory = [];
@@ -616,16 +622,16 @@ class BpbFrancoController extends Controller
 
     public function search(Request $request)
     {
-        if (! Gate::allows('bpb')) {
+        if (Gate::allows('bpb') || Gate::allows('bpb_monitoring')) {
+            $query = 'start_date='.$request->get('start_date').'&end_date='. $request->get('end_date');
+            $data = $request->all();
+            $search = "Cari Berdasarkan: ";
+            if($request->input('start_date') || $request->input('end_date')) $search .= "<strong> Periode: </strong>".$request->input('start_date'). " - ". $request->input('end_date');
+    
+            return view('logistic.bpb_franco.search', compact('query', 'search','data'));
+        }else{
             return abort(401);
         }
-
-        $query = 'start_date='.$request->get('start_date').'&end_date='. $request->get('end_date');
-        $data = $request->all();
-        $search = "Cari Berdasarkan: ";
-        if($request->input('start_date') || $request->input('end_date')) $search .= "<strong> Periode: </strong>".$request->input('start_date'). " - ". $request->input('end_date');
-
-        return view('logistic.bpb_franco.search', compact('query', 'search','data'));
     }
 
 
@@ -665,12 +671,14 @@ class BpbFrancoController extends Controller
             ->select('po.*', 
             'purchase_requisitions.dpm_no AS dpm_no', 
             'projects.name AS project', 
+            'locations.name AS location',
             'departments.name AS department'
             )
             ->leftJoin('purchase_requisitions', 'po.purchase_id', '=', 'purchase_requisitions.id')
             ->leftJoin('locations', 'locations.id', '=', 'purchase_requisitions.location_id')
             ->leftJoin('departments', 'departments.id', '=', 'purchase_requisitions.department_id')
             ->leftJoin('projects', 'projects.id', '=', 'purchase_requisitions.project_id')
+            ->leftJoin('locations', 'locations.id', '=', 'purchase_requisitions.location_id')
             ->where('locations.company_id', Auth::user()->company_id)
             ->whereIn('po.status', ['2','4'])
             ->where('po.type','non_lpb')
@@ -680,11 +688,13 @@ class BpbFrancoController extends Controller
             $result = DB::table('po')
             ->select('po.*',
             'purchase_requisitions.dpm_no AS dpm_no', 
-            'projects.name AS project', 
+            'projects.name AS project',             
+            'locations.name AS location',
             'departments.name AS department')
             ->leftJoin('purchase_requisitions', 'po.purchase_id', '=', 'purchase_requisitions.id')
             ->leftJoin('departments', 'departments.id', '=', 'purchase_requisitions.department_id')
             ->leftJoin('projects', 'projects.id', '=', 'purchase_requisitions.project_id')
+            ->leftJoin('locations', 'locations.id', '=', 'purchase_requisitions.location_id')
             ->where('purchase_requisitions.location_id', Auth::user()->location_id)
             ->whereIn('po.status', ['2','4'])
             ->where('po.type','non_lpb')
@@ -695,11 +705,13 @@ class BpbFrancoController extends Controller
             $result = DB::table('po')
             ->select('po.*', 
             'purchase_requisitions.dpm_no AS dpm_no', 
+            'locations.name AS location',
             'projects.name AS project', 
             'departments.name AS department')
             ->leftJoin('purchase_requisitions', 'po.purchase_id', '=', 'purchase_requisitions.id')
             ->leftJoin('departments', 'departments.id', '=', 'purchase_requisitions.department_id')
             ->leftJoin('projects', 'projects.id', '=', 'purchase_requisitions.project_id')
+            ->leftJoin('locations', 'locations.id', '=', 'purchase_requisitions.location_id')
             ->whereIn('po.status', ['2','4'])
             ->where('po.type','non_lpb')
             ->orderBy('po.created_at', 'DESC')
@@ -708,7 +720,7 @@ class BpbFrancoController extends Controller
 
         return  DataTables::of($result)
         ->addColumn('action', function ($result) {
-            $url_add = "<a href='".route('logistic.bpb_franco.create', ['id' => Hashids::encode($result->id)])."' data-toggle='tooltip' class='btn btn-danger btn-sm font-weight-bold'><span class='ti-file'></span> BUAT LPB </a>";  
+            $url_add = "<a href='".route('logistic.bpb_franco.create', ['id' => Hashids::encode($result->id)])."' data-toggle='tooltip' class='btn btn-danger btn-sm font-weight-bold'><span class='ti-file'></span> BUAT BPB </a>";  
             return '<div class="btn-group">'.$url_add.'</div>';
         })
         ->addColumn('status', function ($result) {
@@ -747,6 +759,38 @@ class BpbFrancoController extends Controller
     {
         $date = date('Y-m-d');
         return Excel::download(new BpbFrancoExport($request->get('start_date'), $request->get('end_date')), 'Report-BPB-'.$date.'.xlsx');
+    }
+
+    public function getDokumenBpbFrancoById($id){
+        $id_ = Hashids::decode($id);
+        $result = DB::table('bpb')
+        ->select('*')
+        ->where('id','=',$id_)
+        ->first();
+        return response()->json($result);
+    }
+    public function uploadDokumenBpbFranco(Request $request)
+    {
+        if (! Gate::allows('bpb')) {
+            return abort(401);
+        }
+
+        $id = $request->get('bpb_franco_id');
+        $bpb_franco = Bpb::findOrFail($id);
+        $data = $request->all();
+        if ($request->hasFile('attachment_file')) {
+            $file = $request->file('attachment_file');
+            $name = 'BPB-FRANCO'.time();
+            $folder = '/uploads/bpb_franco/attachment_bpb_franco/'.date('Y').'/';
+            $filePath = $folder . $name. '.' . $file->getClientOriginalExtension();
+            $this->uploadOne($file, $folder, 'public', $name);
+            $data['attachment_file'] = $filePath;
+
+            //KURANG HISTORY
+        }
+        $bpb_franco->update($data);
+
+        return redirect()->route('logistic.bpb_franco.index')->with('success', 'Update Attachment Dokumen <a href="' . route('logistic.bpb_franco.show', Hashids::encode($bpb_franco->id)) . '" title="' . trans('app.show_title') . '" data-toggle="tooltip">'.$bpb_franco->doc_no.'</a> Berhasil');
     }
 
 }

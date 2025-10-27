@@ -44,4 +44,8 @@ return [
         ],
     ],
 
+    'erp' => [
+        'api_key' => env('ERP_API_KEY'),
+    ],
+
 ];

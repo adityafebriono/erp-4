@@ -113,13 +113,16 @@ class PoController extends Controller
             $data_po['approved']       = Carbon::today()->toDateString();
             $data_po['status']         = 2;
             $dataHistory['jenis']      = 'approval';
+            if($po->estimated_delivery_day != 0){
+                $data_po['estimated_receipt'] = Carbon::now()->addDays($po->estimated_delivery_day)->toDateString('yyyy-mm-dd');
+            }
         }else{
                 if($request->get('status') == 1){
                     $approval = getApprovalPurchasing($po->company_id, $po->step+1);
                     $data_po['step']     = $po->step+1;
                     $data_po['position'] = $approval->user_id;
                     $dataHistory['jenis']= 'approval';
-                    
+
                     $dataNotification['title']      = "Approval PO";
                     $dataNotification['link']       = "/approval/po_set/".Hashids::encode($po->id);
                     $dataNotification['data_id']    = $po->id;
@@ -132,10 +135,10 @@ class PoController extends Controller
                     $data_po['status']  = 3;
                     $data_po['approved_by']    = NULL;
                     $data_po['approved']       = Carbon::today()->toDateString();
-    
+
                     $message =  $request->get('message');
                     $content = "Perbaikan PO dengan Nomor: ". $po->doc_no. ". <br> Berikut isi perbaikan:
-                    ".$message."          
+                    ".$message."
                     . Mohon segara untuk melakukan perbaikan dengan login kedalam aplikasi ERP Shipping.";
                     $msgData = array(
                         'title'         => 'Perbaikan PO',
@@ -159,7 +162,7 @@ class PoController extends Controller
                 }
 
                 $notifications = Notification::create($dataNotification);
-              
+
         }
 
         $data_po['updated_by']     = Auth::user()->id;
@@ -197,6 +200,9 @@ class PoController extends Controller
                 $data_po['approved_by']    = Auth::user()->id;
                 $data_po['approved']       = Carbon::today()->toDateString();
                 $data_po['status']         = 2;
+                if($po->estimated_delivery_day != 0){
+                    $data_po['estimated_receipt'] = Carbon::now()->addDays($po->estimated_delivery_day)->toDateString('yyyy-mm-dd');
+                }
             }else{
                 $approval = getApprovalPurchasing($po->company_id, $po->step+1);
                 $data_po['step']     = $po->step+1;

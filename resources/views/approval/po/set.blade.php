@@ -18,9 +18,9 @@
 <div class="mB-40">
     {!! Form::model($po, [
             'action' => ['Approval\PoController@update', $po->id],
-            'method' => 'post', 
+            'method' => 'post',
             'class' => 'form-horizontal mt-3',
-            'id'    => 'formPR', 
+            'id'    => 'formPR',
             'files' => true
         ])
     !!}
@@ -38,11 +38,11 @@
                     </li>
                 </ul>
             </div>
-        		
+
             <div class="tab-content mt-5" >
                 <div class="tab-pane active" id="tab1" role="tabpanel" aria-labelledby="tab1">
                     <div class="row">
-                        <div class="col-sm-6"> 
+                        <div class="col-sm-6">
                             <div class="row">
                                 <label class="col-sm-4">No. PO </label>
                                 <div class="col-sm-7">: {{ $po->doc_no }}</div>
@@ -70,14 +70,14 @@
                             </div>
                             <div class="row">
                                 <label class="col-sm-3">Supplier</label>
-                                <div class="col-sm-8">: 
+                                <div class="col-sm-8">:
                                     {{ $po->supplier }}
                                 </div>
                             </div>
                             <div class="row">
                                 <label class="col-sm-3">Supplier Kontak</label>
-                                <div class="col-sm-8">: 
-                                    {{ $po->picTitle }} {{ $po->picName }} / <small class="ml-2"> Telp. {{ $po->picTelp }}  Email. {{ $po->picEmail }}  </small> 
+                                <div class="col-sm-8">:
+                                    {{ $po->picTitle }} {{ $po->picName }} / <small class="ml-2"> Telp. {{ $po->picTelp }}  Email. {{ $po->picEmail }}  </small>
                                 </div>
                             </div>
                         </div>
@@ -111,13 +111,13 @@
                                     </td>
                                     <td style="min-width:150px">
 										{!! $item->specification !!} <br>
-                                        {{ $item->productBrand != NULL ? 'Brand: '.$item->productBrand : '' }} 
+                                        {{ $item->productBrand != NULL ? 'Brand: '.$item->productBrand : '' }}
 									</td>
                                     <td><div class="currency" data-content="{{ $po->currencysymbol }}"> {{ number_format($item->price,2,".",',') }} </div></td>
 									<td class="text-center">{{ $item->discount }}</td>
                                     <td class="text-right">
                                         <div class="currency" data-content="{{ $po->currencysymbol }}">
-                                            <?php 
+                                            <?php
 												$total= $item->price * $item->qty - (($item->price * $item->qty) *  $item->discount /100);
 												echo number_format($total,2,".",',')
 											?>
@@ -161,7 +161,7 @@
                                     <td colspan="2" >Netto</td>
                                     <td class="text-right">
                                         <div class="currency" data-content="{{ $po->currencysymbol }}">
-                                        <?php 
+                                        <?php
                                             $netto = $subtotal - $total_discount;
                                             echo  number_format($netto,2,".",',');
                                         ?>
@@ -174,7 +174,7 @@
                                     <td colspan="2" >PPH <small>{{ $po->pph }} %</small></td>
                                     <td class="text-right">
                                         <div class="currency" data-content="{{ $po->currencysymbol }}">
-                                            <?php 
+                                            <?php
                                                 $pph = 	($po->pph/100) * $netto;
                                                 echo number_format($pph,2,".",',');
                                             ?>
@@ -182,23 +182,23 @@
                                     </td>
                                 </tr>
                                 <tr>
-                                    <td colspan="2"  rowspan="4" class="border-0" style="vertical-align:top !important">Notes</td>
-                                    <td colspan="2"  rowspan="4" class="border-0" style="vertical-align:top !important">: {{ $po->notes }}</td>
-                                    <td colspan="2" >PPN <small>11.00%</small></td>
+                                    <td colspan="2" class="border-0" style="vertical-align:top !important">Waktu Pengiriman</td>
+                                    <td colspan="2" class="border-0" style="vertical-align:top !important">: {{ $po->estimated_delivery_day != 0 ? $po->estimated_delivery_day . ' Hari' : ' -' }}</td>
+                                    <td colspan="2" >PPN <small>({{$po->ppn}}%)</small></td>
                                     <td class="text-right">
                                         <div class="currency" data-content="{{ $po->currencysymbol }}">
-                                            <?php 
+                                            <?php
                                             $ppn = 0;
-                                            if($po->ppn == "11.00"){
-                                                $ppn = 	(11/100) * $netto;
+                                            if($po->ppn != 0){
+                                                $ppn = 	($po->ppn/100) * $netto;
                                                 echo number_format($ppn,2,".",',');
                                             }
                                             ?>
                                         </div>
                                     </td>
                                 </tr>
-                                
-                                <?php 
+
+                                <?php
                                     $send_expense = 0;
                                     $send_expense_ppn_caption ='';
                                     if($po->send_expense_ppn == 1){
@@ -210,6 +210,8 @@
                                     }
                                 ?>
                                 <tr>
+                                    <td colspan="2"  rowspan="3" class="border-0" style="vertical-align:top !important">Notes</td>
+                                    <td colspan="2"  rowspan="3" class="border-0" style="vertical-align:top !important"> {!! $po->notes ?? '<div>: -</div>' !!}</td>
                                     <td colspan="2" >Biaya Kirim <small>{{ $send_expense_ppn_caption }}</small></td>
                                     <td class="text-right">
                                         <div class="currency" data-content="{{ $po->currencysymbol }}">
@@ -221,7 +223,7 @@
                                     <td colspan="2" >Total</td>
                                     <td class="text-right">
                                         <div class="currency" data-content="{{ $po->currencysymbol }}">
-                                            <?php 
+                                            <?php
                                                 $total =  $netto + $pph + $ppn + $send_expense;
                                                 echo number_format($total ,2,".",',');
                                             ?>
@@ -233,7 +235,7 @@
                                     <td class="text-right"><div class="currency" data-content="{{ $po->currencysymbol }}"> {{ number_format($po->down_payment,2,".",',') }} </div></td>
                                 </tr>
                         </tbody>
-                        
+
                     </table>
 
                     <div class="form-group">
@@ -288,12 +290,12 @@
             <input class="btn btn-info text-uppercase fsz-sm fw-600 float-right" type="submit" name="save" value="Perbaiki" id="btn-draft">
             <input type="hidden" value="0" name="status">
             <input class="btn btn-danger text-uppercase fsz-sm fw-600" type="submit" name="publish" id="btn-submit" value="Approve">
-            <input class="btn btn-success text-uppercase fsz-sm fw-600" type="submit" name="publish" id="btn-submit-print" value="Approve & PRINT">
+            <!-- <input class="btn btn-success text-uppercase fsz-sm fw-600" type="submit" name="publish" id="btn-submit-print" value="Approve & PRINT"> -->
         </div>
 
 	{!! Form::close() !!}
 </div>
-	
+
 
 <div class="modal fade" id="modalHistoryPO" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
     <div class="modal-dialog modal-lg" role="document">
@@ -323,7 +325,7 @@
             printWindow.print();
         }, true);
     }
-        
+
 	$(document).ready(function() {
 
         $(document).on("click", "#btn-submit", function(e) {
@@ -334,18 +336,18 @@
             $('input[name="status"]').val('0');
         });
 
-        $("#formPR").validate({ 
-            rules: { 
-                "pr_item[]": { 
-                    required: true, 
-                    minlength: 1 
-                } 
-            }, 
-            messages: { 
+        $("#formPR").validate({
+            rules: {
+                "pr_item[]": {
+                    required: true,
+                    minlength: 1
+                }
+            },
+            messages: {
                     "pr_item[]": "Minimal Checklist 1 Item"
-            } 
-        }); 
-        
+            }
+        });
+
 
         $(document).on('click', "#btn-submit-print", function(e) {
             $('input[name="status"]').val('1');
@@ -356,7 +358,7 @@
                 onfocusout: false,
                 invalidHandler: function(form, validator) {
                     var errors = validator.numberOfInvalids();
-                    if (errors) {                    
+                    if (errors) {
                         validator.errorList[0].element.focus();
                     }
                 }

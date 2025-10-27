@@ -137,7 +137,10 @@
                                                 <td>
                                                     <?php
                                                         $action = "<a data-id='$item->id' data-toggle='modal' data-target='#modalBlock' title='Tutup PR' class='btn btn-outline'><span class='ti-power-off text-danger icon-lg'></span> </a>";
-                                                        if($item->type=='po') $action.= "<a href='".route('purchasing.po.create', ['id' => Hashids::encode($item->id)])."' title='Pembuatan PO' data-toggle='tooltip' class='btn btn-outline'><span class='ti-file icon-lg'></span> </a>";
+                                                        if($item->type=='po') {
+                                                            // $action.= "<a href='".route('purchasing.po.create', ['id' => Hashids::encode($item->id)])."' title='Pembuatan PO' data-toggle='tooltip' class='btn btn-outline'><span class='ti-file icon-lg'></span> </a>";
+                                                            $action .= " <a href='".route('purchasing.dph.create_list_item', ['id' => Hashids::encode($item->id)])."' data-toggle='tooltip' title='Buat DPH' class='btn btn-outline'><span class='ti-files icon-lg'></span></a>";
+                                                        }
                                                         echo "<div class='btn-group'>
                                                             <a href='".route('purchasing.pr.show', Hashids::encode($item->id))."' title='Detail PR' data-toggle='tooltip' class='btn btn-outline'><span class='ti-eye icon-lg'></span> </a>
                                                             ". $action."

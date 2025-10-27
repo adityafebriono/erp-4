@@ -166,11 +166,11 @@
 											<td>
 												{!! $item->notes !!}
 											</td>
-											@if ($item->po_status == 2)
+											<!-- @if ($item->po_status == 2)
 												<td>{{ $item->qty_parsial }} {{ $item->measure }}</td>
-											@else
+											@else -->
 												<td>{{ $item->qty}} {{ $item->measure }}</td>
-											@endif
+											<!-- @endif -->
 											<td>{{ $item->flag == "normal" ? "Normal" : "Urgent" }}</td>
 											<td>{{ date('d/m/Y',strtotime( $item->needed_on_date)) }}</td>
 											<td>{!! getStatusItemPR($item->pr_status, $item->po_status, $item->qty_parsial,$pr->type,'raw') !!} </td>
@@ -190,13 +190,13 @@
 					
 						@if ($pr->mr_file)
 							@if($num_page == 1)
-								<div class="purchase_page">
-									<img src="{{ asset('storage/mr_file/'.$pr->doc_no.'.jpg') }}" style="width:80%;height:auto"> 
+								<div class="purchase_page" style="display: flex; justify-content: center;">
+									<img src="{{ asset('storage/mr_file/'.$pr->doc_no.'.jpg') }}" style="width:70%;height:70%"> 
 								</div>
 							@else
 								@for ($i = 0; $i < $num_page; $i++)
-									<div class="purchase_page">
-										<img src="{{ asset('storage/mr_file/'.$pr->doc_no.'-'.$i.'.jpg') }}" style="width:80%;height:auto">
+									<div class="purchase_page" style="display: flex; justify-content: center;">
+										<img src="{{ asset('storage/mr_file/'.$pr->doc_no.'-'.$i.'.jpg') }}" style="width:70%;height:70%">
 									</div>
 								@endfor
 							@endif

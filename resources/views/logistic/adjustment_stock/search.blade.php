@@ -106,8 +106,9 @@
                     {data: 'created_at', name: 'created_at', searchable: false},
                     {data: 'created', name: 'created', searchable: false},
                     {data: 'action', name: 'action', searchable: false},
+                    {data: 'productCode', name: 'master_item_products.code', visible: false},
                 ],
-                "order": [[ 6, "desc" ]]
+                "order": [[ 5, "desc" ]]
             });
       
             $('#btn-filter').click( function() {

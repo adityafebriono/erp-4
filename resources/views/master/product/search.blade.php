@@ -42,7 +42,12 @@
                                 {!! Form::select('brand_id', $brand, $data['brand_id'], ['class' => 'form-control select2 brand']) !!}
                             </div>
                             <div class="col-sm-3">
-                                <button type="submit" class="btn btn-success mt-4" id="btn-export">Export</button>
+                                 @php
+                                    use Illuminate\Support\Facades\Gate;
+                                @endphp
+                                @if(GATE::allows('master.product-action'))
+                                    <button type="submit" class="btn btn-success mt-4" id="btn-export">Export</button>
+                                @endif                                
                                 <button type="submit" class="btn btn-info mt-4"  id="btn-filter">Filter</button>
                             </div>
                         </div>

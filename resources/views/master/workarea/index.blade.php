@@ -36,6 +36,7 @@
                         <tr>
                             <th>Name</th>
                             <th>Alias</th>
+                            <th>Area</th>
                             <th>Updated</th>
                             <th>Actions</th>
                         </tr>
@@ -58,6 +59,7 @@
             columns: [
                 {data: 'name', name: 'name'},
                 {data: 'alias', name: 'alias'},
+                {data: 'area', name: 'areas.name'},
                 {data: 'updated_at', name: 'updated_at', searchable: false},
                 {data: 'action', name: 'action', orderable: false, searchable: false}
             ]

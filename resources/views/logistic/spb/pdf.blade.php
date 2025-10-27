@@ -39,6 +39,11 @@
 			.text-uppercase{
 				text-transform:uppercase;
 			}
+			.jalur {
+				border: 1px solid;
+				width: 200px;
+				margin: 0 auto;
+			}
 		</style>
 
 	</head>
@@ -66,7 +71,7 @@
 			<tr>
 				<td class="border-0" style="width:33.3%">
 					Kepada Yth, <br>
-					@if($spb->type =="SPB Cargo"  || $spb->type =="SPB Hand Carry" )
+					@if($spb->type =="SPB Cargo")
 						<strong>{{ ($spb->expedition) ? $spb->expedition->name : '' }}</strong><br>
 						{{ ($spb->expedition) ? $spb->expedition->address : '' }}
 						<table class="border-0">
@@ -74,6 +79,14 @@
 								<td class="border-0 p-0">Up</td>
 								<td class="border-0 p-0">: {{ $spb->delivered_pic }}  </td>
 							</tr>
+							<tr>
+								<td class="border-0 p-0">Telp</td>
+								<td class="border-0 p-0">: {{ $spb->delivered_pic_telp }} </td>
+							</tr>
+						</table>
+					@elseif($spb->type =="SPB Hand Carry" )
+					<strong>{{ ($spb->expedition) ? $spb->expedition->name : '' }}</strong><br>
+						<table class="border-0">
 							<tr>
 								<td class="border-0 p-0">Telp</td>
 								<td class="border-0 p-0">: {{ $spb->delivered_pic_telp }} </td>
@@ -102,28 +115,59 @@
 					<table style="width:100%">
 						<tr>
 							<td style="font-weight:bold;">Jenis SPB </td>
-							<td>: {{ $spb->type }} </td>
+							<td>: {{ $spb->type }} @if($spb->is_pickup == true)- Pick Up @endif </td>
 						</tr>
 						<tr>
 							<td style="font-weight:bold;">Tgl SPB </td>
 							<td>: {{ date('d/m/Y', strtotime($spb->date_transaction)) }} </td>
 						</tr>
 						<tr>
-							<td style="font-weight:bold;">Catatan</td>
-							<td>: {{ $spb->notes }} </td>
+							<td style="font-weight:bold;">Estimasi Tiba </td>
+							<td>: {{ $spb->estimate_receives ? date('d/m/Y', strtotime($spb->estimate_receives)) : ' -' }} </td>
+						</tr>
+						<tr>
+							@if($spb->notes)
+							<td style="font-weight:bold; vertical-align: top;">Catatan</td>
+							<td style="max-width: 300px; word-wrap: break-word;"><div style="vertical-align: top;">:</div><div style="margin-top:-1.2rem !important;margin-left:0.5rem !important;width:250px !important;" class="ms-2"> {!! $spb->notes !!}</div></td>
+							@else
+							<td style="font-weight:bold;">Catatan </td>
+							<td>: {!! $spb->notes !!} </td>
+							@endif
 						</tr>
 					</table>
 				</td>
 			</tr>
 		</table>
 
+		@if($spb->is_pickup == true)
+			<table class="border-0 mt-3">
+				<tr>
+					<td class="border-0" style="width:33.3%">
+						Mohon pick up barang kami di:
+						<br><strong>{{ $spb->pickup_from }}</strong>
+						<table class="border-0">
+							<tr>
+								<td class="border-0 p-0">{{ $spb->pickup_address }}  </td>
+							</tr>
+							<tr>
+								<td class="border-0 p-0">PIC :{{ ' '.$spb->pickup_pic_name. ' - ' .$spb->pickup_pic_telp }} </td>
+							</tr>
+						</table>
+					</td>
+					<td class="border-0" style="width:33.3%"></td>
+					<td class="border-0" style="width:33.3%">
+					</td>
+				</tr>
+			</table>	
+		@endif
+
 		@if($spb->type =="SPB Vendor-Cargo")
 			<table  style="width:100%;">
 				<tr>
 					<td class="border-0" style="width:33.3%">
 						Mohon dikirimkan barang kami kepada: <br>
-						<strong>{{ $spb->expedition }}</strong><br>
-						{{ $spb->expeditionAddress }}
+						<strong>{{ $spb->expedition->name }}</strong><br>
+						{!! $spb->expeditionAddress !!}
 						<table class="border-0">
 							<tr>
 								<td class="border-0 p-0">Up</td>
@@ -157,7 +201,7 @@
 				<tr>
 					<td class="border-0" style="width:33.3%">
 						Mohon dikirimkan barang kami kepada : 
-						<br> {{ $spb->address }}
+						<br> {!! $spb->address !!}
 						<table class="border-0">
 							<tr>
 								<td class="border-0 p-0">Up</td>
@@ -175,8 +219,16 @@
 				</tr>
 			</table>
 		@endif
+		@if($totalPrice >= 250000000)						
+			<p style="font-weight:bold; color:red; width:100%; display:flex; justify-content:flex-end;">* Harga lebih dari 250 juta</p>						
+		@endif
+		@if($spb->jalur_pengiriman)
+			<div class="text-center fa-2x jalur">
+				{{$spb->jalur_pengiriman}}
+			</div>
+		@endif
 
-		Adapun perincian barang yang kami kirim sebagai berikut:
+		<p>Adapun perincian barang yang kami kirim sebagai berikut:</p>
 		<table class="table table-bordered" style="width:100%;">
 			<tr>
 				<th style="width:30px">No</th>
@@ -204,6 +256,7 @@
 								[{{ $data->productCode }}] {{ $data->product }} {!! $data->productPartNumber != NULL ? '<br> PN/Spec: '.$data->productPartNumber : '' !!}
 								 {{ $data->productBrand != NULL ? 'Brand: '.$data->productBrand : '' }}
 								<br>{!! $data->specification !!}
+								<br>@if($data->status_insurance != 0)<small style="color:red">* Item Sudah Di Asuransi</small>@endif
 							</td>
 							<td class="text-center">{{ $data->qtyKoli }} {{ $data->measure }}</td>
 							<td class="text-center">{{ $data->noDPM  }}</td>
@@ -225,16 +278,16 @@
 					<td colspan="10" style="padding:0px !important">
 						<table class="table table-bordered" style="width:100%;margin-top:15px">
 							<tr>
-								<td  class="p-0 text-center" style="width:14.25%;">Prepared by</td>
-								<td  class="p-0 text-center" style="width:14.25%;">Checked by</td>
-								<td  class="p-0 text-center" style="width:14.25%;">Checked by</td>
-								<td  class="p-0 text-center" style="width:14.25%;">Delivered by</td>
-								<td  class="p-0 text-center" style="width:14.25%;">Received by</td>
-								<td  class="p-0 text-center" style="width:14.25%;">Teknisi/Operational</td>
+								<td  class="p-0 text-center" style="width:14%;">Prepared By</td>
+								<td  class="p-0 text-center" colspan="3" style="width:42%;">Checked By</td>
+								<td  class="p-0 text-center" style="width:14%;">Hand Over By</td>
+								<td  class="p-0 text-center" style="width:14%;">Delivered By</td>
+								<td  class="p-0 text-center" style="width:14%;">Received By</td>
 							</tr>
 							<tr>
 								<td></td>
 								<td style="height:80px"></td>
+								<td></td>
 								<td></td>
 								<td><br><br></td>
 								<td><br><br></td>
@@ -243,26 +296,26 @@
 							<tr>
 								<td class="p-0 text-center">{!! $spb->operator != NULL ? $spb->operator : "" !!}</td>
 								<td class="p-0 text-center">{!! $spb->checker != NULL ? $spb->checker : "" !!}</td>
-								<td class="p-0 text-center">DODDIE PRADHONO</td>
+								<td class="p-0 text-center">EDY JAYA SURANTA</td>
+								<td  class="p-0 text-center"></td>
+								<td  class="p-0 text-center"></td>
 								<td  class="p-0 text-center"></td>
 								<td class="p-0 text-center"> {{ $spb->received_pic }}</td>
-								<td  class="p-0 text-center"></td>
 							</tr>
 							<tr>
 								<td class="p-0 text-center text-uppercase">Logistic</td>
 								<td class="p-0 text-center text-uppercase">Superintendent Logistic</td>
 								<td class="p-0 text-center text-uppercase">Log. Manager HO</td>
+								<td  class="p-0 text-center text-uppercase" style="width: 100px !important;">Teknisi/Operational</td>
+								<td  class="p-0 text-center text-uppercase">COURIR</td>
 								<td class="p-0 text-center text-uppercase" >
 									@if($spb->type == 'SPB Vendor') 
-										{{ $supplier->name }}
-									@elseif($spb->type == 'SPB Hand Carry') 
 										{{ $supplier->name }}
 									@else 
 										{{ ($spb->expedition) ? $spb->expedition->name : '' }}
 									@endif
 								</td>
 								<td class="p-0 text-center text-uppercase">Logistic Site</td>
-								<td  class="p-0 text-center"></td>
 							</tr>
 						</table>
 					</td>

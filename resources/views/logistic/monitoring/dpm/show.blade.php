@@ -23,6 +23,7 @@
 <div class="mB-40">
 	<div class="bgc-white p-30 bd">
 	<h6>Monitoring DPM</h6>
+	
 	<hr>
 	<div class="row">
 		<div class="col-sm-12">
@@ -65,7 +66,7 @@
 				<div class="col-sm-8">: {{ idDate($dpm->created_at) }}</div>
 			</div>
 			<div class="row">
-				<label class="col-sm-3">Deskripsi</label>
+				<label class="col-sm-3">Deskripsi/PIC</label>
 				<div class="col-sm-8">: {{ $dpm->description }}</div>
 			</div>
 
@@ -149,13 +150,20 @@
 							@php
 								$no = 1;
 							@endphp
-
 							@foreach ($dpm_items as $item)
 								<tr data-entry-id="{{ $item->id }}">
 									<td>{{ $no }}</td>
-									<td>[{{ $item->productCode }}] - {{ $item->product }} <br><small>PN/SPEC: {{ $item->productPartNumber }} | Brand: {{ $item->productBrand }}</small></td>
+									<td>
+                                        [{{ $item->productCode }}] - {{ $item->product }} <br>
+                                        <small>
+                                            {{ $item->productPartNumber ? 'PN/SPEC :'.$item->productPartNumber : 'PN/SPEC : -' }} <br>
+                                            {{ $item->productBrand ? 'Brand : '. $item->productBrand : 'Brand : -'}}
+                                        </small>
+                                    </td>
 									<td>{!! $item->notes !!}</td>
-									<td>{{ $item->qty }} {{ $item->measure }}</td>
+									<td>{{ $item->qty }} {{ $item->measure }} 
+										{{-- <br> @if(Auth::user()->id == 1) {{getQtyAllBpbItemByPurchaseItem($item->id)}} @endif --}}
+									</td>
 									<td>{{ $item->flag == "normal" ? "Normal" : "Urgent" }} </td>
 									<td>{{ date('d/m/Y',strtotime( $item->needed_on_date)) }}</td>
 									<td>{{ $item->approved }} <br><small>
@@ -171,13 +179,20 @@
 											@endif
 										@endif
 									</td>
-									<td>{!! getStatusItemDPM($item->status,$item->pr_status,$item->po_status,$item->qty_parsial,$dpm->status,$dpm->type) !!}</td>
+									
+									<td>
+										{!! getStatusItemByQty($item->typeDpm, $item->status, $item->statusDpm, $item->pr_status, $item->po_status, $item->statusPr, getTypePoByPurchaseItem($item->id)->type ?? null , getQtyAllPoItemByPurchaseItem($item->id), getQtyAllLpbItemByPurchaseItem($item->id), getQtyAllSpbItemByPurchaseItem($item->id), getQtyAllBpbItemByPurchaseItem($item->id), $item->qty, (($item->qty - getQtyItemPoByPrItemId($item->id) == $item->qty ? 0 : ($item->qty - getQtyItemPoByPrItemId($item->id)))) ?? 0 )!!}
+									</td>
+
 									<td>
 										@if(getDPMLog($item->id) > 0)
 											<a href="#" value="{{ action('Logistic\PurchaseRequestController@getPrItemNotes',['id'=>$item->id]) }}" class="icon-lg modalMd" title="Show Data" data-toggle="modal" data-target="#modalMd"><span class="ti-eye text-danger"></span></a>
 										@else
 											<a href="#" value="{{ action('Logistic\PurchaseRequestController@getPrItemNotes',['id'=>$item->id]) }}" class="icon-lg modalMd" title="Show Data" data-toggle="modal" data-target="#modalMd"><span class="ti-eye text-muted"></span></a>
 										@endif
+										<a value="{{route('logistic.monitoring.item.log',$item->id)}}" class="icon-lg modalMdTimeLine" style="padding-top: 5px; padding-left: 5px;" title="Show Timeline {{$item->product}}" data-toggle="modal" data-target="#modalMdTimeLine">
+                                            <span class="ti-signal text-primary"></span>
+                                        </a>
 									</td>
 								</tr>
 							@php
@@ -246,8 +261,11 @@
 									<tr data-entry-id="{{ $item->id }}" style="background-color:{{ $background }}">
 										<td>{{ $no }}</td>
 										<td>
-											[{{ $item->productCode }}] {{ $item->product }} {!! $item->productPartNumber != NULL ? '<br> PN/Spec: '.$item->productPartNumber : '' !!}
-											<br>{{ $item->productBrand != NULL ? 'Brand: '.$item->productBrand : '' }}
+											[{{ $item->productCode }}] {{ $item->product }} <br>
+											<small>
+												{!! $item->productPartNumber ? 'PN/Spec: '.$item->productPartNumber : 'PN/Spec: -' !!} <br>
+												{{ $item->productBrand ? 'Brand: '.$item->productBrand : 'Brand: -' }}
+											</small>
 										</td>
 										<td>
 											{!! $item->notes !!} 
@@ -256,12 +274,12 @@
 										<td>{{ $item->flag == "normal" ? "Normal" : "Urgent" }} </td>
 										<td>{{ date('d/m/Y',strtotime( $item->needed_on_date)) }}</td>
 										<td>
-											@if($item->po_status == 3 && $item->qty_parsial == 0)
+											@if($item->po_status == 3 && ((($item->qty - getQtyItemPoByPrItemId($item->id) == $item->qty ? 0 : ($item->qty - getQtyItemPoByPrItemId($item->id)))) ?? 0) == 0)
 												<span class="badge badge-danger">PR Closed</span><br>
 												{{ $pr_item->notes }}
 											@endif
-											@if($item->po_status == 3 && $item->qty_parsial != 0)
-												<span class="badge badge-danger">PR Parsial Closed</span> {{ $item->qty_parsial }} <br>
+											@if($item->po_status == 3 && ((($item->qty - getQtyItemPoByPrItemId($item->id) == $item->qty ? 0 : ($item->qty - getQtyItemPoByPrItemId($item->id)))) ?? 0) != 0)
+												<span class="badge badge-danger">PR Parsial Closed</span> {{ $item->qty - getQtyItemPoByPrItemId($item->id) }} <br>
 												{{ $pr_item->notes }}
 											@endif
 										</td>
@@ -290,7 +308,9 @@
 						<div class="bd p-20 mt-5" style="background: #f8f9fa;">
 							<div class="row">
 								<div class="col-sm-12">
-									@if (in_array($item->status, array(2,4,5)))
+									@if($item->status == 2 || $item->status == 4 || $item->status == 5)
+										<a class="btn btn-outline float-right" href="#" title="Print Data" onclick='printExternal("/purchasing/po_print/{{ Hashids::encode($item->id) }}/print")'><i class="ti-printer icon-lg"></i></a>
+									@elseif(isPoPriceAccess())
 										<a class="btn btn-outline float-right" href="#" title="Print Data" onclick='printExternal("/purchasing/po_print/{{ Hashids::encode($item->id) }}/print")'><i class="ti-printer icon-lg"></i></a>
 									@endif
 									<h6 class="font-weight-bold mB-10">{{ $item->doc_no }}</h6>
@@ -329,7 +349,7 @@
 								<thead>
 									<th style="width:30px">No</th>
 									<th>Nama Barang</th>
-									<th>Spesification</th>
+									<th>Catatan</th>
 									<th style="width:100px">Jumlah</th>
 									<th>Harga Satuan</th>
 									<th>Total</th>
@@ -343,18 +363,46 @@
 										@foreach ($po_items as $poitem)
 											<tr>
 												<td>{{ $no }}</td>
-												<td style="width:200px">{{ $poitem->productCode }} - {{ $poitem->product }}
-													{!! $poitem->productPartNumber != NULL ? '<br> PN/Spec: '.$poitem->productPartNumber : '' !!}
-													<br>{{ $poitem->productBrand != NULL ? 'Brand: '.$poitem->productBrand : '' }}
+												<td style="width:400px">[{{ $poitem->productCode }}] {{ $poitem->product }} <br>
+													<small>
+														{!! $poitem->productPartNumber ? 'PN/Spec: '.$poitem->productPartNumber : 'PN/Spec: -' !!} <br>
+														{{ $poitem->productBrand ? 'Brand: '.$poitem->productBrand : 'Brand: -' }}
+													</small>
 												</td>
-												<td style="width:150px">{!! $poitem->specification !!}</td>
+												<td style="width:350px">{!! $poitem->specification !!}</td>
 												<td>{{ $poitem->qty }} {{ $poitem->measure }}</td>
-												<td><div class="currency" data-content="{{ getCurrencySymbol($item->currency) }}"> {{ number_format($poitem->price,2,".",',') }} </div></td>
+												<td>
+													<div class="currency" data-content="{{ getCurrencySymbol($item->currency) }}">
+														<?php
+															if($item->status == 2 || $item->status == 4 || $item->status == 5){
+																echo number_format($poitem->price,2,".",',');
+															}
+															else if (isPoPriceAccess()) {
+																echo number_format($poitem->price,2,".",',');
+															}
+															 else {
+																$price_ = number_format($poitem->price, 2, ".", ",");
+																$price_x = preg_replace('/\d/', 'x', $price_);
+																echo $price_x;
+															}
+														?>
+													</div>
+												</td>
 												<td class="text-right">
 													<div class="currency" data-content="{{ getCurrencySymbol($item->currency) }}">
 														<?php
+														
 															$total= $poitem->price * $poitem->qty;
-															echo number_format($total,2,".",',')
+															if($item->status == 2 || $item->status == 4 || $item->status == 5){
+																echo number_format($total, 2, ".", ",");
+															}
+															else if (isPoPriceAccess()) {
+																echo number_format($total, 2, ".", ",");
+															} else {
+																$formattedTotal = number_format($total, 2, ".", ",");
+																$formattedTotalWithX = preg_replace('/\d/', 'x', $formattedTotal);
+																echo $formattedTotalWithX;
+															}
 														?>
 													</div>
 												</td>
@@ -395,6 +443,11 @@
 										<div class="col-sm-7">: {{ $item->created }} [ {{ idDate($item->created_at) }}]
 										</div>
 									</div>
+									<div class="row">
+										<label class="col-sm-4">Status</label>
+										<div class="col-sm-7">: {!! getStatusLPB($item->status,$item->spb_status) !!}
+										</div>
+									</div>
 								</div>
 								<div class="col-sm-6">
 									<div class="row">
@@ -411,7 +464,7 @@
 									<tr>
 										<th rowspan="2" style="width:50px">No</th>
 										<th rowspan="2" style="width:300px">Nama Barang</th>
-										<th rowspan="2" style="width:300px">Spesifikasi</th>
+										<th rowspan="2" style="width:300px">Catatan</th>
 										<th colspan="2" class="text-center">Jumlah </th>
 										<th rowspan="2" class="text-center">Satuan</th>
 										<th rowspan="2" class="text-center">Harga</th>
@@ -426,17 +479,19 @@
 										@php
 											$no = 1;
 											$subtotal = 0;
-											$lpb_items = getLPBItem($item->id);
+											$lpb_items = getLPBItemMonitor($item->id);
 
 										@endphp
 										@foreach ($lpb_items as $item)
 											<tr>
 												<td>{{ $no }}</td>
 												<td style="width:300px">
-													{{ $item->productCode }} - {{ $item->product }}
-													<br><small>PN/SPEC: {{ $item->productPartNumber }} | Brand: {{ $item->productBrand }}</small>
+													[{{ $item->productCode }}] {{ $item->product }} <br>
+													<small>
+														PN/SPEC: {{ $item->productPartNumber ?? '-' }} <br>Brand: {{ $item->productBrand ?? '-' }}
+													</small>
 												</td>
-												<td>{{ $item->specification }}</td>
+												<td>{!! $item->specification !!}</td>
 												<td>{{ $item->qtyPO }}</td>
 												<td>{{ $item->qty }}</td>
 												<td>{{ $item->measure }}</td>
@@ -483,6 +538,16 @@
 										<label class="col-sm-3">Tipe</label>
 										<div class="col-sm-8">:
 											{{ $item['type'] }}
+											@if($item['is_pickup'] == true)
+												[Pick Up]
+											@endif
+										</div>
+									</div>
+								</div>
+								<div class="col-sm-6">
+									<div class="row">
+										<label class="col-sm-4">Status</label>
+										<div class="col-sm-7">: {!! getStatusSPB($item['status_spb'])!!}
 										</div>
 									</div>
 								</div>
@@ -493,7 +558,7 @@
 						<tr>
 							<th style="width:50px">No</th>
 							<th>Nama Barang</th>
-							<th>Spesifikasi</th>
+							<th>Catatan</th>
 							<th class="text-center">QTY</th>
 							<th class="text-center">PR</th>
 							<th class="text-center">PO</th>
@@ -505,7 +570,8 @@
 					</thead>
 					<tbody>
 							<?php
-								$spb_items=getSPBKoliByLPB($item['spb_id'],$item['lpb_id']);
+								// $spb_items=getSPBKoliByLPB($item['spb_id'],$item['lpb_id']);
+								$spb_items=getSPBKoliByDPM($item['spb_id'],$item['dpm_id']);
 							?>
 
 							@php
@@ -514,8 +580,12 @@
 							@foreach ($spb_items as $data)
 								<tr>
 									<td>{{ $no }}</td>
-									<td>[{{ $data->productCode }}] - {{ $data->product }} <br><small>PN/SPEC: {{ $data->productPartNumber }}  | Brand: {{ $data->productBrand }}</small></td>
-									<td>{{ $data->specification }}</td>
+									<td>[{{ $data->productCode }}] {{ $data->product }} <br>
+										<small>
+											PN/SPEC: {{ $data->productPartNumber ?? '-' }}  <br> Brand: {{ $data->productBrand ?? '-' }}
+										</small>
+									</td>
+									<td>{!! $data->specification !!}</td>
 									<td class="text-center">{{ $data->qtyKoli }} {{ $data->measure }}</td>
 									<td class="text-center">{{ $data->noPR }}</td>
 									<td>{{ $data->noPO }}</td>
@@ -587,7 +657,7 @@
 										<th >QTY</th>
 										<th style="width:150px">Nomor PR</th>
 										<th style="width:150px">Nomor PO</th>
-										<th style="width:150px">Nomor SPB</th>
+										<th style="width:150px">Nomor LPB</th>
 										<th class="text-center">Catatan </th>
 									</tr>
 
@@ -601,7 +671,7 @@
 								    @foreach ($bpb_items_list as $itemlist)
 											<tr>
 												<td>{{ $no }}</td>
-												<td>[{{ $itemlist->productCode }}] - {{ $itemlist->product }} <br><small>PN/SPEC: {{ $itemlist->productPartNumber }} | Brand: {{ $itemlist->productBrand }}</small> <br> <small>Spesifikasi: {{ $itemlist->specification }}</small></td>
+												<td>[{{ $itemlist->productCode }}] - {{ $itemlist->product }} <br><small>PN/SPEC: {{ $itemlist->productPartNumber ?? '-' }} <br> Brand: {{ $itemlist->productBrand ?? '-' }}</small> <br> <small>Spesifikasi: {!! $itemlist->specification ?? '-' !!}</small></td>
 												<td>{{ $itemlist->qty }} {{ $itemlist->measure }}</td>
 												<td>{{ $itemlist->noPR }}</td>
 												<td>{{ $itemlist->noPO }}</td>
@@ -748,6 +818,21 @@
 	</div>
 </div>
 
+<div class="modal fade" id="modalMdTimeLine" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
+    <div class="modal-dialog" role="document" style="max-width: 80%;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalMdTimeLineTitle">TIMELINE ITEM DPM</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body">
+                <div class="modalError"></div>
+                <div id="modalMdTimeLineContent"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
 
 @stop
 
@@ -763,6 +848,28 @@
 		$('.modalMdPO').off('click').on('click', function () {
 			$('#modalMdContentPO').load($(this).attr('value'));
 		});
+
+		$(document).on('click', '.modalMdTimeLine', function (e) {
+            e.preventDefault();
+
+            var url = $(this).attr('value');
+
+            $('#modalMdTimeLineContent').html('');
+            $('.modalError').html('');
+
+            $.ajax({
+                url: url,
+                type: 'GET',
+                dataType: 'html',
+                success: function (response) {
+                    $('#modalMdTimeLineContent').html(response);
+                    $('#modalMdTimeLine').modal('show');
+                },
+                error: function (xhr, status, error) {
+                    $('.modalError').html('<div class="alert alert-danger">Failed to load history item. Please try again later.</div>');
+                }
+            });
+        });
 	});
 
 

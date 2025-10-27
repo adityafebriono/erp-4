@@ -5,8 +5,8 @@
 @endphp
 
 <nav class="navbar navbar-expand-lg bg-white">
-    <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
-        <span class="navbar-toggler-icon"></span>
+    <button class="navbar-toggler border border-secondary" type="button" data-toggle="collapse" data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation" style="padding:0;margin-top:5px;">
+        <span class="navbar-toggler-icon" style="margin-top:10px;"><i class="ti-menu-alt text-secondary"></i></span>
     </button>
 
     <div class="collapse navbar-collapse" id="navbarSupportedContent">
@@ -45,31 +45,54 @@
                             </li>
                         @endcanany
 
-                        @canany(['dpm_monitoring','dpm_monitoring_item','bpb'])
+                        @canany(['dpm_monitoring','dpm_monitoring_item','bpb','lpb_monitoring_item','spb_monitoring_item','bpb_monitoring_item'])
                             <li class="dropdown-submenu dropdown-item">
                                 <a href="#"  data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Monitoring </a>
                                 <ul class="dropdown-menu">
                                     @if ( Gate::allows('dpm_monitoring'))
                                         <li class="dropdown-item"><a href="{{ route('logistic.monitoring.dpm') }}">DPM</a></li>
                                     @endif
+                                    @if ( Auth::user()->dashboard == 1)
+                                        <li class="dropdown-item"><a href="{{ route('logistic.monitoring.dpm_pending') }}">DPM Pending</a></li>
+                                    @endif
                                     @if ( Gate::allows('dpm_monitoring_item'))
                                         <li class="dropdown-item"><a href="{{ route('logistic.monitoring.item') }}">Item DPM</a></li>
+                                    @endif
+                                    @if ( Gate::allows('pr_monitoring_item'))
+                                        <li class="dropdown-item"><a href="{{ route('logistic.monitoring.item_pr') }}">Item PR</a></li>
+                                    @endif
+                                    @if ( Gate::allows('lpb_monitoring_item'))
+                                        <li class="dropdown-item"><a href="{{ route('logistic.monitoring.item_lpb') }}">Item LPB</a></li>
+                                    @endif
+                                    @if (Gate::allows('spb_monitoring_item'))
+                                        <li class="dropdown-item"> <a href="{{ route('logistic.monitoring.item_spb') }}">Item SPB</a> </li>
+                                    @endif
+                                    @if (Gate::allows('bpb_monitoring_item'))
+                                        <li class="dropdown-item"> <a href="{{ route('logistic.monitoring.item_bpb_jakarta') }}">Item BPB Jakarta</a></li>
+                                    @endif
+                                     @if (Gate::allows('bpb_monitoring_item'))
+                                        <li class="dropdown-item"> <a href="{{ route('logistic.monitoring.item_bpb_lokal') }}">Item BPB Lokal</a></li>
                                     @endif
                                 </ul>
                             </li>
                         @endcanany
 
-                        @canany([ 'lpb','spb','bpb'])
+                        @canany([ 'lpb','lpb_monitoring','spb','spb_monitoring','bpb','bpb_monitoring','change_type_po'])
                             <li class="dropdown-submenu dropdown-item">
                                 <a href="#"  data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Delivery</a>
                                 <ul class="dropdown-menu">
-                                    @if ( Gate::allows('lpb'))
+                                    @if (Gate::allows('change_type_po') )
+                                        <li class="dropdown-item">
+                                            <a href="{{ route('logistic.ctp.index') }}">Change Type PO</a>
+                                        </li>
+                                    @endif
+                                    @if ( Gate::allows('lpb') || Gate::allows('lpb_monitoring') )
                                         <li class="dropdown-item"><a href="{{ route('logistic.lpb.index') }}">Laporan Penerimaan Barang (LPB)</a></li>
                                     @endif
-                                    @if ( Gate::allows('spb'))
+                                    @if ( Gate::allows('spb') || Gate::allows('spb_monitoring'))
                                         <li class="dropdown-item"><a href="{{ route('logistic.spb.index') }}">Surat Pengantar Barang (SPB)</a></li>
                                     @endif
-                                    @if ( Gate::allows('bpb'))
+                                    @if ( Gate::allows('bpb') || Gate::allows('bpb_monitoring'))
                                         <li class="dropdown-item"><a href="{{ route('logistic.bpb.index') }}">Bukti Penerimaan Barang (BPB) Jakarta</a></li>
                                         <li class="dropdown-item"><a href="{{ route('logistic.bpb_franco.index') }}">Bukti Penerimaan Barang (BPB) Lokal</a></li>
                                     @endif
@@ -79,13 +102,7 @@
                
 
                         @if ( Gate::allows('asuransi'))
-                            <li class="dropdown-submenu dropdown-item">
-                                <a href="#"  data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Asuransi</a>
-                                <ul class="dropdown-menu">
-                                    <li class="dropdown-item"><a href="{{ route('logistic.insurance_cargo.index') }}">Cargo</a></li>
-                                    <li class="dropdown-item"><a href="{{ route('logistic.insurance_unit.index') }}">Unit</a></li>
-                                </ul>
-                            </li>
+							<li class="dropdown-item"><a href="{{ route('logistic.insurance.index') }}">Asuransi</a></li>
                         @endif
 
                         @canany([
@@ -129,6 +146,12 @@
                         @if ( Gate::allows('approval_dpm'))
                             <li class="dropdown-item">
                                 <a  href="{{ route('approval.purchase.index') }}">Approval DPM</a>
+                            </li>
+                        @endif
+
+                        @if ( Gate::allows('master_data_report'))
+                            <li class="dropdown-item">
+                                <a  href="{{ route('logistic.master_data_report.index') }}">Data Report</a>
                             </li>
                         @endif
 
@@ -187,6 +210,30 @@
                     </ul>
                 </li>
             @endcanany
+
+            @canany([
+                'inventory_asset',
+                ])
+                <li class="dropdown nav-item">
+                    <a class="dropdown-toggle nav-link {{ str_starts_with($route, ADMIN . '.logistic') ? 'active' : '' }}" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                        <span class="title">Inventory Asset</span>
+                    </a>
+                    <ul class="dropdown-menu">
+                        @if ( Gate::allows('inventory_asset'))
+                            <li class="dropdown-item"><a href="{{ route('logistic.parent_inventory_asset.index') }}">Daftar Inventory Asset</a></li>
+                        @endif
+                        @if ( Gate::allows('inventory_asset'))
+                            <li class="dropdown-item"><a href="{{ route('logistic.inventory_asset.index') }}">Inventory Asset Item</a></li>
+                        @endif
+                        {{-- @if ( Gate::allows('user_asset'))
+                            <li class="dropdown-item"><a href="{{ route('logistic.user_inventory_asset.index') }}">User Asset</a></li>
+                        @endif
+                        @if ( Gate::allows('master_user_asset'))
+                            <li class="dropdown-item"><a href="{{ route('logistic.master_user_asset.index') }}">Master User</a></li>
+                        @endif --}}
+                    </ul>
+                </li>
+            @endcanany
             
             @canany([
                 'approval_po',
@@ -204,14 +251,26 @@
                         @if ( Gate::allows('purchase_requisition'))
                             <li class="dropdown-item"><a href="{{ route('purchasing.pr') }}">Purchase Requisition (PR)</a></li>
                         @endif
+                        @if ( Gate::allows('dph'))
+                            <li class="dropdown-item"><a href="{{ route('purchasing.dph.index') }}">Daftar Perbandingn Harga (DPH)</a></li>
+                        @endif
                         @if ( Gate::allows('purchase_order'))
                             <li class="dropdown-item"><a href="{{ route('purchasing.po.index') }}">Purchase Order (PO)</a></li>
+                        @endif
+                        @if ( Gate::allows('circular_invoice'))
+                            <li class="dropdown-item"><a href="{{ route('purchasing.circular_invoice') }}">Sirkular Invoice</a></li>
                         @endif
                         @if ( Gate::allows('monitoring_pr'))
                             <li class="dropdown-item"><a href="{{ route('purchasing.monitoring_pr') }}">Monitoring Item PR</a></li>
                         @endif
+                        @if ( Gate::allows('monitoring_po'))
+                        <li class="dropdown-item"><a href="{{ route('purchasing.monitoring_po') }}">Monitoring Item PO</a></li>
+                        @endif
+                        @if ( Gate::allows('approval_dph'))
+                            <li class="dropdown-item"><a href="{{ route('approval.dph.index') }}">Approval DPH</a></li>
+                        @endif
                         @if ( Gate::allows('approval_po'))
-                            <li class="dropdown-item"><a href="{{ route('approval.po.index') }}">Approval</a></li>
+                            <li class="dropdown-item"><a href="{{ route('approval.po.index') }}">Approval PO</a></li>
                         @endif
                         @if ( Gate::allows('supplier'))
                             <li class="dropdown-item"><a href="{{ route('purchasing.suppliers.index') }}">Supplier</a></li>
@@ -219,7 +278,7 @@
                         @if ( Gate::allows('purchase_setting'))
                             <li class="dropdown-item"><a href="{{ route('purchasing.payment_terms.index') }}">Master</a></li>
                         @endif
-                        <li class="dropdown-item"><a href="{{ route('purchasing.itemslatestprice.index') }}">Daftar Harga Terakhir</a></li>
+                        {{-- <li class="dropdown-item"><a href="{{ route('purchasing.itemslatestprice.index') }}">Daftar Harga Terakhir</a></li> --}}
                     </ul>
                 </li>
             @endcanany

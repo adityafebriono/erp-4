@@ -42,7 +42,7 @@
                 <label for="email" class="col-md-4 col-form-label">Email Address</label>
 
                 <div class="col-md-4">
-                    {!! Form::text('email', old('email'), ['class' => 'form-control', 'placeholder' => '', 'required' => '']) !!}
+                    {!! Form::text('email', old('email'), ['class' => 'form-control', 'placeholder' => '', 'required' => '', 'readonly' => '']) !!}
 
                     @if ($errors->has('email'))
                         <span class="help-block">

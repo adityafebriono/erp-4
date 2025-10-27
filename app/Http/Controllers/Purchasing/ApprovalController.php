@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Purchasing;
 
 use App\Models\Company;
 use App\Models\ApprovalPurchasing;
+use App\Models\ApprovalDph;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use App\Http\Controllers\Controller;
@@ -37,13 +38,14 @@ class ApprovalController extends Controller
         $result = DB::table('companies');
 
        return  DataTables::of($result)
-        ->addColumn('action', function ($result) {
-            $url_edit = "<a href='".route('purchasing.approval.config', ['id' => $result->id])."' title='".trans('Edit')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-settings icon-lg'></span> </a>";  
+       ->addColumn('action', function ($result) {
+            $url_edit_po = "<a style='margin-left: 35px;' href='".route('purchasing.approval.config', ['id' => $result->id])."' title='Edit Approval PO' data-toggle='tooltip' class='btn btn-outline'><span class='ti-file icon-lg '></span><br><small class='ti-settings '>PO</small> </a>";
+            $url_edit_dph = "<a href='".route('purchasing.approval.config_dph', ['id' => $result->id])."' title='Edit Approval DPH' data-toggle='tooltip' class='btn btn-outline'><span class='ti-files icon-lg '></span><br><small class='ti-settings '>DPH</small> </a>";
             return
                 '<div class="btn-group">'
-                 .$url_edit.
+                .$url_edit_dph.$url_edit_po.
                 '</div>';
-        }) 
+        })
         ->editColumn('updated_at', function ($result) {
             return $result->updated_at ? with(new Carbon($result->updated_at))->format('m/d/Y') : '';
         })
@@ -79,6 +81,31 @@ class ApprovalController extends Controller
         ApprovalPurchasing::insert($dataApproval);
         return redirect()->route('purchasing.approval')->with(['success' => 'Config was successful!']);
     }
+    public function config_dph($id)
+    {
+        $company  = Company::findOrFail($id);
+        $approval = ApprovalDph::select('approval_dph.*','users.name as name')
+        ->leftJoin('users', 'users.id', '=', 'approval_dph.user_id')
+        ->where('approval_dph.company_id', $id)
+        ->orderBy('approval_dph.step','ASC')
+        ->get();
+        return view('purchase.master.approval.config_dph', compact('company','approval'));
+    }
 
+    public function store_dph(Request $request)
+    {
+        $delete = ApprovalDph::where('company_id', $request->company_id)->delete();
+        $dataApproval = [];
+        $user = $request->get('user_id');
+        for($i=0;$i < count($user);$i++) {
+            $dataApproval[] = [
+                'user_id'       => $request->get('user_id')[$i],
+                'step'          => $request->get('step')[$i],
+                'company_id'   => $request->company_id,
+            ];
+        }
+        ApprovalDph::insert($dataApproval);
+        return redirect()->route('purchasing.approval')->with(['success' => 'Config Dph was successful!']);
+    }
 
 }

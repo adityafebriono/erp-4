@@ -44,10 +44,18 @@ class PoNotesController extends Controller
                                  ".csrf_field()."
                                 <button class='btn btn-outline text-danger' title='".trans('app.delete_title')."' data-toggle='tooltip'><i class='ti-trash icon-lg'></i></button>
                             </form>";
-            return
-                '<div class="btn-group">'
-                .$url_edit .$url_delete.
-                '</div>';
+			if(Auth::user()->id == 1){
+                return
+                    '<div class="btn-group">'
+                    .$url_edit .$url_delete.
+                    '</div>';
+            }
+            else{
+                return
+                    '<div class="btn-group">'
+                    .$url_edit.
+                    '</div>';
+			}
         })->addColumn('status', function ($result){
             if($result->status==1){
                 return "<span class='badge badge-success'>Aktif</span>";

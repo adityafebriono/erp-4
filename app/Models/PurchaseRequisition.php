@@ -8,7 +8,7 @@ use Auth;
 
 class PurchaseRequisition extends Model
 {
-   
+
    /**
      * The table associated with the model.
      *
@@ -16,7 +16,7 @@ class PurchaseRequisition extends Model
      */
    protected $table = 'purchase_requisitions';
    public $timestamps = false;
-   
+
    protected $primaryKey = 'id';
    protected $guarded = ['id'];
 
@@ -38,7 +38,7 @@ class PurchaseRequisition extends Model
         'projects.name AS project',
         'locations.name AS location',
         'companies.name AS company',
-        'companies.alias AS company_code', 
+        'companies.alias AS company_code',
         'companies.id AS company_id',
         'companies.address AS companyAddress',
         'companies.telp AS companyTelp',
@@ -62,8 +62,8 @@ class PurchaseRequisition extends Model
 
       $query = DB::table('purchase_items')
       ->select('purchase_items.*',
-      'master_item_products.name AS product', 
-      'master_item_products.code AS productCode', 
+      'master_item_products.name AS product',
+      'master_item_products.code AS productCode',
       'master_item_products.part_number AS productPartNumber',
       'master_item_brands.name AS productBrand')
       ->leftJoin('master_item_products', 'master_item_products.id', '=', 'purchase_items.product_id')
@@ -73,7 +73,7 @@ class PurchaseRequisition extends Model
       })
       ->where('purchase_items.pr_id', $id)
       ->where('purchase_items.pr_status', 1)
-      ->where('purchase_items.po_status','!=', 1)
+      ->whereIn('purchase_items.po_status',[0,2])
       ->orderBy('purchase_items.id','ASC')
       ->get();
 
@@ -98,7 +98,7 @@ class PurchaseRequisition extends Model
    public static function getPOItem($id){
 
       $query = DB::table('po_items')
-        ->select('po_items.*','master_item_products.name AS product','purchase_items.notes', 'purchase_items.flag', 'purchase_items.usage', 'purchase_items.needed_on_date', 'purchase_items.notes', 
+        ->select('po_items.*','master_item_products.name AS product','purchase_items.notes', 'purchase_items.flag', 'purchase_items.usage', 'purchase_items.needed_on_date', 'purchase_items.notes',
         'master_item_products.code AS productCode', 'master_item_products.part_number AS productPartNumber','master_item_brands.name AS productBrand')
         ->leftJoin('master_item_products', 'master_item_products.id', '=', 'po_items.product_id')
         ->leftJoin('master_item_brands', 'master_item_products.brand_id', '=', 'master_item_brands.id')
@@ -137,29 +137,38 @@ class PurchaseRequisition extends Model
    public static function getStats($assign_id = null){
 
       $where = '';
+      $whereCompany = '';
       if($assign_id){
           $where =  "
           RIGHT JOIN
-            (SELECT pr_id 
-               FROM purchase_items 
+            (SELECT pr_id
+               FROM purchase_items
                WHERE purchase_items.po_status IN (0,2)
                AND purchase_items.status = 4
                AND purchase_items.assigned_id = ". $assign_id."
                GROUP BY pr_id
             ) t2 ON t2.pr_id = purchase_requisitions.id";
       }
-      
+
+      if(isAdministratorCompany()){
+         $whereCompany = "
+             LEFT JOIN locations ON locations.id = purchase_requisitions.location_id
+            WHERE locations.company_id = ".Auth::user()->company_id;
+      }
+
       $sql = "
 
-          SELECT 
-          COALESCE(SUM(CASE WHEN purchase_requisitions.status = 0 THEN 1 ELSE 0 END),0) AS elevated_po,
+          SELECT
+          COALESCE(SUM(CASE WHEN purchase_requisitions.status = 0 OR purchase_requisitions.status IS NULL THEN 1 ELSE 0 END),0) AS elevated_po,
           COALESCE(SUM(CASE WHEN purchase_requisitions.status = 1 THEN 1 ELSE 0 END),0) AS on_progress,
           COALESCE(SUM(CASE WHEN purchase_requisitions.status = 2 THEN 1 ELSE 0 END),0) AS parsial,
           COALESCE(SUM(CASE WHEN purchase_requisitions.status = 3 THEN 1 ELSE 0 END),0) AS revision,
           COALESCE(SUM(CASE WHEN purchase_requisitions.status = 4 THEN 1 ELSE 0 END),0) AS done,
-          COALESCE(SUM(CASE WHEN purchase_requisitions.status = 5 THEN 1 ELSE 0 END),0) AS close
+          COALESCE(SUM(CASE WHEN purchase_requisitions.status = 5 THEN 1 ELSE 0 END),0) AS close,
+          COALESCE(SUM(CASE WHEN purchase_requisitions.status = 6 THEN 1 ELSE 0 END),0) AS close_parsial
           FROM purchase_requisitions
           $where
+          $whereCompany
       ";
       return DB::select( DB::raw($sql));
 
@@ -206,5 +215,5 @@ class PurchaseRequisition extends Model
    public function reassignItem(){
       return $this->hasMany('App\Models\PurchaseRequestItem','pr_id')->whereIn('po_status',array('0','2'))->whereNotNull('assigned_id')->orderBy('id','ASC');
    }
-  
+
 }

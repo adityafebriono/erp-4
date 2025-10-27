@@ -94,7 +94,7 @@
 					<th style="width:50px">No</th>
 					<th style="width:300px">Nama Barang</th>
 					<th >QTY</th>
-					<th style="width:150px">Nomor PO</th>
+					<th style="width:150px">Nomor DPM</th>
 					<th style="width:150px">Nomor PR</th>
 					<th class="text-center">Catatan </th>
 				</tr>

@@ -20,12 +20,14 @@ use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use Carbon\Carbon;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use Auth;
-
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Http\UploadedFile;
 use Rap2hpoutre\FastExcel\FastExcel;
+use App\Traits\UploadTrait;
 
 class LpbController extends Controller
 {
-
+    use UploadTrait;
     /**
      * Display a listing of User.
      *
@@ -33,66 +35,87 @@ class LpbController extends Controller
      */
     public function index()
     {
-        if (! Gate::allows('lpb')) {
+        if (Gate::allows('lpb') || Gate::allows('lpb_monitoring')) {
+            if(isAdministrator() || isAdmin() ){
+                $location    = DB::table('locations')
+                ->selectRaw("CONCAT (locations.name,' - ', companies.alias) as name, locations.id")
+                ->leftjoin('companies','companies.id','=','locations.company_id')
+                ->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
+            }elseif(isAdministratorCompany()){
+                $location = DB::table('locations')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
+            }elseif(isAdministratorLocation()){
+                $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
+            }else{
+                $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
+            }
+    
+            return view('logistic.lpb.index',compact('location'));
+        }else{
             return abort(401);
         }
-      
-        if(isAdministrator() || isAdmin() ){
-            $location    = DB::table('locations')
-            ->selectRaw("CONCAT (locations.name,' - ', companies.alias) as name, locations.id")
-            ->leftjoin('companies','companies.id','=','locations.company_id')
-            ->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
-        }elseif(isAdministratorCompany()){
-            $location = DB::table('locations')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
-        }elseif(isAdministratorLocation()){
-            $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
-        }else{
-            $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
-        }
 
-        return view('logistic.lpb.index',compact('location'));
     }
 
     public function datatables(Request $request)
     {
-        if (! Gate::allows('lpb')) {
+        if (Gate::allows('lpb') || Gate::allows('lpb_monitoring')) {
+            $data = $request->all();
+
+            if(isAdministrator() || isAdmin() || Gate::allows('lpb_monitoring')) $result  = Lpb::getData($data);
+            else $result = Lpb::getData($data, Auth::user()->id);
+    
+           return  DataTables::of($result)
+            ->addColumn('action', function ($result) {
+                $url_edit = "<a href='".route('logistic.lpb.edit',Hashids::encode($result->id))."' title='".trans('Edit')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-pencil icon-lg'></span> </a>";
+                $url_revisi = "<a href='".route('logistic.lpb.view_revisi',Hashids::encode($result->id))."' title='".trans('Revisi')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-pencil-alt icon-lg text-primary'></span> </a>";
+                $url_view = "<a href='".route('logistic.lpb.show', Hashids::encode($result->id))."' title='".trans('app.show_title')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-eye icon-lg'></span> </a>";
+                $url_delete = "<form class='delete' action='".route('logistic.lpb.delete', ['id' => $result->id])."' method='POST'>
+                                <input type='hidden' name='action' value='delete'>
+                                    ".csrf_field()."
+                                    <button class='btn btn-outline text-danger' title='".trans('app.delete_title')."' data-toggle='tooltip'><i class='ti-trash icon-lg'></i></button>
+                                </form>";
+                $url_rollback = "<form class='delete' action='".route('logistic.lpb.delete', ['id' => $result->id])."' method='POST'>
+                                <input type='hidden' name='action' value='reversal'>
+                                ".csrf_field()."
+                                <button class='btn btn-outline text-danger' title='Kembalikan ke PO' data-toggle='tooltip'><i class='ti-back-left icon-lg'></i></button>
+                            </form>";
+                $url_close = "<form class='update' action='".route('logistic.lpb.close_lpb', ['id' => $result->id])."' method='POST'>
+                    ".csrf_field()."
+                    <button type='button' class='btn btn-outline' title='close LPB' data-toggle='modal' data-target='#closeModal'>
+                        <i class='ti-na text-danger icon-lg'></i>
+                    </button>
+                </form>";
+                $url_upload = '<button title="Upload Dokumen" class="btn btn-sm btn_upload_dokumen_lpb fw-bold" style="background-color: transparent;" data-toggle="modal" data-target="#modalUploadDokumenLpb" data-id="' .  Hashids::encode($result->id) . '"><i class="ti-upload icon-lg"></i></button>';
+    
+    
+                if(GATE::allows('lpb_monitoring')){
+                    return '<div class="btn-group">'.$url_view.'</div>';
+                }else{
+                    if($result->status==0){
+                        return '<div class="btn-group">'.$url_edit .$url_view .$url_delete.'</div>';
+                    }else{
+                        if ($result->status == 3 ){
+                            return '<div class="btn-group">'.$url_view.'</div>';
+                        }else if($result->spb_status==0 && $result->status != 4){
+                            return '<div class="btn-group">'.$url_view.$url_rollback.$url_revisi.((Auth::user()->id == 1 && $result->created_dpm < '2024-03-01') ? $url_close : '').'</div>';
+                        }else{
+                            return '<div class="btn-group">'.$url_view.'</div>';
+                        }
+                    }
+                }
+            })
+            ->editColumn('status', function ($result) {
+                return getStatusLPB($result->status,$result->spb_status);
+            })
+            ->editColumn('created_by', function ($result) {
+                return getUserByID($result->created_by);
+            })
+    
+            ->rawColumns(['action', 'status','created_by'])
+            ->make(true);
+        }else{
             return abort(401);
         }
-
-        $data = $request->all();
-
-        if(isAdministrator() || isAdmin() ) $result  = Lpb::getData($data);
-        else $result = Lpb::getData($data, Auth::user()->id);
-
-       return  DataTables::of($result)
-        ->addColumn('action', function ($result) {
-            $url_edit = "<a href='".route('logistic.lpb.edit',Hashids::encode($result->id))."' title='".trans('Edit')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-pencil icon-lg'></span> </a>";  
-            $url_view = "<a href='".route('logistic.lpb.show', Hashids::encode($result->id))."' title='".trans('app.show_title')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-eye icon-lg'></span> </a>";  
-            $url_delete = "<form class='delete' action='".route('logistic.lpb.delete', ['id' => $result->id])."' method='POST'>
-                                ".csrf_field()."
-                                <button class='btn btn-outline text-danger' title='".trans('app.delete_title')."' data-toggle='tooltip'><i class='ti-trash icon-lg'></i></button>
-                            </form>";
-            $url_rollback = "<form class='delete' action='".route('logistic.lpb.delete', ['id' => $result->id])."' method='POST'>
-                            ".csrf_field()."
-                            <button class='btn btn-outline text-danger' title='Kembalikan ke PO' data-toggle='tooltip'><i class='ti-back-left icon-lg'></i></button>
-                        </form>";
-            if($result->status==0){
-                return '<div class="btn-group">'.$url_edit .$url_view .$url_delete.'</div>';
-            }else{
-                if($result->spb_status==0){
-                    return '<div class="btn-group">'.$url_view.$url_rollback.'</div>';
-                }else{
-                    return '<div class="btn-group">'.$url_view.'</div>';
-                }
-            }
-        })
-        ->editColumn('status', function ($result) {
-            return getStatusData($result->status);
-        })
-       
-        ->rawColumns(['action', 'status'])
-        ->make(true);
-
     }
 
     /**
@@ -102,7 +125,7 @@ class LpbController extends Controller
      */
     public function create( Request $request)
     {
-        
+
         $id = Hashids::decode($request->id);
 
         $po_items = PurchaseOrder::getProductItemLPB($id['0']);
@@ -131,7 +154,7 @@ class LpbController extends Controller
 
         if ($request->get('status')==1) {
             $increment = DB::table('lpb')
-                ->whereYear("publish", date('Y'))
+                ->whereYear("created_at", date('Y'))
                 ->where('location_id', $request->get('location_id'))
                 ->where('status','!=', 0)
                 ->get();
@@ -140,7 +163,7 @@ class LpbController extends Controller
 
             $no_lpb = "LPB-". $request->get('companyCode')."-". $request->get('locationCode')."-".date('my')."-".$num;
             $data['status']    = 1;
-            $data['publish']   = date('Y-m-d');
+            $data['publish']   = date('Y-m-d H:i:s');
 
         }else{
             $no_lpb = "LPB-". $request->get('companyCode')."-". $request->get('locationCode')."-".date('my')."-DRAFT";
@@ -153,7 +176,7 @@ class LpbController extends Controller
         $data['po_id']          = $request->get('po_id');
         $data['created_by']     = Auth::user()->id;
         $data['location_id']    = $request->get('location_id');
-       
+
         DB::beginTransaction();
 
         try {
@@ -170,7 +193,7 @@ class LpbController extends Controller
             $product = $request->get('product_id');
 
             for($i=0;$i < count($product);$i++) {
-            
+
                 if(in_array($request->get('po_item_id')[$i], $request->get('iscreateLPB'))){
                     $dataLPB[] = [
                         'lpb_id'        => $lpb->id,
@@ -179,8 +202,9 @@ class LpbController extends Controller
                         'product_id'    => $request->get('product_id')[$i],
                         'qty'           => $request->get('qty')[$i],
                         'notes'         => $request->get('notes')[$i],
+                        'status'        => 0,
                     ];
-                    
+
                     $ids[]    = $request->get('po_item_id')[$i];
                     if($request->get('qty')[$i] == $request->get('qty_po')[$i]){
                         $cases[]        = "WHEN id = {$request->get('po_item_id')[$i]} THEN 1";
@@ -210,7 +234,7 @@ class LpbController extends Controller
             }else{
                 $dataPO['status'] = '5';
             }
-            
+
             $po = PurchaseOrder::findOrFail($request->get('po_id'));
             $po->update($dataPO);
 
@@ -222,7 +246,7 @@ class LpbController extends Controller
 
             DB::commit();
             return redirect()->route('logistic.lpb.show',Hashids::encode($lpb->id))->with(['success' => 'Pembuatan LPB Berhasil!']);
-      
+
         } catch (\Exception $e) {
 
             DB::rollback();
@@ -232,20 +256,19 @@ class LpbController extends Controller
 
 
     public function show($id)
-    { 
-        if (! Gate::allows('lpb')) {
+    {
+        if (Gate::allows('lpb') || Gate::allows('lpb_monitoring')) {
+            $id = Hashids::decode($id);
+            $lpb         = Lpb::getByID($id['0']);
+            $lpb_items   = Lpb::getProductItem($id['0']);
+            $lpb_history = Lpb::getHistory($id['0']);
+            return view('logistic.lpb.show', compact('lpb', 'lpb_items','lpb_history'));
+        }else{
             return abort(401);
         }
-        $id = Hashids::decode($id);
-
-        $lpb         = Lpb::getByID($id['0']);
-        $lpb_items   = Lpb::getProductItem($id['0']);
-        $lpb_history = Lpb::getHistory($id['0']);
-     
-        return view('logistic.lpb.show', compact('lpb', 'lpb_items','lpb_history'));
     }
 
- 
+
     public function edit($id)
     {
         if (! Gate::allows('lpb')) {
@@ -256,7 +279,7 @@ class LpbController extends Controller
 
         $lpb_items  = Lpb::getProductItem($id['0']);
         $lpb        = Lpb::getByID($id['0']);
-        
+
         $location = DB::table('locations')
         ->select('locations.*', 'companies.alias AS companyCode', 'companies.id AS companyID')
         ->leftJoin('companies', 'companies.id', '=', 'locations.company_id')
@@ -279,13 +302,13 @@ class LpbController extends Controller
 
         if ($request->get('status')==1) {
             $increment = DB::table('lpb')
-                ->whereYear("publish", date('Y'))
+                ->whereYear("created_at", date('Y'))
                 ->where('location_id', $request->get('location_id'))
                 ->where('status','!=', 0)
                 ->get();
 
             $num = sprintf("%'.05d", count($increment) + 1) ;
-           
+
             $doc_no     = explode('-',$lpb->doc_no);
             $location   = $doc_no['2'];
             $company    = $doc_no['1'];
@@ -293,7 +316,7 @@ class LpbController extends Controller
 
             $data['doc_no']    = $no_lpb;
             $data['status']    = 1;
-            $data['publish']   = date('Y-m-d');
+            $data['publish']   = date('Y-m-d H:i:s');
         }else{
             $data['status']        = 0;
             $dataHistory['jenis']  = 'draft';
@@ -325,8 +348,9 @@ class LpbController extends Controller
                 'product_id'    => $request->get('product_id')[$i],
                 'qty'           => $request->get('qty')[$i],
                 'notes'         => $request->get('notes')[$i],
+                'status'        => 0,
             ];
-            
+
             $ids[]    = $request->get('po_item_id')[$i];
 
             if($request->get('qty')[$i] == $request->get('qty_po')[$i]){
@@ -339,7 +363,7 @@ class LpbController extends Controller
                 $qty_parsial [] = "WHEN id = {$request->get('po_item_id')[$i]} THEN ".$qtyParsial;
                 $parsial[]      = '2';
             }
-               
+
         }
 
         $ids        = implode(',', $ids);
@@ -363,7 +387,105 @@ class LpbController extends Controller
         $lpb_history = LpbHistory::create($dataHistory);
 
         return redirect()->route('logistic.lpb.show', Hashids::encode($lpb->id))->with(['success' => 'Pembuatan LPB Berhasil!']);
-        
+
+    }
+
+    public function view_revisi($id)
+    {
+        if (! Gate::allows('lpb')) {
+            return abort(401);
+        }
+
+        $id = Hashids::decode($id);
+
+        $lpb_items  = Lpb::getProductItem($id['0']);
+        $lpb        = Lpb::getByID($id['0']);
+
+        $location = DB::table('locations')
+        ->select('locations.*', 'companies.alias AS companyCode', 'companies.id AS companyID')
+        ->leftJoin('companies', 'companies.id', '=', 'locations.company_id')
+        ->where('locations.id', $lpb->locationID)
+        ->first();
+
+        return view('logistic.lpb.revisi', compact('lpb','lpb_items','location'));
+    }
+
+    public function revisi(Request $request, $id)
+    {
+        if (! Gate::allows('lpb')) {
+            return abort(401);
+        }
+
+        $lpb = Lpb::findOrFail($id);
+        $data = $request->all();
+
+        $data['received_by']    = $request->get('received_by');
+        $data['po_id']          = $request->get('po_id');
+        $data['updated_by']     = Auth::user()->id;
+
+       $lpb->update($data);
+
+       $lpb_items_delete = LpbItem::where('lpb_id',$id)->delete();
+
+        $dataLPB = [];
+        $cases  = [];
+        $parsial = [];
+        $parsialItem = [];
+        $qty_parsial = [];
+        $ids = [];
+
+
+        $product = $request->get('product_id');
+
+        for($i=0;$i < count($product);$i++) {
+            $dataLPB[] = [
+                'lpb_id'        => $lpb->id,
+                'po_item_id'    => $request->get('po_item_id')[$i],
+                'pr_item_id'    => $request->get('pr_item_id')[$i],
+                'product_id'    => $request->get('product_id')[$i],
+                'qty'           => $request->get('qty')[$i],
+                'notes'         => $request->get('notes')[$i],
+                'status'        => 0,
+            ];
+
+            $ids[]    = $request->get('po_item_id')[$i];
+
+            if($request->get('qty')[$i] == $request->get('qty_po')[$i]){
+                $cases[]        = "WHEN id = {$request->get('po_item_id')[$i]} THEN 1";
+                $qty_parsial [] = "WHEN id = {$request->get('po_item_id')[$i]} THEN 0";
+                $parsial[]      = '1';
+            }else{
+                $qtyParsial     = $request->get('qty_po')[$i] - $request->get('qty')[$i];
+                $cases[]        = "WHEN id = {$request->get('po_item_id')[$i]} THEN 2";
+                $qty_parsial [] = "WHEN id = {$request->get('po_item_id')[$i]} THEN ".$qtyParsial;
+                $parsial[]      = '2';
+            }
+
+        }
+
+        $ids        = implode(',', $ids);
+        $cases      = implode(' ', $cases);
+        $qty_parsial= implode(' ', $qty_parsial);
+
+        \DB::update("UPDATE po_items SET lpb_status  = CASE {$cases} END, qty_parsial = CASE {$qty_parsial} END WHERE id in ({$ids})");
+
+        if(in_array('2',$parsial)) {
+            $dataPO['status'] = '4';
+        }else{
+            $dataPO['status'] = '5';
+        }
+        $po = PurchaseOrder::findOrFail($request->get('po_id'));
+        $po->update($dataPO);
+
+        $po_items = LpbItem::insert($dataLPB);
+
+        $dataHistory['lpb_id']   = $lpb->id;
+        $dataHistory['user_id'] = Auth::user()->id;
+        $dataHistory['jenis']  = 'revisi';
+        $lpb_history = LpbHistory::create($dataHistory);
+
+        return redirect()->route('logistic.lpb.show', Hashids::encode($lpb->id))->with(['success' => 'Revisi LPB Berhasil!']);
+
     }
 
     public function delete(Request $request)
@@ -384,7 +506,7 @@ class LpbController extends Controller
         ->where('lpb_items.lpb_id', $lpb->id)
         ->get();
 
-       
+
         $ids = [];
         $dataLPB = [];
         foreach($lpb_item as $val){
@@ -415,79 +537,83 @@ class LpbController extends Controller
             ->update($dataLPB);
         }
 
-        $lpb->delete();
+        if($request->action == 'reversal') $lpb->update(array('status' => 4));
+        else $lpb->delete();
+
         return redirect()->route('logistic.lpb.index')->with(['success' => 'Delete Data Berhasil!']);
 
     }
 
 
     public function search(Request $request)
-    { 
-        if (! Gate::allows('lpb')) {
+    {
+        if (Gate::allows('lpb') || Gate::allows('lpb_monitoring')) {
+            $query = "location_id=".$request->get('location_id')."&start_date=".$request->get('start_date')."&end_date=". $request->get('end_date');
+            $data = $request->all();
+            $search = "Cari Berdasarkan: ";
+    
+            if($request->input('location_id')) $search .= "<strong> Lokasi: </strong>".getDataByID('locations',$request->input('location_id'))->name;
+            $search .= "<strong> Periode: </strong>".$request->input('start_date'). " - ". $request->input('end_date');
+    
+            if(isAdministrator()){
+                $location    = DB::table('locations')
+                ->selectRaw("CONCAT (locations.name,' - ', companies.alias) as name, locations.id")
+                ->leftjoin('companies','companies.id','=','locations.company_id')
+                ->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
+            }elseif(isAdministratorCompany()){
+                $location = DB::table('locations')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
+            }elseif(isAdministratorLocation()){
+                $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
+            }else{
+                $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
+            }
+    
+            return view('logistic.lpb.search', compact('data','location', 'search','query'));
+        }else{
             return abort(401);
         }
-        
-        $query = "location_id=".$request->get('location_id')."&start_date=".$request->get('start_date')."&end_date=". $request->get('end_date');
-        $data = $request->all();
-        $search = "Cari Berdasarkan: ";
-  
-        if($request->input('location_id')) $search .= "<strong> Lokasi: </strong>".getDataByID('locations',$request->input('location_id'))->name;
-        $search .= "<strong> Periode: </strong>".$request->input('start_date'). " - ". $request->input('end_date');
 
-        if(isAdministrator()){
-            $location    = DB::table('locations')
-            ->selectRaw("CONCAT (locations.name,' - ', companies.alias) as name, locations.id")
-            ->leftjoin('companies','companies.id','=','locations.company_id')
-            ->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
-        }elseif(isAdministratorCompany()){
-            $location = DB::table('locations')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
-        }elseif(isAdministratorLocation()){
-            $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
-        }else{
-            $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
-        }
-
-        return view('logistic.lpb.search', compact('data','location', 'search','query'));
     }
 
-
-
     public function print($id, $type)
-    { 
-        
+    {
+
         $id = Hashids::decode($id);
 
         $lpb = Lpb::getByID($id);
         $lpb_items   = Lpb::getProductItem($id['0']);
         return view('logistic.lpb.print', compact('lpb', 'lpb_items'));
-       
+
     }
 
 
     public function detail($id)
-    { 
-        if (! Gate::allows('lpb')) {
+    {
+        if (Gate::allows('lpb') || Gate::allows('lpb_monitoring')) {
+            
+            $lpb         = Lpb::getByID($id);
+            $lpb_items   = Lpb::getProductItem($id);
+            $lpb_history = Lpb::getHistory($id);
+    
+            return view('logistic.lpb.detail', compact('lpb', 'lpb_items','lpb_history'))->renderSections()['content'];
+
+        }else{
             return abort(401);
         }
 
-        $lpb         = Lpb::getByID($id);
-        $lpb_items   = Lpb::getProductItem($id);
-        $lpb_history = Lpb::getHistory($id);
-     
-        return view('logistic.lpb.detail', compact('lpb', 'lpb_items','lpb_history'))->renderSections()['content'];
     }
 
 
     public function export(Request $request)
     {
-        
+
         $data = $request->all();
 
         $query = DB::table('lpb')
         ->select('lpb.*',
         'po.doc_no as po_no',
-        'purchase_requisitions.dpm_no AS dpm_no', 
-        'purchase_requisitions.doc_no AS pr_no', 
+        'purchase_requisitions.dpm_no AS dpm_no',
+        'purchase_requisitions.doc_no AS pr_no',
         'departments.name AS department'
         )
         ->leftJoin('po', 'po.id', '=', 'lpb.po_id')
@@ -523,6 +649,7 @@ class LpbController extends Controller
                     'Department'        => $data->department,
                     'Penerima'          => $data->received_by,
                     'Tanggal Input'     => dateTextMySQL2ID($data->created_at),
+                    'Status'            => getStatusLPB($data->status,$data->spb_status,'row'),
                 ];
             });
         }
@@ -577,8 +704,17 @@ class LpbController extends Controller
 
         return  DataTables::of($result)
         ->addColumn('action', function ($result) {
-            $url_add = "<a href='".route('logistic.lpb.create', ['id' => Hashids::encode($result->id)])."' data-toggle='tooltip' class='btn btn-danger btn-sm font-weight-bold'><span class='ti-file'></span> BUAT LPB </a>";  
+            if($result->price_term == 'FRANCO' && $result->price_term_location == 'JAKARTA' && Gate::allows('created_lpb')){
+                $url_add = "<a href='".route('logistic.lpb.create', ['id' => Hashids::encode($result->id)])."' data-toggle='tooltip' class='btn btn-danger btn-sm font-weight-bold'><span class='ti-file'></span> BUAT LPB </a>";
+            }else if($result->price_term == 'FRANCO' && ($result->price_term_location == 'TERNATE' || $result->price_term_location == 'BITUNG' || $result->price_term_location == 'LAMONGAN')){
+                $url_add = "<a href='".route('logistic.lpb.create', ['id' => Hashids::encode($result->id)])."' data-toggle='tooltip' class='btn btn-danger btn-sm font-weight-bold'><span class='ti-file'></span> BUAT LPB </a>";
+            }else{
+                $url_add = '<button type="button" class="btn btn-primary" data-toggle="modal" data-target="#exampleModal"><span class="ti-eye"></span></button>';
+            }
             return '<div class="btn-group">'.$url_add.'</div>';
+        })
+        ->addColumn('price_term_location', function ($result) {
+            return $result->price_term.' '.$result->price_term_location;
         })
         ->addColumn('status', function ($result) {
             return getStatusPOLPB($result->status);
@@ -590,5 +726,64 @@ class LpbController extends Controller
         ->make(true);
     }
 
+    public function close(Request $request, $id)
+    {
+        $lpb  = LPB::findOrFail($id);
+        $dataLPB['status'] = '3';
+        $dataLPB['closed_by'] = Auth::user()->id;
+        $dataLPB['closed_at'] = Carbon::now();
+        $dataLPB['reason'] = $request->get('reason');
+        $lpb->update($dataLPB);
 
+        if(isAdministrator() || isAdmin() ){
+            $location    = DB::table('locations')
+            ->selectRaw("CONCAT (locations.name,' - ', companies.alias) as name, locations.id")
+            ->leftjoin('companies','companies.id','=','locations.company_id')
+            ->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
+
+        }elseif(isAdministratorCompany()){
+            $location = DB::table('locations')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
+        }elseif(isAdministratorLocation()){
+            $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
+        }else{
+            $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
+        }
+
+        return redirect()->route('logistic.lpb.index',compact('location'))->with(['success' => 'Close Data LPB Berhasil!']);
+    }
+
+    public function getDokumenLpbById($id){
+        $id_ = Hashids::decode($id);
+        $result = DB::table('lpb')
+        ->select('*')
+        ->where('id','=',$id_)
+        ->first();
+        return response()->json($result);
+    }
+    public function uploadDokumenLpb(Request $request)
+    {
+        if (! Gate::allows('lpb')) {
+            return abort(401);
+        }
+
+        $id = $request->get('lpb_id');
+        $lpb = Lpb::findOrFail($id);
+        $data = $request->all();
+        if ($request->hasFile('attachment_file')) {
+            $file = $request->file('attachment_file');
+            $name = 'LPB-'.time();
+            $folder = '/uploads/lpb/attachment_lpb/'.date('Y').'/';
+            $filePath = $folder . $name. '.' . $file->getClientOriginalExtension();
+            $this->uploadOne($file, $folder, 'public', $name);
+            $data['attachment_file'] = $filePath;
+
+            $dataHistory['lpb_id'] = $lpb->id;
+            $dataHistory['user_id'] = Auth::user()->id;
+            $dataHistory['jenis'] = 'update_dokumen';
+            $history = LpbHistory::create($dataHistory);
+        }
+        $lpb->update($data);
+
+        return redirect()->route('logistic.lpb.index')->with('success', 'Update Attachment Dokumen <a href="' . route('logistic.lpb.show', Hashids::encode($lpb->id)) . '" title="' . trans('app.show_title') . '" data-toggle="tooltip">'.$lpb->doc_no.'</a> Berhasil');
+    }
 }

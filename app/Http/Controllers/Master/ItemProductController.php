@@ -78,10 +78,13 @@ class ItemProductController extends Controller
             
             if( auth()->user()->can('master.product-action') ){
                 $action .= "<a href='".route('master.item_products.edit', Hashids::encode($result->id))."' title='".trans('Edit')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-pencil icon-lg'></span> </a>";
-                $action .= "<form class='delete' action='".route('master.item_products.delete', ['id' => $result->id])."' method='POST'>
-                            ".csrf_field()."
-                            <button class='btn btn-outline text-danger' title='".trans('app.delete_title')."' data-toggle='tooltip'><i class='ti-trash icon-lg'></i></button>
-                        </form>";
+                
+                if(Auth::user()->id == 1){
+                    $action .= "<form class='delete' action='".route('master.item_products.delete', ['id' => $result->id])."' method='POST'>
+                                ".csrf_field()."
+                                <button class='btn btn-outline text-danger' title='".trans('app.delete_title')."' data-toggle='tooltip'><i class='ti-trash icon-lg'></i></button>
+                            </form>";
+                }
             }
             return
                 '<div class="btn-group">'
@@ -484,10 +487,15 @@ class ItemProductController extends Controller
             ->where('master_item_products.status', 1)
             ->whereNull('master_item_products.deleted_at')
             ->where(function ($query) use ($request) {
-                $query
-                ->where('master_item_products.name', 'ilike','%'.$request->q.'%')
-                ->orWhere('master_item_products.code', 'ilike','%'.$request->q.'%')
-                ->orWhere('master_item_products.part_number', 'ilike','%'.$request->q.'%');
+                $keywords = explode(' ', $request->q);
+                foreach ($keywords as $keyword) {
+                    $query->where(function ($query) use ($keyword) {
+                        $query->where('master_item_products.name', 'ilike', '%' . $keyword . '%')
+                        ->orWhere('master_item_products.code', 'ilike', '%' . $keyword . '%')
+                        ->orWhere('master_item_products.part_number', 'ilike', '%' . $keyword . '%')
+                        ->orWhere('master_item_brands.name', 'ilike', '%' . $keyword . '%');
+                    });
+                }
             })
             ->when(!empty($category), function ($query) use ($category) {
                 return $query->whereIn('master_item_products.item_id', $category);
@@ -563,5 +571,217 @@ class ItemProductController extends Controller
 
         }
     }
+
+    // Create Multiple Paga
+    public function create_multiple()
+    {
+        $item = MasterItem::selectRaw("CONCAT(name, ' (', code, ')') as level2, id")
+            ->orderBy('level2', 'ASC')
+            ->get()
+            ->pluck('level2', 'id')
+            ->prepend('Silahkan Pilih...', '');
+        
+        $measure    = DB::table('measures')->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan Pilih...', '');
+        $brand      = DB::table('master_item_brands')->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan Pilih...', '');
+
+        return view('master.product.create_multiple', compact('item', 'measure', 'brand'));
+    }
+
+    // Store Multiple
+    public function store_multiple(Request $request)
+    {
+        $request->validate([
+            'item_id' => 'required|integer',
+            'name.*' => 'required|string',
+            'part_number.*' => 'nullable|string',
+            'brand_id.*' => 'nullable|string',
+            'measure_id.*' => 'required|integer',
+            'measure_inventory.*' => 'required|integer',
+            'conversion.*' => 'required|numeric',
+        ]);
+
+        $item = DB::table('master_items')->where('id', $request->item_id)->first();
+        if (!$item) {
+            return redirect()->back()->withErrors(['Item tidak ditemukan.']);
+        }
+
+        // Kode
+        $lastProduct = DB::table('master_item_products')
+            ->where('item_id', $request->item_id)
+            ->orderBy('code', 'desc')
+            ->first();
+
+        $startIncrement = 1;
+        if ($lastProduct) {
+            $increment = explode('-', $lastProduct->code);
+            $startIncrement = isset($increment[1]) ? intval($increment[1]) + 1 : 1;
+        } else {
+            $productCount = DB::table('master_item_products')->where('item_id', $request->item_id)->count();
+            $startIncrement = $productCount + 1;
+        }
+
+        $errors = [];
+        foreach ($request->name as $i => $name) {
+            // Cek Duplikasi Kode
+            $isDuplicate = MasterItemProduct::cekProductName(
+                strtoupper($name),
+                $request->part_number[$i],
+                $request->measure_id[$i],
+                $request->item_id,
+                $request->category_id[$i] ?? null,
+                $request->brand_id[$i] ?? null
+            )->count();
+
+            if ($isDuplicate > 0) {
+                $errors[] = "Produk ke-" . ($i + 1) . " duplikat. Silakan periksa kembali.";
+                continue;
+            }
+
+            // Generate Kode
+            $num = sprintf("%'.05d", $startIncrement++);
+            $code = $item->code . '-' . $num;
+
+            MasterItemProduct::create([
+                'item_id' => $request->item_id,
+                'code' => $code,
+                'name' => strtoupper($name),
+                'part_number' => $request->part_number[$i],
+                'brand_id' => $request->brand_id[$i] ?? null,
+                'measure_id' => $request->measure_id[$i],
+                'measure_inventory' => $request->measure_inventory[$i],
+                'conversion' => $request->conversion[$i],
+                'description' => $request->description[$i] ?? null,
+                'status' => 1,
+                'created_by' => Auth::user()->id,
+            ]);
+        }
+
+        if (!empty($errors)) {
+            return redirect()->back()->withErrors($errors)->withInput();
+        }
+
+        return redirect()->route('master.item_products.index')->with('success', 'Multiple items successfully added!');
+    }
+
+    public function getPartNumber($cat_id)
+    {
+        return MasterItemProduct::where('category_id', $cat_id)->pluck('part_number', 'id');
+    }
+
+    // Suggestion Product Name
+    // public function getProductbyName(Request $request)
+    // {
+
+    //     $q = strlen($request->q);
+    //     $result='';
+    //     if ($request->has('q') && $q > 3) {
+    //         $query = DB::table('master_item_products')
+    //         ->select('master_item_products.*', 'measures.name AS measure','master_items.name AS item')
+    //         ->leftJoin('master_items', 'master_item_products.item_id', '=', 'master_items.id')
+    //         ->leftJoin('measures', 'master_item_products.measure_id', '=', 'measures.id')
+    //         ->where('master_item_products.name', 'ilike','%'.$request->q.'%')
+    //         ->where('master_item_products.status', 1)
+    //         ->whereNull('master_item_products.deleted_at')
+    //         ->get();
+    //         if(count($query) > 0){
+    //         $result = '<div class="alert alert-danger">';
+    //         $result .= '<table class="table table-fixed-header" style="font-size:11px">';
+    //         $result .= "
+    //                     <thead>
+    //                         <tr style='border:none'>
+    //                             <th colspan='3' style='border:none; font-weight:bold; text-align:center color:black; font-size:18px;'>
+    //                                 Daftar Produk Sejenis yang terdapat di Master Produk
+    //                             </th>
+    //                         </tr>
+    //                         <tr>
+    //                             <th>Nama Produk</th>
+    //                             <th>Satuan</th>
+    //                             <th>Kategori</th>
+    //                         </tr>
+    //                     </thead>
+    //                     <tbody>
+    //                     ";
+    //         foreach ($query as $val) {
+    //             $part_number = '';
+    //             if ($val->part_number != null){
+    //                 $part_number = '<br>PN:'.$val->part_number;
+    //             }
+
+    //             $result .= "<tr>
+    //                     <td style='padding:2px;'>[".$val->code."] ".$val->name.$part_number."</td>
+    //                     <td style='padding:2px;'>".$val->measure."</td>
+    //                     <td style='padding:2px;'>".$val->item."</td>
+    //                 </tr>
+    //                 ";
+    //         }
+    //         $result .= '</tbody></table></div></div>';
+    //         echo $result;
+    //         }else{
+    //             echo $result;
+    //         }
+    //     }else{
+    //         echo $result;
+    //     }
+    // }
+
+    // Suggestion Product Part Number
+    public function getProductbyPartNumber(Request $request)
+    {
+
+        $q = strlen($request->q);
+
+        $result='';
+        if ($request->has('q') && $q > 3) {
+
+            $query = DB::table('master_item_products')
+            ->select('master_item_products.*', 'measures.name AS measure','master_items.name AS item')
+            ->leftJoin('master_items', 'master_item_products.item_id', '=', 'master_items.id')
+            ->leftJoin('measures', 'master_item_products.measure_id', '=', 'measures.id')
+            ->where('master_item_products.part_number', 'ilike','%'.$request->q.'%')
+            ->where('master_item_products.status', 1)
+            ->whereNull('master_item_products.deleted_at')
+            ->get();
+
+            if(count($query) > 0){
+            $result = '<div class="alert alert-danger">';
+            $result .= '<table class="table table-fixed-header" style="font-size:11px">';
+            $result .= "
+                        <thead>
+                            <tr style='border:none'>
+                                <th colspan='3' style='border:none; font-weight:bold; text-align:center color:black; font-size:18px;'>
+                                    Daftar PN/SPEC Sejenis yang terdapat di Master Produk
+                                </th>
+                            </tr>
+                            <tr>
+                                <th>Nama Produk</th>
+                                <th>Satuan</th>
+                                <th>Kategori</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        ";
+            foreach ($query as $val) {
+                $part_number = '';
+                if ($val->part_number != null){
+                    $part_number = '<br>PN:'.$val->part_number;
+                }
+
+                $result .= "<tr>
+                        <td style='padding:2px;'>[".$val->code."] ".$val->name.$part_number."</td>
+                        <td style='padding:2px;'>".$val->measure."</td>
+                        <td style='padding:2px;'>".$val->item."</td>
+                    </tr>
+                    ";
+            }
+            $result .= '</tbody></table></div></div>';
+            echo $result;
+            }else{
+                echo $result;
+            }
+        }else{
+            echo $result;
+        }
+    }
+    
 
 }

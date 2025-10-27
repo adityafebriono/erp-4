@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('page-header')
-    DPM 
+    DPM
 @endsection
 
 @section('breadcrumbs')
@@ -75,13 +75,18 @@
                 <div class="col">
                     <label></label>
                     <button type="submit" class="btn btn-primary mt-3 text-uppercase" id="btn-filter">FILTER</button>
+
                     <button type="submit" class="btn btn-success mt-3 text-uppercase" id="btn-export">EXPORT DATA</button>
+
+                    @if(Auth::user()->id == 231 || Auth::user()->id == 1)
+                    <button type="submit" class="btn btn-warning mt-3 text-uppercase" id="btn-export-new">EXPORT DATA NEW FORMAT</button>
+                    @endif
                     <button type="submit" class="btn btn-danger mt-3 text-uppercase fsz-sm fw-600"  id="btn-export-history">EXPORT HISTORICAL APPROVAL</button>
                 </div>
             </div>
         </form>
-    </div>  
-  
+    </div>
+
     <p>{!! $search !!}</p>
     <div class="table-responsive mt-4">
         <table id="dataTables" class="table table-striped table-bordered" cellspacing="0" width="100%">
@@ -92,10 +97,27 @@
                     <th>Project</th>
                     <th>Dibuat Oleh</th>
                     <th>Tgl Input</th>
+                    <th>Status</th>
                     <th></th>
                 </tr>
             </thead>
         </table>
+    </div>
+</div>
+
+<div class="modal fade" id="modalAlasanReject" tabindex="-1" role="dialog" aria-labelledby="modalAlasanReject" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalAlasanReject">Reject DPM</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div id="detailmMdalAlasanReject"></div>
+            </div>
+        </div>
     </div>
 </div>
 
@@ -104,6 +126,49 @@
 
 @section('js')
     <script>
+
+    $(document).on('click', '.btn-reject-dpm', function() {
+        var dpm_id = $(this).data('id');
+        var url = "{{ route('purchase_request.getDpmRejectById', ['id' => ':id']) }}".replace(':id', dpm_id);
+        $.ajax({
+            url: url,
+            method: 'GET',
+            success: function(response) {
+                $('#detailmMdalAlasanReject').html(`
+                    <div style="display: flex; justify-content: flex-start; margin-bottom: 10px;">
+                        <span style="font-weight: bold; margin-right: 10px; min-width: 120px;">NO DPM</span>
+                        <span style="flex-grow: 1; text-align: left;">: ${response.doc_no}</span>
+                    </div>
+                    <form action="{{ route('purchase_request.reject', ['id' => 'ID_PLACEHOLDER']) }}" method="POST" enctype="multipart/form-data">
+                        @csrf
+                        <input name="dpm_id" type="hidden" value="${response.id}" />
+                        <div style="display: flex; justify-content: flex-start; margin-bottom: 10px;">
+                            <span style="font-weight: bold; margin-right: 10px; min-width: 120px;">Alasan Reject</span>
+                            <span style="flex-grow: 1; text-align: left;">
+                                <input class="form-control" name="alasan_reject" type="text" value="" />
+                            </span>
+                        </div>
+                        <div style="display: flex; justify-content: flex-end; margin-top: 10px;">
+                            <button class="btn btn-danger" type="submit">Reject</button>
+                        </div>
+                    </form>
+                `);
+
+                $('#rejectForm').on('keydown', 'input', function(event) {
+                    if (event.key === 'Enter') {
+                        event.preventDefault();
+                    }
+                });
+
+                $('#detailmMdalAlasanReject form').attr('action', function(i, val) {
+                    return val.replace('ID_PLACEHOLDER', response.id);
+                });
+            },
+            error: function() {
+                $('#detailmMdalAlasanReject').html('<p>Error loading DPM details.</p>');
+            }
+        });
+    });
     $(document).ready(function() {
 
         $('#dataTables').DataTable({
@@ -117,6 +182,7 @@
                 {data: 'project', name: 'projects.name'},
                 {data: 'created', name: 'users.name'},
                 {data: 'updated_at', name: 'updated_at', searchable: false},
+                {data: 'status', name: 'status', searchable: false},
                 {data: 'action', name: 'action', orderable: false, searchable: false}
             ],
             "order": [[ 4, "desc" ]]
@@ -172,6 +238,14 @@
             }
         });
 
+        $('#btn-export-new').click( function(e) {
+            e.preventDefault();
+            $('form#form').attr('action',"{{ route('purchase_request.export_new') }}");
+            if($('form#form').valid()){
+                $('form#form').submit();
+            }
+        });
+
         $('#btn-export-history').click( function(e) {
             e.preventDefault();
             $('form#form').attr('action',"{{ route('purchase_request.export_historical') }}");
@@ -179,7 +253,34 @@
                 $('form#form').submit();
             }
         });
-
     });
+
+    $(document).on('click', ".rejectBtn_", function(e) {
+        var _this = $(this);
+        var form = _this.parents('form');
+        e.preventDefault();
+        if (form.valid() ) {
+            Swal.fire({
+                title: 'REJECT DPM',
+                text: 'Apakah anda yakin melanjutkan ini?',
+                type: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                cancelButtonColor: '#6c757d',
+                confirmButtonClass: 'btn btn-danger',
+                cancelButtonClass: 'btn btn-primary',
+                confirmButtonText: 'Ya, Reject',
+                cancelButtonText: 'Batal',
+                reverseButtons: true
+            }).then(res => {
+                if (res.value) {
+                    _this.closest("form").submit();
+                }
+            });
+        }
+    });
+
+
+
 </script>
 @stop

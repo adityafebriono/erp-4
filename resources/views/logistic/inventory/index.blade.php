@@ -28,11 +28,18 @@
                         <input type="hidden" name="inv_id">
                         <button type="submit" class="btn btn-danger text-uppercase border ml-2">INPUT TTB</button>
                     </form>
-                    <form class="form-horizontal" action="{{ route('logistic.dpm.create')}}" method='GET' id='formDPM'>
+					@if(Gate::allows('adjustment'))
+                        <form class="form-horizontal" action="{{ route('logistic.inventory.adjustment_merge') }}" method="GET" id="formAdjMerge">
+                            {{ csrf_field() }}
+                            <input type="hidden" name="inv_id">
+                            <button type="submit" class="btn btn-warning text-uppercase border ml-2">ADJUSTMENT</button>
+                        </form>
+					@endif 
+                    {{-- <form class="form-horizontal" action="{{ route('logistic.dpm.create')}}" method='GET' id='formDPM'>
                         {{ csrf_field() }}
                         <input type="hidden" name="inv_id">
                         <button type="submit" class="btn btn-success text-uppercase border ml-2">INPUT DPM</button>
-                    </form>
+                    </form> --}}
                     <a  href="#" data-toggle="dropdown" class="dropdown-toggle btn border ml-2 float-right text-uppercase fsz-sm fw-600 mr-2 ">
                          AKSI LAINNYA
                     </a>
@@ -83,6 +90,26 @@
                             </a>
                          </li>
                     </ul>
+                    @if(Gate::allows('print_qr_inventory'))
+                        <form id="formPrintUkuran" target="_blank" action="{{ route('logistic.inventory.print_merge') }}"
+                            method="GET">
+                            @csrf
+                            <input type="hidden" name="inv_id">
+                            <input type="hidden" name="ukuran" id="ukuranInput" value="36">
+                            <div class="dropdown">
+                                <button class="btn border float-right dropdown-toggle" type="button" id="dropdownUkuranBtn"
+                                    data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                    <i class="fa fa-qrcode icon-lg"></i> Print QR
+                                </button>
+                                <div class="dropdown-menu" aria-labelledby="dropdownUkuranBtn">
+                                    <a class="dropdown-item ukuran-option" href="#" data-ukuran="24">Print QR 24
+                                        mm</a>
+                                    <a class="dropdown-item ukuran-option" href="#" data-ukuran="36">Print QR 36
+                                        mm</a>
+                                </div>
+                            </div>
+                        </form>
+                    @endif        
                 </div>
                 <a  href="#" class="btn btn-outline border-dark fsz-sm fw-600  float-right mr-2 " data-toggle="collapse" data-target="#export">
                     <i class="fa fa-file-excel-o text-success"></i>  Export Data
@@ -92,6 +119,9 @@
                 </a>
                 <a href="#" class="btn btn-outline border-dark fsz-sm fw-600  float-right mr-2 " data-toggle="collapse" data-target="#filter">
                     <i class="ti-search"></i> Pencarian
+                </a>
+                <a href="{{ route('logistic.inventory.scan_qr')}}" class="btn btn-outline border-dark fsz-sm fw-600  float-right mr-2 ">
+                    <i class="ti-camera"></i> Scan QR
                 </a>
             </div>
             <hr>
@@ -129,6 +159,10 @@
                                     <option value="Urgent Order">Urgent Order</option>
                                     <option value="Safe Stock">Safe Stock</option>
                                 </select>
+                            </div>
+                            <div class="col-sm-3">
+                                <label for="soh">SOH</label> <br>
+                                <input value="ADA" type="checkbox" id="stock_onhand" name="stock_onhand" style="transform: scale(2); margin-top:10px;margin-left:10px;">
                             </div>
                         </div>
                     </div>
@@ -302,9 +336,15 @@
                     <strong>INFO ! </strong> Checklist Item untuk Input TTB, DPM, Konversi atau Return Out maksimal 25 Item.
                     <br> <label class='badge badge-success' style="padding: .1em .4em;">&nbsp;</label> Fast Moving
                     <label class='ml-3 badge badge-danger' style="padding: .1em .4em;">&nbsp;</label> Slow Moving
-                    <label class='ml-3 badge badge-dark' style="padding: .1em .4em;">&nbsp;</label> Dead Stock
+                    <label class='ml-3 badge badge-dark' style="padding: .1em .4em;">&nbsp;</label> Dead Stock <br><br>
+                    <span>
+                        <strong>
+                            - KODE PRODUK DENGAN WARNA TEXT BIRU MENUNJUKKAN BAHWA QR CODE UNTUK KODE PRODUK TERSEBUT TELAH DICETAK. <br>
+                            - KODE PRODUK DENGAN WARNA TEXT HIJAU MENUNJUKKAN BAHWA QR CODE UNTUK KODE PRODUK TERSEBUT TELAH DICETAK DAN DI TEMPEL.
+                        </strong>
+                    </span>
                 </div>
-                <table id="dataTables" class="table table-bordered" cellspacing="0" width="100%">
+                <table id="dataTables" class="table table-bordered table-hover" cellspacing="0" width="100%">
                     <thead>
                         <tr>
                             <th></th>
@@ -392,9 +432,9 @@
                 {data: 'productCode', name: 'master_item_products.code'},
                 {data: 'productName', name: 'master_item_products.name'},
                 {data: 'productPartNumber', name: 'master_item_products.part_number'},
-                {data: 'unit', name: 'unit', searchable: false},
+                {data: 'unit', name: 'measures.name', searchable: true},
                 @if(isAdministrator() || isAdministratorCompany() || isLocationAdministrator() ||  isEmployeeAdministrator() )
-                    {data: 'location', name: 'location', searchable: false},
+                    {data: 'location', name: 'locations.name', searchable: true},
                 @endif
                 {data: 'initial', name: 'initial', searchable: false},
                 {data: 'in', name: 'in', searchable: false},
@@ -404,7 +444,9 @@
                 {data: 'stock_max', name: 'stock_max', searchable: false},
                 {data: 'status', name: 'status', searchable: false},
                 {data: 'updated_at', name: 'updated_at', searchable: false},
-                {data: 'action', name: 'action', orderable: false, searchable: false}
+                {data: 'action', name: 'action', orderable: false, searchable: false},
+				{data: 'productBrand', name: 'master_item_brands.name', visible: false},
+                {data: 'aliasss', name: 'locations.alias', visible: false},
             ],
             @if(isAdministrator() || isAdministratorCompany() || isLocationAdministrator() ||  isEmployeeAdministrator() )
                 "order": [[ 14, "DESC" ]],
@@ -474,6 +516,36 @@
             }
         });
 
+        
+        $('#formAdjMerge').on('submit', function(e){
+            var form = this;
+            var arr_id = [];
+
+            $.each(rows_selected, function(index, rowId){
+                arr_id.push(rowId);
+            });
+            if(arr_id.length === 0){
+                Swal.fire(
+                    'Informasi',
+                    'Minimal Checklist 1 Item Inventory',
+                    'warning'
+                );
+                return false;
+            }else{
+                if (arr_id.length > 26){
+                    Swal.fire(
+                        'Informasi',
+                        'Maksimal Checklist 25 Item Inventory',
+                        'warning'
+                    );
+                    return false;
+                }else{
+                    var id = arr_id;
+                    debugger;
+                    $('input[name="inv_id"]').val(id);
+                }
+            }
+        });
 
         $('#formDPM').on('submit', function(e){
             var form = this;
@@ -638,9 +710,23 @@
 
         });
 
+        $('.ukuran-option').on('click', function(e) {
+            // e.preventDefault();
 
+            if (rows_selected.length === 0) {
+                Swal.fire(
+                    'Informasi',
+                    'Minimal Checklist 1 QR',
+                    'warning'
+                );
+                return false;
+            }
 
-
+            var ukuran = $(this).data('ukuran');
+            $('#ukuranInput').val(ukuran);
+            $('input[name="inv_id"]').val(rows_selected.join(','));
+            $('#formPrintUkuran').submit();
+        });
 
     });
 </script>

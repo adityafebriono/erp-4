@@ -33,12 +33,22 @@
 
                 <div class="col-sm-6">
                     <div class="form-group row">
+                        {{-- @if($po->status == 10) --}}
+                            <label class="col-sm-3">Nama Supplier <span class="text-danger">*</span></label>
+                            <div class="col-sm-8">
+                                <input type="hidden" name="supplier_id" value="{{$po->supplier_id}}">
+                                <span class="form-control" style="background-color:rgb(230, 230, 230)">
+                                    {{getSupplierById($po->supplier_id)}}
+                                </span>
+                            </div>
+                        {{-- @else
                         <label class="col-sm-3">Nama Supplier <span class="text-danger">*</span></label>
                         <div class="col-sm-8">
                             <select name="supplier_id"  class="form-control select2 supplier">
                                 <option value="{{ $po->supplier_id }}" selected>{{ $po->supplier->name }}</option>
                             </select>
                         </div>
+                        @endif --}}
                     </div>
                     <div class="form-group row">
                         <label class="col-sm-3">PIC Supplier <span class="text-danger">*</span></label>
@@ -67,11 +77,11 @@
                                 <div class="input-group-prepend">
                                     <span class="input-group-text"><i class="ti-calendar"></i></span>
                                 </div>
-                                {!! Form::text('due_date_payment', date('m/d/Y',strtotime( $po->due_date_payment)), ['class' => 'form-control datepicker due_date_payment', 'placeholder' => '', 'required' => '']) !!}
+                                {!! Form::text('due_date_payment', $po->due_date_payment ? date('m/d/Y',strtotime( $po->due_date_payment)) : '', ['class' => 'form-control datepicker due_date_payment', 'placeholder' => '', 'required' => '']) !!}
                             </div>
                         </div>
                         <div class="col-sm-4">
-                            {!! Form::select('payment_method', $payment_method, old('payment_method'), ['class' => 'form-control select2', 'required' => '']) !!}
+                            {!! Form::select('payment_method', $payment_method, old('payment_method')??'BANK TRANSFER', ['class' => 'form-control select2', 'required' => '']) !!}
                         </div>
                     </div>
 
@@ -85,24 +95,47 @@
                         </div>
                     </div>
 
-
-                    <div class="form-group row">
-                        <label class="col-sm-3">Tgl & Biaya Pengiriman </label>
+                    {{-- <div class="form-group row">
+                        <label class="col-sm-3">Tgl Pengiriman<span class="text-danger">*</span> <br>& Estimasi Tiba<span class="text-danger">*</span> </label>
                         <div class="col-sm-4">
                             <div class="input-group">
                                 <div class="input-group-prepend">
                                     <span class="input-group-text"><i class="ti-calendar"></i></span>
                                 </div>
-                                @if ($po->delivery_date == NULL)
-                                    {!! Form::text('delivery_date','' , ['class' => 'form-control datepicker delivery_date', 'placeholder' => '']) !!}
-                                @else
-                                    {!! Form::text('delivery_date', date('m/d/Y',strtotime( $po->delivery_date)) , ['class' => 'form-control datepicker delivery_date', 'placeholder' => '']) !!}
-                                @endif
+                                {!! Form::text('delivery_date', $po->delivery_date ? date('m/d/Y',strtotime( $po->delivery_date)) : '' , ['class' => 'form-control datepicker delivery_date', 'placeholder' => 'Tanggal Pengiriman','required' =>'']) !!}
                             </div>
                         </div>
+
+                        <span style="font-weight: bold; display: block; margin-top: 8px;">-</span>
+
                         <div class="col-sm-4">
-                            {!! Form::text('send_expense', old('send_expense'), ['class' => 'form-control text-right currency mb-2', 'placeholder' => '']) !!}
-                            <input type="checkbox" name="send_expense_ppn" id="send_expense_ppn" class="switch switch-info" value="{{ $po->send_expense_ppn }}"> PPN
+                            <div class="input-group">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text"><i class="ti-calendar"></i></span>
+                                </div>
+                                {!! Form::text('estimated_receipt', $po->estimated_receipt ? date('m/d/Y',strtotime( $po->estimated_receipt)) : '' , ['class' => 'form-control datepicker estimated_receipt', 'placeholder' => 'Estimasi Tiba','required' =>'']) !!}
+                            </div>
+                        </div>
+                    </div> --}}
+
+                    <!-- Delivery Information -->
+                    <div class="form-group row">
+                        <label class="col-sm-3">Waktu Pengirimanan<span class="text-danger">*</span> </label>
+                        <div class="col-sm-4 input-group">
+                            {!! Form::number('estimated_delivery_day', old('estimated_delivery_day'), ['class' => 'form-control estimated_delivery_day text-right', 'placeholder' => 'Hari', 'required']) !!}
+                            <div class="input-group-prepend">
+                                <span class="input-group-text">HARI</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group row">
+                        <label class="col-sm-3">Biaya Pengiriman </label>
+                        <div class="col-sm-4">
+                            {!! Form::text('send_expense', old('send_expense'), ['class' => 'form-control currency text-right mb-2', 'placeholder' => 'Biaya']) !!}
+                            <span>
+                                <input type="checkbox" name="send_expense_ppn" id="send_expense_ppn" class="switch switch-info mt-2" value="{{$po->send_expense_ppn != 0 ? 1 : 0}}"> <label for="send_expense_ppn">PPN Pengiriman</label>
+                            </span>
                         </div>
                     </div>
 
@@ -125,13 +158,20 @@
                         </div>
                     </div>
 
+					<div class="form-group row">
+                        <label class="col-sm-3 col-form-label text-right">Kontak PIC </label>
+                        <div class="col-sm-8">
+                            {!! Form::select('po_note', $po_note, old('po_note')??9, ['class' => 'form-control select2 po_note', 'required' => '']) !!}
+                            <textarea class="form-control notes" rows="5" readonly>{!! $po2->notesDescription !!}</textarea>
+                        </div>
+                    </div>
                     <div class="form-group row">
                         <label class="col-sm-3 col-form-label text-right">Catatan </label>
                         <div class="col-sm-8">
-                            {!! Form::select('po_note', $po_note, old('po_note'), ['class' => 'form-control select2 po_note', 'required' => '']) !!}
-                            {!! Form::textarea('notes', old('notes'), ['class' => 'form-control notes', 'rows' => 5, 'placeholder' => '']) !!}
+                            <input id="notes" type="hidden" name="notes" value="{{$po2->notes}}" class="form-control">
+                            <trix-editor style="max-width: 500px; width: 100%;" input="notes"></trix-editor>
                         </div>
-                    </div>
+					</div>
 
                     <div class="form-group row">
                         <label class="col-sm-3 col-form-label text-right">Bahasa</label>
@@ -160,7 +200,6 @@
                 <div class="col-sm-3">
                     <input type='text' name="discount_amount" class="form-control currency diskonTotal" value="{{ round($po->discount_amount,2) }}" id="discountPO">
                 </div>
-                
                 <div class="col-sm-3" id="discount_item_wrapper" style="{{ ($po->discount_type == '0') ? 'display:none' : ''}}">
                     <input type="checkbox" name="discount_item" id="discount_item" class="switch switch-info" value="{{ $po->discount_item }}"> Diskon Untuk Semua Item
                 </div>
@@ -169,26 +208,26 @@
             <div class="row ">
                 <div class="col-lg-12">
                     <div class="float-right">
-                        <input type="checkbox" name="is_item_ppn" id="is_item_ppn" class="magic-checkbox" value="0">
-                        <label for="is_item_ppn">Checklist jika harga satuan include PPN</label>
+                        <input type="hidden" name="is_item_ppn" id="is_item_ppn" class="magic-checkbox" value="0">
+                        {{-- <label for="is_item_ppn">Checklist jika harga satuan include PPN</label> --}}
                     </div>
                     <h6 class='mT-10'>DAFTAR ITEM</h6>
                 </div>
             </div>
-            <table class="table table-bordered mt-2">
+			<table class="table table-bordered mt-2" style="width: 100%">
                 <thead>
                     <tr class="bg-grey-custome">
                         <th style="width:50px;text-align:center">NO</th>
-                        <th style="width:400px">ITEM</th>
-                        <th style="min-width:300px">SPESIFIKASI</th>
-                        <th style="width:120px">QTY</th>
-                        <th>SATUAN</th>
-                        <th style="width:200px">HARGA SATUAN</th>
-                        <th style="width:150px">DISC (%)</th>
-                        <th style="width:200px">TOTAL</th>
-                        <th></th>
+                        <th >ITEM | SPEC</th>
+                        <th style="width:250px">CATATAN</th>
+                        <th style="width:100px">QTY</th>
+                        <th style="width:70px">SATUAN</th>
+                        <th style="width:150px">HARGA SATUAN</th>
+                        <th style="width:80px">DISC (%)</th>
+                        <th style="width:150px">TOTAL</th>
+                        <th style="width: 50px"></th>
                         </tr>
-                </thead>
+				</thead>
                 <tbody class="item_form">
                     @if (count($po_items) > 0)
                         @php
@@ -204,27 +243,38 @@
                                 <input name="pr_item_id[]" type="hidden" value="{{ $item->pr_item_id }}">
                                 <td style="text-align:center">{{ $no }}</td>
                                 <td>{{ $item->product }} {!! $item->productPartNumber != NULL ? '<br>PN: '.$item->productPartNumber : '' !!}
+									<br>
+									{{ $item->productBrand != NULL ? 'Brand: '.$item->productBrand : '' }}
                                     <input name="product_id[]" type="hidden" value="{{ $item->product_id }}">
                                 </td>
                                 <td>
-                                    <textarea name="specification[]" class="form-control mb-2">{{$item->specification}}</textarea>
-                                    {{ $item->productBrand != NULL ? 'Brand: '.$item->productBrand : '' }}
+									<input id="specification{{$item->id}}" type="hidden" name="specification[]" value="{{$item->specification}}">
+									<div style="width: 250px;">
+										<trix-editor input="specification{{$item->id}}"></trix-editor>
+									</div>
                                 </td>
                                 <td>
+                                    <input {{ $po->status == 10 ? 'readonly' : '' }} name="qty_po[]" min="0" class="form-control text-right" value="{{$item->qty }}" id='qty_po_{{$item->id}}' oninput="this.value = Math.abs(this.value)" onkeypress="return event.charCode >= 48">
                                     @if ($item->po_status == '2')
-                                        <input name="qty[]" type="hidden" value="{{$item->qty_parsial}}"  id='qty_pr_{{$item->id}}'>
+                                        <small>Qty Partial: {{$item->qty_parsial+$item->qty}}</small>
+                                        <input name="qty[]" type="hidden" value="{{$item->qty_parsial+$item->qty}}"  id='qty_pr_{{$item->id}}'>
                                     @else
+                                        <small>Qty Partial: {{$item->qty}}</small>
                                         <input name="qty[]" type="hidden" class="form-control qty" value="{{$item->qty}}">
                                     @endif
-                                    <input name="qty_po[]" class="form-control text-right" value="{{$item->qty }}" id='qty_po_{{$item->id}}' oninput="this.value = Math.abs(this.value)" onkeypress="return event.charCode >= 48" min="1">
+                                    <input name="qtyAwal[]" type="hidden" value="{{ $item->qty }}">
+                                    <input name="qtyparsialawalPR[]" type="hidden" value="{{$item->qty_parsial+$item->qty}}">
                                     <input name="measure_id[]" type="hidden" value="{{ $item->measure }}">
+                                    <input name="statusss[]" type="hidden" value="{{$item->po_status}}">
                                 </td>
                                 <td>{{ $item->measure }}</td>
-                                <td><input type='text' name="price[]" class="form-control currency text-right next_price" value="{{ $item->price }}" id="price_{{ $item->id }}"> </td>
-                                <td><input type="number" name="diskon_item[]" class="form-control diskon" data-id="{{ $item->id }}" id="discount_{{ $item->id }}" value="{{ $item->discount }}" min="0" step="0.01" max="100" onwheel="return false;"> </td>
+                                <td><input {{ $po->status == 10 ? 'readonly' : '' }} type='text' name="price[]" class="form-control currency text-right next_price" value="{{ $item->price }}" id="price_{{ $item->id }}"> </td>
+                                <td><input {{ $po->status == 10 ? 'readonly' : '' }} type="number" name="diskon_item[]" class="form-control diskon" data-id="{{ $item->id }}" id="discount_{{ $item->id }}" value="{{ $item->discount }}" min="0" step="0.01" max="100" onwheel="return false;"> </td>
                                 <td><input type="text" readonly class="form-control text-right totalPrice"  id="totalPrice_{{ $item->id }}" value="{{ $totalPrice }}"> </td>
-                                <td>
-                                    <a href="{{ route('purchasing.po.remove_item',['id'=>$item->id ]) }}" onclick="deleteItem({{ $item->id }})" title="Hapus Item" data-toggle='tooltip' class='btn btn-outline' id="btn-remove"><span class='ti-trash text-danger icon-lg'></span> </button>
+                                <td style="max-width: 50px;">
+                                    @if ($po->status != 10)
+                                        <a href="{{ route('purchasing.po.remove_item',['id'=>$item->id ]) }}" title="Hapus Item" data-toggle='tooltip' class='btn btn-outline' id="btn-remove"><span class='ti-trash text-danger icon-lg'></span> </button>
+                                    @endif
                                 </td>
                             </tr>
                         @php
@@ -245,12 +295,12 @@
         <div class="mt-4">
             <a href="{{ route('purchasing.po.index') }}" class="btn btn-light  text-uppercase fsz-sm fw-600">{{ trans('Cancel') }}</a>
             @if($po->status==0)
-                <input class="btn btn-info  text-uppercase fsz-sm fw-600" type="submit" name="save" value="Save as Draft" id="btn-draft-po" >
+                {{-- <input class="btn btn-info  text-uppercase fsz-sm fw-600" type="submit" name="save" value="Save as Draft" id="btn-draft-po" > --}}
                 <input type="hidden" value="0" name="status">
                 <input class="btn btn-danger  text-uppercase fsz-sm fw-600"  type="submit" name="publish" id="btn-submit-po" value="Publish">
             @endif
-            @if($po->status==3)
-                <input type="hidden" value="3" name="status">
+            @if($po->status==3 || $po->status==9 || $po->status==10)
+                <input type="hidden" value="{{$po->status}}" name="status">
                 <input class="btn btn-danger  text-uppercase fsz-sm fw-600" type="submit" name="save" value="Perbaiki" >
             @endif
         </div>
@@ -294,8 +344,12 @@
 @section('js')
 
 <script  type='text/javascript'>
+    window.addEventListener("pageshow", function (event) {
+        if (event.persisted) {
+        window.location.reload();
+        }
+    });
 
-  
 function calculatePrice(id){
         var price  = $("#price_"+id).val().replace(/\,/g,'');
         var diskon = $("#discount_"+id).val();
@@ -331,11 +385,14 @@ function calculatePrice(id){
 
 
     function deleteItem(id) {
+        
         var getLink = $(this).attr('href');
+
+        event.preventDefault();
 
         Swal.fire({
             title: "Are you sure?",
-            text: "Dengan menghapus Item PO akan dikembalikan ke PR, apakah anda yakin?",
+            text: "Dengan menghapus Item PO akan dikembalikan ke PR dan halaman akan di refresh, apakah anda yakin?",
             type: "warning",
             showCancelButton: true,
             confirmButtonText: "Ya, Hapus!",
@@ -449,7 +506,7 @@ function calculatePrice(id){
         if($('#discount_item').val()=='1'){
             $('#discount_item').prop('checked', true).iCheck('update');
         }
-        
+
         if($('#discount_type').val()=='1'){
             $("#discount_item" ).attr('max', '100');
         }
@@ -466,7 +523,7 @@ function calculatePrice(id){
                     $(".diskon").val(0);
                     $(".diskon" ).prop('readonly', false);
                     calculatePrice(id)
-                }) 
+                })
             }else {
                 $("#discount_item_wrapper").show();
                 if(discountPO > 100) {
@@ -489,7 +546,7 @@ function calculatePrice(id){
                 $(".diskon").val(discountPO);
                 $(".diskon" ).prop('readonly', true);
                 calculatePrice(id)
-            })  
+            })
             calculateSum();
         });
 
@@ -511,7 +568,7 @@ function calculatePrice(id){
                     $(".diskon").val(discountPO);
                     var id = $(this).attr('data-id');
                     calculatePrice(id)
-                }) 
+                })
             }
             calculateSum();
         });
@@ -524,11 +581,11 @@ function calculatePrice(id){
                             'Informasi',
                             'Maksimal Discount adalah 100%',
                             'warning'
-                        );   
+                        );
                     $("#discountPO").val(0);
                     $(".diskon").each(function(){
                         $(".diskon").val(0);
-                    }) 
+                    })
                 }
             }
         });
@@ -563,13 +620,13 @@ function calculatePrice(id){
             $("#ppn" ).attr('value', '0');
         });
 
-        if($('#send_expense_ppn').val()=='1'){
+        if($('#send_expense_ppn').val()=='11' || $('#send_expense_ppn').val()=='1'){
             $('#send_expense_ppn').attr('checked','checked').iCheck('update');
         }
         $('#send_expense_ppn').on('ifChecked', function(){
-            $("#send_expense_ppn" ).attr('value', '1');
+            $("#send_expense_ppn" ).attr('value', '11');
         });
-        
+
         $('#send_expense_ppn').on('ifUnchecked', function(){
             $("#send_expense_ppn" ).attr('value', '0');
         });
@@ -757,10 +814,25 @@ function calculatePrice(id){
                 }
             }
         });
-
-
-
     });
+
+	$('.po_note').select2().on('change', function() {
+        $.ajax({
+            url:"{{ route('purchasing.get_notes') }}/" + $(this).val(),
+            type:'GET',
+            success:function(data) {
+                $('.notes').empty();
+                $('.notes').show();
+                $('.notes').val(data.description);
+            }
+        });
+        $(this).valid();
+
+	});
+
+	document.addEventListener('trix-file-accept', function(e){
+        e.preventDefault();
+	});
     </script>
 @stop
 

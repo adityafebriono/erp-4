@@ -14,9 +14,10 @@ class PoExport implements FromView
 {
 
 
-    public function __construct($project_id = null, $supplier_id = null,$start_date = null,$end_date = null)
+    public function __construct($project_id = null, $department_id = null, $supplier_id = null,$start_date = null,$end_date = null)
     {
-        $this->project_id     = $project_id;
+        $this->project_id      = $project_id;
+        $this->department_id   = $department_id;
         $this->supplier_id     = $supplier_id;
         $this->start_date      = $start_date;
         $this->end_date        = $end_date;
@@ -31,9 +32,9 @@ class PoExport implements FromView
                 'po.doc_no',
                 'po.delivery_date',
                 'po.created_at',
-                'purchase_requisitions.doc_no AS pr_no', 
+                'purchase_requisitions.doc_no AS pr_no',
                 'purchase_requisitions.dpm_no AS dpm_no',
-                'master_item_products.name AS productName', 
+                'master_item_products.name AS productName',
                 'master_item_products.code AS productCodeNumber',
                 'master_item_products.part_number AS productPartNumber',
                 'master_item_brands.name AS productBrand',
@@ -52,6 +53,9 @@ class PoExport implements FromView
             ->leftJoin('suppliers', 'suppliers.id', '=', 'po.supplier_id')
             ->when(!empty($this->project_id), function ($query) {
                 return $query->where('purchase_requisitions.project_id',$this->project_id);
+            })
+            ->when(!empty($this->department_id), function ($query) {
+                return $query->where('purchase_requisitions.department_id',$this->department_id);
             })
             ->when(!empty($this->supplier_id), function ($query) {
                 return $query->where('po.supplier_id',$this->supplier_id);
@@ -77,8 +81,8 @@ class PoExport implements FromView
         return view('exports.po', [
             'po'  => $result ,
         ]);
-    
+
     }
 
-  
+
 }

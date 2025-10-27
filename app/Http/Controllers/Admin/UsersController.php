@@ -94,9 +94,16 @@ class UsersController extends Controller
             '2' => 'Self'
         );
 
+        $dashboard = array(
+            '0' => 'Default',
+            '1' => 'Logistic',
+            '2' => 'Dashboard LPB',
+            '3' => 'Monitoring Supply'
+
+        );
 
         $company    = DB::table('companies')->get()->pluck('name', 'id')->prepend('Pilih Perusahaan…', '');
-        return view('admin.users.create', compact('roles','type','access','company'));
+        return view('admin.users.create', compact('roles','type','access','company','dashboard'));
     }
 
     /**
@@ -122,14 +129,31 @@ class UsersController extends Controller
             $data['photo'] = $filePath;
         }
 
+        if ($request->has('ttd')) {
+            $image = $request->file('ttd');
+            $name = Str::slug($request->get('name')).'_'.time();
+            $folder = '/uploads/ttd_users/';
+            $filePath = $folder . $name. '.' . $image->getClientOriginalExtension();
+            $this->uploadOne($image, $folder, 'public', $name);
+            $data['ttd'] = $filePath;
+        }
+
         if($request->get('is_mobile')){
             $dataUser['is_mobile'] = TRUE;
         }else{
             $dataUser['is_mobile'] = FALSE;
         }
 
+        if($request->get('is_whatsapp')){
+            $dataUser['is_whatsapp'] = TRUE;
+        }else{
+            $dataUser['is_whatsapp'] = FALSE;
+        }
+
         $data['name'] = strtoupper($request->get('name'));
+        $data['dashboard'] = $request->get('dashboard');
         $data['password'] = Hash::make(123456);
+        
 
         $user = User::create($data);
 
@@ -160,6 +184,11 @@ class UsersController extends Controller
             $is_mobile  = 'true';
         }
 
+        $is_whatsapp  = 'false';
+        if($user->is_whatsapp == TRUE){
+            $is_whatsapp  = 'true';
+        }
+
         $type = array(
             '1' => 'Super Administrator',
             '2' => 'Company',
@@ -173,12 +202,19 @@ class UsersController extends Controller
             '1' => 'Group',
             '2' => 'Self'
         );
+
+        $dashboard = array(
+            '0' => 'Default',
+            '1' => 'Logistic',
+            '2' => 'Dashboard LPB',
+            '3' => 'Monitoring Supply'
+        );
         
         $company    = DB::table('companies')->get()->pluck('name', 'id')->prepend('Pilih Perusahaan…', '');
         $department = DB::table('departments')->where('company_id',$user->company_id)->get()->pluck('name', 'id');
         $location   = DB::table('locations')->where('company_id',$user->company_id)->get()->pluck('name', 'id');
 
-        return view('admin.users.edit', compact('user', 'roles','type','access','company','department','location','is_mobile'));
+        return view('admin.users.edit', compact('user', 'roles','type','access','company','department','location','is_mobile','dashboard','is_whatsapp'));
     }
 
 
@@ -240,13 +276,30 @@ class UsersController extends Controller
             $this->uploadOne($image, $folder, 'public', $name);
             $dataUser['photo'] = $filePath;
         }
+
+        if ($request->has('ttd')) {
+            $image = $request->file('ttd');
+            $name = Str::slug($request->get('name')).'_'.time();
+            $folder = '/uploads/ttd_users/';
+            $filePath = $folder . $name. '.' . $image->getClientOriginalExtension();
+            $this->uploadOne($image, $folder, 'public', $name);
+            $dataUser['ttd'] = $filePath;
+        }
+
         if($request->get('is_mobile')){
             $dataUser['is_mobile'] = TRUE;
         }else{
             $dataUser['is_mobile'] = FALSE;
         }
 
+        if($request->get('is_whatsapp')){
+            $dataUser['is_whatsapp'] = TRUE;
+        }else{
+            $dataUser['is_whatsapp'] = FALSE;
+        }
+
         $dataUser['name'] = strtoupper($request->get('name'));
+        $data['dashboard'] = $request->get('dashboard');
         if($request->get('type') ==  2){
             $dataUser['location_id'] = NULL;
         }

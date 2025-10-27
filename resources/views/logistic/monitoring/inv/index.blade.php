@@ -17,23 +17,33 @@
  
     <div class="col-sm-12">
         <div class="bgc-white p-20 bd">
-            <div class="row">
-                <div class="col">
-                    <a  href="#" data-toggle="dropdown" class="dropdown-toggle btn btn-outline border-dark text-uppercase fsz-sm fw-600 mr-2 float-right">
+            <div class="row d-flex justify-content-between">
+                <div class="col-auto">
+                    @php
+                        use Illuminate\Support\Facades\Gate;
+                    @endphp
+                    @if(GATE::allows('inventory'))
+                    <a href="#" data-toggle="dropdown" class="dropdown-toggle btn btn-outline border-dark text-uppercase fsz-sm fw-600 mr-2">
                         <i class="fa fa-file-excel-o text-success icon-lg"></i> Download
                     </a>
                     <ul class="dropdown-menu">
                         <li class="dropdown-item">
-                            <a  href="#" data-toggle="collapse" data-target="#export">
+                            <a href="#" data-toggle="collapse" data-target="#export">
                                 Export Data
                             </a>
                         </li>
                         <li class="dropdown-item">
-                            <a   href="#" data-toggle="collapse"  data-target="#stock">
+                            <a href="#" data-toggle="collapse" data-target="#stock">
                                 Blangko Stock Opname
                             </a>
                         </li>
                     </ul>
+                    @endif
+                </div>
+                <div class="col-auto">
+                    <a href="{{ route('logistic.inventory.scan_qr') }}" class="btn btn-info">
+                        <i class="ti-camera"> Scan</i>
+                    </a>
                 </div>
             </div>
 
@@ -118,7 +128,7 @@
                         </div>
                     </div>
                 </form>
-            </div> 
+            </div>
 
             <hr>
 
@@ -195,9 +205,9 @@
                 {data: 'productCode', name: 'master_item_products.code'},
                 {data: 'productName', name: 'master_item_products.name'},
                 {data: 'productPartNumber', name: 'master_item_products.part_number'},
-                {data: 'unit', name: 'unit', searchable: false},
+                {data: 'unit', name: 'measures.name', searchable: true},
                 @if(isAdministrator() || isAdministratorCompany() || isLocationAdministrator() ||  isEmployeeAdministrator() )
-                    {data: 'location', name: 'location', searchable: false},
+                    {data: 'location', name: 'locations.name'},
                 @endif
                 {data: 'initial', name: 'initial', searchable: false},
                 {data: 'in', name: 'in', searchable: false},
@@ -207,7 +217,9 @@
                 {data: 'stock_max', name: 'stock_max', searchable: false},
                 {data: 'status', name: 'status', searchable: false},
                 {data: 'updated_at', name: 'updated_at', searchable: false},
-                {data: 'action', name: 'action', orderable: false, searchable: false}
+                {data: 'action', name: 'action', orderable: false, searchable: false},
+                {data: 'companyCode', name: 'companies.alias', visible:false},
+                
             ],
             @if(isAdministrator() || isAdministratorCompany() || isLocationAdministrator() ||  isEmployeeAdministrator() )
                 "order": [[ 14, "DESC" ]],

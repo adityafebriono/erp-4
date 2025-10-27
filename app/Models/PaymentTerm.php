@@ -24,7 +24,7 @@ class PaymentTerm extends Model
      *
      * @var array
      */
-    protected $fillable = ['name','status','days_after_delivery','dp_percentage','created_by','updated_by'];
+    protected $fillable = ['name','status','days_after_delivery','dp_percentage','created_by','updated_by','type_body_email'];
 
   
 }

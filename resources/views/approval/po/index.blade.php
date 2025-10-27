@@ -155,9 +155,9 @@
             ],
             columns: [
                 {data: 'id'},
-                {data: 'doc_no', name: 'doc_no'},
+                {data: 'doc_no', name: 'po.doc_no'},
                 {data: 'payment_amount', name: 'payment_amount', searchable: false},
-                {data: 'supplier', name: 'supplier'},
+                {data: 'supplier', name: 'suppliers.name'},
                 {data: 'created', name: 'created', searchable: false},
                 {data: 'action', name: 'action', orderable: false, searchable: false}
             ],

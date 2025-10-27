@@ -97,6 +97,7 @@
                     <th>No. DPM</th>
                     <th>Kapal/Departemen</th>
                     <th>Project</th>
+                    <th>Type Dpm</th>
                     <th>Aksi</th>
                 </tr>
             </thead>
@@ -107,6 +108,7 @@
                         <td>{{ $item->doc_no }}</td>
                         <td>{{ $item->department }}</td>
                         <td>{{ $item->project }}</td>
+                        <td>{{ strtoupper($item->type) }}</td>
                         <td>
                             <a href="{{ route('logistic.monitoring.dpm.detail', ['id' => Hashids::encode($item->id)]) }}" title="{{ trans('app.show_title') }}" data-toggle='tooltip' class='btn btn-outline'><span class='ti-eye icon-lg'></span> </a>
                         </td>

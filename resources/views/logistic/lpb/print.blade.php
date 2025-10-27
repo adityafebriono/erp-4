@@ -11,7 +11,7 @@
     <!-- CSRF Token -->
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>{{ config('app.name', 'Laravel') }}</title>
+    <title> ERP SHIPPING </title>
 
     <!-- Styles -->
 	<link href="{{ mix('/css/app.css') }}" rel="stylesheet"> 
@@ -26,40 +26,36 @@
 
 <div class="mB-40">
 	<div class="p-30">
+		<div class="text-center">
+			<span class="text-bold" style="font-weight:bold; font-size: 17px;text-decoration:underline"> LAPORAN PENERIMAAN BARANG </span> <br>
+			{{ $lpb->doc_no }}
+		</div>
 		<table class="table border-0">
 			<tr>
-			<td class="border-0 p-0" style="width:80px" > 
-					<img src="{{ asset('storage'.$lpb->companyLogo) }}" alt="Logo"  style="width:70px" >
-				</td>
-				<td class="border-0" style="width:33%"> 
-					<strong>{{ $lpb->company }}</strong><br>
-					{!! $lpb->companyAddress !!}<br>
-					Telp. {{ $lpb->companyTelp }} Fax. {{ $lpb->companyFax }}
-				</td>
-				<td class="border-0 text-center" style="width:33%"> 
-						<span class="text-bold" style="font-weight:bold; font-size: 17px;text-decoration:underline"> LAPORAN PENERIMAAN BARANG </span> <br>
-						{{ $lpb->doc_no }}
-						<br>
-						<table class="table border-0 text-left">
-						<tr>
-							<td colspan="2" class="border-0"> </td>
-						</tr>
-						<tr>
-							<td class="border-0 p-0">No. PO </td>
-							<td class="border-0 p-0">: {{ $lpb->po_no }} </td>
-						</tr>
-						<tr>
-							<td class="border-0 p-0">No. PR </td>
-							<td class="border-0 p-0">: {{ $lpb->pr_no }} </td>
-						</tr>
-						<tr>
-							<td class="border-0 p-0">No. DPM </td>
-							<td class="border-0 p-0">: {{ $lpb->dpm_no }} </td>
-						</tr>
+				<td class="border-0 text-center" style="width:70%"> 
+					<table class="table border-0 text-left">
+						<tbody>
+							<tr>
+								<td class="border-0 p-0" style="width: 200px !important;">No. PO </td>
+								<td class="border-0 p-0">: {{ $lpb->po_no }} </td>
+							</tr>
+							<tr>
+								<td class="border-0 p-0">No. PR </td>
+								<td class="border-0 p-0">: {{ $lpb->pr_no }} </td>
+							</tr>
+							<tr>
+								<td class="border-0 p-0">No. DPM </td>
+								<td class="border-0 p-0">: {{ $lpb->dpm_no }} </td>
+							</tr>
+							<tr>
+								<td class="border-0 p-0">Kapal / Departement </td>
+								<td class="border-0 p-0">: {{ $lpb->department }} </td>
+							</tr>
+						</tbody>
 					</table>
 				</td>
-				<td class="border-0" style="width:33%">
-					<div class="border p-10">
+				<td class="border-0" style="width:30%; vertical-align:top;">
+					<div class="border p-10" style="margin-top:25px;">
 						SUPPLIER:<br>
 						<strong>{{ $lpb->supplier }}</strong><br>
 						{{ $lpb->supplierPIC }}<br>
@@ -68,7 +64,9 @@
 				</td>
 			</tr>
 		</table>
-
+        <div style="font-weight:bold;">
+            CHECKED BY : {{strtoupper($lpb->received_by)}}
+        </div>
 		<table class="table table-bordered mt-4">
 			<thead>
 				<tr>
@@ -76,12 +74,12 @@
 					<th rowspan="2" style="width:300px">Nama Barang</th>
 					<th rowspan="2" >Spesifikasi</th>
 					<th colspan="2" class="text-center">Jumlah </th>
-					<th rowspan="2" class="text-center">Satuan</th>
+					<th rowspan="2" style="width:75px" class="text-center">Satuan</th>
 					<th rowspan="2" class="text-center">Catatan</th>
 				</tr>
 				<tr>
-					<th style="width:150px" class="text-center">Dipesan</th>
-					<th style="width:150px" class="text-center">Diterima</th>
+					<th style="width:75px" class="text-center">Dipesan</th>
+					<th style="width:75px" class="text-center">Diterima</th>
 				</tr>
 			</thead>
 			<tbody>
@@ -92,13 +90,15 @@
 						<tr>
 							<td>{{ $no }}</td>
 							<td style="width:300px">
-								{{ $item->productCode }} - {{ $item->product }}
-								<br>
-								{!! $item->productPartNumber != NULL ? '<br> PN/Spec: '.$item->productPartNumber : '' !!}  {{ $item->productBrand != NULL ? 'Brand: '.$item->productBrand : '' }}
+								[{{ $item->productCode }}] - {{ $item->product }} <br>
+                                <small>
+                                    {!! $item->productPartNumber != NULL ? 'PN/Spec: '.$item->productPartNumber : 'PN/Spec: -' !!}<br>
+                                    {{ $item->productBrand != NULL ? 'Brand: '.$item->productBrand : 'Brand: -' }}
+                                </small>
 							</td>
 							<td>{!! $item->specification !!}</td>
-							<td>{{ $item->qtyPO }}</td>
-							<td>{{ $item->qty }}</td>
+							<td class="text-center">{{ $item->qtyPO }}</td>
+							<td class="text-center">{{ $item->qty }}</td>
 							<td>{{ $item->measure }}</td>
 							<td>{{ $item->notes }}</td>
 						</tr>
@@ -108,6 +108,25 @@
 					@endforeach
 			</tbody>
 		</table>
+        {{-- <table style="position: absolute; right:120px;margin-top:50px;">
+            <thead>
+                <tr>
+                    <th style="text-align: center;">
+                        CHECKED BY
+                    </th>
+                </tr>
+                <tr>
+                    <th style="height: 100px;">
+
+                    </th>
+                </tr>
+                <tr>
+                    <th style="text-align: center;">
+                    {{strtoupper($lpb->received_by)}}
+                    </th> 
+                </tr>
+            </thead>
+        </table> --}}
 	</div>
 </div>
 	

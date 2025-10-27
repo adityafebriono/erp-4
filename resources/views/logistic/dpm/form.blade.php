@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('page-header')
-    DPM 
+    DPM
 @stop
 
 @section('breadcrumbs')
@@ -63,7 +63,7 @@
                 </div>
 
                 <div class="col-lg-6">
-                
+
                     <div class="row">
                         <label  class="col-sm-3">Kapal/Departemen </label>
                         <div class="col-sm-8">
@@ -83,7 +83,7 @@
                         </div>
                     </div>
 
-                   
+
                 </div>
             </div>
 
@@ -124,16 +124,16 @@
                     <th>Aksi</th>
                 </thead>
                 <tbody class="item_form" id="itemDPM">
-                    @php 
+                    @php
                         $no = 1;
                     @endphp
-                    @foreach($inventory as $item) 
-                    
+                    @foreach($inventory as $item)
+
                         <input type="hidden" value="{{ $item->productID }}" name="product_id[]" class="product">
                         <tr class="product_{{ $no }}">
                             <td>
                                 [{{ $item->productCode }}] {{ $item->productName }}<br>
-                                {!! $item->productPartNumber != NULL ? '<small> PN: '.$item->productPartNumber.'</small>' : '' !!} 
+                                {!! $item->productPartNumber != NULL ? '<small> PN: '.$item->productPartNumber.'</small>' : '' !!}
                                 {!! $item->product_type != NULL ? '<small> Tipe: '.$item->product_type.'</small>' : '' !!} {!! $item->productBrand != NULL ? '<small>Brand: '.$item->productBrand.'</small>' : '' !!}
                                 <input type="hidden" name="index[]" value="{{ $no }}">
 
@@ -158,7 +158,7 @@
                                 <a class="remove_item text-white btn btn-danger btn-md pull-right"><i class="ti-trash"></i></a>
                             </td>
                         </tr>
-                        @php 
+                        @php
                             $no ++;
                         @endphp
                     @endforeach
@@ -180,7 +180,7 @@
 <script  type='text/javascript'>
 
 	$(document).ready(function() {
-        
+
         // ADD ITEM
         var wrapper = $(".item_form");
         var add_sk = $(".add_item");
@@ -190,7 +190,7 @@
         var i = {{ $no }};
 
         $(document).on("click", ".add_item", function(e) {
-           
+
             count += 1;
 
             if (count <= max) {
@@ -205,9 +205,9 @@
                             '<select name="product_id[]" class="form-control productItem product" id="product_'+i+'" required>' +
                             '</select>' +
                             '<span id="masteritem_'+i+'"></span><span id="mastercategory_'+i+'"></span>' +
-                            '<p class="text-info mb-2 filter_inc" id="filter_'+i+'" data-id="'+i+'">Filter</p>' + 
+                            '<p class="text-info mb-2 filter_inc" id="filter_'+i+'" data-id="'+i+'">Filter</p>' +
                             '<div id="filter-form_'+i+'" style="display:none">' +
-                                '<span class="text-default float-right mb-2" id="filter-hide_'+i+'"><i class="ti-close"></i></span>' + 
+                                '<span class="text-default float-right mb-2" id="filter-hide_'+i+'"><i class="ti-close"></i></span>' +
                                 '<select name="item[]" class="w-100 form-control" id="item_'+i+'"></select>' +
                                 '<select name="category[]" class="form-control category" id="category_'+i+'"></select>' +
                             '</div>' +
@@ -235,7 +235,7 @@
                         '</td>' +
                     '</tr>'
                 );
-                
+
                 var countDPM = $('#tableDPM tbody tr').length;
                 $("#countDPM").html(countDPM);
 
@@ -253,10 +253,10 @@
                     'warning'
                 );
             }
-            
+
         });
 
-        
+
         // END DINAMIS
 
         function isEmpty(obj) {
@@ -303,7 +303,7 @@
                 );
             }
         }
-        
+
         $('#form-dpm').validate({
             rules: {
                 location_id: "required",
@@ -312,7 +312,7 @@
             onfocusout: false,
             invalidHandler: function(form, validator) {
                 var errors = validator.numberOfInvalids();
-                if (errors) {                    
+                if (errors) {
                     validator.errorList[0].element.focus();
                 }
             }
@@ -329,7 +329,7 @@
                 onfocusout: false,
                 invalidHandler: function(form, validator) {
                     var errors = validator.numberOfInvalids();
-                    if (errors) {                    
+                    if (errors) {
                         validator.errorList[0].element.focus();
                     }
                 }
@@ -349,7 +349,7 @@
                     arr_id.push(id);
                     var current_arr = arr_id.pop();
                     $('.'+current_arr).css("background-color", "#ffd5d5");
-                    $('.'+current_arr).find('select').focus(); 
+                    $('.'+current_arr).find('select').focus();
                     validproduct = false;
                     Swal.fire(
                         'Informasi',
@@ -392,7 +392,7 @@
                 onfocusout: false,
                 invalidHandler: function(form, validator) {
                     var errors = validator.numberOfInvalids();
-                    if (errors) {                    
+                    if (errors) {
                         validator.errorList[0].element.focus();
                     }
                 }
@@ -412,7 +412,7 @@
                     arr_id.push(id);
                     var current_arr = arr_id.pop();
                     $('.'+current_arr).css("background-color", "#ffd5d5");
-                    $('.'+current_arr).find('select').focus(); 
+                    $('.'+current_arr).find('select').focus();
                     validproduct = false;
                     Swal.fire(
                         'Informasi',
@@ -442,7 +442,7 @@
                     }
                 });
             }
-            
+
         });
 
 

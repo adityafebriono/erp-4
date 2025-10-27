@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 
 use Illuminate\Support\Facades\DB;
 
+use Auth;
+
 class Spb extends Model
 {
 
@@ -33,7 +35,43 @@ class Spb extends Model
    public static function getData($request, $user = null){
 
       $query = DB::table('spb')
-      ->select('spb.*','users.name AS created')
+      ->select(
+         'spb.id',
+         'spb.doc_no',
+         'spb.created_by',
+         'spb.created_at',
+         'spb.modified_by',
+         'spb.updated_at',
+         'spb.notes',
+         'spb.status',
+         'spb.delivered_by',
+         'spb.delivered_pic',
+         'spb.delivered_pic_telp',
+         'spb.received_pic',
+         'spb.received_pic_telp',
+         'spb.lpb_id',
+         'spb.type',
+         'spb.inventory_unit',
+         'spb.checker',
+         'spb.checker_sign',
+         'spb.operator',
+         'spb.operator_sign',
+         'spb.publish',
+         'spb.date_transaction',
+         'spb.address',
+         'spb.company_id',
+         'spb.pickup_from',
+         'spb.pickup_address',
+         'spb.pickup_pic_name',
+         'spb.pickup_pic_telp',
+         'spb.jalur_pengiriman',
+         'spb.is_pickup',
+         'spb.estimate_receives',
+         'spb.attachment_file',
+         'spb.receipt_type',
+         'spb.notes_receipt_non_bpb',
+         'users.name AS created'
+      )
       ->leftJoin('users', 'users.id', '=', 'spb.created_by')
       ->when(!empty($user), function ($query) use ($user) {
           return $query->where('spb.created_by', $user);
@@ -50,6 +88,50 @@ class Spb extends Model
           return $query->whereBetween('spb.created_at', [$start , $end]);
       });
 
+      if(isAdministratorCompany()){
+         $query->leftJoin('spb_kolis','spb_kolis.spb_id','=','spb.id')
+         ->leftJoin('purchase_items','purchase_items.id','=','spb_kolis.pr_item_id')
+         ->leftJoin('purchases','purchases.id','=','purchase_items.purchase_id')
+         ->leftJoin('locations','locations.id','=','purchases.location_id')
+         ->where('locations.company_id','=',Auth::user()->company_id)
+         ->groupBy(
+            'spb.id',
+            'spb.doc_no',
+            'spb.created_by',
+            'spb.created_at',
+            'spb.modified_by',
+            'spb.updated_at',
+            'spb.notes',
+            'spb.status',
+            'spb.delivered_by',
+            'spb.delivered_pic',
+            'spb.delivered_pic_telp',
+            'spb.received_pic',
+            'spb.received_pic_telp',
+            'spb.lpb_id',
+            'spb.type',
+            'spb.inventory_unit',
+            'spb.checker',
+            'spb.checker_sign',
+            'spb.operator',
+            'spb.operator_sign',
+            'spb.publish',
+            'spb.date_transaction',
+            'spb.address',
+            'spb.company_id',
+            'spb.pickup_from',
+            'spb.pickup_address',
+            'spb.pickup_pic_name',
+            'spb.pickup_pic_telp',
+            'spb.jalur_pengiriman',
+            'spb.is_pickup',
+            'spb.estimate_receives',
+            'spb.attachment_file',
+            'spb.receipt_type',
+            'spb.notes_receipt_non_bpb',
+            'users.name'
+         );
+     }
       return $query;
 
   }
@@ -98,7 +180,9 @@ class Spb extends Model
          'spb.created_at',
          'spb.type',
          'spb_kolis.*',
-         'users.name AS created'
+         'users.name AS created',
+         'spb.is_pickup AS is_pickup',
+         'spb.status AS status_spb'
       )
       ->leftJoin('spb', 'spb.id', '=', 'spb_kolis.spb_id')
       ->leftJoin('users', 'users.id', '=', 'spb.created_by')
@@ -107,6 +191,31 @@ class Spb extends Model
 
       return $query;
 
+   }
+
+
+   public static function getByDPMItem($id){
+      $query = DB::table('spb_kolis')
+      ->select(
+         'spb.doc_no',
+         'spb.created_at',
+         'spb.type',
+         'spb_kolis.*',
+         'users.name AS created',
+         'spb.is_pickup AS is_pickup',
+         'spb.status AS status_spb'
+      )
+      ->leftJoin('lpb_items', 'lpb_items.id', '=', 'spb_kolis.spb_item_id')
+      ->leftJoin('po_items', 'po_items.id', '=', 'lpb_items.po_item_id')
+      ->leftJoin('purchase_items', 'purchase_items.id', '=', 'po_items.pr_item_id')
+      ->leftJoin('lpb', 'lpb_items.lpb_id', '=', 'lpb.id')
+      ->leftJoin('po', 'po_items.po_id', '=', 'po.id')
+      ->leftJoin('purchase_requisitions', 'purchase_requisitions.id', '=', 'po.purchase_id')
+      ->leftJoin('spb','spb.id','=','spb_kolis.spb_id')
+      ->leftJoin('users', 'users.id', '=', 'spb.created_by')
+      ->where('purchase_requisitions.purchase_id', $id)
+      ->get();
+      return $query;
    }
 
    public static function getProductItem($id){
@@ -118,13 +227,20 @@ class Spb extends Model
             'spb_kolis.qty AS qtyKoli',
             'spb_kolis.uuid AS uuid',
             'spb_kolis.annotation',
+            'spb_kolis.qty AS qty_kolis',
+            'spb_kolis.status_insurance AS status_insurance',
             'suppliers.name AS supplier',
             'po.doc_no AS noPO',
+            'po.ppn AS ppn',
+            'po.currency AS currency',
+            'po.discount_type AS discount_type',
+            'po.discount_amount AS discount_amount',
             'purchase_requisitions.dpm_no AS noDPM',
             'lpb.doc_no AS noLPB',
             'lpb_items.qty AS qty',
             'po_items.price as price',
             'po_items.discount AS price_discount',
+            'po_items.price_discount AS price_after_discount',
             'master_item_products.name AS product', 
             'master_item_products.id AS productID',
             'departments.name AS department',
@@ -134,13 +250,16 @@ class Spb extends Model
             'master_item_products.part_number AS productPartNumber',
             'master_item_brands.name AS productBrand',  
             'po_items.measure', 
-            'spb.type'
+            'spb.type',
+            'currencies.name as currencies_name',
+			   'currencies.conversion_idr as conversion_idr'
          )
         ->leftJoin('lpb_items', 'lpb_items.id', '=', 'spb_kolis.spb_item_id')
         ->leftJoin('po_items', 'po_items.id', '=', 'lpb_items.po_item_id')
         ->leftJoin('purchase_items', 'purchase_items.id', '=', 'po_items.pr_item_id')
         ->leftJoin('lpb', 'lpb_items.lpb_id', '=', 'lpb.id')
         ->leftJoin('po', 'po_items.po_id', '=', 'po.id')
+        ->leftJoin('currencies', 'currencies.name', '=', 'po.currency')
         ->leftJoin('purchase_requisitions', 'purchase_requisitions.id', '=', 'po.purchase_id')
         ->leftJoin('master_item_products', 'master_item_products.id', '=', 'lpb_items.product_id')
         ->leftJoin('master_item_brands', 'master_item_brands.id', '=', 'master_item_products.brand_id')
@@ -148,9 +267,12 @@ class Spb extends Model
         ->leftJoin('departments', 'departments.id', '=', 'purchase_requisitions.department_id')
         ->leftJoin('spb','spb.id','=','spb_kolis.spb_id')
         ->where('spb_kolis.spb_id', $id)
-        ->orderBy('no_koli', 'ASC')
-        ->get();
-      return $query;
+        ->orderBy('spb_kolis.id', 'ASC');
+         if(isAdministratorCompany()){
+            $query->where('po.company_id','=',Auth::user()->company_id);
+         }
+         $data = $query->get();
+      return $data;
 
    }
 
@@ -170,6 +292,7 @@ class Spb extends Model
          'suppliers.name AS supplier',
          'po.doc_no AS noPO',
          'purchase_requisitions.dpm_no AS noDPM',
+         'locations.name AS locationDPM',
          'po_items.price as price',
          'po_items.price_discount AS price_after_discount',
          'po_items.discount AS price_discount',
@@ -188,6 +311,7 @@ class Spb extends Model
         ->leftJoin('purchase_items', 'purchase_items.id', '=', 'po_items.pr_item_id')
         ->leftJoin('po', 'po_items.po_id', '=', 'po.id')
         ->leftJoin('purchase_requisitions', 'purchase_requisitions.id', '=', 'po.purchase_id')
+        ->leftJoin('locations','locations.id','=','purchase_requisitions.location_id')
         ->leftJoin('master_item_products', 'master_item_products.id', '=', 'po_items.product_id')
         ->leftJoin('master_item_brands', 'master_item_brands.id', '=', 'master_item_products.brand_id')
         ->leftJoin('measures', 'measures.id', '=', 'master_item_products.measure_inventory')

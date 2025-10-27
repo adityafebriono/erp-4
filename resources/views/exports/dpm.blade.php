@@ -114,7 +114,7 @@
                 <td>{{ $item[0]->productBrand }}</td>
                 <td>{{ $item[0]->qty }}</td>
                 <td>{{ $item[0]->measure }}</td>
-                <td>{{ $item[0]->notes }}</td>
+                <td>{!! $item[0]->notes !!}</td>
                 <td>{{ $item[0]->flag == 1 ? "Normal" : "Urgent" }}</td>
                 <td>{{ date('d/m/Y',strtotime( $item[0]->needed_on_date)) }}</td>
                 <td>{{ $item[0]->approved }}</td>

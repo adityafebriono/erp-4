@@ -27,7 +27,7 @@ class User extends Authenticatable
      *
      * @var array
      */
-    protected $fillable = ['name', 'email', 'password','company_id','location_id', 'remember_token','role','photo','type','data_access','notification_email','is_create','is_edit','is_delete','background','is_mobile','department_id'];
+    protected $fillable = ['name', 'email', 'password','company_id','location_id', 'remember_token','role','photo','type','data_access','notification_email','is_create','is_edit','is_delete','background','is_mobile','department_id','dashboard','ttd','is_whatsapp','telp'];
 
     /**
      * The attributes that should be hidden for arrays.

@@ -17,9 +17,36 @@
 <div class="mB-40">
 	<div class="bgc-white p-30 bd">
 		<div class="row mb-1 justify-content-end">
-			<div class="col-sm-6">
-				<a class="btn btn-outline float-right" href="#" title="Print Data" onclick='printExternal("/purchase_print/{{ Hashids::encode($pr->id) }}/print")'><i class="ti-printer icon-lg"></i></a>
-			</div>
+			<div class="col-sm-6 text-right">
+                <!-- Button Group with Border -->
+                <div class="btn-group" role="group">
+                    @if($pr->status == 11)
+                        <!-- Edit Button -->
+                        <a href="{{ route('purchase_request.edit', Hashids::encode($pr->id)) }}" title="Edit" data-toggle="tooltip" class="btn btn-outline border-right">
+                            <span class="ti-pencil-alt icon-lg"></span> Edit
+                        </a>
+                    @endif
+
+                    <!-- Print Button -->
+                    <a class="btn btn-outline" href="#" title="Print Data" onclick="printExternal('/purchase_print/{{ Hashids::encode($pr->id) }}/print')">
+                        <i class="ti-printer icon-lg"></i> Print
+                    </a>
+
+                    @if($pr->status == 11)
+
+                        <!-- Publish DPM -->
+                        <form class='publish-form' action='{{ route('purchase_request.publish_approval', ['id' => Hashids::encode($pr->id)]) }}' method='POST'>
+                            @csrf
+                            <button type="submit" class='btn btn-outline text-primary' title='Publish DPM' data-toggle='tooltip'>
+                                <i class='ti-new-window icon-lg'></i> Publish
+                            </button>
+                        </form>
+
+                        <!-- Reject DPM -->
+                        <button title="Reject DPM" class="btn btn-sm btn-reject-dpm text-danger" style="background-color: transparent;" data-toggle="modal" data-target="#modalAlasanReject" data-id="{{Hashids::encode($pr->id)}}"><i class='ti-power-off icon-lg'></i> Reject</button>
+                    @endif
+                </div>
+            </div>
 		</div>
 		<div class="d-block">
 			<ul class="nav nav-tabs" role="tablist">
@@ -27,7 +54,7 @@
 					<a class="nav-link active" data-toggle="tab" href="#tab1" role="tab">DPM</a>
 				</li>
 				<li class="nav-item">
-					<?php 
+					<?php
 					if ($pr->mr_file)
 						$badge = "<sup class='badge '><span class='bg-success rounded-circle text-success' style='padding:0 5px'></span></sup>";
 					else
@@ -37,12 +64,12 @@
 				</li>
 			</ul>
 		</div>
-		
+
 		<div class="tab-content mT-30" >
   			<div class="tab-pane active" id="tab1" role="tabpanel" aria-labelledby="tab1">
-				<h6 class="text-center font-weight-bold mB-30" style="text-decoration:underline">{{ $pr->doc_no }}</h6>
+				<h6 class="text-center font-weight-bold mB-30" style="text-decoration:underline">{!! $pr->doc_no !!}</h6>
 				<div class="row">
-					<div class="col-sm-6"> 
+					<div class="col-sm-6">
 						<div class="row">
 							<label class="col-sm-3">Perusahaan </label>
 							<div class="col-sm-8">: {{ $pr->company }}</div>
@@ -62,14 +89,14 @@
 							<div class="col-sm-8">: {{ strtoupper($pr->type) }}</div>
 						</div>
 						<div class="row">
-							<label class="col-sm-3">Deskripsi</label>
+							<label class="col-sm-3">Deskripsi/PIC</label>
 							<div class="col-sm-8">: {{ ($pr->description) ? $pr->description : '-' }}</div>
 						</div>
 						<div class="row">
 							<label class="col-sm-3">Dibuat Oleh</label>
-							<div class="col-sm-8">: {{ $pr->created }}</div>
+							<div class="col-sm-8">: {{ $pr->created . ' [' . idDate($pr->created_at) . ']'}}</div>
 						</div>
-					
+
 						@if ( $pr->status != '0'  )
 							<div class="row">
 								<label class="col-sm-3">Publish Tanggal</label>
@@ -80,7 +107,7 @@
 						@if ( $pr->status == '3' )
 							<div class="row">
 								<label class="col-sm-3">Status</label>
-								<div class="col-sm-8">: <span class="badge badge-warning">HOLD </span> 
+								<div class="col-sm-8">: <span class="badge badge-warning">HOLD </span>
 								</div>
 							</div>
 							<div class="row">
@@ -116,11 +143,14 @@
 							@foreach ($pr_items as $item)
 								<tr data-entry-id="{{ $item->id }}">
 									<td>{{ $no }}</td>
-									<td>[{{ $item->productCode }}] - {{ $item->product }} 
+									<td>[{{ $item->productCode }}] - {{ $item->product }}
 										<br>
-										{!! $item->productPartNumber != NULL ? '<small> PN: '.$item->productPartNumber.'</small>' : '' !!} {!! $item->productBrand != NULL ? '<small>Brand: '.$item->productBrand.'</small>' : '' !!}
+                                        <small>
+                                            {!! $item->productPartNumber != NULL ? 'PN : '.$item->productPartNumber : 'PN : -' !!} <br>
+                                            {!! $item->productBrand != NULL ? 'Brand: '.$item->productBrand : 'Brand: -' !!}
+                                        </small>
 									</td>
-									<td>{!! $item->notes !!}</td>
+									<td style="width: 250px !important;">{!! $item->notes !!}</td>
 									<td>{{ $item->qty }} {{ $item->measure }}</td>
 									<td>{{ $item->flag == "normal" ? "Normal" : "Urgent" }} </td>
 									<td>{{ date('d/m/Y',strtotime( $item->needed_on_date)) }}</td>
@@ -132,14 +162,14 @@
 									</td>
 									<td>
 										@php
-											$val = array(0,1); 
+											$val = array(0,1);
 										@endphp
 										@if (in_array($item->status, $val))
 											{{ getNextApprovalDPM($pr->location_id,$item->step) }}
 										@endif
 									</td>
 									@if ( $pr->status != '3' )
-										<td>{!! getStatusDPM($item->status ) !!} </td>
+										<td>{!! getStatusItemDPM($item->status,$item->pr_status,$item->po_status,$item->qty_parsial,$pr->status,$pr->type) !!} </td>
 									@endif
 									<td>
 										@if(getDPMLog($item->id) > 0)
@@ -160,35 +190,6 @@
 						@endif
 					</tbody>
 				</table>
-				<hr>
-				@if ($pr->status == '0')
-
-					<div class="mt-4 btn-group">
-
-						<a href="{{ route('purchase_request.edit', Hashids::encode($pr->id)) }}" class="btn btn-info mr-1 text-uppercase fsz-sm fw-600">Edit Draft</a>
-
-						<form class='delete' action="{{ route('purchase_request.delete', ['id' => $pr->id]) }}" method='POST'>
-							{{ csrf_field() }}
-							<button class='btn btn-danger mr-1 text-uppercase fsz-sm fw-600' title='Hapus'>Hapus Draft</button>
-						</form>
-					</div>
-
-				@endif
-
-				@if ($pr->status == '3')
-
-					<div class="mt-4 btn-group">
-
-						<a href="{{ route('purchase_request.edit', Hashids::encode($pr->id)) }}" class="btn btn-info mr-1 text-uppercase fsz-sm fw-600">Revisi DPM</a>
-
-						<form class='delete' action="{{ route('purchase_request.delete', ['id' => $pr->id]) }}" method='POST'>
-							{{ csrf_field() }}
-							<button class='btn btn-danger mr-1 text-uppercase fsz-sm fw-600' title='Hapus'>Hapus DPM</button>
-						</form>
-					</div>
-
-				@endif
-
 			</div>
 
 			<div class="tab-pane" id="tab2" role="tabpanel" aria-labelledby="tab2">
@@ -221,18 +222,79 @@
 		</div>
 	</div>
 </div>
-	
+
+<div class="modal fade" id="modalAlasanReject" tabindex="-1" role="dialog" aria-labelledby="modalAlasanReject" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalAlasanReject">Reject DPM</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div id="detailmMdalAlasanReject"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
 @stop
 
 
 @section('js')
 
 <script  type='text/javascript'>
+
+    $(document).on('click', '.btn-reject-dpm', function() {
+        var dpm_id = $(this).data('id');
+        var url = "{{ route('purchase_request.getDpmRejectById', ['id' => ':id']) }}".replace(':id', dpm_id);
+        $.ajax({
+            url: url,
+            method: 'GET',
+            success: function(response) {
+                $('#detailmMdalAlasanReject').html(`
+                    <div style="display: flex; justify-content: flex-start; margin-bottom: 10px;">
+                        <span style="font-weight: bold; margin-right: 10px; min-width: 120px;">NO DPM</span>
+                        <span style="flex-grow: 1; text-align: left;">: ${response.doc_no}</span>
+                    </div>
+                    <form action="{{ route('purchase_request.reject', ['id' => 'ID_PLACEHOLDER']) }}" method="POST" enctype="multipart/form-data">
+                        @csrf
+                        <input name="dpm_id" type="hidden" value="${response.id}" />
+                        <div style="display: flex; justify-content: flex-start; margin-bottom: 10px;">
+                            <span style="font-weight: bold; margin-right: 10px; min-width: 120px;">Alasan Reject</span>
+                            <span style="flex-grow: 1; text-align: left;">
+                                <input class="form-control" name="alasan_reject" type="text" value="" />
+                            </span>
+                        </div>
+                        <div style="display: flex; justify-content: flex-end; margin-top: 10px;">
+                            <button class="btn btn-danger" type="submit">Reject</button>
+                        </div>
+                    </form>
+                `);
+
+                $('#rejectForm').on('keydown', 'input', function(event) {
+                    if (event.key === 'Enter') {
+                        event.preventDefault();
+                    }
+                });
+
+                $('#detailmMdalAlasanReject form').attr('action', function(i, val) {
+                    return val.replace('ID_PLACEHOLDER', response.id);
+                });
+            },
+            error: function() {
+                $('#detailmMdalAlasanReject').html('<p>Error loading DPM details.</p>');
+            }
+        });
+    });
+
     $(document).ready(function() {
 		$('.modalMd').off('click').on('click', function () {
 			$('#modalMdContent').load($(this).attr('value'));
 		});
 	});
+
 
    function printExternal(url) {
         var printWindow = window.open(url, 'Print', 'left=200, top=200, width=950, height=800, toolbar=0, resizable=0');
@@ -240,5 +302,33 @@
             printWindow.print();
         }, true);
     }
+
+    $(document).on('click', ".rejectBtn_", function(e) {
+        var _this = $(this);
+        var form = _this.parents('form');
+        e.preventDefault();
+        if (form.valid() ) {
+            Swal.fire({
+                title: 'REJECT DPM',
+                text: 'Apakah anda yakin melanjutkan ini?',
+                type: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                cancelButtonColor: '#6c757d',
+                confirmButtonClass: 'btn btn-danger',
+                cancelButtonClass: 'btn btn-primary',
+                confirmButtonText: 'Ya, Reject',
+                cancelButtonText: 'Batal',
+                reverseButtons: true
+            }).then(res => {
+                if (res.value) {
+                    _this.closest("form").submit();
+                }
+            });
+        }
+    });
+
+
+
 </script>
 @stop

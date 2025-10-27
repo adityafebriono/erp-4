@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('page-header')
-    DPM 
+    DPM
 @stop
 
 @section('breadcrumbs')
@@ -18,9 +18,9 @@
 <div class="mB-40">
     {!! Form::model($pr, [
             'action' => ['Logistic\PurchaseRequestController@update', $pr->id],
-            'method' => 'put', 
+            'method' => 'put',
             'class' => 'form-horizontal mt-3',
-            'id'    => 'formPR', 
+            'id'    => 'formPR',
             'files' => true
         ])
     !!}
@@ -29,7 +29,7 @@
         <input type="hidden" name="project_id" id="project_id" value="{{$pr->project_id}}">
         <input type="hidden" name="location_alias" value="{{$pr->locationAlias}}">
         <input type="hidden" name="company_alias" value="{{$pr->companyAlias}}">
-            
+
 		<div class="bgc-white p-30 bd">
             <h6>Edit DPM</h6>
             <hr class='mB-30'>
@@ -58,7 +58,7 @@
                 </div>
 
                 <div class="col-sm-6">
-                  
+
                     <div class="mt-3 form-group row">
                         <label class="col-sm-3">Nama Kapal/Department</label>
                         <div class="col-sm-8">
@@ -84,7 +84,7 @@
                             @endif
                         </div>
                     </div>
-                   
+
                 </div>
             </div>
             <hr>
@@ -93,7 +93,7 @@
                 <div class="col-sm-8">
                     {!! Form::myFile('mr_file', '') !!}
                     @if ($pr->mr_file)
-                        <code> {{ asset('storage'.$pr->mr_file) }}</code> 
+                        <code> {{ asset('storage'.$pr->mr_file) }}</code>
                     @endif
                 </div>
             </div>
@@ -126,9 +126,10 @@
                 <table class="table table-bordered mt-2" id="tableDPM">
                     <thead>
                         <tr>
-                            <th style="width:300px">Nama Barang <span class="text-danger">*</span></th>
-                            <th style="width:100px">QTY <span class="text-danger">*</span></th>
-                            <th style="width:200px">Catatan</th>
+                            <th class="text-center">No</th>
+                            <th>Nama Barang <span class="text-danger">*</span></th>
+                            <th style="width:150px">QTY <span class="text-danger">*</span></th>
+                            <th style="width:250px">Catatan</th>
                             <th style="width:120px">Flag <span class="text-danger">*</span></th>
                             <th style="width:120px">Tgl Dibutuhkan <span class="text-danger">*</span></th>
                             <th style="width:60px">Aksi</th>
@@ -140,7 +141,7 @@
                                 $no = 1
                             @endphp
                             @foreach ($pr_items as $item)
-                                    <?php 
+                                    <?php
                                         if ($item->productPartNumber !=null) {
                                             $partNumber = "[".$item->productPartNumber."]";
                                         } else{
@@ -148,6 +149,9 @@
                                         }
                                     ?>
                                     <tr class="itemDPM product_{{$no}} level_{{$no}} dpm" id="itemDPM">
+                                            <td>
+                                                <p class="text-center">{{ $no }}</p>
+                                            </td>
                                             <td>
                                                 <input type="hidden" name="index[]" value="{{$no}}">
                                                 <input name="dpm_item_id[]" type="hidden" value="{{ $item->id }}">
@@ -167,7 +171,10 @@
                                                 <div class="text-danger" id="previews_qty_{{$no}}" style="display:none"></div>
                                             </td>
                                             <td>
-                                                <textarea name="notes[]" class="form-control">{{$item->notes}}</textarea>
+                                                <input id="notesss{{$item->product_id}}" type="hidden" name="notes[]" class="form-control" value="{{$item->notes}}">
+                                                <div style="width: 250px;">
+                                                    <trix-editor input="notesss{{$item->product_id}}"></trix-editor>
+                                                </div>
                                             </td>
                                             <td>
                                                 {!! Form::select('flag[]', $flag, $item->flag , ['class' => 'form-control select2', 'required' => '']) !!}
@@ -188,11 +195,11 @@
                 </table>
 		    </div>
 		</div>
-        
+
         <div class="mt-4">
             <a href="{{ route('purchase_request.index') }}" class="btn btn-light  text-uppercase fsz-sm fw-600">{{ trans('Cancel') }}</a>
             @if($pr->status==0)
-		        <input type="submit" class="btn btn-primary text-uppercase fsz-sm fw-600" id="btn-draft-dpm" value="Save As Draft">
+		        <!-- <input type="submit" class="btn btn-primary text-uppercase fsz-sm fw-600" id="btn-draft-dpm" value="Save As Draft"> -->
                 <input type="hidden" value="0" name="status" id="status-dpm">
                 <input type="hidden" value="0" name="revision">
                 <input type="submit" class="btn btn-danger text-uppercase fsz-sm fw-600 float-right" name="publish" id="btn-submit-dpm" value="Publish DPM">
@@ -206,7 +213,7 @@
 
 	{!! Form::close() !!}
 </div>
-	
+
 @stop
 
 
@@ -229,17 +236,20 @@
 
             var max = 50;
             var count = $('[id^=itemDPM]').length;
-            
+            let i = count;
+
             $(document).on("click", ".add_item", function(e) {
                 count += 1;
                 e.preventDefault();
 
                 if (count <= max) {
-                        
-                    var i = count;
+                    i+=1;
 
                     $(wrapper).append(
                         '<tr class="dpm product_'+i+' level_'+i+'">' +
+                            '<td>' +
+                                '<p class="text-center row-index">' + count +"</p>" +
+                            '</td>' +
                             '<td>' +
                                 '<input type="hidden" name="index[]" value="'+i+'">' +
                                 '<small>Nama Produk [PN/SPEC] [Kode]</small>'+
@@ -257,7 +267,10 @@
                                 '<span class="text-danger" id="preview_qty_'+i+'" style="display:none"></span>' +
                             '</td>' +
                             '<td>' +
-                                '<textarea name="notes_new[]" class="form-control"></textarea>' +
+                                '<input type="hidden" name="notes_new[]" class="form-control" id="description_'+i+'">' +
+                                '<div style="width: 250px;">' +
+                                    '<trix-editor input="description_'+i+'"></trix-editor>' +
+                                '</div>' +
                             '</td>' +
                             '<td>' +
                                 '<select name="flag_new[]" class="form-control">' +
@@ -277,7 +290,7 @@
 
                     var countDPM = $('#tableDPM tbody tr').length;
                     $("#countDPM").html(countDPM);
-                    
+
                     $.ajax({
                         url: "{{ route('dpm.js') }}/"+i,
                         type: "GET",
@@ -295,10 +308,25 @@
 
             });
 
+            function reorderRows() {
+                var countDPM = 0;
+
+                $("#tableDPM tbody tr").each(function (index) {
+                    countDPM++;
+                    $(this).find(".row-index").text(index + 1); // Update displayed index
+                    $(this).find('input[name="index[]"]').val(index + 1); // Update hidden input value
+                });
+
+                count--;
+                // Update the displayed count of rows
+                $("#countDPM").html(countDPM);
+            }
+
             $(document).on("click", ".remove_item", function() {
                 $(this).parents("tr").remove();
                 var countDPM = $('#tableDPM tbody tr').length;
                 $("#countDPM").html(countDPM);
+                reorderRows();
             });
 
             $('#form-dpm').validate({
@@ -309,7 +337,7 @@
                 onfocusout: false,
                 invalidHandler: function(form, validator) {
                     var errors = validator.numberOfInvalids();
-                    if (errors) {                    
+                    if (errors) {
                         validator.errorList[0].element.focus();
                     }
                 }
@@ -325,7 +353,7 @@
                     onfocusout: false,
                     invalidHandler: function(form, validator) {
                         var errors = validator.numberOfInvalids();
-                        if (errors) {                    
+                        if (errors) {
                             validator.errorList[0].element.focus();
                         }
                     }
@@ -346,7 +374,7 @@
                         arr_id.push(id);
                         var current_arr = arr_id.pop();
                         $('.'+current_arr).css("background-color", "#ffd5d5");
-                        $('.'+current_arr).find('select').focus(); 
+                        $('.'+current_arr).find('select').focus();
                         validproduct= false;
                         Swal.fire(
                             'Informasi',
@@ -357,7 +385,7 @@
                     }
                 });
 
-                
+
                 e.preventDefault();
                 if (form.valid() && validproduct === true) {
                     Swal.fire({
@@ -387,7 +415,7 @@
                     onfocusout: false,
                     invalidHandler: function(form, validator) {
                         var errors = validator.numberOfInvalids();
-                        if (errors) {                    
+                        if (errors) {
                             validator.errorList[0].element.focus();
                         }
                     }
@@ -406,7 +434,7 @@
                         arr_id.push(id);
                         var current_arr = arr_id.pop();
                         $('.'+current_arr).css("background-color", "#ffd5d5");
-                        $('.'+current_arr).find('select').focus(); 
+                        $('.'+current_arr).find('select').focus();
                         validproduct = false;
                         Swal.fire(
                             'Informasi',
@@ -438,7 +466,7 @@
                 }
             });
 
-        
+
         });
     </script>
 
@@ -448,7 +476,7 @@
         @endphp
         @foreach ($pr_items as $item)
             <script type='text/javascript'>
-            
+
                 function isEmpty(obj) {
                     for(var key in obj) {
                         if(obj.hasOwnProperty(key))
@@ -464,7 +492,7 @@
                     var $preview_qty = $("#previews_qty_{{$no}}");
                     var $masteritem  = $("#masteritem_{{$no}}");
                     var $measure     = $("#measure_{{$no}}");
-               
+
 
                     $product.select2({
                         placeholder: 'Cari produk dengan mengetik Nama Produk...',
@@ -504,8 +532,8 @@
 
                         $('#measure_{{$no}}').val(measure);
 
-                    
-             
+
+
                     });
 
                     $input_qty.on('keyup', function(){
@@ -516,7 +544,7 @@
                             url: "{{ route('logistic.get_stock') }}/" + product_id + "/" + location_id,
                             type: 'GET',
                             cache: false,
-                            success: function(data){  
+                            success: function(data){
                                 if(data.type !== 3 && data.stock_onhand > 1){
                                     $preview_qty.text("Stock: " + parseFloat(data.stock_onhand) + " / Min: " + data.stock_min + " / Max: " + data.stock_max);
                                     $preview_qty.show();
@@ -524,7 +552,7 @@
                             }
                         });
                     });
-                    
+
 
                 });
             </script>

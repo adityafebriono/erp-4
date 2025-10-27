@@ -37,7 +37,8 @@ class MonitoringItemController extends Controller
      */
     public function index()
     {
-      
+
+        $company   = DB::table('companies')->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
         if(isAdministrator() || isAdmin() || isPurchasing() ){
             $location    = DB::table('locations')
                 ->selectRaw("CONCAT (locations.name,' - ', companies.alias) as name, locations.id")
@@ -45,29 +46,30 @@ class MonitoringItemController extends Controller
                 ->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
             $department  = DB::table('departments')
                 ->selectRaw("CONCAT (departments.name,' - ', companies.alias) as name, departments.id")
+                ->where('departments.status','=',1)
                 ->leftjoin('companies','companies.id','=','departments.company_id')
                 ->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
         }elseif(isAdministratorCompany()){
             $location   = DB::table('locations')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
-            $department = DB::table('departments')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
+            $department = DB::table('departments')->where('status','=',1)->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
         }elseif(isAdministratorLocation()){
             $location   = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
-            $department = DB::table('departments')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
+            $department = DB::table('departments')->where('status','=',1)->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
         }else{
             $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
-            $department = DB::table('departments')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
+            $department = DB::table('departments')->where('status','=',1)->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
         }
         $type = array(
+            "po" => "PO",
             "im" => "IM",
             "petty_cash" => "Petty Cash",
-            "po" => "PO",
         );
-        return view('logistic.monitoring.item.index',compact('location','department','type'));
+        return view('logistic.monitoring.item.index',compact('location','department','type','company'));
     }
 
     public function datatables()
     {
-       
+
         if(isAdministrator() || isAdmin()  || isPurchasing() ){
             $result = DB::table('purchase_items')
             ->select(
@@ -79,10 +81,14 @@ class MonitoringItemController extends Controller
                 'purchases.status AS statusDPM',
                 'master_item_products.name AS product',
                 'users.name AS approval',
-                'departments.name AS department'
+                'departments.name AS department',
+                'master_item_brands.name AS brand',
+                'purchase_requisitions.status AS statusPr'
             )
             ->leftJoin('master_item_products', 'master_item_products.id', '=', 'purchase_items.product_id')
+            ->leftJoin('master_item_brands', 'master_item_products.brand_id', '=', 'master_item_brands.id')
             ->leftJoin('purchases', 'purchases.id', '=', 'purchase_items.purchase_id')
+            ->leftJoin('purchase_requisitions','purchase_requisitions.id','=','purchase_items.pr_id')
             ->leftJoin('users', 'users.id', '=', 'purchase_items.position')
             ->leftJoin('departments', 'departments.id', '=', 'purchases.department_id')
             ->where('purchases.status', '!=' ,0);
@@ -98,10 +104,14 @@ class MonitoringItemController extends Controller
                 'purchases.status AS statusDPM',
                 'master_item_products.name AS product',
                 'users.name AS approval',
-                'departments.name AS department'
+                'departments.name AS department',
+                'master_item_brands.name AS brand',
+                'purchase_requisitions.status AS statusPr'
             )
             ->leftJoin('master_item_products', 'master_item_products.id', '=', 'purchase_items.product_id')
+            ->leftJoin('master_item_brands', 'master_item_products.brand_id', '=', 'master_item_brands.id')
             ->leftJoin('purchases', 'purchases.id', '=', 'purchase_items.purchase_id')
+            ->leftJoin('purchase_requisitions','purchase_requisitions.id','=','purchase_items.pr_id')
             ->leftJoin('departments', 'departments.id', '=', 'purchases.department_id')
             ->leftJoin('users', 'users.id', '=', 'purchase_items.position')
             ->where('departments.company_id', Auth::user()->company_id)
@@ -118,32 +128,60 @@ class MonitoringItemController extends Controller
                 'purchases.status AS statusDPM',
                 'master_item_products.name AS product',
                 'departments.name AS department',
-                'users.name AS approval'
+                'users.name AS approval',
+                'master_item_brands.name AS brand',
+                'purchase_requisitions.status AS statusPr'
             )
             ->leftJoin('master_item_products', 'master_item_products.id', '=', 'purchase_items.product_id')
+            ->leftJoin('master_item_brands', 'master_item_products.brand_id', '=', 'master_item_brands.id')
             ->leftJoin('purchases', 'purchases.id', '=', 'purchase_items.purchase_id')
+            ->leftJoin('purchase_requisitions','purchase_requisitions.id','=','purchase_items.pr_id')
             ->leftJoin('departments', 'departments.id', '=', 'purchases.department_id')
             ->leftJoin('users', 'users.id', '=', 'purchase_items.position')
             ->where('purchases.location_id', Auth::user()->location_id)
             ->where('purchases.status', '!=' ,0);
         }
 
-       return  DataTables::of($result)
+        return  DataTables::of($result)
         ->addColumn('action', function ($result) {
-            $url_view = "<a href='".route('logistic.monitoring.dpm.detail', ['id' => Hashids::encode($result->purchase_id)])."' title='".trans('app.show_title')."' data-toggle='tooltip' target='_blank' class='btn btn-outline'><span class='ti-eye icon-lg'></span> </a>";
-            return '<div class="btn-group">'.$url_view.'</div>';
+            $url_view = "<a href='" . route('logistic.monitoring.dpm.detail', ['id' => Hashids::encode($result->purchase_id)]) . "'
+                            title='" . trans('app.show_title') . "'
+                            data-toggle='tooltip'
+                            target='_blank'
+                            class='btn btn-outline'>
+                            <span class='ti-eye icon-lg'></span>
+                        </a>";
+            $url_view .= "<a value='" . route('logistic.monitoring.item.log', ['id' => $result->id]) . "' class='icon-lg modalMd'
+                            style='padding-top: 5px;padding-left: 5px;'
+                            title='Show Timeline ".$result->product."'
+                            data-toggle='modal'
+                            data-target='#modalMd'>
+                            <span class='ti-signal text-primary'></span>
+                        </a>";
 
+
+
+            return '<div class="btn-group">' . $url_view . '</div>';
         })
         ->editColumn('created_at', function ($result) {
             return $result->created_at ? with(new Carbon($result->created_at))->format('d/m/Y H:i:s') : '';
         })
-        ->editColumn('approval', function ($result) {
+        ->addColumn('approval', function ($result) {
             return ( $result->status == 1 && $result->statusDPM == 1) ? $result->approval : '-';
         })
-        ->addColumn('status', function ($result) {
-            return getStatusItemDPM($result->status, $result->pr_status, $result->po_status, $result->qty_parsial, $result->statusDPM, $result->type);
+        ->filterColumn('approval', function($query, $keyword) {
+            $keyword = strtolower($keyword);
+            $query->where('purchase_items.status', 1)
+                ->where('purchases.status', 1)
+                ->whereRaw('LOWER(users.name) LIKE ?', ["%{$keyword}%"]);
         })
-        ->rawColumns(['action', 'status'])
+        ->addColumn('status', function ($result) {
+            return getStatusItemByQty($result->type, $result->status, $result->statusDPM, $result->pr_status, $result->po_status, $result->statusPr, getTypePoByPurchaseItem($result->id)->type ?? null , getQtyAllPoItemByPurchaseItem($result->id), getQtyAllLpbItemByPurchaseItem($result->id), getQtyAllSpbItemByPurchaseItem($result->id), getQtyAllBpbItemByPurchaseItem($result->id), $result->qty, (($result->qty - getQtyItemPoByPrItemId($result->id) == $result->qty ? 0 : ($result->qty - getQtyItemPoByPrItemId($result->id)))) ?? 0 );
+        })
+        ->addColumn('product', function ($result) {
+            return $result->product.'<br><small>'. ($result->part_number? 'PN : '.$result->part_number : 'PN : -') .' <br> '.($result->brand? 'Brand : '.$result->brand : 'Brand : -').' </small>';
+        })
+        ->rawColumns(['action', 'status','product'])
         ->make(true);
 
     }
@@ -152,15 +190,32 @@ class MonitoringItemController extends Controller
 
     public function search(Request $request)
     {
-       
+
         $data = $request->all();
         $search = "Cari Berdasarkan: ";
+
+        if($request->input('company_id')){
+            $search .= "<strong> Company: </strong> ".getDataByID('companies',$request->input('company_id'))->name;
+            $company_id = $request->input('company_id');
+        }else{
+            $company_id = "";
+        }
+
         if($request->input('location_id')){
             $search .= "<strong> Lokasi: </strong>".getDataByID('locations',$request->input('location_id'))->name;
             $location_id = $request->input('location_id');
         }else{
             $location_id = "";
         }
+
+        if($request->input('department_id')){
+            $search .= "<strong> Lokasi: </strong>".getDataByID('departments',$request->input('department_id'))->name;
+            $department_id = $request->input('department_id');
+        }else{
+            $department_id = "";
+        }
+
+
         if($request->input('type_dpm')){
             $search .= "<strong> Tipe DPM: </strong> ".strtoupper($request->input('type_dpm'));
             $type_dpm = $request->input('type_dpm');
@@ -185,13 +240,24 @@ class MonitoringItemController extends Controller
             'purchases.created_at AS created',
             'purchases.status AS statusDPM',
             'master_item_products.name AS product',
-            'departments.name AS department'
+            'departments.name AS department',
+            'master_item_brands.name AS brand',
+            'purchase_requisitions.status AS statusPr'
         )
         ->leftJoin('master_item_products', 'master_item_products.id', '=', 'purchase_items.product_id')
+        ->leftJoin('master_item_brands', 'master_item_products.brand_id', '=', 'master_item_brands.id')
         ->leftJoin('purchases', 'purchases.id', '=', 'purchase_items.purchase_id')
+        ->leftJoin('purchase_requisitions','purchase_requisitions.id','=','purchase_items.pr_id')
         ->leftJoin('departments', 'departments.id', '=', 'purchases.department_id')
+        ->leftJoin('locations','locations.id','=','purchases.location_id')
+        ->when(!empty($data['company_id']), function ($query) use ($data) {
+            return $query->where('locations.company_id',$data['company_id']);
+        })
         ->when(!empty($data['location_id']), function ($query) use ($data) {
             return $query->where('purchases.location_id',$data['location_id']);
+        })
+        ->when(!empty($data['department_id']), function ($query) use ($data) {
+            return $query->where('purchases.department_id',$data['department_id']);
         })
         ->when(!empty($data['type_dpm']), function ($query) use ($data) {
             return $query->where('purchases.type',$data['type_dpm']);
@@ -205,12 +271,14 @@ class MonitoringItemController extends Controller
                 return $query->where('purchases.created_at', $data['start_date']);
             }
         })
-        
+
         ->orderBy('purchases.created_at','DESC')
         ->paginate(25);
 
         $pr = $query->appends(array(
+            'company_id'  => $company_id,
             'location_id' => $location_id,
+            'department_id' => $department_id,
             'type_dpm' => $type_dpm,
             'start_date' => $start_date,
             'end_date' => $end_date,
@@ -224,25 +292,28 @@ class MonitoringItemController extends Controller
             $department  = DB::table('departments')
                 ->selectRaw("CONCAT (departments.name,' - ', companies.alias) as name, departments.id")
                 ->leftjoin('companies','companies.id','=','departments.company_id')
+                ->where('departments.status','=',1)
                 ->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
         }elseif(isAdministratorCompany()){
             $location   = DB::table('locations')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
-            $department = DB::table('departments')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
+            $department = DB::table('departments')->where('status','=',1)->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
         }elseif(isAdministratorLocation()){
             $location   = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
-            $department = DB::table('departments')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
+            $department = DB::table('departments')->where('status','=',1)->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
         }else{
             $location = DB::table('locations')->where('id', Auth::user()->location_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
-            $department = DB::table('departments')->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
+            $department = DB::table('departments')->where('status','=',1)->where('company_id', Auth::user()->company_id)->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
         }
 
         $type = array(
+            "po" => "PO",
             "im" => "IM",
             "petty_cash" => "Petty Cash",
-            "po" => "PO",
         );
 
-        return view('logistic.monitoring.item.search', compact('pr','location', 'search','type','type_dpm'));
+        $company   = DB::table('companies')->orderBy('name','ASC')->get()->pluck('name', 'id')->prepend('Silahkan pilih...', '');
+
+        return view('logistic.monitoring.item.search', compact('pr','location', 'search','type','type_dpm','company','department'));
     }
 
 
@@ -250,6 +321,11 @@ class MonitoringItemController extends Controller
     {
         $date = date('Y-m-d');
         return Excel::download(new MonitoringExport($request->get('location_id'), $request->get('department_id'), $request->get('start_date'), $request->get('end_date')), 'Report-Monitoring-DPM-'.$date.'.xlsx');
+    }
+
+    public function getLogItems($pid)
+    {
+        return view('logistic.monitoring.item.log',compact('pid'))->renderSections()['content'];
     }
 
 }

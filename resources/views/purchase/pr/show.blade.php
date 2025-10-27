@@ -16,11 +16,16 @@
 
 <div class="mB-40">
 	<div class="bgc-white p-30 bd">
-		<div class="row mb-1 justify-content-end">
-			<div class="col-sm-12">
-				<a class="btn btn-outline float-right" href="#" title="Print Data" onclick='printExternal("/purchasing/pr_print/{{ Hashids::encode($pr->id) }}/print")'><i class="ti-printer icon-lg"></i></a>
+		@php
+            use Illuminate\Support\Facades\Gate;
+        @endphp
+        @if(!Gate::allows('pr_monitoring'))
+			<div class="row mb-1 justify-content-end">
+				<div class="col-sm-12">
+					<a class="btn btn-outline float-right" href="#" title="Print Data" onclick='printExternal("/purchasing/pr_print/{{ Hashids::encode($pr->id) }}/print")'><i class="ti-printer icon-lg"></i></a>
+				</div>
 			</div>
-		</div>
+		@endif
 
 		<div class="d-block">
 			<ul class="nav nav-tabs" role="tablist">
@@ -58,7 +63,7 @@
 						</div>
 						<div class="row">
 							<label class="col-sm-3">Project </label>
-							<div class="col-sm-8">: {{ ($pr->project) ? $pr->project->name : $pr->PurchaseRequest->project->name  }}</div>
+							<div class="col-sm-8">: {{ $pr->project->name ?? $pr->PurchaseRequest->project->name ?? '-'  }}</div>
 						</div>
 					</div>
 					<div class="col-sm-6">
@@ -110,21 +115,40 @@
 									<tr data-entry-id="{{ $item->id }}">
 										<td>{{ $no }}</td>
 										<td>
-											[{{ $item->productCode }}] 
-											{{ $item->product }} {!! $item->productPartNumber != NULL ? '<br> PN/Spec: '.$item->productPartNumber : '' !!}
-											<br>{{ $item->productBrand != NULL ? 'Brand: '.$item->productBrand : '' }}
+											[{{ $item->productCode }}]
+											{{ $item->product }} <br>
+											<small>
+												{!! $item->productPartNumber != NULL ? 'PN/Spec: '.$item->productPartNumber : 'PN/Spec: -' !!} <br>
+												{{ $item->productBrand != NULL ? 'Brand: '.$item->productBrand : 'Brand: -' }}
+											</small>
 										</td>
 										<td>
-											{!! $item->notes !!} 
+											{!! $item->notes !!}
 										</td>
-										@if ($item->po_status == 2)
+										<!-- @if ($item->po_status == 2)
 											<td>{{ $item->qty_parsial }} {{ $item->measure }}</td>
 										@else
 											<td>{{ $item->qty}} {{ $item->measure }}</td>
-										@endif
+										@endif -->
+										<td>
+											{{ $item->qty }} {{ $item->measure }}
+											<small>
+												<table style="height:auto; line-height: 1.2; padding: 0; border-collapse: collapse;">
+													<tr>
+														<td style="border:none; padding: 0;"><small><strong>Qty DPH<br>Qty PO</strong></small></td>
+														<td style="border:none; padding: 0;"><small>: {{ getQtyItemDphByPrItemId($item->id) }} <br> : {{ getQtyItemPoByPrItemId($item->id) }}</small></td>
+													</tr>
+												</table>
+											</small>
+										</td>
 
 										<td>{{ $item->flag == "normal" ? "Normal" : "Urgent" }} </td>
-										<td>{!! getStatusItemPR($item->pr_status, $item->po_status, $item->qty_parsial,$pr->type) !!} </td>
+										<td>
+                                            {!! getStatusItemPR($item->pr_status, $item->po_status, $item->qty_parsial,$pr->type) !!} <br>
+                                            <small class="text-danger">
+                                                @if($item->po_status === 3 || $item->po_status === 4)Alasan Close : {!!$item->reason ?? ($pr->status == 5 || $pr->status == 6 ? $pr->notes : '')!!} @endif
+                                            </small>
+                                        </td>
 										<td>{{ date('d/m/Y',strtotime( $item->needed_on_date)) }}</td>
 										<td>{{ ($item->purchaser) ? $item->purchaser : '-'}}</td>
 										<td>
@@ -149,14 +173,14 @@
 					</tbody>
 				</table>
 				<hr>
-				
+
 					<div class="btn-group">
 						<?php
-							if($pr->status != 5 && $pr->status != 4 ){
+							if($pr->status != 5 && $pr->status != 4 && $pr->status != 6 ){
 								if(auth()->user()->can('purchase_admin') ){
 									if($pr->type =='po'){
-										echo "<a href='".route('purchasing.po.create', ['id' => Hashids::encode($pr->id)])."' title='Pembuatan PO' data-toggle='tooltip' class='btn btn-sm btn-success mr-2 text-uppercase fsz-sm fw-600'><span class='ti-file icon-lg'></span> BUAT PO</a>
-										<a href='#' data-toggle='modal' data-target='#modalPR' title='Tutup PR' class='btn btn-danger modalClose'><span class='ti-power-off icon-lg'></span> TUTUP PR</a>";
+										echo "<a href='".route('purchasing.dph.create_list_item', ['id' => Hashids::encode($pr->id)])."' title='Pembuatan DPH' data-toggle='tooltip' class='btn btn-sm btn-success mr-2 text-uppercase fsz-sm fw-600'><span class='ti-file icon-lg'></span> BUAT DPH</a>
+										<a href='".route('purchasing.pr.cancel', ['id' => Hashids::encode($pr->id)])."' title='Tutup PR' class='btn btn-danger'><span class='ti-power-off icon-lg'></span> TUTUP PR</a>";
 									}
 									else {
 										echo "<form method='POST' action='".route('purchasing.pr.done')."'>".
@@ -170,7 +194,7 @@
 								if (count($pr->assignItem) > 0 && auth()->user()->can('purchaser_assign')){
 									echo "<a href='".route('purchasing.pr.assign', ['id' => Hashids::encode($pr->id)])."' title='Assigned to Purchaser' data-toggle='tooltip' class='btn ml-2 btn-info'><span class='ti-user icon-lg'></span>  ASSIGN PR</a>";
 								}
-								
+
 								if(count($pr->reassignItem) > 0 && auth()->user()->can('purchaser_assign')){
 									echo "<a href='".route('purchasing.pr.reassign', ['id' => Hashids::encode($pr->id)])."' title='Re-assign Purchaser' data-toggle='tooltip' class='btn ml-2 btn-primary'><span class='ti-user icon-lg'></span>  RE-ASSIGN PR</a>";
 								}
@@ -186,7 +210,7 @@
 					<div class="col-12">
 						@if ($pr->PurchaseRequest)
 							@if ($pr->PurchaseRequest->mr_file)
-								<embed class="col align-self-center" src="{{ asset('storage'.$pr->PurchaseRequest->mr_file) }}" width="600" height="500" alt="pdf" />
+								<embed class="col align-self-center" src="{{ asset('storage'.$pr->PurchaseRequest->mr_file) }}" width="600" height="800" alt="pdf" />
 							@endif
 						@else
 							<p class="text-center">File MR tidak dilampirkan dalam DPM</p>

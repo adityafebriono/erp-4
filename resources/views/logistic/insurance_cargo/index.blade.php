@@ -82,9 +82,9 @@
                 "pageLength": 50,
                 columns: [
                     {data: 'doc_no', name: 'doc_no'},
-                    {data: 'expedition', name: 'expeditions.name', searchable: false},
+                    {data: 'expedition', name: 'expeditions.name', searchable: true},
                     {data: 'period', name: 'period', searchable: false},
-                    {data: 'created', name: 'created', searchable: false},
+                    {data: 'created', name: 'users.name', searchable: true},
                     {data: 'created_at', name: 'created_at', searchable: false},
                     {data: 'status', name: 'status', searchable: false},
                     {data: 'action', name: 'action', orderable: false, searchable: false}

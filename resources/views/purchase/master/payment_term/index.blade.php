@@ -33,6 +33,7 @@
                         <tr>
                             <th>Deskripsi</th>
                             <th>DP (%)</th>
+                            <th>Type Body Email</th>
                             <th>Jumlah Hari setelah pengiriman</th>
                             <th>Status</th>
                             <th>Updated</th>
@@ -57,6 +58,7 @@
             columns: [
                 {data: 'name', name: 'name'},
                 {data: 'dp_percentage', name: 'dp_percentage'},
+                {data: 'type_body_email', name: 'type_body_email'},
                 {data: 'days_after_delivery', name: 'days_after_delivery'},
                 {data: 'status', name: 'status',  orderable: false, searchable: false},
                 {data: 'updated_at', name: 'updated_at', searchable: false},

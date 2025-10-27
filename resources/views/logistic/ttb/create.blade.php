@@ -110,31 +110,45 @@
                     <th class="text-uppercase" style="width:400px !important">Item</th>
                     <th class="text-center text-uppercase">Stock</th>
                     <th class="text-center text-uppercase" style="width:150px">QTY<span class="text-danger">*</span></th>
-                    <th class="text-uppercase" >SATUAN</th>
+                    <th class="text-uppercase text-center" >SATUAN</th>
                     <th class="text-uppercase" style="width:250px !important">Catatan</th>
-                    <th>Aksi</th>
+                    <th class="text-center">Aksi</th>
                 </thead>
                 <tbody class="item_form">
                     @foreach($inventory as $item) 
                         <tr class="product_1">
                             <input type="hidden" value="{{ $item->id }}" name="inv_id[]" class="product">
-                            <td>{{ $item->code_rack }}</td>
+                            <td class="text-center">
+                                @if($item->code_rack != NULL) 
+                                {{ $item->code_rack }}
+                                @else
+                                -
+                                @endif
+                            </td>
                             <td>
                                 {{ $item->productCode }} - {{ $item->productName }}<br>
-                                {!! $item->productPartNumber != NULL ? '<small> PN: '.$item->productPartNumber.'</small>' : '' !!} 
+                                {!! $item->productPartNumber != NULL ? '<small> PN: '.$item->productPartNumber.'</small>' : '<small>PN: -</small>' !!} 
+                                <br>
+                                <small>
+                                    @if($item->productBrand != NULL )
+                                        Brand: {{ $item->productBrand}}
+                                    @else
+                                        Brand: -
+                                    @endif
+                                </small>
                             </td>
                             <td class="text-center">{{ $item->stock_onhand }}</td>
                             <td>
                                 <input name="out[]" type="hidden" value="{{$item->out}}">
                                 <input name="qty_stock[]" type="hidden" value="{{$item->stock_onhand}}"  id='qty_stock_{{$item->id}}'>
-                                <input type="number" name="qty[]" class="form-control text-right" id='qty_ttb_{{$item->id}}' value="0" min="1" onwheel="return false;">
+                                <input type="number" name="qty[]" class="form-control text-right" id='qty_ttb_{{$item->id}}' value="0" min="0.01" onwheel="return false;">
                             </td>
                             <td class="text-center">{{ $item->unit }}</td>
                             <td>
                                 {!! Form::textarea('notes[]', old('notes'), ['class' => 'form-control', 'rows' => 2, 'placeholder' => '']) !!}
                             </td>
-                            <td>
-                                <a class="remove_item text-white btn btn-danger btn-md pull-right"><i class="ti-trash"></i></a>
+                            <td class="text-center">
+                                <a class="remove_item text-white btn btn-danger btn-md"><i class="ti-trash"></i></a>
                             </td>
                         </tr>
                     @endforeach
@@ -145,7 +159,7 @@
         <div class="mt-4">
             <a href="{{ route('logistic.ttb.index') }}" class="btn btn-light mr-1 text-uppercase fsz-sm fw-600">{{ trans('Cancel') }}</a>
             <input class="btn btn-info text-uppercase fsz-sm fw-600" type="submit" name="save" id="btn-draft-dpm" value="Save as Draft">
-            <input type="hidden" value="0" name="status">
+            <input type="hidden" value="1" name="status">
             <input class="btn btn-danger text-uppercase fsz-sm fw-600 float-right" type="submit" name="publish" id="btn-submit-dpm" value="Publish">
         </div>
     {!! Form::close() !!}

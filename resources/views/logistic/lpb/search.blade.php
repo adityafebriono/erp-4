@@ -60,7 +60,12 @@
                         </div>
                         <div class="col-sm-3">
                             <button type="submit" class="btn btn-info mt-4" id="btn-filter">FILTER</button>
-                            <button type="submit" class="btn btn-danger mt-4" id="btn-export">EXPORT</button>
+                            @php
+                                use Illuminate\Support\Facades\Gate;
+                            @endphp
+                            @if(!GATE::allows('lpb_monitoring'))
+                                <button type="submit" class="btn btn-danger mt-4" id="btn-export">EXPORT</button>
+                            @endif
                         </div>
                     </div>
                 </div>
@@ -72,20 +77,23 @@
 
 
         <p>{!! $search !!}</p>
-        <table id="dataTables" class="table table-striped table-bordered" cellspacing="0" width="100%">
-            <thead>
-                <tr>
-                    <th>No. LPB</th>
-                    <th>No. PO</th>
-                    <th>No. PR</th>
-                    <th>No. DPM</th>
-                    <th>Penerima</th>
-                    <th>Dibuat</th>
-                    <th>Status</th>
-                    <th></th>
-                </tr>
-            </thead>
-        </table>
+        <div class="table-responsive mt-5">
+            <table id="dataTables" class="table table-striped table-bordered" cellspacing="0" width="100%">
+                <thead>
+                    <tr>
+                        <th>No. LPB</th>
+                        <th>No. PO</th>
+                        <th>No. PR</th>
+                        <th>No. DPM</th>
+                        <th>Penerima</th>
+                        <th>Dibuat Oleh</th>
+                        <th>Tgl Buat</th>
+                        <th>Status</th>
+                        <th></th>
+                    </tr>
+                </thead>
+            </table>
+        <div>
     </div>
 
 @endsection
@@ -106,11 +114,12 @@
                     {data: 'pr_no', name: 'purchase_requisitions.doc_no'},
                     {data: 'dpm_no', name: 'purchase_requisitions.dpm_no'},
                     {data: 'received_by', name: 'received_by'},
+                    {data: 'created_by', name: 'created_by', searchable: false},
                     {data: 'created_at', name: 'created_at', searchable: false},
                     {data: 'status', name: 'status', searchable: false},
                     {data: 'action', name: 'action', orderable: false, searchable: false}
                 ],
-                "order": [[ 5, "DESC" ]]
+                "order": [[ 6, "DESC" ]]
             });
 
             $('#btn-filter').click( function() {

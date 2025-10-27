@@ -15,17 +15,19 @@
 @section('content')
 
     <div class="bgc-white bd bdrs-3 p-20 mB-20">
-        <div class="mB-20 row">
-            <div class="col-sm-6 ">
-                <a href="{{ route('purchasing.monitoring_pr') }}" class="nav-link">
-                    <i class="ti-arrow-left"></i> Kembali
-                </a>
+		
+        @php
+            use Illuminate\Support\Facades\Gate;
+        @endphp
+        @if(!Gate::allows('pr_monitoring'))
+            <div class="mB-20 row">
+                <div class="col-lg-12">
+                    <a href="{{ route('purchasing.monitoring_pr') }}" class="nav-link float-left"><i class="ti-arrow-left"></i> Kembali</a>
+                    <a href="#" data-toggle="collapse" data-target="#filter"  class="btn btn-outline border-dark float-right"> <i class="ti-search icon-lg"></i> FILTER | EXPORT</a>
+                </div>
             </div>
-            <div class="col-lg-6">
-                <a href="#" data-toggle="collapse" data-target="#filter"  class="btn btn-outline border-dark float-right"> <i class="ti-search icon-lg"></i> FILTER | EXPORT</a>
-            </div>
-        </div>
-        <hr>
+            <hr>
+        @endif
 
         <div class="collapse mB-20" id="filter" aria-expanded="false">
             <form class="form-horizontal" action="" method='GET' id="form">
@@ -71,7 +73,53 @@
                 </div>
             </form>
         </div>
-        <div class="alert alert-warning">Monitoring Item PR digunakan untuk memonitoring PR yang sudah di-assign namun belum dibuatkan PO atau Set Selesai untuk PR dengan tipe IM/Petty Cash</div>
+        {{-- Total Data Purchasing--}}
+        <div class="col-12"  id="purc" aria-expanded="true" >
+            <div class="alert alert-info">Monitoring Item PR digunakan untuk memonitoring PR yang sudah di-assign namun belum dibuatkan PO atau Set Selesai untuk PR dengan tipe IM/Petty Cash</div>
+                <div class="row gap-5">
+					@php $countData = 0;@endphp
+					@foreach($data2 as $val)
+					@php
+						$countData += $val->count ;
+					@endphp
+					<div class='col-md-2'>
+						<div class="layers bd bgc-white p-20">
+							<div class="layer w-100">
+								<div class="peers ai-sb fxw-nw">
+									<div class="peer peer-greed">
+										{{ $val->name }}
+									</div>
+								</div>
+								<div class="peers ai-sb fxw-nw">
+									<div class="peer text-info fa-2x font-weight-bold">
+										{{$val->count}}
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+					@endforeach
+					@if(Auth::user()->data_access == 1)
+					<div class='col-md-2'>
+						<div class="layers bd bgc-white p-20">
+							<div class="layer w-100">
+								<div class="peers ai-sb fxw-nw">
+									<div class="peer peer-greed">
+										Total Semua Item
+									</div>
+								</div>
+								<div class="peers ai-sb fxw-nw">
+									<div class="peer text-info font-weight-bold fa-2x">
+										{{$countData}}
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+					@endif
+			</div>
+            </div><br>
+            
 
         <p>{!! $search !!}</p>
         <table id="dataTables" class="table table-striped table-bordered" cellspacing="0" width="100%">
@@ -111,7 +159,8 @@
                     {data: 'purchaser', name: 'users.name'},
                     {data: 'type', name: 'purchase_requisitions.type'},
                     {data: 'created', name: 'purchases.created_at'},
-                    {data: 'action', name: 'action', orderable: false, searchable: false}
+                    {data: 'action', name: 'action', orderable: false, searchable: false},
+					{data: 'PN', name: 'master_item_products.part_number', visible: false }
                 ],
                 "order": [[ 7, "desc" ]]
             });

@@ -57,7 +57,10 @@ class PaymentTermController extends Controller
         ->editColumn('updated_at', function ($result) {
             return $result->updated_at ? with(new Carbon($result->updated_at))->format('m/d/Y') : '';
         })
-        ->rawColumns(['action', 'status'])
+        ->editColumn('type_body_email', function ($result) {
+            return getTypeBodyEmal($result->type_body_email);
+        })
+        ->rawColumns(['action', 'status','type_body_email'])
         ->make(true);
 
     }
@@ -69,7 +72,14 @@ class PaymentTermController extends Controller
      */
     public function create()
     {
-        return view('purchase.master.payment_term.create');
+        $type_body_email = array(
+            '0' => 'Default',
+            '1' => 'CBD',
+            '2' => 'COD',
+            '3' => 'DP',
+            '4' => 'Setelah Pekerjaan Selesai'
+        );
+        return view('purchase.master.payment_term.create',compact('type_body_email'));
     }
 
     /**
@@ -103,7 +113,14 @@ class PaymentTermController extends Controller
     {
         $id = Hashids::decode($id);
         $supplier = PaymentTerm::findOrFail($id['0']);
-        return view('purchase.master.payment_term.edit', compact('supplier'));
+        $type_body_email = array(
+            '0' => 'Default',
+            '1' => 'CBD',
+            '2' => 'COD',
+            '3' => 'DP',
+            '4' => 'Setelah Pekerjaan Selesai'
+        );
+        return view('purchase.master.payment_term.edit', compact('supplier','type_body_email'));
     }
 
     /**

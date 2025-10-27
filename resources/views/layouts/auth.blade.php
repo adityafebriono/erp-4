@@ -9,7 +9,14 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <title>{{ config('app.name', 'Laravel') }}</title>
-
+	{{-- TRIX --}}
+    <link rel="stylesheet" type="text/css" href="https://unpkg.com/trix@2.0.8/dist/trix.css">
+    <script type="text/javascript" src="https://unpkg.com/trix@2.0.8/dist/trix.umd.min.js"></script>
+    <style>
+      trix-toolbar [data-trix-button-group]{
+        display: none;
+      }
+    </style>
     <!-- Styles -->
     <link rel="icon" href="{!! asset('images/favicon.ico') !!}"/>
     <link href="{{ asset('/css/app.css') }}" rel="stylesheet">
@@ -18,11 +25,6 @@
   <body class="app">
 
       @include('layouts.partials.spinner')
-
-      @if(config('app.debug') == 'true')
-        <div class="triangle-left"></div>
-        <span class="demo">DEMO</span>
-      @endif
 
       <div class="peers ai-s fxw-nw h-100vh">
         <div class="d-n@sm- peer peer-greed  pos-r"  style="background-image:url('/images/bg.png');background-size:cover"></div>

@@ -85,6 +85,14 @@
                     {!! Form::select('data_access', $access, old('data_access'), ['class' => 'form-control select2', 'required' => '']) !!}
                 </div>
             </div>
+
+            <div class="form-group row">
+                <label class="col-sm-3 col-form-label text-right"></label>
+                <div class="col-sm-3">
+                    <label>Dashboard<span class="text-danger">*</span></label>
+					{!! Form::select('dashboard', $dashboard, old('dashboard'), ['class' => 'form-control select2', 'required' => '','id' => 'dashboard']) !!}
+                </div>
+            </div>
             
             <div class="form-group row" id="organisasi" style="display: none">
                 {!! Form::label('name', 'Organisasi', ['class' => 'col-form-label col-sm-3']) !!}
@@ -113,6 +121,31 @@
             </div>
 
             <div class="form-group row">
+                <label class="col-sm-3 col-form-label text-right">No Whatsapp</label>
+                <div class="col-sm-3">
+                    <div class="input-group">
+                        <div class="input-group-prepend">
+                            <span class="input-group-text text-secondary">+</span>
+                        </div>
+                        {!! Form::text('telp', old('telp'), ['class' => 'form-control','id' => 'telp','placeholder'=>'Contoh : 62123456789']) !!}
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group row">
+                <label class="col-sm-3 col-form-label text-right">Notifikasi API Whatsapp Approval DPM</label>
+                <div class="col-sm-3">
+                    <input type="checkbox" name="is_whatsapp" class="switch switch-info" id="is_whatsapp" value="{{false}}">
+                    <p class="help-block"></p>
+                    @if($errors->has('is_whatsapp'))
+                        <p class="help-block">
+                            {{ $errors->first('is_whatsapp') }}
+                        </p>
+                    @endif
+                </div>
+            </div>
+
+            <div class="form-group row">
                 <label class="col-sm-3 col-form-label text-right"></label>
                 <div class="col-sm-8">
                     <label>Photo Profile </label>
@@ -120,6 +153,16 @@
                     <img src="" id="profile-img-tag" width="200px" />
                 </div>
             </div>
+
+            <div class="form-group row">
+                <label class="col-sm-3 col-form-label text-right"></label>
+                <div class="col-sm-8">
+                    <label>Tanda Tangan </label>
+                    {!! Form::myFile('ttd', '',['id' => 'profile-ttd']) !!}
+                    <img src="" id="profile-ttd-tag" width="200px" />
+                </div>
+            </div>
+
             <hr>
             <div class="row form-group">
 				<div class="col-sm-12">
@@ -143,7 +186,15 @@
 				reader.readAsDataURL(input.files[0]);
 			}
 		}
-        
+        function readURLttd(input) {
+			if (input.files && input.files[0]) {
+				var reader = new FileReader();
+				reader.onload = function (e) {
+					$('#profile-ttd-tag').attr('src', e.target.result);
+				}
+				reader.readAsDataURL(input.files[0]);
+			}
+		}
         $(document).ready(function() {
 
             var type = $("#type");
@@ -201,6 +252,11 @@
                 $("#profile-img-exits").hide();
             });
 
+            $("#profile-ttd").change(function(){
+                readURLttd(this);
+                $("#profile-ttd-exits").hide();
+            });
+
             if($('#is_mobile').val()=='true'){
                 $('#is_mobile').attr('checked','checked').iCheck('update');
             }
@@ -209,6 +265,16 @@
             });
             $('#is_mobile').on('ifUnchecked', function(){
                 $("#is_mobile" ).attr('value', 'false');
+            });
+
+            if($('#is_whatsapp').val() =='true'){
+                $('#is_whatsapp').attr('checked','checked').iCheck('update');
+            }
+            $('#is_whatsapp').on('ifChecked', function(){
+                $("#is_whatsapp" ).attr('value', 'true');
+            });
+            $('#is_whatsapp').on('ifUnchecked', function(){
+                $("#is_whatsapp" ).attr('value', 'false');
             });
 
         });

@@ -71,6 +71,14 @@
                                 <label class="col-sm-3">Dibuat Oleh</label>
                                 <div class="col-sm-8">: {{ ($pr->creator) ? $pr->creator->name : '' }}</div>
                             </div>
+                            @if(Auth::user()->id == 1)
+                                <div class="row">
+                                    <label class="col-sm-3">File Approval <kbd class="btn-danger 				mr-2"><i class="fa fa-file-pdf-o"></i> PDF</kbd></label>
+                                    <div class="col-sm-8">
+                                        {!! Form::myFile('approval_dpm_file', '', ['accept' => '.pdf']) !!}
+                                    </div>
+                                </div>
+                            @endif
                         </div>
                     </div>
 
@@ -233,7 +241,7 @@
 
 <script  type='text/javascript'>
 
-	$(document).ready(function() {
+    $(document).ready(function() {
 
         $('.modalMd').off('click').on('click', function () {
             $('#modalMdContent').load($(this).attr('value'));
@@ -245,19 +253,19 @@
 
         $("#formPR").validate({
             rules: {
-                    "pr_item[]": {
-                        required: true,
-                        minlength: 1
-                    }
+                "pr_item[]": {
+                    required: true,
+                    minlength: 1
+                }
             },
             messages: {
-                    "pr_item[]": "Minimal Checklist 1 Item"
+                "pr_item[]": "Minimal Checklist 1 Item"
             }
         });
 
-
-        $(document).on("click", ".btn-reject", function(e) {
-            $('input[name="status"]').val('2');
+        $(document).on("click", ".btn-submit, .btn-reject, .btn-hold", function(e) {
+            var actionType = $(this).hasClass('btn-reject') ? '2' : ($(this).hasClass('btn-hold') ? '3' : '1');
+            $('input[name="status"]').val(actionType);
             var checkbox= document.querySelector('input[name="pr_item[]"]:checked');
             if(!checkbox) {
                 Swal.fire(
@@ -266,60 +274,46 @@
                     'warning'
                 );
                 return false;
-            }
-        });
-
-        $(document).on("click", ".btn-hold", function(e) {
-            $('input[name="status"]').val('3');
-            var checkbox= document.querySelector('input[name="pr_item[]"]:checked');
-            if(!checkbox) {
-                Swal.fire(
-                    'Informasi',
-                    'Minimal Checklist 1 Item',
-                    'warning'
-                );
-                return false;
-            }
-        });
-
-        $(document).on("click", ".btn-submit", function(e) {
-            var checkbox= document.querySelector('input[name="pr_item[]"]:checked');
-            if(!checkbox) {
-                Swal.fire(
-                    'Informasi',
-                    'Minimal Checklist 1 Item',
-                    'warning'
-                );
-                return false;
+            } else {
+                removeUncheckedItems();
             }
         });
 
         $("#checkedAll").change(function(){
             if(this.checked){
-            $(".checkSingle").each(function(){
-                this.checked=true;
-            })
+                $(".checkSingle").each(function(){
+                    this.checked=true;
+                })
             }else{
-            $(".checkSingle").each(function(){
-                this.checked=false;
-            })
+                $(".checkSingle").each(function(){
+                    this.checked=false;
+                })
             }
         });
 
         $(".checkSingle").click(function () {
             if ($(this).is(":checked")){
-            var isAllChecked = 0;
-            $(".checkSingle").each(function(){
-                if(!this.checked)
-                isAllChecked = 1;
-            })
-            if(isAllChecked == 0){ $("#checkedAll").prop("checked", true); }
-            }else {
-            $("#checkedAll").prop("checked", false);
+                var isAllChecked = 0;
+                $(".checkSingle").each(function(){
+                    if(!this.checked)
+                        isAllChecked = 1;
+                })
+                if(isAllChecked == 0){ 
+                    $("#checkedAll").prop("checked", true); 
+                }
+            } else {
+                $("#checkedAll").prop("checked", false);
             }
         });
-
     });
+
+    function removeUncheckedItems() {
+        $(".checkSingle").each(function(){
+            if(!this.checked) {
+                $(this).closest('tr').find('input, textarea').attr('disabled', 'disabled');
+            }
+        });
+    }
 
     function valthisform()
     {

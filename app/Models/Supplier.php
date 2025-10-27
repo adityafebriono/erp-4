@@ -35,7 +35,13 @@ class Supplier extends Model
         'address',
         'status',
         'created_by',
-        'updated_by'
+        'updated_by',
+        'npwp',
+        'nib',
+        'pkp',
+        'surat_agent',
+        'currency',
+        'payment_method_id'
     ];
 
     public function searchableAs()

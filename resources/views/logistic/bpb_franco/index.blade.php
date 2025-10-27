@@ -15,9 +15,14 @@
 
 <div class="bgc-white bd bdrs-3 p-20 mB-20">
         <div class="mB-20">
-            <a href="{{ route('logistic.bpb_franco.list') }}" class="btn btn-success">
-                Input BPB
-            </a>
+            @php
+                use Illuminate\Support\Facades\Gate;
+            @endphp
+            @if(!GATE::allows('bpb_monitoring'))
+                <a href="{{ route('logistic.bpb_franco.list') }}" class="btn btn-success">
+                    Input BPB
+                </a>
+            @endif
            
             <a  href="#" data-toggle="collapse" data-target="#filter" class="btn btn-outline border-dark float-right">
                  Filter | Export Data
@@ -43,7 +48,9 @@
                         </div>
                         <div class="col-sm-3">
                             <button type="submit" class="btn btn-info mt-4" id="btn-filter">FILTER</button>
-                            <button type="submit" class="btn btn-danger mt-4" id="btn-export">EXPORT</button>
+                            @if(!GATE::allows('bpb_monitoring'))
+                                <button type="submit" class="btn btn-danger mt-4" id="btn-export">EXPORT</button>
+                            @endif
                         </div>
                     </div>
                     

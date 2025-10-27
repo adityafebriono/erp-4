@@ -62,8 +62,8 @@
                     </div>
                 </div>
             </div>
-            
-           
+
+
             <div class="form-group row mt-5">
                 <label  class="col-sm-3">Lampirkan Dokumen MR jika ada dengan format <kbd class="btn-danger mr-2"><i class="fa fa-file-pdf-o"></i> PDF</kbd></label>
                 <div class="col-sm-4">
@@ -74,6 +74,19 @@
                 <label  class="col-sm-3">Deskripsi</label>
                 <div class="col-sm-4">
                     <textarea type="text" class="form-control" name="description" ></textarea>
+                </div>
+            </div>
+
+            <div class="form-group row">
+                <label  class="col-sm-3">Flag & Tanggal Dibutuhkan<span class="text-danger">*</span></label>
+                <div class="col-sm-2">
+                        <select name="flag" id="flag_" class="form-control select2" required>
+                            <option value="normal">Normal</option>
+                            <option value="urgent">Urgent</option>
+                        </select>
+                </div>
+                <div class="col-sm-2">
+                    {!! Form::text('needed_on_date',date("m/d/Y", strtotime("+7 days")), ['class' => 'form-control datepicker needed_on_date', 'placeholder' => '', 'required' => '', 'id' => 'needed_on_date_']) !!}
                 </div>
             </div>
 
@@ -98,11 +111,10 @@
             <a class="btn btn-success c-white add_item float-right mb-2 fw-600"><i class="ti-plus"></i> TAMBAH ITEM</a>
             <table class="table table-bordered mt-2" id="tableDPM">
                 <thead>
+                    <th class="text-center">No</th>
                     <th style="max-width: 350px">Nama Barang <span class="text-danger">*</span></th>
                     <th style="width: 200px">QTY / Satuan<span class="text-danger">*</span></th>
-                    <th>Catatan</th>
-                    <th>Flag <span class="text-danger">*</span></th>
-                    <th>Tgl Dibutuhkan <span class="text-danger">*</span></th>
+                    <th style="width: 250px;">Catatan</th>
                     <th>Aksi</th>
                 </thead>
                 <tbody class="item_form" id="itemDPM"></tbody>
@@ -111,9 +123,9 @@
         </div>
         <div class="mt-4">
             <a href="#" onclick="history.back()" class="btn btn-light mr-1 text-uppercase fsz-sm fw-600">Kembali</a>
-            <input class="btn btn-info text-uppercase fsz-sm fw-600" type="submit" id="btn-draft-dpm" value="Save as Draft">
+            <!-- <input class="btn btn-info text-uppercase fsz-sm fw-600" type="submit" id="btn-draft-dpm" value="Save as Draft"> -->
             <input type="hidden" value="0" name="status" id="status-dpm">
-            <input class="btn btn-danger text-uppercase fsz-sm fw-600 float-right" type="submit" id="btn-submit-dpm" value="Publish DPM">
+            <input class="btn btn-danger text-uppercase fsz-sm fw-600 float-right" type="submit" id="btn-submit-dpm" value="Create DPM">
         </div>
     {!! Form::close() !!}
 @stop
@@ -123,6 +135,26 @@
 <script  type='text/javascript'>
 
 	$(document).ready(function() {
+
+        $('#flag_').change(function() {
+            var flagValue = $(this).val();
+            var currentDate = new Date();
+            var newDate;
+
+            if (flagValue === 'normal') {
+                // Add 7 days for 'normal'
+                newDate = new Date(currentDate);
+                newDate.setDate(currentDate.getDate() + 7);
+            } else if (flagValue === 'urgent') {
+                // Add 3 days for 'urgent'
+                newDate = new Date(currentDate);
+                newDate.setDate(currentDate.getDate() + 3);
+            }
+
+            // Format the date as mm/dd/yyyy
+            var formattedDate = (newDate.getMonth() + 1) + '/' + newDate.getDate() + '/' + newDate.getFullYear();
+            $('#needed_on_date_').val(formattedDate);
+        });
 
         $('input[type=file]').change(function () {
             var val = $(this).val().toLowerCase(),
@@ -155,7 +187,10 @@
 
                 e.preventDefault();
                 $(wrapper).append(
-                    '<tr class="product[] dpm" level_'+i+'">' +
+                    '<tr class="product[] dpm" level_'+i+'" id="item">' +
+                        '<td style="max-width: 350px">' +
+                            '<p class="text-center row-index">' + count +"</p>" +
+                        '</td>' +
                         '<td style="max-width: 350px">' +
                             '<input type="hidden" name="index[]" value="'+i+'">' +
                             '<small>Nama Produk [PN/SPEC] [Kode] [Merk]</small>'+
@@ -177,16 +212,10 @@
                             '</div>' +
                         '</td>' +
                         '<td>' +
-                            '<textarea name="notes[]" class="form-control" id="description_'+i+'"></textarea>' +
-                        '</td>' +
-                        '<td>' +
-                            '<select name="flag[]" class="form-control" required>' +
-                                '<option value="normal">Normal</option>'+
-                                '<option value="urgent">Urgent</option>'+
-                            '</select>' +
-                        '</td>' +
-                        '<td>' +
-                            '<input type="text" name="needed_on_date[]" class="form-control dateItem" required id="datepicker_'+i+'"  value="{{ date("m/d/Y") }}">' +
+                            '<input type="hidden" name="notes[]" class="form-control" id="description_'+i+'">' +
+                            '<div style="width: 250px;">' +
+                                '<trix-editor input="description_'+i+'"></trix-editor>' +
+                            '</div>' +
                         '</td>' +
                         '<td>' +
                             '<a class="remove_item text-white btn btn-danger btn-md pull-right"><i class="ti-trash"></i></a>' +
@@ -226,15 +255,30 @@
             return false;
         }
 
+        function reorderRows() {
+            var countDPM = 0;
+
+            $("#tableDPM tbody tr").each(function (index) {
+                countDPM++;
+                $(this).find(".row-index").text(index + 1); // Update displayed index
+                $(this).find('input[name="index[]"]').val(index + 1); // Update hidden input value
+            });
+
+            count--;
+            // Update the displayed count of rows
+            $("#countDPM").html(countDPM);
+        }
+
         $(document).on("click", ".remove_item", function() {
             $(this).parents("tr").remove();
             var countDPM = $('#tableDPM tbody tr').length;
             $("#countDPM").html(countDPM);
+            reorderRows();
         });
 
         var $item   = $('.item');
         var $product = $("#product_1");
-        
+
         $(document).on('click', "#btn-submit-dpm", function(e) {
             $('#status-dpm').val('1');
 

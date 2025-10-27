@@ -130,7 +130,7 @@
                             @endif
                         </div>
                     </div>
-                  </div>
+                </div>
             </div>
 
             @if ($ttb->status == '0'  )

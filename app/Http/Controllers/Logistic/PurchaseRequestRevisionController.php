@@ -94,7 +94,6 @@ class PurchaseRequestRevisionController extends Controller
         })
         ->rawColumns(['action', 'status', 'doc_no'])
         ->make(true);
-
     }
 
 
@@ -227,6 +226,8 @@ class PurchaseRequestRevisionController extends Controller
 
         PurchaseRequestHistory::create($dataHistory);
 
+        $getItem_ = DB::table('purchase_items')->where('pr_id','=',$purchase_requisitions->id)->whereNotNull('assigned_id')->first();
+
         if($request->get('statusPR') == 'parsial') {
             $purchase_requisitions->update(
             array(
@@ -235,9 +236,13 @@ class PurchaseRequestRevisionController extends Controller
             ));
         }
         else {
+            $status_ = null;
+            if($getItem_){
+                $status_ = 1;
+            }
             $purchase_requisitions->update(
             array(
-                'status' => null,
+                'status' => $status_,
                 'type' => $request->get('type')
             ));
         }
@@ -250,7 +255,7 @@ class PurchaseRequestRevisionController extends Controller
                 'title'     => "Perbaikan DPM-PR",
                 'link'      => "/purchasing/pr_show/".Hashids::encode($purchase_requisitions->id),
                 'data_id'   => $purchase_requisitions->id,
-                'content'   => "Terdapat Perbaikan DOM-PR dengan nomor: ". $purchase_requisitions->doc_no,
+                'content'   => "Terdapat Perbaikan DPM-PR dengan nomor: ". $purchase_requisitions->doc_no,
                 'user_id'   => $val->id
             );
         }

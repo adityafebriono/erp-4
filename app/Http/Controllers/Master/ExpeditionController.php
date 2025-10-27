@@ -94,6 +94,9 @@ class ExpeditionController extends Controller
         if ($request->get('status'))  $data['status'] = 1;
         else $data['status'] = 0;
 
+        if ($request->get('is_handcarry'))  $data['is_handcarry'] = true;
+        else $data['is_handcarry'] = false;
+
         $data['created_by'] = Auth::user()->id;
         $expedition =  Expedition::create($data);
 
@@ -134,6 +137,9 @@ class ExpeditionController extends Controller
         $data = $request->all();
         if ($request->get('status'))  $data['status'] = 1;
         else $data['status'] = 0;
+
+        if ($request->get('is_handcarry'))  $data['is_handcarry'] = true;
+        else $data['is_handcarry'] = false;
 
         $data['updated_by'] = Auth::user()->id;
         $items =  Expedition::findOrFail($id);

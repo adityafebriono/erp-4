@@ -58,7 +58,7 @@
 						</div>
 						<div class="row">
 							<label class="col-sm-3">Project </label>
-							<div class="col-sm-8">: {{ $pr->project->name }}</div>
+							<div class="col-sm-8">: {{ $pr->project->name ?? ' -' }}</div>
 						</div>
 					</div>
 					<div class="col-sm-6">

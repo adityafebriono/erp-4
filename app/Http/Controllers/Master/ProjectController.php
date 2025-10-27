@@ -22,7 +22,6 @@ class ProjectController extends Controller
 
     function __construct()
     {
-        $this->middleware('permission:setting_company');
     }
 
     /**
@@ -32,6 +31,7 @@ class ProjectController extends Controller
      */
     public function index()
     {
+        $this->middleware('permission:setting_company');
         return view('master.project.index');
     }
 
@@ -92,7 +92,7 @@ class ProjectController extends Controller
      */
     public function create()
     {
-       
+        $this->middleware('permission:setting_company');
         $category = MasterItem::selectRaw("CONCAT (name,'  (', code,')') as level2,id")->orderBy('level2','ASC')->get()->pluck('level2', 'id');
         return view('master.project.create', compact('category'));
     }
@@ -106,6 +106,7 @@ class ProjectController extends Controller
     public function store(Request $request)
     {
       
+        $this->middleware('permission:setting_company');
         $data = $request->all();
         if($request->get('status')) $data['status'] = 1;
         else $data['status'] = 0;
@@ -124,7 +125,7 @@ class ProjectController extends Controller
      */
     public function edit($id)
     {
-      
+        $this->middleware('permission:setting_company');
         $category = MasterItem::selectRaw("CONCAT (name,'  (', code,')') as level2,id")->orderBy('level2','ASC')->get()->pluck('level2', 'id');
         $project = Project::findOrFail($id);
 
@@ -140,7 +141,7 @@ class ProjectController extends Controller
      */
     public function update($id,Request $request)
     {
-       
+        $this->middleware('permission:setting_company');
         $data = $request->all();
         $project = Project::findOrFail($id);
         if($request->get('status')) $data['status'] = 1;
@@ -159,6 +160,7 @@ class ProjectController extends Controller
      */
     public function destroy($id)
     {
+        $this->middleware('permission:setting_company');
         $project  = Project::findOrFail($id);
         $project->delete();
         return redirect()->route('project.index')->with(['success' => 'Delete was successful!']);

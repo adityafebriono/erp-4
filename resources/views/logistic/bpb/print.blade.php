@@ -18,13 +18,21 @@
 	<link href="{{ asset ('/css/custom.css') }}" rel="stylesheet"> 
 
 </head>
+<style>
+    body {
+        font-size: 18pt; /* Setara dengan 12pt */
+    }
 
+    table, td, th, p, span {
+        font-size: 18pt !important;
+    }
+</style>
 <div class="mB-40">
 	<div class="p-30">
 		<table class="table border-0">
 			<tr>
-				<td class="border-0 p-0" style="width:80px" > 
-					<img src="{{ asset('images/logo-shipping.jpeg') }}" alt="Logo" style="width:80px;left:10px;" >
+				<td class="border-0 p-0" style="width:200px" > 
+					<img src="{{ asset('images/logo-shipping.jpeg') }}" alt="Logo" style="width:200px;left:10px;" >
 				</td>
 				<td class="border-0" style="width:60%"> 
 					<span class="text-uppercase" style="font-weight:bold;font-size:18px">{{ config('app.company_name') }}</span><br>

@@ -14,16 +14,21 @@
 @section('content')
 
 <div class="bgc-white bd bdrs-3 p-20 mB-20">
-        <div class="mB-20">
-            <a href="{{ route('logistic.bpb.list') }}" class="btn btn-success">
-                Input BPB
-            </a>
-            <a  href="#" data-toggle="collapse" data-target="#filter" class="btn btn-outline border-dark float-right">
-                 Filter | Export Data
-            </a>
+    <div class="mB-20">
+            @php
+                use Illuminate\Support\Facades\Gate;
+            @endphp
+            @if(!GATE::allows('bpb_monitoring'))
+                <a href="{{ route('logistic.bpb.list') }}" class="btn btn-success">
+                    Input BPB
+                </a>
+                <a  href="#" data-toggle="collapse" data-target="#filter" class="btn btn-outline border-dark float-right">
+                    Filter | Export Data
+                </a>
+            @endif
         </div>
 
-        <div class="collapse mB-20" id="filter" aria-expanded="false">
+        <div class="collapse mB-20 mt-5" id="filter" aria-expanded="false">
             <form class="form-horizontal" id="form" method='GET'>
                 {{ csrf_field() }}
                 <div class="bgc-white bd bdrs-3 p-20">

@@ -48,7 +48,7 @@
                     </div>
                     <div class="row">
                         <label class="col-sm-3">Project</label>
-                        <div class="col-sm-8">: {{ $pr->project->name }}</div>
+                        <div class="col-sm-8">: {{ $pr->project->name ?? ' -' }}</div>
                     </div>
                     <div class="row">
                         <label class="col-sm-3">Kapal/Departemen </label>
@@ -146,6 +146,7 @@
                 <table class="table table-bordered mt-2" id="tableDPM">
                     <thead>
                         <tr>
+                            <th style="width:50px" class="text-center">No</th>
                             <th style="width:300px">Nama Barang <span class="text-danger">*</span></th>
                             <th style="width:100px">QTY <span class="text-danger">*</span></th>
                             <th style="width:200px">Catatan</th>
@@ -168,6 +169,9 @@
                                         }
                                     ?>
                                     <tr class="itemDPM product_{{$no}} level_{{$no}} dpm" id="itemDPM">
+                                            <td> 
+                                                <p class="text-center">{{ $no }}</p>
+                                            </td> 
                                             <td>
                                                 <input type="hidden" name="index[]" value="{{$no}}">
                                                 <input name="dpm_item_id[]" type="hidden" value="{{ $item->id }}">
@@ -187,7 +191,10 @@
                                                 <div class="text-danger" id="previews_qty_{{$no}}" style="display:none"></div>
                                             </td>
                                             <td>
-                                                <textarea name="notes[]" class="form-control">{{$item->notes}}</textarea>
+                                                <input id="notesss{{$item->product_id}}" type="hidden" name="notes[]" class="form-control" value="{{$item->notes}}">
+                                                <div style="width: 250px;">
+                                                    <trix-editor input="notesss{{$item->product_id}}"></trix-editor>
+                                                </div>
                                             </td>
                                             <td>
                                                 {!! Form::select('flag[]', $flag, $item->flag , ['class' => 'form-control select2', 'required' => '']) !!}
@@ -237,6 +244,7 @@
 
             var max = 50;
             var count = $('[id^=itemDPM]').length;
+            let i = count;
             
             $(document).on("click", ".add_item", function(e) {
                 count += 1;
@@ -244,10 +252,13 @@
 
                 if (count <= max) {
                         
-                    var i = count;
+                    i += 1;
 
                     $(wrapper).append(
                         '<tr class="dpm product_'+i+' level_'+i+'">' +
+                            '<td>' +
+                                '<p class="text-center row-index">' +count +"</p>" +
+                            '</td>' +
                             '<td>' +
                                 '<input type="hidden" name="index[]" value="'+i+'">' +
                                 '<small>Nama Produk [PN/SPEC] [Kode]</small>'+
@@ -265,7 +276,10 @@
                                 '<span class="text-danger" id="preview_qty_'+i+'" style="display:none"></span>' +
                             '</td>' +
                             '<td>' +
-                                '<textarea name="notes_new[]" class="form-control"></textarea>' +
+                                '<input type="hidden" name="notes_new[]" class="form-control" id="description_'+i+'">' +
+                                '<div style="width: 250px;">' +
+                                    '<trix-editor input="description_'+i+'"></trix-editor>' +
+                                '</div>' +
                             '</td>' +
                             '<td>' +
                                 '<select name="flag_new[]" class="form-control">' +
@@ -303,10 +317,25 @@
 
             });
 
+            function reorderRows() {
+                var countDPM = 0;
+
+                $("#tableDPM tbody tr").each(function (index) {
+                    countDPM++;
+                    $(this).find(".row-index").text(index + 1); // Update displayed index
+                    $(this).find('input[name="index[]"]').val(index + 1); // Update hidden input value
+                });
+
+                count--;
+                // Update the displayed count of rows
+                $("#countDPM").html(countDPM);
+            }
+
             $(document).on("click", ".remove_item", function() {
                 $(this).parents("tr").remove();
                 var countDPM = $('#tableDPM tbody tr').length;
                 $("#countDPM").html(countDPM);
+                reorderRows();
             });
 
             $('#form-dpm').validate({

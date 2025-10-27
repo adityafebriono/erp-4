@@ -54,7 +54,7 @@
                 <td>{{ $item->productName }}</td>
                 <td>{{ $item->productPartNumber }}</td>
                 <td>{{ $item->productBrand }}</td>
-                <td>{{ $item->notes }}</td>
+                <td>{!! $item->notes !!}</td>
                 <td>{{ $item->qty }}</td>
                 <td>{{ $item->measure }}</td>
                 <td>{{ $item->price }}</td>

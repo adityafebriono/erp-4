@@ -541,3 +541,10 @@ function get_interval_in_month($from, $to, $type) {
     else $toDate->diffInYears($fromDate);
 
 }
+
+function idDate2($datetime=null, $format=null)
+{
+	$datetime = $datetime ? $datetime:Carbon::now();
+    $format   = $format  ? $format : 'd M Y';
+	return Carbon::createFromFormat('Y-m-d', $datetime)->format($format);
+}

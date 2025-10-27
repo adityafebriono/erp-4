@@ -3,15 +3,19 @@
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use App\User;
+use Illuminate\Support\Facades\Gate;
+
 
 function getStatusDPM($status, $raw = null, $hold = null)
 {
 	if ($status == 1) {
 		if ($raw == null) {
 			if($hold == 3) return "<span class='badge badge-warning'>Hold DPM</span>";
-			else  return "<span class='badge badge-info'>On Progress Approval</span>";
+			else if($hold == 11) return "<span class='badge badge-warning'>On Progress</span>";
+			else return "<span class='badge badge-info'>On Progress Approval</span>";
 		} else {
 			if($hold == 3) return "Hold DPM";
+			else if($hold == 11) return "On Progress DPM";
 			else return "On Progress Approval";
 		}
 	} else if ($status == 2) {
@@ -22,9 +26,9 @@ function getStatusDPM($status, $raw = null, $hold = null)
 		}
 	} else if ($status == 3) {
 		if ($raw == null) {
-			return "<span class='badge badge-danger'>Cancel</span>";
+			return "<span class='badge badge-danger'>Hold</span>";
 		} else {
-			return "Cancel";
+			return "Hold";
 		}
 	} else if ($status == 4) {
 		if ($raw == null) {
@@ -38,7 +42,16 @@ function getStatusDPM($status, $raw = null, $hold = null)
 		} else {
 			return "PO Issued";
 		}
-	} else {
+	}
+    // DRAFT DPM
+    else if ($status == 11) {
+		if ($raw == null) {
+			return "<span class='badge badge-primary'>Draft DPM</span>";
+		} else {
+			return "Draft DPM";
+		}
+	}
+    else {
 		if ($raw == null) {
 			return "<span class='badge badge-warning'>Draft</span>";
 		} else {
@@ -54,10 +67,13 @@ function getStatusItemDPM($status, $statusPR = null, $statusPO = null, $parsial 
 		if ($statusDPM == 3 ) {
 			if ($raw == null) return "<span class='badge badge-warning'>Hold</span>";
 			else return "Hold";
-		}
+		} else if($statusDPM == 11){
+            if ($raw == null) return "<span class='badge badge-warning'>On Progress</span>";
+			else return "On Progress";
+        }
 		else {
 			if ($raw == null)return "<span class='badge badge-info'>On Progress Approval</span>";
-		 	else return "On Progress";
+		 	else return "On Progress Approval";
 		}
 	} else if ($status == 2) {
 		if ($raw == null) return "<span class='badge badge-danger'>Rejected</span>";
@@ -181,6 +197,13 @@ function getStatusItemPR($statusPR, $statusPO, $parsial, $type = null, $raw = nu
 				}
 			}
 		}
+		if ($statusPR == 1 && $statusPO == 4) {
+			if ($raw == null) {
+				return "<span class='badge badge-primary'>Closed Parsial</span>";
+			} else {
+				return "Closed Parsial";
+			}
+		}
 
 	}else{
 
@@ -233,7 +256,13 @@ function getStatusPR($status, $raw = null)
 		} else {
 			return "Closed";
 		}
-	}else {
+	} else if ($status == 6) {
+		if ($raw == null) {
+			return "<span class='badge badge-danger'>Closed Parsial</span>";
+		} else {
+			return "Closed Parsial";
+		}
+	} else {
 		if ($raw == null) {
 			return "<span class='badge badge-warning'>Elevated to PO</span>";
 		} else {
@@ -246,9 +275,9 @@ function getStatusPO($status, $raw = null)
 {
 	if ($status == 1) {
 		if ($raw == null) {
-			return "<span class='badge badge-info'>On Progress</span>";
+			return "<span class='badge badge-info'>On Progress Approval</span>";
 		} else {
-			return "On Progress";
+			return "On Progress Approval";
 		}
 	} else if ($status == 2) {
 		if ($raw == null) {
@@ -279,6 +308,25 @@ function getStatusPO($status, $raw = null)
 			return "<span class='badge badge-danger'>Cancel</span>";
 		} else {
 			return "Cancel";
+		}
+	}
+	else if ($status == 8) {
+		if ($raw == null) {
+			return "<span class='badge badge-danger'>Revision Cancel</span>";
+		} else {
+			return "Revision Cancel";
+		}
+	} else if ($status == 9) {
+		if ($raw == null) {
+			return "<span class='badge badge-warning'>Revision Draft</span>";
+		} else {
+			return "Revision Draft";
+		}
+	} else if ($status == 10) {
+		if ($raw == null) {
+			return "<span class='badge badge-warning'>PO Draft</span>";
+		} else {
+			return "PO Draft";
 		}
 	} else {
 		if ($raw == null) {
@@ -346,15 +394,15 @@ function getStatusSPB($status, $raw = null)
 		}
 	} else if ($status == 2) {
 		if ($raw == null) {
-			return "<span class='badge' style='background: #f5ab35;color:#fff'>BPB Parsial</span>";
+			return "<span class='badge' style='background: #f5ab35;color:#fff'>Parsial</span>";
 		} else {
-			return "BPB Parsial";
+			return "Parsial";
 		}
 	} else if ($status == 3) {
 		if ($raw == null) {
-			return "<span class='badge badge-success'>BPB Done</span>";
+			return "<span class='badge badge-success'>Done</span>";
 		} else {
-			return "BPB Done";
+			return "Done";
 		}
 	} else if ($status == 4) {
 		if ($raw == null) {
@@ -422,6 +470,55 @@ function getStatusData($status, $raw = null)
 			return "Done";
 		}
 	} else {
+		if ($raw == null) {
+			return "<span class='badge badge-warning'>Draft</span>";
+		} else {
+			return "Draft";
+		}
+	}
+}
+
+function getStatusLPB($status,$spb_status, $raw = null)
+{
+	if ($status == 1) {
+        if($spb_status == 1){
+            if ($raw == null) {
+                return "<span class='badge badge-success'>Done</span>";
+            } else {
+                return "Done";
+            }
+        }else if($spb_status == 2){
+            if ($raw == null) {
+                return "<span class='badge badge-primary'>Parsial SPB</span>";
+            } else {
+                return "Parsial SPB";
+            }
+        }else{
+            if ($raw == null) {
+                return "<span class='badge badge-info'>On Progress</span>";
+            } else {
+                return "On Progress";
+            }
+        }
+	} else if ($status == 2) {
+		if ($raw == null) {
+			return "<span class='badge badge-primary'>Parsial SPB</span>";
+		} else {
+			return "Parsial SPB";
+		}
+    }else if ($status == 3) {
+		if ($raw == null) {
+			return "<span class='badge badge-danger'>Close</span>";
+		} else {
+			return "Close";
+		}
+    }else if ($status == 4) {
+		if ($raw == null) {
+			return "<span class='badge badge-danger'>Reversal</span>";
+		} else {
+			return "Reversal";
+		}
+    }  else {
 		if ($raw == null) {
 			return "<span class='badge badge-warning'>Draft</span>";
 		} else {
@@ -539,6 +636,26 @@ function getApprovalPurchasing($company, $step)
 	return $approval;
 }
 
+function getAllApprovalDph($company)
+{
+	$approval = DB::table('approval_dph')
+		->select('users.email', 'users.name', 'users.notification_email', 'approval_dph.user_id')
+		->leftJoin('users', 'users.id', '=', 'approval_dph.user_id')
+		->where('approval_dph.company_id', $company)
+		->get();
+	return $approval;
+}
+
+function getApprovalDph($company, $step)
+{
+	$approval = DB::table('approval_dph')
+		->select('users.email', 'users.name', 'users.notification_email', 'approval_dph.user_id')
+		->leftJoin('users', 'users.id', '=', 'approval_dph.user_id')
+		->where('approval_dph.company_id', $company)
+		->where('approval_dph.step', $step)
+		->first();
+	return $approval;
+}
 
 function getDPMLog($id)
 {
@@ -646,9 +763,30 @@ function checkParsialPR($pr_id){
 	->where('pr_id', $pr_id)
 	->whereIn('po_status', [0,2])
 	->get();
-	
+
 	if(count($data)) return true;
 	else return false;
+}
+
+function checkParsialClosePR($pr_id){
+    $data = DB::table('purchase_items')
+        ->select('*')
+        ->where('pr_status', 1)
+        ->where('pr_id', $pr_id)
+        ->whereIn('po_status', [1, 3])
+        ->get();
+
+    $hasPoStatus3 = $data->contains('po_status', 3);
+    
+    $validPoStatus = $data->every(function($item) {
+        return $item->po_status == 1 || $item->po_status == 3;
+    });
+
+    if ($hasPoStatus3 && $validPoStatus) {
+        return true;
+    }else{
+		return false;
+	}
 }
 
 
@@ -704,11 +842,11 @@ function getPRItem($id)
 {
 
 	$query = DB::table('purchase_items')
-		->select('purchase_items.*', 
+		->select('purchase_items.*',
 		'users.name AS purchaser',
-		'master_item_products.name AS product', 
+		'master_item_products.name AS product',
 		'master_item_products.code AS productCode',
-		'master_item_products.part_number AS productPartNumber', 
+		'master_item_products.part_number AS productPartNumber',
 		'master_item_brands.name AS productBrand')
 		->leftJoin('master_item_products', 'master_item_products.id', '=', 'purchase_items.product_id')
 		->leftJoin('master_item_brands', 'master_item_products.brand_id', '=', 'master_item_brands.id')
@@ -749,15 +887,49 @@ function getLPBItem($id)
 			'master_item_products.part_number AS productPartNumber',
 			'po_items.measure',
 			'master_item_brands.name AS productBrand',
-			'lpb.location_id'
+			'lpb.location_id',
+			'currencies.name as currencies_name',
+			'currencies.conversion_idr as conversion_idr'
 		)
 		->leftJoin('master_item_products', 'master_item_products.id', '=', 'lpb_items.product_id')
 		->leftJoin('master_item_brands', 'master_item_products.brand_id', '=', 'master_item_brands.id')
 		->leftJoin('po_items', 'po_items.id', '=', 'lpb_items.po_item_id')
+		->leftJoin('po', 'po.id', '=', 'po_items.po_id')
+		->leftJoin('currencies', 'currencies.name', '=', 'po.currency')
 		->leftJoin('purchase_items', 'purchase_items.id', '=', 'po_items.pr_item_id')
 		->leftJoin('lpb', 'lpb.id', '=', 'lpb_items.lpb_id')
 		->where('lpb_items.lpb_id', $id)
-		->where('lpb_items.status', 1)
+		->whereIn('lpb_items.status', [0,2])
+        ->orderBy('po_item_id','ASC')
+		->get();
+	return $query;
+}
+
+function getLPBItemMonitor($id)
+{
+	$query = DB::table('lpb_items')
+		->select(
+			'lpb_items.*',
+			'po_items.qty as qtyPO',
+			'po_items.price as price',
+			'master_item_products.name AS product',
+			'po_items.specification',
+			'master_item_products.code AS productCode',
+			'master_item_products.part_number AS productPartNumber',
+			'po_items.measure',
+			'master_item_brands.name AS productBrand',
+			'lpb.location_id',
+			'currencies.name as currencies_name',
+			'currencies.conversion_idr as conversion_idr'
+		)
+		->leftJoin('master_item_products', 'master_item_products.id', '=', 'lpb_items.product_id')
+		->leftJoin('master_item_brands', 'master_item_products.brand_id', '=', 'master_item_brands.id')
+		->leftJoin('po_items', 'po_items.id', '=', 'lpb_items.po_item_id')
+		->leftJoin('po', 'po.id', '=', 'po_items.po_id')
+		->leftJoin('currencies', 'currencies.name', '=', 'po.currency')
+		->leftJoin('purchase_items', 'purchase_items.id', '=', 'po_items.pr_item_id')
+		->leftJoin('lpb', 'lpb.id', '=', 'lpb_items.lpb_id')
+		->where('lpb_items.lpb_id', $id)
         ->orderBy('po_item_id','ASC')
 		->get();
 	return $query;
@@ -802,9 +974,6 @@ function getSPBItem($id)
 		->get();
 	return $query;
 }
-
-
-
 function getItemSPB($id)
 {
 	$query = DB::table('spb_kolis')
@@ -823,7 +992,9 @@ function getItemSPB($id)
 			'master_item_products.code AS productCode',
 			'master_item_products.part_number AS productPartNumber',
 			'master_item_brands.name AS productBrand',
-			'po_items.measure'
+			'po_items.measure',
+			'currencies.name as currencies_name',
+			'currencies.conversion_idr as conversion_idr'
 		)
 		->leftJoin('lpb_items', 'lpb_items.id', '=', 'spb_kolis.spb_item_id')
 		->leftJoin('master_item_products', 'master_item_products.id', '=', 'lpb_items.product_id')
@@ -831,6 +1002,7 @@ function getItemSPB($id)
 		->leftJoin('po_items', 'po_items.id', '=', 'lpb_items.po_item_id')
 		->leftJoin('purchase_items', 'purchase_items.id', '=', 'po_items.pr_item_id')
 		->leftJoin('po', 'po_items.po_id', '=', 'po.id')
+		->leftJoin('currencies', 'currencies.name', '=', 'po.currency')
 		->leftJoin('suppliers', 'suppliers.id', '=', 'po.supplier_id')
 		->leftJoin('purchase_requisitions', 'purchase_requisitions.id', '=', 'po.purchase_id')
 		->leftJoin('departments', 'departments.id', '=', 'purchase_requisitions.department_id')
@@ -1084,6 +1256,24 @@ function isPurchasing()
 	}
 }
 
+function isSuperAdmin()
+{
+	if (Auth::user()->id == 1) {
+		return true;
+	} else {
+		return false;
+	}
+}
+
+function isPoPriceAccess()
+{
+	if (GATE::allows('purchase_order_price')) {
+		return true;
+	} else {
+		return false;
+	}
+}
+
 function isEmployee()
 {
 	if (Auth::user()->type == 5) {
@@ -1293,7 +1483,7 @@ function getSPBItemByDPM($id)
 
 	$sql = "SELECT t1.doc_no, t1.publish, t2.qty
 	FROM spb t1
-	INNER JOIN 
+	INNER JOIN
 		(SELECT spb_id, COALESCE(SUM(spb_kolis.qty),0) AS qty
 		FROM  spb_kolis
         WHERE spb_kolis.pr_item_id =  $id
@@ -1312,7 +1502,7 @@ function getBPBItemByDPM($id)
 	$sql = "SELECT
 	t1.doc_no, t1.publish, t2.qty
 	FROM bpb t1
-	INNER JOIN 
+	INNER JOIN
 		(SELECT bpb_id, COALESCE(SUM(bpb_items.qty),0) AS qty
 		FROM bpb_items
         WHERE bpb_items.pr_item_id =  $id
@@ -1361,6 +1551,48 @@ function getSPBKoliByLPB($spb_id,$lpb_id)
 		->leftJoin('departments', 'departments.id', '=', 'purchase_requisitions.department_id')
 		->where('spb_kolis.spb_id', $spb_id)
 		->where('spb_kolis.lpb_id', $lpb_id)
+		->orderBy('spb_kolis.no', 'ASC')
+		->get();
+	return $query;
+}
+
+function getSPBKoliByDPM($spb_id,$dpm_id)
+{
+
+	$query = DB::table('spb_kolis')
+		->select(
+			'spb_kolis.lpb_id as lpb_idd',
+			'spb_kolis.id AS idKoli',
+			'spb_kolis.annotation',
+			'spb_kolis.qty AS qtyKoli',
+			'suppliers.name AS supplier',
+			'po.doc_no AS noPO',
+			'purchase_requisitions.doc_no AS noPR',
+			'lpb.doc_no AS noLPB',
+			'lpb_items.qty AS qty',
+			'po_items.price as price',
+			'master_item_products.name AS product',
+			'master_item_products.id AS productID',
+			'departments.name AS department',
+			'po_items.specification',
+			'suppliers.id AS supplierID',
+			'master_item_products.code AS productCode',
+			'master_item_products.part_number AS productPartNumber',
+			'master_item_brands.name AS productBrand',
+			'po_items.measure'
+		)
+		->leftJoin('lpb_items', 'lpb_items.id', '=', 'spb_kolis.spb_item_id')
+		->leftJoin('po_items', 'po_items.id', '=', 'lpb_items.po_item_id')
+		->leftJoin('purchase_items', 'purchase_items.id', '=', 'po_items.pr_item_id')
+		->leftJoin('lpb', 'lpb_items.lpb_id', '=', 'lpb.id')
+		->leftJoin('po', 'po_items.po_id', '=', 'po.id')
+		->leftJoin('purchase_requisitions', 'purchase_requisitions.id', '=', 'po.purchase_id')
+		->leftJoin('master_item_products', 'master_item_products.id', '=', 'lpb_items.product_id')
+		->leftJoin('master_item_brands', 'master_item_brands.id', '=', 'master_item_products.brand_id')
+		->leftJoin('suppliers', 'suppliers.id', '=', 'po.supplier_id')
+		->leftJoin('departments', 'departments.id', '=', 'purchase_requisitions.department_id')
+		->where('spb_kolis.spb_id', $spb_id)
+		->where('purchase_requisitions.purchase_id', $dpm_id)
 		->orderBy('spb_kolis.no', 'ASC')
 		->get();
 	return $query;
@@ -1575,15 +1807,15 @@ function getStock($product_id, $location_id)
 
 function getStockProductType($product_id, $location_id)
 {
-	$sqlStock = "SELECT 
+	$sqlStock = "SELECT
 	a.stock_onhand as stock_onhand,
- 	a.stock_min as stock_min, 
-	a.stock_max as stock_max, 
-	a.updated_at as updated_at, 
-	a.location_id as location_id 
-	FROM inventories as a 
-	WHERE a.product_id = '$product_id'" . " 
-	and a.location_id = '" . $location_id . "' 
+ 	a.stock_min as stock_min,
+	a.stock_max as stock_max,
+	a.updated_at as updated_at,
+	a.location_id as location_id
+	FROM inventories as a
+	WHERE a.product_id = '$product_id'" . "
+	and a.location_id = '" . $location_id . "'
 	ORDER BY updated_at DESC LIMIT 1";
 	return DB::select(DB::raw($sqlStock));
 }
@@ -1696,20 +1928,20 @@ function getProductFrancoItem($id){
 
 	$query = DB::table('bpb_items')
 	  ->select('bpb_items.*',
-	   'po_items.id AS idPO', 
+	   'po_items.id AS idPO',
 	   'po_items.qty AS qtyPO',
 	   'po_items.lpb_status',
 	   'po_items.qty_parsial',
-	   'po_items.price', 
+	   'po_items.price',
 	   'po_items.discount AS price_discount',
 	   'po_items.measure',
 	   'master_item_products.id AS product_id',
 	   'po_items.specification',
 	   'master_item_products.name AS product',
 	   'master_item_products.code AS productCode',
-	   'master_item_products.part_number AS productPartNumber', 
-	   'master_item_products.measure_inventory AS productMeasure',  
-	   'master_item_products.conversion AS productConversion', 
+	   'master_item_products.part_number AS productPartNumber',
+	   'master_item_products.measure_inventory AS productMeasure',
+	   'master_item_products.conversion AS productConversion',
 	   'master_item_brands.name AS productBrand',
 	   'purchase_requisitions.doc_no AS noPR',
 	   'purchase_requisitions.dpm_no AS noDPM',
@@ -1724,6 +1956,2699 @@ function getProductFrancoItem($id){
 	  ->orderBy('idPO', 'ASC')
 	  ->get();
 	 return $query;
-	
+
 
  }
+
+function getProductItemSPBInsurance($id){
+
+	$query = DB::table('spb_kolis')
+	  ->select(
+		  DB::raw('cast(spb_kolis.no AS INT) as no_koli'),
+		  'spb_kolis.id AS idKoli',
+		  'spb_kolis.qty AS qtyKoli',
+		  'spb_kolis.uuid AS uuid',
+		  'spb_kolis.annotation',
+		  'suppliers.name AS supplier',
+		  'po.doc_no AS noPO',
+		  'purchase_requisitions.dpm_no AS noDPM',
+		  'lpb.doc_no AS noLPB',
+		  'lpb_items.qty AS qty',
+		  'po_items.price as price',
+		  'po_items.price_discount as price_discount',
+		  'po_items.discount AS discount',
+		  'master_item_products.name AS product',
+		  'master_item_products.id AS productID',
+		  'departments.name AS department',
+		  'po_items.specification',
+		  'suppliers.id AS supplierID',
+		  'master_item_products.code AS productCode',
+		  'master_item_products.part_number AS productPartNumber',
+		  'master_item_brands.name AS productBrand',
+		  'po_items.measure',
+		  'currencies.name AS symbol',
+		  'spb.type',
+		  'po.ppn AS ppn',
+		  'po.discount_type AS po_discount_type'
+
+	   )
+	  ->leftJoin('lpb_items', 'lpb_items.id', '=', 'spb_kolis.spb_item_id')
+	  ->leftJoin('po_items', 'po_items.id', '=', 'lpb_items.po_item_id')
+	  ->leftJoin('purchase_items', 'purchase_items.id', '=', 'po_items.pr_item_id')
+	  ->leftJoin('lpb', 'lpb_items.lpb_id', '=', 'lpb.id')
+	  ->leftJoin('po', 'po_items.po_id', '=', 'po.id')
+	  ->leftJoin('purchase_requisitions', 'purchase_requisitions.id', '=', 'po.purchase_id')
+	  ->leftJoin('master_item_products', 'master_item_products.id', '=', 'lpb_items.product_id')
+	  ->leftJoin('master_item_brands', 'master_item_brands.id', '=', 'master_item_products.brand_id')
+	   ->leftJoin('suppliers', 'suppliers.id', '=', 'po.supplier_id')
+	  ->leftJoin('departments', 'departments.id', '=', 'purchase_requisitions.department_id')
+	  ->leftJoin('spb','spb.id','=','spb_kolis.spb_id')
+	  ->leftJoin('currencies','currencies.name','=','po.currency')
+	  ->where('spb_kolis.spb_id', $id)
+	  ->where('spb_kolis.status_insurance', 0)
+	  ->orderBy('no_koli', 'ASC')
+	  ->get();
+	return $query;
+
+ }
+
+ function getStatusInsurance($status, $raw = null)
+{
+	if ($status == 1) {
+		if ($raw == null) {
+			return "<span class='badge badge-info'>Published</span>";
+		} else {
+			return "Published";
+		}
+	} else if ($status == 2) {
+		if ($raw == null) {
+			return "<span class='badge badge-success'>Insurance Issued</span>";
+		} else {
+			return "Insurance Issued";
+		}
+	} else if ($status == 3) {
+		if ($raw == null) {
+			return "<span class='badge badge-danger'>Cancel</span>";
+		} else {
+			return "Cancel";
+		}
+	} else {
+		if ($raw == null) {
+			return "<span class='badge badge-warning'>Draft</span>";
+		} else {
+			return "Draft";
+		}
+	}
+}
+
+// NEW 
+function getApprovalFirstPurchasing($po_id){
+    $query = DB::table('po_histories')
+	    ->select('users.email', 'users.name', 'users.notification_email', 'po_histories.user_id','users.ttd')
+        ->leftJoin('users', 'users.id', '=', 'po_histories.user_id')
+        ->where('po_histories.jenis','=','approval')
+        ->where('po_histories.po_id','=',$po_id)
+        ->orderBy('po_histories.created_at','ASC')
+        ->first();
+    return $query;
+}
+
+function getFirstApprovalDph($dph_id) {
+    $query = DB::table('dph_histories')
+        ->select(
+            'users.email', 
+            'users.name', 
+            'users.notification_email', 
+            'dph_histories.user_id',
+            'users.ttd', 
+            DB::raw('MAX(dph_histories.created_at) as last_approval_time')
+        )
+        ->leftJoin('users', 'users.id', '=', 'dph_histories.user_id')
+        ->where('dph_histories.jenis', '=', 'approval')
+        ->where('dph_histories.dph_id', '=', $dph_id)
+        ->groupBy('dph_histories.user_id', 'users.email', 'users.name', 'users.notification_email', 'users.ttd')
+        ->orderBy('last_approval_time', 'ASC')
+        ->first();
+    
+    return $query;
+}
+
+
+function getTTDUserByID($id)
+{
+	$users = DB::table('users')
+		->select('users.*')
+		->where('id', $id)
+		->first();
+	return $users;
+}
+function getStatusDPH($status, $raw = null)
+{
+	if ($status == 1) {
+		if ($raw == null) {
+			return "<span class='badge badge-info'>On Progress</span>";
+		} else {
+			return "On Progress";
+		}
+	}else if ($status == 2) {
+		if ($raw == null) {
+			return "<span class='badge badge-primary'>On Progress Approval</span>";
+		} else {
+			return "On Progress Approval";
+		}
+	} else if ($status == 3) {
+		if ($raw == null) {
+			return "<span class='badge badge-purple'>Revisi</span>";
+		} else {
+			return "Revisi";
+		}
+	}
+	 else if ($status == 4) {
+		if ($raw == null) {
+			return "<span class='badge badge-success'>Done </span>";
+		} else {
+			return "Done";
+		}
+	} else if ($status == 5) {
+		if ($raw == null) {
+			return "<span class='badge badge-danger'>Cancel</span>";
+		} else {
+			return "Cancel";
+		}
+	} else {
+		if ($raw == null) {
+			return "<span class='badge badge-warning'>Draft</span>";
+		} else {
+			return "Draft";
+		}
+	}
+}
+function getStatusDphSupplier($status, $raw = null)
+{
+	if ($status == 1) {
+		if ($raw == null) {
+			return "<span class='badge badge-success'>Approved</span>";
+		} else {
+			return "Approved";
+		}
+	} else if ($status == 2) {
+		if ($raw == null) {
+			return "<span class='badge badge-danger'>Cancel </span>";
+		} else {
+			return "Cancel";
+		}
+	}else {
+		if ($raw == null) {
+			return "<span class='badge badge-info'>On Progress</span>";
+		} else {
+			return "On Progress";
+		}
+	}
+}
+
+function getDphByPr($id){
+	$query = DB::table('dph')
+		->select(
+			'dph.*',
+			'purchases.mr_file',
+			'purchases.type AS type_dpm',
+			'purchase_requisitions.doc_no AS pr_no',
+			'purchase_requisitions.purchase_id AS dpm_id',
+			'purchase_requisitions.dpm_no AS dpm_no',
+			'purchase_requisitions.location_id AS location_id',
+			'locations.name AS location',
+			'companies.name AS company',
+			'companies.alias AS company_code',
+			'companies.id AS company_id',
+			'companies.address AS companyAddress',
+			'companies.telp AS companyTelp',
+			'companies.fax AS companyFax',
+			'created_users.name AS created',
+			'departments.name AS department',
+			'projects.name AS project',
+			'approval.name AS position'
+		)
+		->leftJoin('purchase_requisitions', 'purchase_requisitions.id', '=', 'dph.purchase_id')
+		->leftJoin('purchases', 'purchase_requisitions.purchase_id', '=', 'purchases.id')
+		->leftJoin('users AS created_users', 'created_users.id', '=', 'dph.created_by')
+		->leftJoin('users AS approval', 'approval.id', '=', 'dph.position')
+		->leftJoin('departments', 'departments.id', '=', 'purchase_requisitions.department_id')
+		->leftJoin('locations', 'locations.id', '=', 'purchase_requisitions.location_id')
+		->leftJoin('companies', 'companies.id', '=', 'locations.company_id')
+		->leftJoin('projects', 'projects.id', '=', 'purchases.project_id')
+		->leftJoin('dph_suppliers','dph_suppliers.dph_id','=','dph.id')
+		->where('purchase_requisitions.id', $id)
+		->get();
+	return $query;
+
+}
+
+function getSupplierByDph($id){
+    $query = DB::table('dph_suppliers')
+        ->select(
+        	'dph_suppliers.*',
+          	'suppliers.name AS supplier',
+          	'suppliers.address AS alamat_supplier',
+			'supplier_contacts.name AS picName',
+			'supplier_contacts.telp AS picTelp',
+			'supplier_contacts.email AS picEmail',
+			'supplier_contacts.title AS picTitle',
+			'currencies.name AS currencysymbol',
+			'currencies.name AS currency',
+			'payment_terms.name AS payment_term'
+        )
+		->leftJoin('suppliers', 'suppliers.id', '=', 'dph_suppliers.supplier_id')
+		->leftJoin('currencies', 'currencies.name', '=', 'dph_suppliers.currency')
+		->leftJoin('supplier_contacts', 'dph_suppliers.supplier_contact_id', '=', 'supplier_contacts.id')
+		->leftJoin('payment_terms', 'payment_terms.id', '=', 'dph_suppliers.payment_term_id')
+		->orderBy('dph_suppliers.id','ASC')
+        ->where('dph_suppliers.dph_id', $id)
+        ->get();
+    return $query;
+}
+
+function getDphItemByDphSupplier($id){
+    $query = DB::table('dph_items')
+        ->select(
+            'dph_items.*',
+            'purchase_items.qty_parsial AS qty_parsial_po',
+            'purchase_items.qty AS qty_pr',
+            'purchase_items.flag',
+            'purchase_items.needed_on_date',
+            'purchase_items.po_status',
+            'master_item_products.name AS product',
+            'master_item_products.code AS product_code',
+            'master_item_products.part_number AS productPartNumber',
+            'master_item_brands.name AS productBrand'
+        )
+        ->leftJoin('master_item_products', 'master_item_products.id', '=', 'dph_items.product_id')
+        ->leftJoin('master_item_brands', 'master_item_products.brand_id', '=', 'master_item_brands.id')
+        ->leftJoin('purchase_items', 'purchase_items.id', '=', 'dph_items.pr_item_id')
+		->leftJoin('dph_suppliers','dph_suppliers.id','=','dph_items.dph_supplier_id')
+		->orderBy('dph_items.id','ASC')
+        ->where('dph_items.dph_supplier_id', $id)
+        ->get();
+    return $query;
+}
+function getCheckDphItem($dph_id,$dph_supplier_id,$pr_item_id){
+    $query = DB::table('dph_items')
+            ->select('dph_items.*')
+            ->leftJoin('dph_suppliers', 'dph_suppliers.id', '=', 'dph_items.dph_supplier_id') // Corrected column name here
+            ->where('dph_suppliers.dph_id', $dph_id)
+            ->where('dph_suppliers.id','!=', $dph_supplier_id)
+            ->where('dph_items.pr_item_id', $pr_item_id)
+            ->where('dph_items.is_recomendation',1)
+            ->first();
+    return $query;
+}
+function getCheckDphItemAdd($dph_id,$pr_item_id){
+    $query = DB::table('dph_items')
+            ->select('dph_items.*')
+            ->leftJoin('dph_suppliers', 'dph_suppliers.id', '=', 'dph_items.dph_supplier_id') // Corrected column name here
+            ->where('dph_suppliers.dph_id', $dph_id)
+            ->where('dph_items.pr_item_id', $pr_item_id)
+            ->where('dph_items.is_recomendation',1)
+            ->first();
+    return $query;
+}
+function getHistoryDPH($id_dph){
+    $query = DB::table('dph_histories')
+        ->select('dph_histories.*')
+        ->where('dph_histories.dph_id','=',$id_dph)
+        ->orderBy('dph_histories.created_at','DESC')
+        ->get();
+    return $query;
+}
+function getStatusItemLpbSunkel($in, $out, $raw = null)
+{
+	if ($in > $out) {
+		if ($raw == null) {
+			return "<span class='badge badge-primary'>On Progress</span>";
+		} else {
+			return "On Progress";
+		}
+	} else {
+		if ($raw == null) {
+			return "<span class='badge badge-success'>Done</span>";
+		} else {
+			return "Done";
+		}
+	}
+}
+function getStatusMonitoringItemLpb($spb_status,$raw = null)
+{
+	if ($spb_status == 1) {
+		if ($raw == null) {
+			return "<span class='badge badge-primary'>OUT</span>";
+		} else {
+			return "OUT";
+		}
+	} else {
+		if ($raw == null) {
+			return "<span class='badge badge-danger'>SOH</span>";
+		} else {
+			return "SOH";
+		}
+	}
+}
+
+function sendWhatsapp($telp,$body){
+	$curl = curl_init();
+	$token = "QCAJBftXQTi2ZbJMkhp4";
+	curl_setopt_array($curl, array(
+	CURLOPT_URL => 'https://api.fonnte.com/send',
+	CURLOPT_RETURNTRANSFER => true,
+	CURLOPT_ENCODING => '',
+	CURLOPT_MAXREDIRS => 10,
+	CURLOPT_TIMEOUT => 0,
+	CURLOPT_FOLLOWLOCATION => true,
+	CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+	CURLOPT_CUSTOMREQUEST => 'POST',
+	CURLOPT_POSTFIELDS => array(
+		'target' => $telp,
+		'message' => $body,
+		),
+	CURLOPT_HTTPHEADER => array(
+			"Authorization: $token"
+		),
+	));
+	$response = curl_exec($curl);
+	curl_close($curl);
+	echo $response;
+}
+function sendWhatsappSupPo($telp,$body){
+	$curl = curl_init();
+	$token = "SXn2rxqejzVZPrzEmZ9c";
+	curl_setopt_array($curl, array(
+	CURLOPT_URL => 'https://api.fonnte.com/send',
+	CURLOPT_RETURNTRANSFER => true,
+	CURLOPT_ENCODING => '',
+	CURLOPT_MAXREDIRS => 10,
+	CURLOPT_TIMEOUT => 0,
+	CURLOPT_FOLLOWLOCATION => true,
+	CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+	CURLOPT_CUSTOMREQUEST => 'POST',
+	CURLOPT_POSTFIELDS => array(
+		'target' => $telp,
+		'message' => $body,
+        'delay' => '5-10',
+		),
+	CURLOPT_HTTPHEADER => array(
+			"Authorization: $token"
+		),
+	));
+	$response = curl_exec($curl);
+	curl_close($curl);
+	echo $response;
+}
+
+function getStatusEmailPO($status, $raw = null)
+{
+	if ($status == 1) {
+		if ($raw == null)  return "<span class='badge badge-primary'>Aktif</span>";
+		else return "Aktif";
+	}else {
+		if ($raw == null) return "<span class='badge badge-danger'>Tidak Aktif</span>";
+		else return "Tidak Aktif";
+	}
+}
+function getTypeBodyEmal($status, $raw = null)
+{
+	if ($status == 1) {
+		if ($raw == null)  return "<span class='badge badge-primary'>CDB</span>";
+		else return "CBD";
+    }
+	else if ($status == 2) {
+		if ($raw == null)  return "<span class='badge badge-secondary'>COD</span>";
+		else return "COD";
+	}
+    else if ($status == 3) {
+		if ($raw == null)  return "<span class='badge badge-success'>DP</span>";
+		else return "DP";
+	}
+    else if ($status == 4) {
+		if ($raw == null)  return "<span class='badge badge-warning'>Setelah Pekerjaan Selesai</span>";
+		else return "Setelah Pekerjaan Selesai";
+	}else {
+		if ($raw == null) return "<span class='badge badge-danger'>Default</span>";
+		else return "Default";
+	}
+}
+
+function isAdminEmail()
+{
+	if (auth()->user()->can('admin_email')) {
+		return true;
+	} else {
+		return false;
+	}
+}
+function isAdminPurchasing()
+{
+	if (Auth::user()->type == 4 && Auth::user()->data_access == 1) {
+		return true;
+	} else {
+		return false;
+	}
+}
+function getSupplierById($id)
+{
+	$suppliers = DB::table('suppliers')
+		->select('suppliers.*')
+		->where('id', $id)
+		->first();
+	if ($suppliers) {
+		return $suppliers->name;
+	} else {
+		return "-";
+	}
+}
+
+function getPaymentIdByName($name)
+{
+    if($name){
+        $payment_methods = DB::table('payment_methods')
+            ->select('payment_methods.*')
+            ->where('name', '=' , $name)
+            ->first();
+        if ($payment_methods) {
+            return $payment_methods->id;
+        } else {
+            return null;
+        }
+    }else{
+        return null;
+    }
+
+}
+
+function getStatusAllItem($typeDpm = null , $statusDpm = null, $statusPurchaseItem = null, $pr_statusPurchaseItem = null, $po_statusPurchaseItem = null, $statusPo = null, $lpb_statusPoItem = null, $statusLpb = null, $spb_statusLpb = null, $statusLpbItem = null, $statusSpb = null, $bpb_statusSpbKolis = null, $qty_parsialPurchaseItem = null, $typePo = null, $raw = null)
+{
+	// PETTY CASH and IM
+	if ($typeDpm == 'petty_cash' || $typeDpm == 'im'){
+		if ($statusPurchaseItem == 1) {
+			if ($statusDpm == 3 ) {
+				if ($raw == null) return "<span class='badge badge-warning'>Hold</span>";
+				else return "Hold";
+			}
+			else {
+				if ($raw == null) return "<span class='badge badge-info'>On Progress Approval</span>";
+				else return "On Progress Approval";
+			}
+		} else if ($statusPurchaseItem == 2) {
+			if ($raw == null) return "<span class='badge badge-danger'>Rejected</span>";
+			else return "Rejected";
+		} else if ($statusPurchaseItem == 3) {
+			if ($raw == null)return "<span class='badge badge-danger'>Cancel</span>";
+			else return "Cancel";
+		} else if ($statusPurchaseItem == 4) {
+			if ($pr_statusPurchaseItem == 1 && $po_statusPurchaseItem == 0) {
+				if ($raw == null) return "<span class='badge badge-primary'>PR Issued</span>";
+				else return "PR Issued";
+			}
+			if ($pr_statusPurchaseItem == 1 && $po_statusPurchaseItem == 1) {
+				if ($raw == null) return "<span class='badge badge-success'>".strtoupper($typeDpm)." Issued</span>";
+				else return strtoupper($typeDpm)." Issued";
+			}
+			if ($pr_statusPurchaseItem == 1 && $po_statusPurchaseItem == 2) {
+				if ($raw == null)return "<span class='badge badge-purple'>PR Parsial</span>";
+				else return "PR Parsial";
+			}
+			if ($pr_statusPurchaseItem == 1 && $po_statusPurchaseItem == 3) {
+				if ($qty_parsialPurchaseItem == 0) {
+					if ($raw == null) return "<span class='badge badge-primary'>PR Closed</span>";
+					else return "PR Closed";
+				} else {
+					if ($raw == null) return "<span class='badge badge-success'>". strtoupper($typeDpm). " Issued</span>";
+					else return strtoupper($typeDpm)." Issued";
+				}
+			}
+		} else if ($statusPurchaseItem == 5) {
+			if ($raw == null) return "<span class='badge badge-success'>". strtoupper($typeDpm). " Issued</span>";
+			else return strtoupper($typeDpm)." Issued";
+		} else {
+			if ($raw == null)  return "<span class='badge badge-warning'>Draft</span>";
+			else return "Draft";
+		}
+	}
+	// PO
+	else {
+		if ($statusPurchaseItem == 1) {
+			if ($statusDpm == 3 ) {
+				if ($raw == null) return "<span class='badge badge-warning'>Hold</span>";
+				else return "Hold";
+			}
+			else {
+				if ($raw == null) return "<span class='badge badge-info'>On Progress Approval</span>";
+				else return "On Progress Approval";
+			}
+		} else if ($statusPurchaseItem == 2) {
+			if ($raw == null) return "<span class='badge badge-danger'>Rejected</span>";
+			else return "Rejected";
+		} else if ($statusPurchaseItem == 3) {
+			if ($raw == null)return "<span class='badge badge-danger'>Cancel</span>";
+			else return "Cancel";
+		} else if ($statusPurchaseItem == 4) {
+			if ($pr_statusPurchaseItem == 1 && $po_statusPurchaseItem == 0) {
+				if ($raw == null) return "<span class='badge badge-primary'>PR Issued</span>";
+				else return "PR Issued";
+			}
+			else if ($pr_statusPurchaseItem == 1 && $po_statusPurchaseItem == 1) {
+				// 1
+				if($statusPo == 1){
+					if ($raw == null) return "<span class='badge badge-primary'>On Progress Aprroval PO</span>";
+					else return "On Progress Aprroval PO";
+				} else if($statusPo == 2){
+					if ($raw == null) return "<span class='badge badge-primary'>PO Issued</span>";
+					else return "PO Issued";
+				} else if($statusPo == 3){
+					if ($raw == null) return "<span class='badge badge-purple'>Perbaikan PO</span>";
+					else return "Perbaikan PO";
+				} else if($statusPo == 4){
+					// 1.5
+					// LPB
+					if($typePo == 'lpb'){
+						// 2
+						if($lpb_statusPoItem == 1){
+							// 3
+							if($statusLpb == 1){
+								// 4
+								if($spb_statusLpb == 1){
+									// 5
+									if($statusLpbItem == 1){
+										// 6
+										if($statusSpb == 1){
+											if ($raw == null) return "<span class='badge badge-primary'>SPB Issued</span>";
+											else return "SPB Issued";
+										} else if($statusSpb == 2){
+											if ($raw == null) return "<span class='badge badge-primary'>SPB Parsial</span>";
+											else return "SPB Parsial";
+										} else if($statusSpb == 3){
+											// 7
+											if($bpb_statusSpbKolis == 1){
+												if ($raw == null) return "<span class='badge badge-success'>BPB Done</span>";
+												else return "BPB Done";
+											} else if($bpb_statusSpbKolis == 2){
+												if ($raw == null) return "<span class='badge badge-primary'>SPB Parsial</span>";
+												else return "SPB Parsial";
+											} else {
+												if ($raw == null) return "<span class='badge badge-primary'>SPB Issued</span>";
+												else return "SPB Issued";
+											}
+										} else if($statusSpb == 4){
+											if ($raw == null) return "<span class='badge badge-primary'>LPB Issued</span>";
+											else return "LPB Issued";
+										} else if($statusSpb == 5){
+											if ($raw == null) return "<span class='badge badge-info'>On Progress SPB</span>";
+											else return "On Progress SPB";
+										} else {
+											if ($raw == null) return "<span class='badge badge-primary'>LPB Issued</span>";
+											else return "LPB Issued";
+										}
+									}else if($statusLpbItem == 2){
+										if ($raw == null) return "<span class='badge badge-primary'>LPB Parsial</span>";
+										else return "LPB Parsial";
+									}else {
+										if ($raw == null) return "<span class='badge badge-primary'>LPB Parsial</span>";
+										else return "LPB Issued";
+									}
+								} else if($spb_statusLpb == 2){
+									if ($raw == null) return "<span class='badge badge-primary'>LPB Parsial</span>";
+									else return "LPB Parsial";
+								} else {
+									if ($raw == null) return "<span class='badge badge-primary'>LPB Issued</span>";
+									else return "LPB Issued";
+								}
+							} else { // status = 4 and 0 (table lpb)
+								if ($raw == null) return "<span class='badge badge-primary'>PO Issued</span>";
+								else return "PO Issued";
+							}
+						} else if($lpb_statusPoItem == 2){
+							if ($raw == null) return "<span class='badge badge-primary'>PO Parsial</span>";
+							else return "PO Parsial";
+						} else {
+							if ($raw == null) return "<span class='badge badge-primary'>PO Issued</span>";
+							else return "PO Issued";
+						}
+					} 
+					// Non LPB
+					else {
+						if($lpb_statusPoItem == 1) {
+							if ($raw == null) return "<span class='badge badge-success'>BPB Done</span>";
+							else return "BPB Done";
+						} else if($lpb_statusPoItem == 2) {
+							if ($raw == null) return "<span class='badge badge-primary'>BPB Parsial</span>";
+							else return "BPB Parsial";
+						} else {
+							if ($raw == null) return "<span class='badge badge-primary'>PO Issued</span>";
+							else return "PO Issued";
+						}
+					}
+				} else if($statusPo == 5){ 
+					// 1.5
+					// LPB
+					if($typePo == 'lpb'){
+						// 2
+						if($lpb_statusPoItem == 1){
+							// 3 
+							if($statusLpb == 1){
+								// 4
+								if($spb_statusLpb == 1){
+									// 5
+									if($statusLpbItem == 1){
+										// 6
+										if($statusSpb == 1){
+											if ($raw == null) return "<span class='badge badge-primary'>SPB Issued</span>";
+											else return "SPB Issued";
+										} else if($statusSpb == 2){
+											if ($raw == null) return "<span class='badge badge-primary'>SPB Parsial</span>";
+											else return "SPB Parsial";
+										} else if($statusSpb == 3){
+											// 7
+											if($bpb_statusSpbKolis == 1){
+												if ($raw == null) return "<span class='badge badge-success'>BPB Done</span>";
+												else return "BPB Done";
+											} else if($bpb_statusSpbKolis == 2){
+												if ($raw == null) return "<span class='badge badge-primary'>SPB Parsial</span>";
+												else return "SPB Parsial";
+											} else {
+												if ($raw == null) return "<span class='badge badge-primary'>SPB Issued</span>";
+												else return "SPB Issued";
+											}
+										} else if($statusSpb == 4){
+											if ($raw == null) return "<span class='badge badge-primary'>LPB Issued</span>";
+											else return "LPB Issued";
+										} else if($statusSpb == 5){
+											if ($raw == null) return "<span class='badge badge-info'>On Progress SPB</span>";
+											else return "On Progress SPB";
+										} else {
+											if ($raw == null) return "<span class='badge badge-primary'>LPB Issued</span>";
+											else return "LPB Issued";
+										}
+									}else if($statusLpbItem == 2){
+										if ($raw == null) return "<span class='badge badge-primary'>LPB Parsial</span>";
+										else return "LPB Parsial";
+									}else {
+										if ($raw == null) return "<span class='badge badge-primary'>LPB Parsial</span>";
+										else return "LPB Issued";
+									}
+								} else if($spb_statusLpb == 2){
+									if ($raw == null) return "<span class='badge badge-primary'>LPB Parsial</span>";
+									else return "LPB Parsial";
+								} else {
+									if ($raw == null) return "<span class='badge badge-primary'>LPB Issued</span>";
+									else return "LPB Issued";
+								}
+							} else { // status = 4 and 0 (table lpb)
+								if ($raw == null) return "<span class='badge badge-primary'>PO Issued</span>";
+								else return "PO Issued";
+							}
+						} else if($lpb_statusPoItem == 2){
+							if ($raw == null) return "<span class='badge badge-primary'>PO Parsial</span>";
+							else return "PO Parsial";
+						} else {
+							if ($raw == null) return "<span class='badge badge-primary'>PO Issued</span>";
+							else return "PO Issued";
+						}
+					} 
+					// Non LPB
+					else {
+						if($lpb_statusPoItem == 1) {
+							if ($raw == null) return "<span class='badge badge-success'>BPB Done</span>";
+							else return "BPB Done";
+						} else if($lpb_statusPoItem == 2) {
+							if ($raw == null) return "<span class='badge badge-primary'>BPB Parsial</span>";
+							else return "BPB Parsial";
+						} else {
+							if ($raw == null) return "<span class='badge badge-primary'>PO Issued</span>";
+							else return "PO Issued";
+						}
+					} 
+				} else if($statusPo == 6){
+					if ($raw == null) return "<span class='badge badge-danger'>Cancel PO</span>";
+					else return "Cancel PO";
+				} else if($statusPo == 8){
+					if ($raw == null) return "<span class='badge badge-danger'>Revision Closed PO</span>";
+					else return "Revision Closed PO";
+				} else if($statusPo == 9){
+					if ($raw == null) return "<span class='badge badge-warning'>Revision Draft PO</span>";
+					else return "Revision Draft PO";
+				} else if($statusPo == 10){
+					if ($raw == null) return "<span class='badge badge-warning'>Draft PO</span>";
+					else return "Draft PO";
+				} else {
+					if ($raw == null) return "<span class='badge badge-warning'>Draft PO</span>";
+					else return "Draft PO";
+				}
+			}
+			else if ($pr_statusPurchaseItem == 1 && $po_statusPurchaseItem == 2) {	
+				if ($raw == null)return "<span class='badge badge-primary'>PR Parsial</span>";
+				else return "PR Parsial";
+			}
+			else if ($pr_statusPurchaseItem == 1 && $po_statusPurchaseItem == 3) {
+				if ($qty_parsialPurchaseItem == 0) {
+					if ($raw == null) return "<span class='badge badge-danger'>PR Closed</span>";
+					else return "PR Closed";
+				}
+				else {
+					if ($raw == null) return "<span class='badge badge-primary'>PR Parsial</span>";
+					else return "PR Parsial";
+				}
+			}
+		} else if ($statusPurchaseItem == 5) {
+			if ($raw == null) return "<span class='badge badge-success'>". strtoupper($typeDpm). " Issued</span>";
+			else return strtoupper($typeDpm)." Issued";
+		} else {
+			if ($raw == null)  return "<span class='badge badge-warning'>Draft</span>";
+			else return "Draft";
+		}
+	}
+}
+
+function getStatusMonitoringItemPo($statusPo = null, $lpb_statusPoItem = null, $statusLpb = null, $spb_statusLpb = null, $statusLpbItem = null, $statusSpb = null, $bpb_statusSpbKolis = null, $typePo = null, $raw = null)
+{
+	// 1
+	if($statusPo == 1){
+		if ($raw == null) return "<span class='badge badge-primary'>On Progress Aprroval PO</span>";
+		else return "On Progress Aprroval PO";
+	} else if($statusPo == 2){
+		if ($raw == null) return "<span class='badge badge-primary'>PO Issued</span>";
+		else return "PO Issued";
+	} else if($statusPo == 3){
+		if ($raw == null) return "<span class='badge badge-purple'>Perbaikan PO</span>";
+		else return "Perbaikan PO";
+	} else if($statusPo == 4){
+		// 1.5
+		// LPB
+		if($typePo == 'lpb'){
+			// 2
+			if($lpb_statusPoItem == 1){
+				// 3
+				if($statusLpb == 1){
+					// 4
+					if($spb_statusLpb == 1){
+						// 5
+						if($statusLpbItem == 1){
+							// 6
+							if($statusSpb == 1){
+								if ($raw == null) return "<span class='badge badge-primary'>SPB Issued</span>";
+								else return "SPB Issued";
+							} else if($statusSpb == 2){
+								if ($raw == null) return "<span class='badge badge-primary'>SPB Parsial</span>";
+								else return "SPB Parsial";
+							} else if($statusSpb == 3){
+								// 7
+								if($bpb_statusSpbKolis == 1){
+									if ($raw == null) return "<span class='badge badge-success'>BPB Done</span>";
+									else return "BPB Done";
+								} else if($bpb_statusSpbKolis == 2){
+									if ($raw == null) return "<span class='badge badge-primary'>SPB Parsial</span>";
+									else return "SPB Parsial";
+								} else {
+									if ($raw == null) return "<span class='badge badge-primary'>SPB Issued</span>";
+									else return "SPB Issued";
+								}
+							} else if($statusSpb == 4){
+								if ($raw == null) return "<span class='badge badge-primary'>LPB Issued</span>";
+								else return "LPB Issued";
+							} else if($statusSpb == 5){
+								if ($raw == null) return "<span class='badge badge-info'>On Progress SPB</span>";
+								else return "On Progress SPB";
+							} else {
+								if ($raw == null) return "<span class='badge badge-primary'>LPB Issued</span>";
+								else return "LPB Issued";
+							}
+						}else if($statusLpbItem == 2){
+							if ($raw == null) return "<span class='badge badge-primary'>LPB Parsial</span>";
+							else return "LPB Parsial";
+						}else {
+							if ($raw == null) return "<span class='badge badge-primary'>LPB Parsial</span>";
+							else return "LPB Issued";
+						}
+					} else if($spb_statusLpb == 2){
+						if ($raw == null) return "<span class='badge badge-primary'>LPB Parsial</span>";
+						else return "LPB Parsial";
+					} else {
+						if ($raw == null) return "<span class='badge badge-primary'>LPB Issued</span>";
+						else return "LPB Issued";
+					}
+				} else { // status = 4 and 0 (table lpb)
+					if ($raw == null) return "<span class='badge badge-primary'>PO Issued</span>";
+					else return "PO Issued";
+				}
+			} else if($lpb_statusPoItem == 2){
+				if ($raw == null) return "<span class='badge badge-primary'>PO Parsial</span>";
+				else return "PO Parsial";
+			} else {
+				if ($raw == null) return "<span class='badge badge-primary'>PO Issued</span>";
+				else return "PO Issued";
+			}
+		} 
+		// Non LPB
+		else {
+			if($lpb_statusPoItem == 1) {
+				if ($raw == null) return "<span class='badge badge-success'>BPB Done</span>";
+				else return "BPB Done";
+			} else if($lpb_statusPoItem == 2) {
+				if ($raw == null) return "<span class='badge badge-primary'>BPB Parsial</span>";
+				else return "BPB Parsial";
+			} else {
+				if ($raw == null) return "<span class='badge badge-primary'>PO Issued</span>";
+				else return "PO Issued";
+			}
+		}
+	} else if($statusPo == 5){ 
+		// 1.5
+		// LPB
+		if($typePo == 'lpb'){
+			// 2
+			if($lpb_statusPoItem == 1){
+				// 3 
+				if($statusLpb == 1){
+					// 4
+					if($spb_statusLpb == 1){
+						// 5
+						if($statusLpbItem == 1){
+							// 6
+							if($statusSpb == 1){
+								if ($raw == null) return "<span class='badge badge-primary'>SPB Issued</span>";
+								else return "SPB Issued";
+							} else if($statusSpb == 2){
+								if ($raw == null) return "<span class='badge badge-primary'>SPB Parsial</span>";
+								else return "SPB Parsial";
+							} else if($statusSpb == 3){
+								// 7
+								if($bpb_statusSpbKolis == 1){
+									if ($raw == null) return "<span class='badge badge-success'>BPB Done</span>";
+									else return "BPB Done";
+								} else if($bpb_statusSpbKolis == 2){
+									if ($raw == null) return "<span class='badge badge-primary'>SPB Parsial</span>";
+									else return "SPB Parsial";
+								} else {
+									if ($raw == null) return "<span class='badge badge-primary'>SPB Issued</span>";
+									else return "SPB Issued";
+								}
+							} else if($statusSpb == 4){
+								if ($raw == null) return "<span class='badge badge-primary'>LPB Issued</span>";
+								else return "LPB Issued";
+							} else if($statusSpb == 5){
+								if ($raw == null) return "<span class='badge badge-info'>On Progress SPB</span>";
+								else return "On Progress SPB";
+							} else {
+								if ($raw == null) return "<span class='badge badge-primary'>LPB Issued</span>";
+								else return "LPB Issued";
+							}
+						}else if($statusLpbItem == 2){
+							if ($raw == null) return "<span class='badge badge-primary'>LPB Parsial</span>";
+							else return "LPB Parsial";
+						}else {
+							if ($raw == null) return "<span class='badge badge-primary'>LPB Parsial</span>";
+							else return "LPB Issued";
+						}
+					} else if($spb_statusLpb == 2){
+						if ($raw == null) return "<span class='badge badge-primary'>LPB Parsial</span>";
+						else return "LPB Parsial";
+					} else {
+						if ($raw == null) return "<span class='badge badge-primary'>LPB Issued</span>";
+						else return "LPB Issued";
+					}
+				} else { // status = 4 and 0 (table lpb)
+					if ($raw == null) return "<span class='badge badge-primary'>PO Issued</span>";
+					else return "PO Issued";
+				}
+			} else if($lpb_statusPoItem == 2){
+				if ($raw == null) return "<span class='badge badge-primary'>PO Parsial</span>";
+				else return "PO Parsial";
+			} else {
+				if ($raw == null) return "<span class='badge badge-primary'>PO Issued</span>";
+				else return "PO Issued";
+			}
+		} 
+		// Non LPB
+		else {
+			if($lpb_statusPoItem == 1) {
+				if ($raw == null) return "<span class='badge badge-success'>BPB Done</span>";
+				else return "BPB Done";
+			} else if($lpb_statusPoItem == 2) {
+				if ($raw == null) return "<span class='badge badge-primary'>BPB Parsial</span>";
+				else return "BPB Parsial";
+			} else {
+				if ($raw == null) return "<span class='badge badge-primary'>PO Issued</span>";
+				else return "PO Issued";
+			}
+		} 
+	} else if($statusPo == 6){
+		if ($raw == null) return "<span class='badge badge-danger'>Cancel PO</span>";
+		else return "Cancel PO";
+	} else if($statusPo == 8){
+		if ($raw == null) return "<span class='badge badge-danger'>Revision Closed PO</span>";
+		else return "Revision Closed PO";
+	} else if($statusPo == 9){
+		if ($raw == null) return "<span class='badge badge-warning'>Revision Draft PO</span>";
+		else return "Revision Draft PO";
+	} else if($statusPo == 10){
+		if ($raw == null) return "<span class='badge badge-warning'>Draft PO</span>";
+		else return "Draft PO";
+	} else {
+		if ($raw == null) return "<span class='badge badge-warning'>Draft PO</span>";
+		else return "Draft PO";
+	}
+}
+
+function getStatusLPBItem($status, $raw = null){
+	if ($status == 0) {
+		if ($raw == null) {
+			return "<span class='badge badge-warning'>Belum SPB</span>";
+		} else {
+			return "Belum SPB";
+		}
+	}
+	else if ($status == 1) {
+		if ($raw == null) {
+			return "<span class='badge badge-success'>Done</span>";
+		} else {
+			return "Done";
+		}
+	}
+	else if ($status == 2) {
+		if ($raw == null) {
+			return "<span class='badge badge-info'>Parsial</span>";
+		} else {
+			return "Parsial";
+		}
+	}
+}
+
+function getQtyAllPoItemByPurchaseItem($id_purchase_items){
+	$query = DB::table('po_items')
+	->select('po_items.qty')
+	->leftJoin('po', 'po.id', '=', 'po_items.po_id')
+	->where('po_items.pr_item_id', '=', $id_purchase_items)
+	->whereIn('po.status', [1,2,3,4,5,9,10])
+	->sum('po_items.qty');
+
+	return $query;
+}
+
+function getQtyAllLpbItemByPurchaseItem($id_purchase_items){
+	$query = DB::table('lpb_items')
+	->select('lpb_items.qty')
+	->leftJoin('lpb', 'lpb.id', '=', 'lpb_items.lpb_id')
+	->where('lpb_items.pr_item_id', '=', $id_purchase_items)
+	->whereIn('lpb.status', [1,2])
+	->sum('lpb_items.qty');
+
+	return $query;
+}
+
+function getQtyAllSpbItemByPurchaseItem($id_purchase_items){
+	$query = DB::table('spb_kolis')
+	->select('spb_kolis.qty')
+	->leftJoin('spb', 'spb.id', '=', 'spb_kolis.spb_id')
+	->where('spb_kolis.pr_item_id', '=', $id_purchase_items)
+	->whereIn('spb.status', [1,2,3])
+	->sum('spb_kolis.qty');
+
+	return $query;
+}
+
+function getQtyAllBpbItemByPurchaseItem($id_purchase_items){
+	$query = DB::table('bpb_items')
+	->select('bpb_items.qty')
+	->leftJoin('bpb', 'bpb.id', '=', 'bpb_items.bpb_id')
+	->where('bpb_items.pr_item_id', '=', $id_purchase_items)
+	->whereIn('bpb.status', [1,2])
+	->sum('bpb_items.qty');
+
+	return $query;
+}
+
+function getTypePoByPurchaseItem($id_purchase_items){
+	$query = DB::table('po_items')
+	->leftJoin('po', 'po.id', '=', 'po_items.po_id')
+	->where('po_items.pr_item_id', '=', $id_purchase_items)
+	->whereIn('po.status', [1,2,3,4,5,9,10])
+	->select('po.type')
+	->orderBy('po.id', 'DESC')
+	->first();
+
+	return $query;
+}
+
+function getStatusItemByQty($typeDpm = null, $statusPrItem = null, $statusDpm = null,  $pr_statusPrItem = null, $po_statusPrItem = null, $statusPr = null, $typePo = null, $qtyPo = null, $qtyLpb = null, $qtySpb = null, $qtyBpb = null, $qtyPrItem = null, $qty_parsialPurchaseItems = null, $raw = null)
+{
+	if ($typeDpm == 'petty_cash' || $typeDpm == 'im'){
+		if ($statusPrItem == 1) {
+			if ($statusDpm == 3 ) {
+				if ($raw == null) return "<span class='badge badge-warning'>Hold</span>";
+				else return "Hold";
+			} 
+			else if($statusDpm == 11) {
+				if ($raw == null)return "<span class='badge badge-info'>On Progress DPM</span>";
+				else return "On Progress DPM";
+			}
+			else {
+				if ($raw == null)return "<span class='badge badge-info'>On Progress Approval DPM</span>";
+				else return "On Progress Approval DPM";
+			}
+		} else if ($statusPrItem == 2) {
+			if ($raw == null) return "<span class='badge badge-danger'>Rejected</span>";
+			else return "Rejected";
+		} else if ($statusPrItem == 3) {
+			if ($raw == null)return "<span class='badge badge-danger'>Cancel</span>";
+			else return "Cancel";
+		} else if ($statusPrItem == 4) {
+			if ($pr_statusPrItem == 1) {
+				if ($statusPr == 1) {
+					if ($po_statusPrItem == 0) {
+						if ($raw == null) return "<span class='badge badge-info'>On Progress PR</span>";
+						else return "On Progress PR";
+					}
+					else if ($po_statusPrItem == 1) {
+						if ($raw == null) return "<span class='badge badge-success'>".strtoupper($typeDpm)." Issued</span>";
+						else return strtoupper($typeDpm)." Issued";
+					}
+					else if ($po_statusPrItem == 2) {
+						if ($raw == null)return "<span class='badge badge-primary'>Parsial ".strtoupper($typeDpm)."</span>";
+						else return "Parsial ".strtoupper($typeDpm);
+					}
+					else if ($po_statusPrItem == 3) {
+						if($qty_parsialPurchaseItems <= 0 || $qty_parsialPurchaseItems == null){
+							if ($raw == null) return "<span class='badge badge-danger'>Closed PR</span>";
+							else return "Closed PR";
+						}else{
+							if ($raw == null) return "<span class='badge badge-danger'>Closed, Parsial ".strtoupper($typeDpm)."</span>";
+							else return "Closed, Parsial ".strtoupper($typeDpm);
+						}
+					}
+					else if ($po_statusPrItem == 4) {
+						if ($raw == null)return "<span class='badge badge-danger'>Closed, Parsial ".strtoupper($typeDpm)."</span>";
+						else return "Closed, Parsial ".strtoupper($typeDpm);
+					}
+				} else if ($statusPr == 2) {
+					if ($po_statusPrItem == 0) {
+						if ($raw == null) return "<span class='badge badge-info'>On Progress PR</span>";
+						else return "On Progress PR";
+					}
+					else if ($po_statusPrItem == 1) {
+						if ($raw == null) return "<span class='badge badge-success'>".strtoupper($typeDpm)." Issued</span>";
+						else return strtoupper($typeDpm)." Issued";
+					}
+					else if ($po_statusPrItem == 2) {
+						if ($raw == null)return "<span class='badge badge-primary'>Parsial ".strtoupper($typeDpm)."</span>";
+						else return "Parsial ".strtoupper($typeDpm);
+					}
+					else if ($po_statusPrItem == 3) {
+						if($qty_parsialPurchaseItems <= 0 || $qty_parsialPurchaseItems == null){
+							if ($raw == null) return "<span class='badge badge-danger'>Closed PR</span>";
+							else return "Closed PR";
+						}else{
+							if ($raw == null) return "<span class='badge badge-danger'>Closed, Parsial ".strtoupper($typeDpm)."</span>";
+							else return "Closed, Parsial ".strtoupper($typeDpm);
+						}
+					}
+					else if ($po_statusPrItem == 4) {
+						if ($raw == null)return "<span class='badge badge-danger'>Closed, Parsial ".strtoupper($typeDpm)."</span>";
+						else return "Closed, Parsial ".strtoupper($typeDpm);
+					}
+				} else if ($statusPr == 3) {
+					if ($raw == null) {
+						return "<span class='badge badge-purple'>Revisi PR</span>";
+					} else {
+						return "Revisi PR";
+					}
+				} else if ($statusPr == 4) {
+					if ($po_statusPrItem == 0) {
+						if ($raw == null) return "<span class='badge badge-info'>On Progress PR</span>";
+						else return "On Progress PR";
+					}
+					else if ($po_statusPrItem == 1) {
+						if ($raw == null) return "<span class='badge badge-success'>".strtoupper($typeDpm)." Issued</span>";
+						else return strtoupper($typeDpm)." Issued";
+					}
+					else if ($po_statusPrItem == 2) {
+						if ($raw == null)return "<span class='badge badge-primary'>Parsial ".strtoupper($typeDpm)."</span>";
+						else return "Parsial ".strtoupper($typeDpm);
+					}
+					else if ($po_statusPrItem == 3) {
+						if($qty_parsialPurchaseItems <= 0 || $qty_parsialPurchaseItems == null){
+							if ($raw == null) return "<span class='badge badge-danger'>Closed PR</span>";
+							else return "Closed PR";
+						}else{
+							if ($raw == null) return "<span class='badge badge-danger'>Closed, Parsial ".strtoupper($typeDpm)."</span>";
+							else return "Closed, Parsial ".strtoupper($typeDpm);
+						}
+					}
+					else if ($po_statusPrItem == 4) {
+						if ($raw == null)return "<span class='badge badge-danger'>Closed, Parsial ".strtoupper($typeDpm)."</span>";
+						else return "Closed, Parsial ".strtoupper($typeDpm);
+					}
+				} else if ($statusPr == 5) {
+					if ($raw == null) {
+						return "<span class='badge badge-danger'>Closed PR</span>";
+					} else {
+						return "Closed PR";
+					}
+				} else if ($statusPr == 6) {
+					if ($po_statusPrItem == 0) {
+						if ($raw == null) return "<span class='badge badge-info'>On Progress PR</span>";
+						else return "On Progress PR";
+					}
+					else if ($po_statusPrItem == 1) {
+						if ($raw == null) return "<span class='badge badge-success'>".strtoupper($typeDpm)." Issued</span>";
+						else return strtoupper($typeDpm)." Issued";
+					}
+					else if ($po_statusPrItem == 2) {
+						if ($raw == null)return "<span class='badge badge-primary'>Parsial ".strtoupper($typeDpm)."</span>";
+						else return "Parsial ".strtoupper($typeDpm);
+					}
+					else if ($po_statusPrItem == 3) {
+						if($qty_parsialPurchaseItems <= 0 || $qty_parsialPurchaseItems == null){
+							if ($raw == null) return "<span class='badge badge-danger'>Closed PR</span>";
+							else return "Closed PR";
+						}else{
+							if ($raw == null) return "<span class='badge badge-danger'>Closed, Parsial ".strtoupper($typeDpm)."</span>";
+							else return "Closed, Parsial ".strtoupper($typeDpm);
+						}
+					}
+					else if ($po_statusPrItem == 4) {
+						if ($raw == null)return "<span class='badge badge-danger'>Closed, Parsial ".strtoupper($typeDpm)."</span>";
+						else return "Closed, Parsial ".strtoupper($typeDpm);
+					}
+				} else {
+					if ($raw == null) {
+						return "<span class='badge badge-info'>On Progress PR</span>";
+					} else {
+						return "On Progress PR";
+					}
+				}
+			}
+			else {
+				if ($raw == null)return "<span class='badge badge-info'>On Progress Approval DPM</span>";
+				else return "On Progress Approval DPM";
+			}
+		} else {
+			if ($raw == null)  return "<span class='badge badge-warning'>Draft DPM</span>";
+			 else return "Draft DPM";
+		}
+	}
+
+	// PO
+	else {
+		if ($statusPrItem == 1) {
+			if ($statusDpm == 3 ) {
+				if ($raw == null) return "<span class='badge badge-warning'>Hold</span>";
+				else return "Hold";
+			} 
+			else if($statusDpm == 11) {
+				if ($raw == null)return "<span class='badge badge-info'>On Progress DPM</span>";
+				else return "On Progress DPM";
+			}
+			else {
+				if ($raw == null)return "<span class='badge badge-info'>On Progress Approval DPM</span>";
+				else return "On Progress Approval DPM";
+			}
+		} else if ($statusPrItem == 2) {
+			if ($raw == null) return "<span class='badge badge-danger'>Rejected</span>";
+			else return "Rejected";
+		} else if ($statusPrItem == 3) {
+			if ($raw == null)return "<span class='badge badge-danger'>Cancel</span>";
+			else return "Cancel";
+		} else if ($statusPrItem == 4) {
+			if ($pr_statusPrItem == 1) {
+				if ($statusPr == 1) {
+					if ($po_statusPrItem == 0) {
+						if ($raw == null) return "<span class='badge badge-info'>On Progress PR</span>";
+						else return "On Progress PR";
+					}
+					else if ($po_statusPrItem == 1) {
+						if($qtyPrItem <= $qtyPo){
+							if($typePo == 'lpb'){ // LPB
+								if($qtyPrItem <= $qtyLpb){
+									if($qtyPrItem <= $qtySpb){
+										if($qtyPrItem <= $qtyBpb){
+											if ($raw == null)return "<span class='badge badge-success'>Done BPB</span>";
+											else return "Done BPB";
+										}
+										else if ($qtyPrItem > $qtyBpb && $qtyBpb > 0){
+											if ($raw == null)return "<span class='badge badge-primary'>Parsial BPB</span>";
+											else return "Parsial BPB";
+										}
+										else {
+											if ($raw == null)return "<span class='badge badge-info'>On Progress SPB</span>";
+											else return "On Progress SPB";
+										}
+									}
+									else if ($qtyPrItem > $qtySpb && $qtySpb > 0){
+										if ($raw == null)return "<span class='badge badge-primary'>Parsial SPB</span>";
+										else return "Parsial SPB";
+									}
+									else {
+										if ($raw == null)return "<span class='badge badge-info'>On Progress LPB</span>";
+										else return "On Progress LPB";
+									}
+								}
+								else if ($qtyPrItem > $qtyLpb && $qtyLpb > 0){
+									if ($raw == null)return "<span class='badge badge-primary'>Parsial LPB</span>";
+									else return "Parsial LPB";
+								}
+								else {
+									if ($raw == null)return "<span class='badge badge-info'>On Progress PO</span>";
+									else return "On Progress PO";
+								}
+							}
+							else { // Non LPB
+								if($qtyPrItem <= $qtyBpb){
+									if ($raw == null)return "<span class='badge badge-success'>Done BPB</span>";
+									else return "Done BPB";
+								}
+								else if ($qtyPrItem > $qtyBpb && $qtyBpb > 0){
+									if ($raw == null)return "<span class='badge badge-primary'>Parsial BPB</span>";
+									else return "Parsial BPB";
+								}
+								else {
+									if ($raw == null)return "<span class='badge badge-info'>On Progress PO</span>";
+									else return "On Progress PO";
+								}
+							}
+						}
+						else if ($qtyPrItem > $qtyPo && $qtyPo > 0){
+							if ($raw == null)return "<span class='badge badge-primary'>Parsial PO</span>";
+							else return "Parsial PO";
+						}
+						else {
+							if ($raw == null)return "<span class='badge badge-info'>On Progress PR</span>";
+							else return "On Progress PR";
+						}
+					}
+					else if ($po_statusPrItem == 2) {
+						if ($raw == null)return "<span class='badge badge-primary'>Parsial PO</span>";
+						else return "Parsial PO";
+					}
+					else if ($po_statusPrItem == 3) {
+						if($qty_parsialPurchaseItems <= 0 || $qty_parsialPurchaseItems == null){
+							if ($raw == null) return "<span class='badge badge-danger'>Closed PR</span>";
+							else return "Closed PR";
+						}else{
+							if ($raw == null) return "<span class='badge badge-danger'>Closed, Parsial ".strtoupper($typeDpm)."</span>";
+							else return "Closed, Parsial ".strtoupper($typeDpm);
+						}
+					}
+					else if ($po_statusPrItem == 4) {
+						if ($raw == null)return "<span class='badge badge-danger'>Closed, Parsial PO</span>";
+						else return "Closed, Parsial PO";
+					}
+				} else if ($statusPr == 2) {
+					if ($po_statusPrItem == 0) {
+						if ($raw == null) return "<span class='badge badge-info'>On Progress PR</span>";
+						else return "On Progress PR";
+					}
+					else if ($po_statusPrItem == 1) {
+						if($qtyPrItem <= $qtyPo){
+							if($typePo == 'lpb'){ // LPB
+								if($qtyPrItem <= $qtyLpb){
+									if($qtyPrItem <= $qtySpb){
+										if($qtyPrItem <= $qtyBpb){
+											if ($raw == null)return "<span class='badge badge-success'>Done BPB</span>";
+											else return "Done BPB";
+										}
+										else if ($qtyPrItem > $qtyBpb && $qtyBpb > 0){
+											if ($raw == null)return "<span class='badge badge-primary'>Parsial BPB</span>";
+											else return "Parsial BPB";
+										}
+										else {
+											if ($raw == null)return "<span class='badge badge-info'>On Progress SPB</span>";
+											else return "On Progress SPB";
+										}
+									}
+									else if ($qtyPrItem > $qtySpb && $qtySpb > 0){
+										if ($raw == null)return "<span class='badge badge-primary'>Parsial SPB</span>";
+										else return "Parsial SPB";
+									}
+									else {
+										if ($raw == null)return "<span class='badge badge-info'>On Progress LPB</span>";
+										else return "On Progress LPB";
+									}
+								}
+								else if ($qtyPrItem > $qtyLpb && $qtyLpb > 0){
+									if ($raw == null)return "<span class='badge badge-primary'>Parsial LPB</span>";
+									else return "Parsial LPB";
+								}
+								else {
+									if ($raw == null)return "<span class='badge badge-info'>On Progress PO</span>";
+									else return "On Progress PO";
+								}
+							}
+							else { // Non LPB
+								if($qtyPrItem <= $qtyBpb){
+									if ($raw == null)return "<span class='badge badge-success'>Done BPB</span>";
+									else return "Done BPB";
+								}
+								else if ($qtyPrItem > $qtyBpb && $qtyBpb > 0){
+									if ($raw == null)return "<span class='badge badge-primary'>Parsial BPB</span>";
+									else return "Parsial BPB";
+								}
+								else {
+									if ($raw == null)return "<span class='badge badge-info'>On Progress PO</span>";
+									else return "On Progress PO";
+								}
+							}
+						}
+						else if ($qtyPrItem > $qtyPo && $qtyPo > 0){
+							if ($raw == null)return "<span class='badge badge-primary'>Parsial PO</span>";
+							else return "Parsial PO";
+						}
+						else {
+							if ($raw == null)return "<span class='badge badge-info'>On Progress PR</span>";
+							else return "On Progress PR";
+						}
+					}
+					else if ($po_statusPrItem == 2) {
+						if ($raw == null)return "<span class='badge badge-primary'>Parsial PO</span>";
+						else return "Parsial PO";
+					}
+					else if ($po_statusPrItem == 3) {
+						if($qty_parsialPurchaseItems <= 0 || $qty_parsialPurchaseItems == null){
+							if ($raw == null) return "<span class='badge badge-danger'>Closed PR</span>";
+							else return "Closed PR";
+						}else{
+							if ($raw == null) return "<span class='badge badge-danger'>Closed, Parsial ".strtoupper($typeDpm)."</span>";
+							else return "Closed, Parsial ".strtoupper($typeDpm);
+						}
+					}
+					else if ($po_statusPrItem == 4) {
+						if ($raw == null)return "<span class='badge badge-danger'>Closed, Parsial PO</span>";
+						else return "Closed, Parsial PO";
+					}
+				} else if ($statusPr == 3) {
+					if ($raw == null) {
+						return "<span class='badge badge-purple'>Revisi PR</span>";
+					} else {
+						return "Revisi PR";
+					}
+				} else if ($statusPr == 4) {
+					if ($po_statusPrItem == 0) {
+						if ($raw == null) return "<span class='badge badge-info'>On Progress PR</span>";
+						else return "On Progress PR";
+					}
+					else if ($po_statusPrItem == 1) {
+						if($qtyPrItem <= $qtyPo){
+							if($typePo == 'lpb'){ // LPB
+								if($qtyPrItem <= $qtyLpb){
+									if($qtyPrItem <= $qtySpb){
+										if($qtyPrItem <= $qtyBpb){
+											if ($raw == null)return "<span class='badge badge-success'>Done BPB</span>";
+											else return "Done BPB";
+										}
+										else if ($qtyPrItem > $qtyBpb && $qtyBpb > 0){
+											if ($raw == null)return "<span class='badge badge-primary'>Parsial BPB</span>";
+											else return "Parsial BPB";
+										}
+										else {
+											if ($raw == null)return "<span class='badge badge-info'>On Progress SPB</span>";
+											else return "On Progress SPB";
+										}
+									}
+									else if ($qtyPrItem > $qtySpb && $qtySpb > 0){
+										if ($raw == null)return "<span class='badge badge-primary'>Parsial SPB</span>";
+										else return "Parsial SPB";
+									}
+									else {
+										if ($raw == null)return "<span class='badge badge-info'>On Progress LPB</span>";
+										else return "On Progress LPB";
+									}
+								}
+								else if ($qtyPrItem > $qtyLpb && $qtyLpb > 0){
+									if ($raw == null)return "<span class='badge badge-primary'>Parsial LPB</span>";
+									else return "Parsial LPB";
+								}
+								else {
+									if ($raw == null)return "<span class='badge badge-info'>On Progress PO</span>";
+									else return "On Progress PO";
+								}
+							}
+							else { // Non LPB
+								if($qtyPrItem <= $qtyBpb){
+									if ($raw == null)return "<span class='badge badge-success'>Done BPB</span>";
+									else return "Done BPB";
+								}
+								else if ($qtyPrItem > $qtyBpb && $qtyBpb > 0){
+									if ($raw == null)return "<span class='badge badge-primary'>Parsial BPB</span>";
+									else return "Parsial BPB";
+								}
+								else {
+									if ($raw == null)return "<span class='badge badge-info'>On Progress PO</span>";
+									else return "On Progress PO";
+								}
+							}
+						}
+						else if ($qtyPrItem > $qtyPo && $qtyPo > 0){
+							if ($raw == null)return "<span class='badge badge-primary'>Parsial PO</span>";
+							else return "Parsial PO";
+						}
+						else {
+							if ($raw == null)return "<span class='badge badge-info'>On Progress PR</span>";
+							else return "On Progress PR";
+						}
+					}
+					else if ($po_statusPrItem == 2) {
+						if ($raw == null)return "<span class='badge badge-primary'>Parsial PO</span>";
+						else return "Parsial PO";
+					}
+					else if ($po_statusPrItem == 3) {
+						if($qty_parsialPurchaseItems <= 0 || $qty_parsialPurchaseItems == null){
+							if ($raw == null) return "<span class='badge badge-danger'>Closed PR</span>";
+							else return "Closed PR";
+						}else{
+							if ($raw == null) return "<span class='badge badge-danger'>Closed, Parsial PO</span>";
+							else return "Closed, Parsial PO";
+						}
+					}
+					else if ($po_statusPrItem == 4) {
+						if ($raw == null)return "<span class='badge badge-danger'>Closed, Parsial PO</span>";
+						else return "Closed, Parsial PO";
+					}
+				} else if ($statusPr == 5) {
+					if ($po_statusPrItem == 0) {
+						if ($raw == null) return "<span class='badge badge-info'>On Progress PR</span>";
+						else return "On Progress PR";
+					}
+					else if ($po_statusPrItem == 1) {
+						if($qtyPrItem <= $qtyPo){
+							if($typePo == 'lpb'){ // LPB
+								if($qtyPrItem <= $qtyLpb){
+									if($qtyPrItem <= $qtySpb){
+										if($qtyPrItem <= $qtyBpb){
+											if ($raw == null)return "<span class='badge badge-success'>Done BPB</span>";
+											else return "Done BPB";
+										}
+										else if ($qtyPrItem > $qtyBpb && $qtyBpb > 0){
+											if ($raw == null)return "<span class='badge badge-primary'>Parsial BPB</span>";
+											else return "Parsial BPB";
+										}
+										else {
+											if ($raw == null)return "<span class='badge badge-info'>On Progress SPB</span>";
+											else return "On Progress SPB";
+										}
+									}
+									else if ($qtyPrItem > $qtySpb && $qtySpb > 0){
+										if ($raw == null)return "<span class='badge badge-primary'>Parsial SPB</span>";
+										else return "Parsial SPB";
+									}
+									else {
+										if ($raw == null)return "<span class='badge badge-info'>On Progress LPB</span>";
+										else return "On Progress LPB";
+									}
+								}
+								else if ($qtyPrItem > $qtyLpb && $qtyLpb > 0){
+									if ($raw == null)return "<span class='badge badge-primary'>Parsial LPB</span>";
+									else return "Parsial LPB";
+								}
+								else {
+									if ($raw == null)return "<span class='badge badge-info'>On Progress PO</span>";
+									else return "On Progress PO";
+								}
+							}
+							else { // Non LPB
+								if($qtyPrItem <= $qtyBpb){
+									if ($raw == null)return "<span class='badge badge-success'>Done BPB</span>";
+									else return "Done BPB";
+								}
+								else if ($qtyPrItem > $qtyBpb && $qtyBpb > 0){
+									if ($raw == null)return "<span class='badge badge-primary'>Parsial BPB</span>";
+									else return "Parsial BPB";
+								}
+								else {
+									if ($raw == null)return "<span class='badge badge-info'>On Progress PO</span>";
+									else return "On Progress PO";
+								}
+							}
+						}
+						else if ($qtyPrItem > $qtyPo && $qtyPo > 0){
+							if ($raw == null)return "<span class='badge badge-primary'>Parsial PO</span>";
+							else return "Parsial PO";
+						}
+						else {
+							if ($raw == null)return "<span class='badge badge-info'>On Progress PR</span>";
+							else return "On Progress PR";
+						}
+					}
+					else if ($po_statusPrItem == 2) {
+						if ($raw == null)return "<span class='badge badge-primary'>Parsial PO</span>";
+						else return "Parsial PO";
+					}
+					else if ($po_statusPrItem == 3) {
+						if($qty_parsialPurchaseItems <= 0 || $qty_parsialPurchaseItems == null){
+							if ($raw == null) return "<span class='badge badge-danger'>Closed PR</span>";
+							else return "Closed PR";
+						}else{
+							if ($raw == null) return "<span class='badge badge-danger'>Closed, Parsial PO</span>";
+							else return "Closed, Parsial PO";
+						}
+					}
+					else if ($po_statusPrItem == 4) {
+						if ($raw == null)return "<span class='badge badge-danger'>Closed, Parsial PO</span>";
+						else return "Closed, Parsial PO";
+					}
+				} else if ($statusPr == 6) {
+					if ($po_statusPrItem == 0) {
+						if ($raw == null) return "<span class='badge badge-info'>On Progress PR</span>";
+						else return "On Progress PR";
+					}
+					else if ($po_statusPrItem == 1) {
+						if($qtyPrItem <= $qtyPo){
+							if($typePo == 'lpb'){ // LPB
+								if($qtyPrItem <= $qtyLpb){
+									if($qtyPrItem <= $qtySpb){
+										if($qtyPrItem <= $qtyBpb){
+											if ($raw == null)return "<span class='badge badge-success'>Done BPB</span>";
+											else return "Done BPB";
+										}
+										else if ($qtyPrItem > $qtyBpb && $qtyBpb > 0){
+											if ($raw == null)return "<span class='badge badge-primary'>Parsial BPB</span>";
+											else return "Parsial BPB";
+										}
+										else {
+											if ($raw == null)return "<span class='badge badge-info'>On Progress SPB</span>";
+											else return "On Progress SPB";
+										}
+									}
+									else if ($qtyPrItem > $qtySpb && $qtySpb > 0){
+										if ($raw == null)return "<span class='badge badge-primary'>Parsial SPB</span>";
+										else return "Parsial SPB";
+									}
+									else {
+										if ($raw == null)return "<span class='badge badge-info'>On Progress LPB</span>";
+										else return "On Progress LPB";
+									}
+								}
+								else if ($qtyPrItem > $qtyLpb && $qtyLpb > 0){
+									if ($raw == null)return "<span class='badge badge-primary'>Parsial LPB</span>";
+									else return "Parsial LPB";
+								}
+								else {
+									if ($raw == null)return "<span class='badge badge-info'>On Progress PO</span>";
+									else return "On Progress PO";
+								}
+							}
+							else { // Non LPB
+								if($qtyPrItem <= $qtyBpb){
+									if ($raw == null)return "<span class='badge badge-success'>Done BPB</span>";
+									else return "Done BPB";
+								}
+								else if ($qtyPrItem > $qtyBpb && $qtyBpb > 0){
+									if ($raw == null)return "<span class='badge badge-primary'>Parsial BPB</span>";
+									else return "Parsial BPB";
+								}
+								else {
+									if ($raw == null)return "<span class='badge badge-info'>On Progress PO</span>";
+									else return "On Progress PO";
+								}
+							}
+						}
+						else if ($qtyPrItem > $qtyPo && $qtyPo > 0){
+							if ($raw == null)return "<span class='badge badge-primary'>Parsial PO</span>";
+							else return "Parsial PO";
+						}
+						else {
+							if ($raw == null)return "<span class='badge badge-info'>On Progress PR</span>";
+							else return "On Progress PR";
+						}
+					}
+					else if ($po_statusPrItem == 2) {
+						if ($raw == null)return "<span class='badge badge-primary'>Parsial PO</span>";
+						else return "Parsial PO";
+					}
+					else if ($po_statusPrItem == 3) {
+						if($qty_parsialPurchaseItems <= 0 || $qty_parsialPurchaseItems == null){
+							if ($raw == null) return "<span class='badge badge-danger'>Closed PR</span>";
+							else return "Closed PR";
+						}else{
+							if ($raw == null) return "<span class='badge badge-danger'>Closed, Parsial PO</span>";
+							else return "Closed, Parsial PO";
+						}
+					}
+					else if ($po_statusPrItem == 4) {
+						if ($raw == null)return "<span class='badge badge-danger'>Closed, Parsial PO</span>";
+						else return "Closed, Parsial PO";
+					}
+				} else {
+					if ($raw == null) {
+						return "<span class='badge badge-info'>On Progress PR</span>";
+					} else {
+						return "On Progress PR";
+					}
+				}
+			}
+			else {
+				if ($raw == null)return "<span class='badge badge-info'>On Progress Approval DPM</span>";
+				else return "On Progress Approval DPM";
+			}
+		} else {
+			if ($raw == null)  return "<span class='badge badge-warning'>Draft DPM</span>";
+			 else return "Draft DPM";
+		}
+	}
+}
+
+function getQtyLpbByPoItemId($po_itemsId){
+	$query = DB::table('lpb_items')
+	->leftJoin('lpb', 'lpb.id', '=', 'lpb_items.lpb_id')
+	->where('lpb_items.po_item_id', $po_itemsId)
+	->whereIn('lpb.status', [1,2])
+	->sum('lpb_items.qty');
+
+	return $query;
+}
+
+function getQtySpbByPoItemId($po_itemsId){
+	$query = DB::table('spb_kolis')
+	->leftJoin('spb', 'spb.id', '=', 'spb_kolis.spb_id')
+	->leftJoin('lpb_items', 'lpb_items.id', '=', 'spb_kolis.spb_item_id')
+	->where('lpb_items.po_item_id', $po_itemsId)
+	->whereIn('spb.status', [1,2,3])
+	->sum('spb_kolis.qty');
+
+	return $query;
+}
+
+function getQtyBpbJktByPoItemId($po_itemsId){
+	$query = DB::table('bpb_items')
+	->leftJoin('bpb', 'bpb.id', '=', 'bpb_items.bpb_id')
+	->leftJoin('spb_kolis', 'spb_kolis.id', '=', 'bpb_items.spb_item_id')
+	->leftJoin('lpb_items', 'lpb_items.id', '=', 'spb_kolis.spb_item_id')
+	->where('lpb_items.po_item_id', $po_itemsId)
+	->whereIn('bpb.status', [1,2])
+	->sum('bpb_items.qty');
+
+	return $query;
+}
+
+function getQtyBpbLklByPoItemId($po_itemsId){
+	$query = DB::table('bpb_items')
+	->leftJoin('bpb', 'bpb.id', '=', 'bpb_items.bpb_id')
+	->leftJoin('po', 'po.id', '=', 'bpb.po_id')
+	->leftJoin('po_items', 'po_items.po_id', '=', 'po.id')
+	->where('po_items.id', $po_itemsId)
+	->whereIn('bpb.status', [1,2])
+	->sum('bpb_items.qty');
+
+	return $query;
+}
+
+function getStatusPoItemByQty($typePo = null, $statusPo = null, $qtyPoItem = null, $qtyLpb = null, $qtySpb = null, $qtyBpbJkt = null, $qtyBpbLokal = null, $raw = null)
+{
+	if($typePo == 'lpb'){ // LPB
+		if ($statusPo == 1) {
+			if ($raw == null) {
+				return "<span class='badge badge-info'>On Progress Approval PO</span>";
+			} else {
+				return "On Progress Approval PO";
+			}
+		} else if ($statusPo == 2) {
+			if($qtyPoItem <= $qtyLpb){
+				if($qtyPoItem <= $qtySpb){
+					if($qtyPoItem <= $qtyBpbJkt){
+						if ($raw == null)return "<span class='badge badge-success'>Done BPB</span>";
+						else return "Done BPB";
+					}
+					else if ($qtyPoItem > $qtyBpbJkt && $qtyBpbJkt > 0){
+						if ($raw == null)return "<span class='badge badge-primary'>Parsial BPB</span>";
+						else return "Parsial BPB";
+					}
+					else {
+						if ($raw == null)return "<span class='badge badge-info'>On Progress SPB</span>";
+						else return "On Progress SPB";
+					}
+				}
+				else if ($qtyPoItem > $qtySpb && $qtySpb > 0){
+					if ($raw == null)return "<span class='badge badge-primary'>Parsial SPB</span>";
+					else return "Parsial SPB";
+				}
+				else {
+					if ($raw == null)return "<span class='badge badge-info'>On Progress LPB</span>";
+					else return "On Progress LPB";
+				}
+			}
+			else if ($qtyPoItem > $qtyLpb && $qtyLpb > 0){
+				if ($raw == null)return "<span class='badge badge-primary'>Parsial LPB</span>";
+				else return "Parsial LPB";
+			}
+			else {
+				if ($raw == null)return "<span class='badge badge-info'>PO Issued</span>";
+				else return "PO Issued";
+			}
+		} else if ($statusPo == 3) {
+			if ($raw == null) {
+				return "<span class='badge badge-purple'>Perbaikan</span>";
+			} else {
+				return "Perbaikan";
+			}
+		} else if ($statusPo == 4) {
+			if($qtyPoItem <= $qtyLpb){
+				if($qtyPoItem <= $qtySpb){
+					if($qtyPoItem <= $qtyBpbJkt){
+						if ($raw == null)return "<span class='badge badge-success'>Done BPB</span>";
+						else return "Done BPB";
+					}
+					else if ($qtyPoItem > $qtyBpbJkt && $qtyBpbJkt > 0){
+						if ($raw == null)return "<span class='badge badge-primary'>Parsial BPB</span>";
+						else return "Parsial BPB";
+					}
+					else {
+						if ($raw == null)return "<span class='badge badge-info'>On Progress SPB</span>";
+						else return "On Progress SPB";
+					}
+				}
+				else if ($qtyPoItem > $qtySpb && $qtySpb > 0){
+					if ($raw == null)return "<span class='badge badge-primary'>Parsial SPB</span>";
+					else return "Parsial SPB";
+				}
+				else {
+					if ($raw == null)return "<span class='badge badge-info'>On Progress LPB</span>";
+					else return "On Progress LPB";
+				}
+			}
+			else if ($qtyPoItem > $qtyLpb && $qtyLpb > 0){
+				if ($raw == null)return "<span class='badge badge-primary'>Parsial LPB</span>";
+				else return "Parsial LPB";
+			}
+			else {
+				if ($raw == null)return "<span class='badge badge-info'>Parsial LPB</span>";
+				else return "Parsial LPB";
+			}
+		} else if ($statusPo == 5) {
+			if($qtyPoItem <= $qtyLpb){
+				if($qtyPoItem <= $qtySpb){
+					if($qtyPoItem <= $qtyBpbJkt){
+						if ($raw == null)return "<span class='badge badge-success'>Done BPB</span>";
+						else return "Done BPB";
+					}
+					else if ($qtyPoItem > $qtyBpbJkt && $qtyBpbJkt > 0){
+						if ($raw == null)return "<span class='badge badge-primary'>Parsial BPB</span>";
+						else return "Parsial BPB";
+					}
+					else {
+						if ($raw == null)return "<span class='badge badge-info'>On Progress SPB</span>";
+						else return "On Progress SPB";
+					}
+				}
+				else if ($qtyPoItem > $qtySpb && $qtySpb > 0){
+					if ($raw == null)return "<span class='badge badge-primary'>Parsial SPB</span>";
+					else return "Parsial SPB";
+				}
+				else {
+					if ($raw == null)return "<span class='badge badge-info'>On Progress LPB</span>";
+					else return "On Progress LPB";
+				}
+			}
+			else if ($qtyPoItem > $qtyLpb && $qtyLpb > 0){
+				if ($raw == null)return "<span class='badge badge-primary'>Parsial LPB</span>";
+				else return "Parsial LPB";
+			}
+			else {
+				if ($raw == null)return "<span class='badge badge-info'>Done BPB</span>";
+				else return "Done BPB";
+			}
+		} else if ($statusPo == 6) {
+			if ($raw == null) {
+				return "<span class='badge badge-danger'>Cancel</span>";
+			} else {
+				return "Cancel";
+			}
+		} else if ($statusPo == 8) {
+			if ($raw == null) {
+				return "<span class='badge badge-danger'>Revision Closed</span>";
+			} else {
+				return "Revision Closed";
+			}
+		} else if ($statusPo == 9) {
+			if ($raw == null) {
+				return "<span class='badge badge-warning'>Revision Draft</span>";
+			} else {
+				return "Revision Draft";
+			}
+		} else if ($statusPo == 10) {
+			if ($raw == null) {
+				return "<span class='badge badge-warning'>PO Draft</span>";
+			} else {
+				return "PO Draft";
+			}
+		} else {
+			if ($raw == null) {
+				return "<span class='badge badge-warning'>Draft</span>";
+			} else {
+				return "Draft";
+			}
+		}
+	}
+	else { // Non LPB
+		if ($statusPo == 1) {
+			if ($raw == null) {
+				return "<span class='badge badge-info'>On Progress Approval PO</span>";
+			} else {
+				return "On Progress Approval PO";
+			}
+		} else if ($statusPo == 2) {
+			if($qtyPoItem <= $qtyBpbLokal){
+				if ($raw == null)return "<span class='badge badge-success'>Done BPB</span>";
+				else return "Done BPB";
+			}
+			else if ($qtyPoItem > $qtyBpbLokal && $qtyBpbLokal > 0){
+				if ($raw == null)return "<span class='badge badge-primary'>Parsial BPB</span>";
+				else return "Parsial BPB";
+			}
+			else {
+				if ($raw == null)return "<span class='badge badge-info'>PO Issued</span>";
+				else return "PO Issued";
+			}
+		} else if ($statusPo == 3) {
+			if ($raw == null) {
+				return "<span class='badge badge-purple'>Perbaikan</span>";
+			} else {
+				return "Perbaikan";
+			}
+		} else if ($statusPo == 4) {
+			if($qtyPoItem <= $qtyBpbLokal){
+				if ($raw == null)return "<span class='badge badge-success'>Done BPB</span>";
+				else return "Done BPB";
+			}
+			else if ($qtyPoItem > $qtyBpbLokal && $qtyBpbLokal > 0){
+				if ($raw == null)return "<span class='badge badge-primary'>Parsial BPB</span>";
+				else return "Parsial BPB";
+			}
+			else {
+				if ($raw == null)return "<span class='badge badge-info'>Parsial LPB</span>";
+				else return "Parsial LPB";
+			}
+		} else if ($statusPo == 5) {
+			if($qtyPoItem <= $qtyBpbLokal){
+				if ($raw == null)return "<span class='badge badge-success'>Done BPB</span>";
+				else return "Done BPB";
+			}
+			else if ($qtyPoItem > $qtyBpbLokal && $qtyBpbLokal > 0){
+				if ($raw == null)return "<span class='badge badge-primary'>Parsial BPB</span>";
+				else return "Parsial BPB";
+			}
+			else {
+				if ($raw == null)return "<span class='badge badge-info'>Done BPB</span>";
+				else return "Done BPB";
+			}
+		} else if ($statusPo == 6) {
+			if ($raw == null) {
+				return "<span class='badge badge-danger'>Cancel</span>";
+			} else {
+				return "Cancel";
+			}
+		} else if ($statusPo == 8) {
+			if ($raw == null) {
+				return "<span class='badge badge-danger'>Revision Closed</span>";
+			} else {
+				return "Revision Closed";
+			}
+		} else if ($statusPo == 9) {
+			if ($raw == null) {
+				return "<span class='badge badge-warning'>Revision Draft</span>";
+			} else {
+				return "Revision Draft";
+			}
+		} else if ($statusPo == 10) {
+			if ($raw == null) {
+				return "<span class='badge badge-warning'>PO Draft</span>";
+			} else {
+				return "PO Draft";
+			}
+		} else {
+			if ($raw == null) {
+				return "<span class='badge badge-warning'>Draft</span>";
+			} else {
+				return "Draft";
+			}
+		}
+	}
+}
+
+function getQtyItemDphByPrItemId($id_item_pr){
+    $query = DB::table('dph_items')
+        ->leftJoin('purchase_items', 'purchase_items.id', '=', 'dph_items.pr_item_id')
+        ->leftJoin('dph_suppliers','dph_suppliers.id','=','dph_items.dph_supplier_id')
+        ->leftJoin('dph','dph.id','=','dph_suppliers.dph_id')
+        ->where('dph_items.pr_item_id', '=',$id_item_pr)
+        ->whereIn('dph.status',[0,1,2,3,4]) //Onprogress,OnProgApproval,Revisi,Done
+        ->where('dph_items.is_recomendation', true)
+        ->sum('dph_items.qty');
+    return $query;
+}
+
+function getQtyItemPoByPrItemId($id_item_pr){
+    $query = DB::table('po_items')
+        ->leftJoin('purchase_items', 'purchase_items.id', '=', 'po_items.pr_item_id')
+        ->leftJoin('po','po.id','=','po_items.po_id')
+        ->where('po_items.pr_item_id', '=',$id_item_pr)
+        ->whereIn('po.status',[0,1,2,3,4,5,9,10]) //OnProgApproval,PoIssued,Perbaikan,LPBParsial,Done,RevisionDraft,PODraft,Draft
+        ->sum('po_items.qty');
+    return $query;
+}
+
+function getDphStatusById($id){
+    $query = DB::table('dph')->where('id','=',$id)->first();
+    return $query->status;
+}
+
+function getSubTotalByPoId($idPo){
+    $query = DB::table('po_items')->where('po_items.po_id','=',$idPo)->get();
+    $subtotal = 0;
+    foreach($query as $item){
+        $total = $item->price * $item->qty - (($item->price * $item->qty) *  $item->discount / 100);
+        $subtotal += $total;
+    }
+    return $subtotal;
+}
+
+function getQtySisaItemPoByIdPoItem($po_itemsId, $poType){
+    if($poType == 'lpb'){
+        $query = DB::table('lpb_items')
+        ->leftJoin('lpb', 'lpb.id', '=', 'lpb_items.lpb_id')
+        ->leftJoin('po_items', 'po_items.id', '=', 'lpb_items.po_item_id')
+        ->leftJoin('po', 'po.id', '=', 'po_items.po_id')
+		->whereNotIn('lpb.status',[3,4])
+        ->where('po_items.id', $po_itemsId)
+        ->sum('lpb_items.qty');
+    }else{
+        $query = DB::table('bpb_items')
+        ->leftJoin('bpb', 'bpb.id', '=', 'bpb_items.bpb_id')
+        ->leftJoin('po_items', 'po_items.id', '=', 'bpb_items.spb_item_id')
+        ->leftJoin('po', 'po.id', '=', 'po_items.po_id')
+        ->where('po_items.id', $po_itemsId)
+        ->whereIn('bpb.status', [1,2])
+        ->sum('bpb_items.qty');
+    }
+	return $query;
+}
+
+
+// LINIMASA
+function getDateId($date)
+{
+    return Carbon::parse($date)->format('d-M-Y H:i');
+}
+
+function getItemDpmById($id)
+{
+    $query = DB::table('purchase_items as pi')
+        ->select(
+            'pi.*',
+            'purchases.doc_no AS no_dpm',
+            'purchases.status AS statusdpm',
+            'purchases.type AS typedpm',
+            'purchases.created_at AS tgl_dpm',
+            'mip.name AS product_name',
+            'mip.part_number',
+            'd.name AS department',
+            'l.name AS location',
+            'mib.name AS brand',
+            'users.name AS createdbydpm'
+        )
+        ->leftJoin('master_item_products as mip', 'mip.id', '=', 'pi.product_id')
+        ->leftJoin('master_item_brands as mib', 'mip.brand_id', '=', 'mib.id')
+        ->leftJoin('purchases', 'purchases.id', '=', 'pi.purchase_id')
+        ->leftJoin('departments as d', 'd.id', '=', 'purchases.department_id')
+        ->leftJoin('locations as l', 'l.id', '=', 'purchases.location_id')
+        ->leftJoin('users','users.id','=','purchases.created_by')
+        ->where('pi.id', '=', $id)
+        ->first();
+    return $query;
+}
+
+function getItemPrByIdItemDpm($id)
+{
+    $query = DB::table('purchase_items as pi')
+        ->select(
+            'pi.*',
+            'purchase_requisitions.doc_no AS no_pr',
+            'purchase_requisitions.type AS type_pr',
+            'purchase_requisitions.created_at AS tgl_pr'
+        )
+        ->leftJoin('purchase_requisitions','purchase_requisitions.id','=','pi.pr_id')
+        ->where('pi.id', '=', $id)
+        ->where('pi.pr_status','=',1)
+		->orderBy('purchase_requisitions.id','DESC')
+        ->get();
+    return $query;
+}
+
+function getItemPoByIdItemDpm($id)
+{
+    $query = DB::table('po_items')
+        ->select(
+            'po_items.*',
+            'po.doc_no AS no_po',
+            'po.created_at AS tgl_po',
+            'po.status AS statusPo',
+            'po.type AS typePo',
+        )
+        ->leftJoin('po','po.id','=','po_items.po_id')
+        ->leftJoin('purchase_items','purchase_items.id','=','po_items.pr_item_id')
+        ->where('purchase_items.id', '=', $id)
+        ->whereIn('po.status',[1,2,3,4,5,6,8,9,10,0])
+		->orderBy('po.id','DESC')
+        ->get();
+    return $query;
+}
+
+function getItemLpbByIdItemDpm($id)
+{
+    $query = DB::table('lpb_items')
+        ->select(
+            'lpb_items.*',
+            'lpb.doc_no AS no_lpb',
+            'lpb.created_at AS tgl_lpb',
+            'lpb.status AS statusLpb',
+            'lpb.spb_status AS spb_statusLpb',
+            'purchase_items.measure AS satuan'
+        )
+        ->leftJoin('lpb','lpb.id','=','lpb_items.lpb_id')
+        ->leftJoin('purchase_items','purchase_items.id','=','lpb_items.pr_item_id')
+        ->where('purchase_items.id', '=', $id)
+        ->whereIn('lpb.status',[0,1,2,3,4])
+		->orderBy('lpb.id','DESC')
+        ->get();
+    return $query;
+}
+
+function getItemSpbByIdItemDpm($id)
+{
+    $query = DB::table('spb_kolis')
+        ->select(
+            'spb_kolis.*',
+            'spb.doc_no AS no_spb',
+            'spb.created_at AS tgl_spb',
+            'spb.status AS statusSpb',
+            'purchase_items.measure AS satuan'
+        )
+        ->leftJoin('spb','spb.id','=','spb_kolis.spb_id')
+        ->leftJoin('purchase_items','purchase_items.id','=','spb_kolis.pr_item_id')
+        ->where('purchase_items.id', '=', $id)
+        ->whereIn('spb.status',[0,1,2,3,4])
+		->orderBy('spb.id','DESC')
+        ->get();
+    return $query;
+}
+
+function getItemBpbByIdItemDpm($id)
+{
+    $query = DB::table('bpb_items')
+        ->select(
+            'bpb_items.*',
+            'bpb.doc_no AS no_bpb',
+            'bpb.created_at AS tgl_bpb',
+            'bpb.status AS statusBpb',
+            'purchase_items.measure AS satuan'
+        )
+        ->leftJoin('bpb','bpb.id','=','bpb_items.bpb_id')
+        ->leftJoin('purchase_items','purchase_items.id','=','bpb_items.pr_item_id')
+        ->where('purchase_items.id', '=', $id)
+        ->whereIn('bpb.status',[0,1,2])
+		->orderBy('bpb.id','DESC')
+        ->get();
+    return $query;
+}
+
+function getStatusStepItemDpm($status, $statusDPM = null, $raw = null)
+{
+	if ($status == 1) {
+		if ($statusDPM == 3 ) {
+			if ($raw == null) return "<span class='badge badge-warning'>Hold</span>";
+			else return "Hold";
+		} else if($statusDPM == 11){
+            if ($raw == null) return "<span class='badge badge-warning'>On Progress</span>";
+			else return "On Progress";
+        }
+		else {
+			if ($raw == null)return "<span class='badge badge-info'>On Progress Approval</span>";
+		 	else return "On Progress Approval";
+		}
+	} else if ($status == 2) {
+		if ($raw == null) return "<span class='badge badge-danger'>Rejected</span>";
+		else return "Rejected";
+	} else if ($status == 3) {
+		if ($raw == null)return "<span class='badge badge-danger'>Cancel</span>";
+		else return "Cancel";
+	} else if ($status == 4) {
+		if ($raw == null) return "<span class='badge badge-success'>Done</span>";
+        else return "Done";
+	} else if ($status == 5) {
+		if ($raw == null) return "<span class='badge badge-success'>Done</span>";
+		else return "Done";
+	} else {
+		if ($raw == null)  return "<span class='badge badge-danger'>Undefined</span>";
+	 	else return "Undefined";
+	}
+}
+
+function getStatusStepItemPR($statusPR, $statusPO, $parsial, $type = null, $raw = null)
+{
+	if ($type == 'po') {
+		if ($statusPR == 1 && $statusPO == 0) {
+			if ($raw == null) {
+				return "<span class='badge badge-info'>On Progress</span>";
+			} else {
+				return "On Progress";
+			}
+		}
+		if ($statusPR == 1 && $statusPO == 1) {
+			if ($raw == null) {
+				return "<span class='badge badge-success'>Done</span>";
+			} else {
+				return "Done";
+			}
+		}
+		if ($statusPR == 1 && $statusPO == 2) {
+			if ($raw == null) {
+				return "<span class='badge badge-primary'>Partial PR in Progress</span>";
+			} else {
+				return "Partial PR in Progress";
+			}
+		}
+		if ($statusPR == 1 && $statusPO == 3) {
+			if ($parsial <= 0 || $parsial == null) {
+				if ($raw == null) {
+					return "<span class='badge badge-danger'>Closed</span>";
+				} else {
+					return "Closed";
+				}
+			} else {
+				if ($raw == null) {
+					return "<span class='badge badge-danger'>Partially Closed</span>";
+				} else {
+					return "Partially Closed";
+				}
+			}
+		}
+		if ($statusPR == 1 && $statusPO == 4) {
+			if ($raw == null) {
+				return "<span class='badge badge-danger'>Partially Closed</span>";
+			} else {
+				return "Partially Closed";
+			}
+		}
+	}else{
+		if ($type == 'im') {
+			if ($raw == null) {
+				return "<span class='badge badge-success'>IM</span>";
+			} else {
+				return "IM";
+			}
+		}
+        if ($type == 'petty_cash') {
+			if ($raw == null) {
+				return "<span class='badge badge-success'>PETTY CASH</span>";
+			} else {
+				return "PETTY CASH";
+			}
+		}
+		else {
+            if ($raw == null)  return "<span class='badge badge-danger'>Undefined</span>";
+             else return "Undefined";
+        }
+	}
+}
+
+function getStatusStepItemPO($statusPo, $typePo, $lpbStatusItem, $raw = null)
+{
+	if ($typePo == 'lpb') {
+		if ($statusPo == 1) {
+			if ($raw == null) {
+				return "<span class='badge badge-info'>On Progress Approval</span>";
+			} else {
+				return "On Progress Approval";
+			}
+		}else if ($statusPo == 2) {
+			if($lpbStatusItem == 1){
+                if ($raw == null) {
+                    return "<span class='badge badge-success'>Done</span>";
+                } else {
+                    return "Done";
+                }
+            }else if($lpbStatusItem == 2){
+                if ($raw == null) {
+                    return "<span class='badge badge-primary'>Partially Lpb</span>";
+                } else {
+                    return "Partially Lpb";
+                }
+            }else{
+                if ($raw == null) {
+                    return "<span class='badge badge-warning'>Po Issued</span>";
+                } else {
+                    return "Po Issued";
+                }
+            }
+		}
+        else if ($statusPo == 3) {
+			if ($raw == null) {
+				return "<span class='badge badge-success'>Perbaikan</span>";
+			} else {
+				return "Perbaikan";
+			}
+		}else if ($statusPo == 4) {
+            if($lpbStatusItem == 1){
+                if ($raw == null) {
+                    return "<span class='badge badge-success'>Done</span>";
+                } else {
+                    return "Done";
+                }
+            }else if($lpbStatusItem == 2){
+                if ($raw == null) {
+                    return "<span class='badge badge-primary'>Partially Lpb</span>";
+                } else {
+                    return "Partially Lpb";
+                }
+            }else{
+                if ($raw == null) {
+                    return "<span class='badge badge-warning'>Po Issued</span>";
+                } else {
+                    return "Po Issued";
+                }
+            }
+		}else if ($statusPo == 5) {
+			if ($raw == null) {
+				return "<span class='badge badge-success'>Done</span>";
+			} else {
+				return "Done";
+			}
+		}else if ($statusPo == 6) {
+			if ($raw == null) {
+				return "<span class='badge badge-danger'>Cancel</span>";
+			} else {
+				return "Cancel";
+			}
+		}else if ($statusPo == 8) {
+			if ($raw == null) {
+				return "<span class='badge badge-danger'>Revised Closed</span>";
+			} else {
+				return "Revised Closed";
+			}
+		}else if ($statusPo == 9) {
+			if ($raw == null) {
+				return "<span class='badge badge-warning'>Revision Draft</span>";
+			} else {
+				return "Revision Draft";
+			}
+		}else if ($statusPo == 10) {
+			if ($raw == null) {
+				return "<span class='badge badge-warning'>Draft</span>";
+			} else {
+				return "Draft";
+			}
+		}else {
+			if ($raw == null) {
+				return "<span class='badge badge-warning'>Draft</span>";
+			} else {
+				return "Draft";
+			}
+		}
+	}else{
+        if ($statusPo == 1) {
+			if ($raw == null) {
+				return "<span class='badge badge-info'>On Progress Approval</span>";
+			} else {
+				return "On Progress Approval";
+			}
+		}else if ($statusPo == 2) {
+			if($lpbStatusItem == 1){
+                if ($raw == null) {
+                    return "<span class='badge badge-success'>Done</span>";
+                } else {
+                    return "Done";
+                }
+            }else if($lpbStatusItem == 2){
+                if ($raw == null) {
+                    return "<span class='badge badge-primary'>Partially Bpb</span>";
+                } else {
+                    return "Partially Bpb";
+                }
+            }else{
+                if ($raw == null) {
+                    return "<span class='badge badge-warning'>Po Issued</span>";
+                } else {
+                    return "Po Issued";
+                }
+            }
+		}
+        else if ($statusPo == 3) {
+			if ($raw == null) {
+				return "<span class='badge badge-success'>Perbaikan</span>";
+			} else {
+				return "Perbaikan";
+			}
+		}else if ($statusPo == 4) {
+            if($lpbStatusItem == 1){
+                if ($raw == null) {
+                    return "<span class='badge badge-success'>Done</span>";
+                } else {
+                    return "Done";
+                }
+            }else if($lpbStatusItem == 2){
+                if ($raw == null) {
+                    return "<span class='badge badge-primary'>Partially Bpb</span>";
+                } else {
+                    return "Partially Bpb";
+                }
+            }else{
+                if ($raw == null) {
+                    return "<span class='badge badge-warning'>Po Issued</span>";
+                } else {
+                    return "Po Issued";
+                }
+            }
+		}else if ($statusPo == 5) {
+			if ($raw == null) {
+				return "<span class='badge badge-success'>Done</span>";
+			} else {
+				return "Done";
+			}
+		}else if ($statusPo == 6) {
+			if ($raw == null) {
+				return "<span class='badge badge-danger'>Cancel</span>";
+			} else {
+				return "Cancel";
+			}
+		}else if ($statusPo == 8) {
+			if ($raw == null) {
+				return "<span class='badge badge-danger'>Revised Closed</span>";
+			} else {
+				return "Revised Closed";
+			}
+		}else if ($statusPo == 9) {
+			if ($raw == null) {
+				return "<span class='badge badge-warning'>Revision Draft</span>";
+			} else {
+				return "Revision Draft";
+			}
+		}else if ($statusPo == 10) {
+			if ($raw == null) {
+				return "<span class='badge badge-warning'>Draft</span>";
+			} else {
+				return "Draft";
+			}
+		}else {
+			if ($raw == null) {
+				return "<span class='badge badge-warning'>Draft</span>";
+			} else {
+				return "Draft";
+			}
+		}
+	}
+}
+
+function getStatusStepItemLpb($statusItem = null, $statusLpb = null, $spb_statusLpb = null, $raw = null)
+{
+	if ($statusLpb == 1){
+        if($spb_statusLpb == 1){
+            if($statusItem == 1){
+                //DONE SPB
+                if ($raw == null)  return "<span class='badge badge-success'>Done</span>";
+                else return "Done";
+            }elseif($statusItem == 2){
+                //PARSIAL SPB
+                if ($raw == null) return "<span class='badge badge-primary'>Partially Spb</span>";
+                else return "Partially Spb";
+            }else{
+                //BELUM SPB
+                if ($raw == null) return "<span class='badge badge-info'>On Progress</span>";
+                else return "On Progress";
+                if ($raw == null) return "<span class='badge badge-info'>On Progress</span>";
+                else return "On Progress";
+            }
+        }elseif($spb_statusLpb == 2){
+            if($statusItem == 1){
+                //DONE SPB
+                if ($raw == null)  return "<span class='badge badge-success'>Done</span>";
+                else return "Done";
+            }elseif($statusItem == 2){
+                //PARSIAL SPB
+                if ($raw == null) return "<span class='badge badge-primary'>Partially Spb</span>";
+                else return "Partially Spb";
+            }else{
+                //BELUM SPB
+                if ($raw == null) return "<span class='badge badge-info'>On Progress</span>";
+                else return "On Progress";
+            }
+        }else{
+            if($statusItem == 1){
+                //DONE SPB
+                if ($raw == null)  return "<span class='badge badge-success'>Done</span>";
+                else return "Done";
+            }elseif($statusItem == 2){
+                //PARSIAL SPB
+                if ($raw == null) return "<span class='badge badge-primary'>Partially Spb</span>";
+                else return "Partially Spb";
+            }else{
+                //BELUM SPB
+                if ($raw == null) return "<span class='badge badge-info'>On Progress</span>";
+                else return "On Progress";
+            }
+        }
+	}elseif($statusLpb == 2){
+        if($spb_statusLpb == 1){
+            if($statusItem == 1){
+                //DONE SPB
+                if ($raw == null)  return "<span class='badge badge-success'>Done</span>";
+                else return "Done";
+            }elseif($statusItem == 2){
+                //PARSIAL SPB
+                if ($raw == null) return "<span class='badge badge-primary'>Partially Spb</span>";
+                else return "Partially Spb";
+            }else{
+                //BELUM SPB
+                if ($raw == null) return "<span class='badge badge-info'>On Progress</span>";
+                else return "On Progress";
+            }
+        }elseif($spb_statusLpb == 2){
+            if($statusItem == 1){
+                //DONE SPB
+                if ($raw == null)  return "<span class='badge badge-success'>Done</span>";
+                else return "Done";
+            }elseif($statusItem == 2){
+                //PARSIAL SPB
+                if ($raw == null) return "<span class='badge badge-primary'>Partially Spb</span>";
+                else return "Partially Spb";
+            }else{
+                //BELUM SPB
+                if ($raw == null) return "<span class='badge badge-info'>On Progress</span>";
+                else return "On Progress";
+            }
+        }else{
+            if($statusItem == 1){
+                //DONE SPB
+                if ($raw == null)  return "<span class='badge badge-success'>Done</span>";
+                else return "Done";
+            }elseif($statusItem == 2){
+                //PARSIAL SPB
+                if ($raw == null) return "<span class='badge badge-primary'>Partially Spb</span>";
+                else return "Partially Spb";
+            }else{
+                //BELUM SPB
+                if ($raw == null) return "<span class='badge badge-info'>On Progress</span>";
+                else return "On Progress";
+            }
+        }
+    }elseif($statusLpb == 3){
+        // CLOSE
+        if ($raw == null)  return "<span class='badge badge-danger'>Close</span>";
+        else return "Close";
+    }elseif($statusLpb == 4){
+        //REVERSAL
+        if ($raw == null)  return "<span class='badge badge-danger'>Reversal</span>";
+        else return "Reversal";
+    }else {
+        //DRAFT
+		if ($raw == null)  return "<span class='badge badge-warning'>Draft</span>";
+	 	else return "Draft";
+	}
+}
+
+function getStatusStepItemSpb($bpb_statusItem = null, $statusSpb = null, $raw = null)
+{
+	if ($statusSpb == 1){
+        //PUBLISHED
+        if($bpb_statusItem == 1){
+            if ($raw == null)  return "<span class='badge badge-success'>Done</span>";
+            else return "Done";
+        }elseif($bpb_statusItem == 2){
+            if ($raw == null)  return "<span class='badge badge-primary'>Partially Bpb</span>";
+            else return "Partially Bpb";
+        }else{
+            if ($raw == null)  return "<span class='badge badge-info'>On Progress</span>";
+            else return "On Progress";
+        }
+	}elseif($statusSpb == 2){
+        // BPB PARSIAL
+        if($bpb_statusItem == 1){
+            if ($raw == null)  return "<span class='badge badge-success'>Done</span>";
+            else return "Done";
+        }elseif($bpb_statusItem == 2){
+            if ($raw == null)  return "<span class='badge badge-primary'>Partially Bpb</span>";
+            else return "Partially Bpb";
+        }else{
+            if ($raw == null)  return "<span class='badge badge-info'>On Progress</span>";
+            else return "On Progress";
+        }
+    }elseif($statusSpb == 3){
+        // BPB DONE
+        if($bpb_statusItem == 1){
+            if ($raw == null)  return "<span class='badge badge-success'>Done</span>";
+            else return "Done";
+        }elseif($bpb_statusItem == 2){
+            if ($raw == null)  return "<span class='badge badge-primary'>Partially Bpb</span>";
+            else return "Partially Bpb";
+        }else{
+            if ($raw == null)  return "<span class='badge badge-info'>On Progress</span>";
+            else return "On Progress";
+        }
+    }elseif($statusSpb == 4){
+        // REVERSAL
+        if ($raw == null)  return "<span class='badge badge-danger'>Reversal</span>";
+        else return "Reversal";
+    }else {
+        //DRAFT
+		if ($raw == null)  return "<span class='badge badge-warning'>Draft</span>";
+	 	else return "Draft";
+	}
+}
+function getStatusStepItemBpb($statusBpb = null, $raw = null)
+{
+	if ($statusBpb == 1) {
+		if ($raw == null) {
+			return "<span class='badge badge-success'>Done</span>";
+		} else {
+			return "Done";
+		}
+	} else if ($statusBpb == 2) {
+		if ($raw == null) {
+			return "<span class='badge badge-success'>Draft</span>";
+		} else {
+			return "Draft";
+		}
+	} else {
+		if ($raw == null) {
+			return "<span class='badge badge-warning'>Draft</span>";
+		} else {
+			return "Draft";
+		}
+	}
+}
+
+function getProductItemPo($id){
+    $query = DB::table('po_items')
+        ->select('po_items.*','purchase_items.qty_parsial', 'purchase_items.flag AS flag', 'purchase_items.needed_on_date', 'purchase_items.qty AS qty_pr', 'purchase_items.po_status',
+        'master_item_products.name AS product',
+        'master_item_products.code AS productCode', 'master_item_products.part_number AS productPartNumber','master_item_brands.name AS productBrand')
+        ->leftJoin('master_item_products', 'master_item_products.id', '=', 'po_items.product_id')
+        ->leftJoin('master_item_brands', 'master_item_products.brand_id', '=', 'master_item_brands.id')
+        ->leftJoin('purchase_items', 'purchase_items.id', '=', 'po_items.pr_item_id')
+        ->where('po_items.po_id', $id)
+        ->orderBy('pr_item_id','ASC')
+        ->get();
+    return $query;
+}
+
+function gethistoryPo($id){
+    $query =  DB::table('po_histories')
+    ->select('po_histories.*','users.name AS employee')
+    ->leftJoin('users', 'users.id', '=', 'po_histories.user_id')
+    ->where('po_histories.po_id', $id)
+    ->orderBy('po_histories.created_at', 'DESC')
+    ->get();
+    return $query;
+}
+
+function getQtyAllBpbItemBySpbKolis($id_spb_kolis){
+	$query = DB::table('bpb_items')
+	->select('bpb_items.qty')
+	->leftJoin('bpb', 'bpb.id', '=', 'bpb_items.bpb_id')
+	->where('bpb_items.spb_item_id', '=', $id_spb_kolis)
+	->whereIn('bpb.status', [1,2])
+    ->whereNull('bpb.po_id',)
+	->sum('bpb_items.qty');
+	return $query;
+}
+
+
+function getStatusUserAsset($status, $raw = null)
+{
+	if ($status == 1) {
+		if ($raw == null)  return "<span class='badge badge-primary'>Aktif</span>";
+		else return "Aktif";
+	}else {
+		if ($raw == null) return "<span class='badge badge-danger'>Tidak Aktif</span>";
+		else return "Tidak Aktif";
+	}
+}
+
+function getStatusInventoryAsset($status, $raw = null)
+{
+	if ($status == 1) {
+		if ($raw == null)  return "<span class='badge badge-primary'>Publish</span>";
+		else return "Publish";
+	}else if ($status == 2) {
+		if ($raw == null)  return "<span class='badge badge-danger'>Deleted</span>";
+		else return "Deleted";
+	}else {
+		if ($raw == null) return "<span class='badge badge-warning'>Draft</span>";
+		else return "Draft";
+	}
+}
+
+function getStatusDia($id, $raw = null){
+    $statuses = DB::table('inventory_assets')
+        ->where('parent_inventory_asset_id','=', $id)
+        ->whereNull('deleted_at')
+        ->pluck('status')
+        ->toArray();
+    $ada_0 = in_array(0, $statuses);
+    $ada_1 = in_array(1, $statuses);
+
+    if ($ada_0 && $ada_1) {
+        if ($raw == null) return "<span class='badge badge-primary'>Parsial Publish</span>";
+		else return "Parsial Publish";
+    }elseif ($ada_0){
+        if ($raw == null) return "<span class='badge badge-warning'>Draft</span>";
+		else return "Draft";
+    } elseif ($ada_1) {
+        if ($raw == null) return "<span class='badge badge-success'>Done</span>";
+		else return "Done";
+    } else {
+        if ($raw == null) return "<span class='badge badge-danger'>Undefined </span>";
+		else return "Undefined ";
+    }
+}
+
+function getDataRelationAst($type = null, $id = null)
+{
+    $result = [];
+    if($type == 'po'){
+        $result = DB::table('po_items')
+            ->leftJoin('po', 'po.id', '=', 'po_items.po_id')
+            ->where('po_items.id', $id)
+            ->select('po.doc_no', 'po_items.id')
+            ->groupBy('po.doc_no', 'po_items.id')
+            ->first();
+    }elseif($type == 'bpb'){
+        $result = DB::table('bpb_items')
+            ->leftJoin('bpb', 'bpb.id', '=', 'bpb_items.bpb_id')
+            ->where('bpb_items.id', $id)
+            ->select('bpb_items.id', 'bpb.doc_no')
+            ->groupBy('bpb.doc_no', 'bpb_items.id')
+            ->first();
+    }
+    return $result;
+}
+function getHistoryInvAsset($idinvasset){
+    $query = DB::table('inventory_asset_histories')
+        ->select('inventory_asset_histories.*')
+        ->where('inventory_asset_histories.inventory_asset_id','=',$idinvasset)
+        ->orderBy('inventory_asset_histories.created_at','DESC')
+        ->get();
+    return $query;
+}
+function formatDurasiLengkap($startDate, $endDate)
+{
+	if (!$startDate || !$endDate) {
+		return '-';
+	}
+
+	$start = Carbon::parse($startDate);
+	$end = Carbon::parse($endDate);
+	$diff = $start->diff($end);
+
+	$parts = [];
+
+	if ($diff->y) $parts[] = $diff->y . ' tahun';
+	if ($diff->m) $parts[] = $diff->m . ' bulan';
+	if ($diff->d) $parts[] = $diff->d . ' hari';
+	if ($diff->h) $parts[] = $diff->h . ' jam';
+	if ($diff->i) $parts[] = $diff->i . ' menit';
+
+	return implode(' ', $parts);
+}

@@ -31,6 +31,9 @@
             
             @include('logistic.spb.form')
 
+            <div class="alert alert-danger mT-3 d-none" id="priceAlert">   
+                <span style="color:red">* </span>Harga lebih dari 250 juta
+            </div>
             <div class="alert alert-warning mT-3">
                 - Daftar Laporan Penerimaan Barang (LPB) yang akan dibuatkan Surat Pengantar Barang. <br> 
                 - Silahkan hapus LPB terlebih dahalu sebelum melakukan update data
@@ -74,15 +77,20 @@
                                                         <tr>
                                                             <input name="lpb_item_id[]" type="hidden" value="{{ $val->spb_item_id }}">
                                                             <input name="pr_item_id[]" type="hidden" value="{{ $val->pr_item_id }}">
+                                                            <input type="hidden" value="{{ $val->price }}" id="price_{{$val->spb_item_id}}">
+                                                            <input type="hidden" value="{{ $val->conversion_idr }}" id="conversion_{{$val->spb_item_id}}">
                                                             <td style="vertical-align:top !important">{{ $no }}</td>
                                                             <td style="vertical-align:top !important">
                                                                 {{ $val->productCode }} - {{ $val->product }} <br><small>PN/SPEC: {{ $val->productPartNumber }} | Brand: {{ $val->productBrand }}</small>
                                                                 <input name="product_id[]" type="hidden" value="{{ $val->id }}">
                                                             </td>
-                                                            <td style="vertical-align:top !important">{{ $val->specification }}</td>
-                                                            <td style="vertical-align:top !important"  class="text-center" >{{ $val->qtyLpb }} {{ $val->measure }}</td>
+                                                            <td style="vertical-align:top !important">{!! $val->specification !!}</td>
+                                                            <td style="vertical-align:top !important"  class="text-center" >
+                                                                {{ $val->qtyLpb }} {{ $val->measure }}
+                                                            </td>
                                                             <td>
-                                                                <input type="number" name="qty_spb[]" class="form-control" value="{{ $val->qty }}" required  min="1" oninput="this.value = Math.abs(this.value)" onwheel="return false;">  
+                                                                <input type="hidden" value="{{ $val->qtyLpb }}" class="form-control" id="qty_lpb_{{ $val->spb_item_id }}" >
+                                                                <input type="number" name="qty_spb[]" class="form-control" value="{{ $val->qty }}" id="qty_spb_{{ $val->spb_item_id }}" required  min="1" oninput="this.value = Math.abs(this.value)" onwheel="return false;"> 
                                                             </td>
                                                             <td style="vertical-align:top !important"><textarea name="annotation[]" class="form-control">{{ $val->annotation }}</textarea></td>
                                                         </tr>
@@ -100,13 +108,14 @@
                     @endif
                 </tbody>
             </table>
-
+            <input id="valPic" type="hidden" value="{{$spb->is_pickup}}">
+            <input id="valDeliveredBy" type="hidden" value="{{$spb->delivered_by}}">
 		</div>
         
 
         <div class="mt-4">
             <a href="{{ route('logistic.spb.index') }}" class="btn btn-light mr-1 text-uppercase fsz-sm fw-600">{{ trans('Cancel') }}</a>
-            <input class="btn btn-info text-uppercase fsz-sm fw-600" type="submit" name="save" value="Save as Draft" id="btn-draft">
+            <!-- <input class="btn btn-info text-uppercase fsz-sm fw-600" type="submit" name="save" value="Save as Draft" id="btn-draft"> -->
             @if($spb->status==0)
                 <input type="hidden" value="0" name="status">
                 <input class="btn btn-danger text-uppercase fsz-sm fw-600 float-right"  type="submit" name="publish" id="btn-submit" value="Publish SPB">
@@ -129,7 +138,7 @@
         });
 
         $(document).on("click", "#btn-draft", function(e) {
-            $('input[name="status"]').val('0');
+            $('input[name="status"]').val('1');
         });
 
         $('#checker').select2({
@@ -145,6 +154,20 @@
                 }
             });
             $(this).valid();
+        });
+
+        $('[id^="qty_spb_"]').change(function() {
+            var id = $(this).attr('id').replace('qty_spb_', '');
+            var qty_input = $(this).val();
+            var qty_asli = $("#qty_lpb_" + id).val();
+            if (parseInt(qty_input) > parseInt(qty_asli)) {
+                Swal.fire(
+                    'Informasi',
+                    'QTY Item SPB Tidak Boleh Melebihi Qty LPB',
+                    'warning'
+                );
+                $(this).val(0);
+            }
         });
 
         $('#operator').select2({
@@ -177,6 +200,20 @@
             });
         });
 
+        $('#is_handcarry').select2({
+            placeholder: "Pilih Hand Carry.."
+        }).on('change', function() {
+            $.ajax({
+                url: "{{ route('master.get_handcarry') }}/"+$('#is_handcarry').val(),
+                method: "GET",
+                dataType: 'json',
+                success:function(data){
+                    $('#delivered_pic').val(data.pic);
+                    $('#delivered_pic_telp').val(data.telp);
+                }
+            });
+        });
+
         $('#form-spb').validate({
             onfocusout: false,
             invalidHandler: function(form, validator) {
@@ -187,6 +224,31 @@
             } 
         });
 
+        $('[id^="qty_spb_"]').change(function() {
+            var id = $(this).attr('id').replace('qty_spb_', '');
+            var qty_input = $(this).val();
+            var qty_asli = $("#qty_lpb_" + id).val();
+            if (parseInt(qty_input) > parseInt(qty_asli)) {
+                Swal.fire(
+                    'Informasi',
+                    'QTY Item SPB Tidak Boleh Melebihi Qty LPB',
+                    'warning'
+                );
+                $(this).val(0);
+            }
+        });
+
+        $('#pickup_2').hide();
+        $('#cargo_is_handcarry').hide();
+        if($('#valPic').val() == true){
+            $('#pickuppp').val('Pick Up').trigger('change');
+            $('#pickup_2').show();
+        };
+        if($('#type').val() == 'SPB Hand Carry'){
+            var delBy = $('#valDeliveredBy').val();
+            $('#is_handcarry').val(delBy).trigger('change');
+            $('#cargo_is_handcarry').show();
+        };
         
         $('#type').select2({
             placeholder: "Silahkan Pilih Tipe SPB...",
@@ -213,11 +275,60 @@
 
             if($('#type').val() =='SPB Cargo' || $('#type').val() === 'SPB Vendor-Cargo'){
                 $('#cargo').show();
-            }else{
+                $('#cargo_is_handcarry').hide();
+            }else if($('#type').val() === 'SPB Hand Carry'){
                 $('#cargo').hide();
+                $('#cargo_is_handcarry').show();
+            }
+            else if($('#type').val() =='SPB Pick Up'){
+                $('#cargo').hide();
+                $('#cargo_is_handcarry').hide();
+            }
+            else{
+                $('#cargo').hide();
+                $('#cargo_is_handcarry').hide();
             }
 
         }).trigger('change');
+
+        $('#pickuppp').select2({
+            placeholder: "Silahkan Pilih Tipe PickUp...",
+            allowClear: true
+        }).on('change', function() {
+            if($('#pickuppp').val() == 'Pick Up'){
+                $('#pickup_2').show();
+            }
+            else{
+                $('#pickup_2').hide();
+            }
+        });
+
+        $('[id^="qty_spb_"]').change(function() {
+            // Recalculate totalPayment for all items
+            let totalPayment = 0;
+
+            $('[id^="qty_spb_"]').each(function() {
+                let id = $(this).attr('id').replace('qty_spb_', '');
+                let price = parseFloat($(`#price_${id}`).val()) || 0;
+                let conversion = parseFloat($(`#conversion_${id}`).val());
+                let quantity = parseFloat($(this).val()) || 1;
+
+                totalPayment += price * conversion * quantity;
+            });
+
+            // Show or hide the price alert based on totalPayment
+            if (totalPayment >= 250000000) {
+                if (priceAlert.classList.contains('d-none')) {
+                    priceAlert.classList.remove('d-none');
+                }
+            } else {
+                if (!priceAlert.classList.contains('d-none')) {
+                    priceAlert.classList.add('d-none');
+                }
+            }
+        });
+
+        $('[id^="qty_spb_"]').trigger('change');
 
     });
     </script>

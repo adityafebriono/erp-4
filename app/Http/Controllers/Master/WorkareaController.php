@@ -19,7 +19,6 @@ class WorkareaController extends Controller
 
     function __construct()
     {
-        $this->middleware('permission:setting_company');
     }
     /**
      * Display a listing of Workarea.
@@ -28,7 +27,7 @@ class WorkareaController extends Controller
      */
     public function index(Request $request)
     {
-      
+        $this->middleware('permission:setting_company');
         $id = Hashids::decode($request->id);
         $company = Company::findOrFail($id['0']);
 
@@ -39,7 +38,7 @@ class WorkareaController extends Controller
     public function datatables($company_id)
     {
        
-        $result = DB::table('locations')
+        $result = DB::table('locations')->select('locations.*','areas.name AS area')->leftJoin('areas','areas.id','=','locations.area_id')
         ->where('company_id',$company_id);
 
        return  DataTables::of($result)
@@ -59,6 +58,9 @@ class WorkareaController extends Controller
         ->editColumn('updated_at', function ($result) {
             return $result->updated_at ? with(new Carbon($result->updated_at))->format('m/d/Y') : '';
         })
+        ->editColumn('area', function ($result) {
+            return $result->area ? $result->area:'-';
+        })
         ->make(true);
 
     }
@@ -70,11 +72,12 @@ class WorkareaController extends Controller
      */
     public function create(Request $request)
     {
-       
+        $this->middleware('permission:setting_company');
         $id = Hashids::decode($request->id);
         $company = Company::findOrFail($id['0']);
+        $area  = DB::table('areas')->pluck('name','id')->prepend('Pilih Area', '');
 
-        return view('master.workarea.create', compact('company'));
+        return view('master.workarea.create', compact('company','area'));
     }
 
     /**
@@ -85,7 +88,7 @@ class WorkareaController extends Controller
      */
     public function store(Request $request)
     {
-       
+        $this->middleware('permission:setting_company');
         $workarea = Workarea::create($request->all());
         return redirect()->route('workarea.index',['id'=> Hashids::encode($request->company_id)])->with(['success' => 'Add was successful!']);
     }
@@ -99,11 +102,12 @@ class WorkareaController extends Controller
      */
     public function edit($id, Request $request)
     {
-       
+        $this->middleware('permission:setting_company');
         $company_id = Hashids::decode($request->company_id);
         $company  = Company::findOrFail($company_id['0']);
         $workarea = Workarea::findOrFail($id);
-        return view('master.workarea.edit', compact('workarea','company'));
+        $area  = DB::table('areas')->pluck('name','id')->prepend('Pilih Area', '');
+        return view('master.workarea.edit', compact('workarea','company','area'));
     }
 
     /**
@@ -115,7 +119,7 @@ class WorkareaController extends Controller
      */
     public function update(Request $request, $id)
     {
-       
+        $this->middleware('permission:setting_company');
         $workarea = Workarea::findOrFail($id);
         $workarea->update($request->all());
         return redirect()->route('workarea.index',['id'=> Hashids::encode($request->company_id)])->with(['success' => 'Edit was successful!']);
@@ -130,7 +134,7 @@ class WorkareaController extends Controller
      */
     public function destroy($id, Request $request)
     {
-
+        $this->middleware('permission:setting_company');
         $workarea  = Workarea::findOrFail($id);
         $workarea->delete();
         return redirect()->route('workarea.index',['id'=> $request->company_id])->with(['success' => 'Delete was successful!']);
@@ -151,6 +155,7 @@ class WorkareaController extends Controller
     public function approval($id)
     {
        
+        $this->middleware('permission:setting_company');
         $id = Hashids::decode($id);
 
         $workarea = Workarea::findOrFail($id['0']);
@@ -167,6 +172,7 @@ class WorkareaController extends Controller
 
     public function approval_store(Request $request)
     {
+        $this->middleware('permission:setting_company');
         $delete = ApprovalLogistic::where('location_id', $request->location_id)->delete();
         $dataApproval = [];
         $user = $request->get('user_id');

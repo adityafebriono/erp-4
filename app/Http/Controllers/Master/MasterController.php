@@ -88,7 +88,7 @@ class MasterController extends Controller
             ->select('users.name','users.id')
             ->where('users.name', 'ilike','%'.$request->q.'%')
             ->when(!empty($id), function ($query) use ($id) {
-                $q->where('company_id', $id);
+                $query->where('company_id', $id);
             })
             ->get();
 
@@ -108,7 +108,7 @@ class MasterController extends Controller
             ->select('name','users.id')
             ->where('name', 'ilike','%'.$request->q.'%')
             ->when(!empty($id), function ($query) use ($id) {
-                $q->where('company_id', $id);
+                $query->where('company_id', $id);
             })
             ->get();
             $result = array();
@@ -126,7 +126,7 @@ class MasterController extends Controller
             ->select('employees.name','employees.user_id')
             ->where('employees.name', 'ilike','%'.$request->q.'%')
             ->when(!empty($id), function ($query) use ($id) {
-                $q->where('company_id', $id);
+                $query->where('company_id', $id);
             })
             ->get();
             $result = array();
@@ -144,7 +144,7 @@ class MasterController extends Controller
             ->select('departments.name','departments.id')
             ->where('departments.name', 'ilike','%'.$request->q.'%')
             ->when(!empty($id), function ($query) use ($id) {
-                $q->where('company_id', $id);
+                $query->where('company_id', $id);
             })
             ->get();
             $result = array();
@@ -168,6 +168,17 @@ class MasterController extends Controller
     {
             $query = DB::table('expeditions')
             ->select('*')
+            ->where('is_handcarry',false)
+            ->where('id', $id)
+            ->first();
+            return response()->json($query);
+    }
+    
+    public function loadDataHandCarry($id)
+    {
+            $query = DB::table('expeditions')
+            ->select('*')
+            ->where('is_handcarry',true)
             ->where('id', $id)
             ->first();
             return response()->json($query);

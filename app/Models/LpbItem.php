@@ -20,7 +20,7 @@ class LpbItem extends Model
     *
     * @var array
     */
-   protected $fillable = ['lpb_id','po_item_id','product_id','qty','qty_retur','notes','pr_item_id'];
+   protected $fillable = ['lpb_id','po_item_id','product_id','qty','qty_retur','notes','pr_item_id', 'status', 'qty_parsial'];
 
    public function LpbItem(){
       return $this->belongsTo('App\Models\LpbItem','id');

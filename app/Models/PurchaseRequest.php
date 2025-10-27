@@ -43,7 +43,11 @@ class PurchaseRequest extends Model
       ->leftJoin('departments', 'departments.id', '=', 'purchases.department_id')
       ->leftJoin('locations','locations.id','=','purchases.location_id')
       ->leftJoin('users', 'users.id', '=', 'purchases.created_by')
-      ->whereIn('purchases.status', array(0,1,2))
+      ->leftJoin('purchase_items','purchase_items.purchase_id','=','purchases.id')
+      ->whereIn('purchases.status', [0, 1, 3, 11])
+      ->where('purchase_items.pr_status','=',0)
+      ->where('purchase_items.status','=',1)
+      ->groupBy('purchases.id','users.name','projects.name','departments.name')
       ->when(!empty($request['company_id']), function ($query) use ($request) {
          return $query->where('locations.company_id',$request['company_id']);
       })
@@ -69,8 +73,7 @@ class PurchaseRequest extends Model
       });
 
       return $query;
-
-  }
+   }
 
   
 
@@ -99,26 +102,34 @@ class PurchaseRequest extends Model
 
    }
 
+
+
    public static function getProductItem($id){
 
       $query = DB::table('purchase_items')
       ->select('purchase_items.*',
-      'master_item_products.name AS product', 
-      'master_item_products.code AS productCode', 
+      'master_item_products.name AS product',
+      'master_item_products.code AS productCode',
       'master_item_products.part_number AS productPartNumber',
       'users.name AS approved',
+      'purchases.type AS typeDpm',
+      'purchases.status AS statusDpm',
+      'purchase_requisitions.status AS statusPr',
       'master_item_brands.name AS productBrand')
       ->leftJoin('master_item_products', 'master_item_products.id', '=', 'purchase_items.product_id')
       ->leftJoin('master_item_brands', 'master_item_products.brand_id', '=', 'master_item_brands.id')
       ->leftJoin('users', 'users.id', '=', 'purchase_items.last_approved')
+      ->leftJoin('purchases','purchases.id','=','purchase_items.purchase_id')
+      ->leftJoin('purchase_requisitions','purchase_requisitions.id','=','purchase_items.pr_id')
       ->where('purchase_items.purchase_id', $id)
-      ->orderBy('id','ASC')
+      ->orderBy('purchase_items.id','ASC')
       ->get();
-
       return $query;
    }
 
 
+
+   
    public static function getProductItemRevisi($id){
 
       $query = DB::table('purchase_items')

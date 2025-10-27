@@ -49,7 +49,7 @@
                     {data: 'doc_no', name: 'doc_no'},
                     {data: 'department', name: 'departments.name'},
                     {data: 'type', name: 'type'},
-                    {data: 'created', name: 'created', searchable: false},
+                    {data: 'created', name: 'users.name', searchable: true},
                     {data: 'updated_at', name: 'updated_at'},
                     {data: 'action', name: 'action', orderable: false, searchable: false}
                 ],

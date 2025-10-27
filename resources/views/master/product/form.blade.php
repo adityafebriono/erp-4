@@ -68,7 +68,7 @@
         </div>
         <div class="col-sm-2">
             <label>Konversi <span class="text-danger">*</span> </label>
-            {!! Form::number('conversion', old('conversion'), ['class' => 'form-control', 'placeholder' => '']) !!}
+            {!! Form::number('conversion', old('conversion'), ['class' => 'form-control', 'placeholder' => '', 'required' => '', 'min' => 1]) !!}
             @if($errors->has('conversion'))
                 <p class="help-block">
                     {{ $errors->first('conversion') }}

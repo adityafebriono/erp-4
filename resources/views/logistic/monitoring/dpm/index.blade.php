@@ -89,6 +89,7 @@
                 <th style="width:400px">No. DPM</th>
                 <th>Kapal/Departemen</th>
                 <th>Project</th>
+                <th>Type DPM</th>
                 <th>Tgl Input</th>
                 <th></th>
             </tr>
@@ -115,10 +116,11 @@
                 {data: 'doc_no', name: 'doc_no'},
                 {data: 'department', name: 'departments.name'},
                 {data: 'project', name: 'projects.name'},
+                {data: 'type', name: 'type'},
                 {data: 'created_at', name: 'created_at'},
                 {data: 'action', name: 'action', orderable: false, searchable: false}
             ],
-            "order": [[ 3, "desc" ]]
+            "order": [[ 4, "desc" ]]
         });
     });
 </script>

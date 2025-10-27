@@ -3,13 +3,21 @@
 
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    {{-- <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> --}}
+    <meta name="viewport" content="width=device-width, initial-scale=0.5, maximum-scale=0.5, user-scalable=no">
 
     <!-- CSRF Token -->
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <title>{{ config('app.name', 'Laravel') }}</title>
-
+	{{-- TRIX --}}
+    <link rel="stylesheet" type="text/css" href="https://unpkg.com/trix@2.0.8/dist/trix.css">
+    <script type="text/javascript" src="https://unpkg.com/trix@2.0.8/dist/trix.umd.min.js"></script>
+    <style>
+      trix-toolbar [data-trix-button-group]{
+        display: none;
+	  }
+    </style>
     <!-- Styles -->
     <link rel="icon" href="{!! asset('images/favicon.ico') !!}"/>
 	<link href="{{ mix('/css/app.css') }}" rel="stylesheet">
@@ -20,12 +28,6 @@
 </head>
 
 <body class="app">
-
-    @if(config('app.debug') == 'true')
-        <div class="triangle-left"></div>
-        <span class="demo">DEMO</span>
-    @endif
-
 
     <div class="row">
         <!-- #Left Sidebar ==================== -->
@@ -55,7 +57,7 @@
             </footer>
         </div>
     </div>
-
+    
     <script src="{{ mix('/js/app.js') }}"></script>
     <script src="{{ asset('/js/index.js') }}"></script>
 

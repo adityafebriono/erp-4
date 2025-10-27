@@ -54,13 +54,14 @@
 						<tr>
 							<th class="text-center">No</th>
                             <th rowspan="2" style="width:50px"><input class="magic-checkbox" name="checkedAll" id="checkedAll" type="checkbox"><label for="checkedAll"></label>  </th>
-							<th>Nama Barang</th>
-							<th style="width:200px" >Spesifikasi</th>
+							<th style="width:250px">Nama Barang</th>
+							<th style="width:250px" >Spesifikasi</th>
 							<th class="text-center" style="min-width:100px">QTY </th>
                             <th class="text-center">SATUAN</th>
 							<th class="text-center">Nomor DPM</th>
+							<th class="text-center">Lokasi Inventory</th>
 							<th class="text-center">Nomor PO</th>
-							<th style="min-width:100px" class="text-center">QTY <br> Diterima</th>
+							<th class="text-center">QTY <br> Diterima</th>
 							<th class="text-center">Keterangan</th>
 						</tr>
 					</thead>
@@ -84,10 +85,13 @@
 							        <td class="text-center">{{ $no }}</td>
                                     <td class="text-center"><input type="checkbox" name="iscreateBPB[]" class="checkSingle form-control magic-checkbox"  value="{{ $data->idKoli }}" id="checkbox_{{ $data->idKoli }}"><label for="checkbox_{{ $data->idKoli }}"></label></td>
 									<td>[{{ $data->productCode }}] - {{ $data->product }} <br>
-									    {!! $data->productPartNumber != NULL ? '<br> PN/Spec: '.$data->productPartNumber : '' !!}  {{ $data->productBrand != NULL ? 'Brand: '.$data->productBrand : '' }}
+                                        <small>
+                                            {!! $data->productPartNumber != NULL ? 'PN/Spec: '.$data->productPartNumber : 'PN/Spec: -' !!} <br>
+                                            {{ $data->productBrand != NULL ? 'Brand: '.$data->productBrand : 'Brand: -' }}
+                                        </small>
 						                <input name="product_id[]" type="hidden" value="{{ $data->productID }}" >
                                     </td>
-									<td>{{ $data->specification }}</td>
+									<td>{!! $data->specification ?? ' -' !!}</td>
                                     <td class="text-center">
                                         @if ($data->bpb_status == 2)
                                             <table class="table border-0">
@@ -108,6 +112,7 @@
                                     </td> 
                                     <td>{{ $data->measure }}</td>
 									<td>{{ $data->noDPM }}</td>
+									<td>{{ $data->locationDPM }}</td>
 									<td>{{ $data->noPO }}</td>
                                     <td>
                                         @if ($data->bpb_status == 2)
@@ -130,8 +135,8 @@
     </div>
     <div class="mt-4">
         <a href="{{ route('logistic.bpb.index') }}" id="btn-cancel" class="btn btn-light text-uppercase fsz-sm fw-600 mr-1">{{ trans('Cancel') }}</a>
-        <button class="btn btn-info text-uppercase fsz-sm fw-600" type="submit" name="save" value="submit" id="btn-draft"><i class="fa fa-save mR-10"></i>Save as Draft</button>
-        <input type="hidden" value="0" name="status">
+        {{-- <button class="btn btn-info text-uppercase fsz-sm fw-600" type="submit" name="save" value="submit" id="btn-draft"><i class="fa fa-save mR-10"></i>Save as Draft</button> --}}
+        <input type="hidden" value="1" name="status">
         <button class="btn btn-danger text-uppercase fsz-sm fw-600 float-right" type="submit" name="publish" id="btn-submit" value="submit"><i class="fa fa-send mR-10"></i>Publish BPB</button>
     </div>
     {!! Form::close() !!}
@@ -171,7 +176,7 @@
         });
 
         $(document).on("click", "#btn-submit", function(e) {
-            $('input[name="status"]').val('1');
+            $('input[name="status"]').val(1);
             var _this = $(this);
             var form = _this.parents('form');
 
@@ -255,7 +260,6 @@
         });
 
         $(document).on("click", "#btn-draft", function(e) {
-            $('input[name="status"]').val('0');
 
             var _this = $(this);
             var form = _this.parents('form');

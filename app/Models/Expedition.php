@@ -26,7 +26,7 @@ class Expedition extends Model
      *
      * @var array
      */
-    protected $fillable = ['name','telp','pic', 'address', 'email','status','fax','created_by','updated_by'];
+    protected $fillable = ['name','telp','pic', 'address', 'email','status','fax','created_by','updated_by','is_handcarry'];
 
     public function searchableAs()
     {

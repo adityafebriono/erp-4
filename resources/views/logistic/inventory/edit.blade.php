@@ -23,7 +23,8 @@
             <hr class="mB-30">
             {!! Form::model($inventory, [
                     'route' => ['logistic.inventory.update', $inventory->id],
-					'method' => 'put'
+					'method' => 'put',
+                    'files' => true
 				])
 			!!}
                 <div class="row">
@@ -114,6 +115,23 @@
                         @endif
                     </div>
                 </div>
+
+                <div class="form-group row">
+                    <label class="col-sm-2">Gambar Inventory</label>
+                    <div class="col-sm-8">
+                        {!! Form::myFile('image', '',['id' => 'inventory-image']) !!}
+                        <img src="" id="inventory-image-tag" width="200px" />
+                    </div>
+                </div>
+                @if ($inventory->image)
+                    <div class="form-group row">
+                        <label class="col-sm-2"> </label>
+                        <div class="col-sm-2">
+                            <img src="{{ asset('storage'.$inventory->image) }}" class="img-fluid img-thumbnail w-75" id="inventory-image-exist">
+                        </div>
+                    </div>
+                @endif
+
                 <hr class="mt-5">
                 <div class="form-group">
                         <a href="{{ route('logistic.inventory.index') }}" class="btn btn-light text-uppercase fsz-sm fw-600">{{ trans('Cancel') }}</a>
@@ -129,6 +147,17 @@
 
 @section('js')
     <script>
+        function readURL(input) {
+            if (input.files && input.files[0]) {
+                var reader = new FileReader();
+                
+                reader.onload = function (e) {
+                    $('#inventory-image-tag').attr('src', e.target.result);
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
         $(document).ready(function() {
             if($('#status').val()=='1'){
                 $('#status').attr('checked','checked').iCheck('update');
@@ -149,6 +178,11 @@
             });
 
             $('.currency').inputmask({ 'alias': 'decimal', 'groupSeparator': ',', 'autoGroup': true, 'digits': 2, 'digitsOptional': false, 'placeholder': '0.00',allowMinus: false});
+
+            $("#inventory-image").change(function(){
+				readURL(this);
+				$("#inventory-image-exist").hide();
+			});
 
         });
     </script>

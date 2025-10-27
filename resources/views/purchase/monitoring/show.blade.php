@@ -112,7 +112,7 @@
 									{{ $pr_item->notes }}
 								@endif
 								@if($item->po_status == 3 && $item->qty_parsial != 0)
-									<span class="badge badge-danger">PR Parsial Closed</span> {{ $item->qty_parsial }} <br>
+									<span class="badge badge-danger">PR Parsial Closed</span><br>
 									{{ $pr_item->notes }}
 								@endif
 							</td>

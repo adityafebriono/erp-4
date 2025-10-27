@@ -5,11 +5,12 @@
 	<div class="col-lg-12">
 	<table class="table table-bordered table-hover">
 	<thead>
-		<tr> 
+		<tr>
 			<th>Tanggal</th>
 			<th>Approval</th>
 			<th>Catatan</th>
 			<th>Log</th>
+            <th>Attachment</th>
 		</tr>
 	</thead>
 	<tbody>
@@ -19,6 +20,15 @@
 			<td>{{ $row->user }}</td>
 			<td>{{ $row->notes }}</td>
 			<td>{{ $row->message }}</td>
+            <td>
+                @if($row->approval_dpm_file)
+                <a href="{{ asset('storage'.$row->approval_dpm_file) }}" target="_blank" title="Show">
+                    Show
+                </a>
+                @else
+                    -
+                @endif
+            </td>
 		</tr>
 			@endforeach
 	</tbody>

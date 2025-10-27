@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 
 use Illuminate\Support\Facades\DB;
+use Auth;
 
 class PurchaseOrder extends Model
 {
@@ -38,16 +39,22 @@ class PurchaseOrder extends Model
           'po.*',
           'purchase_requisitions.doc_no AS no_pr',
           'suppliers.name AS supplier',
-          'users.name AS created'
+          'users.name AS created',
+          'dph.doc_no AS no_dph',
+          'dph.id AS dph_id'
       )
       ->leftJoin('users', 'users.id', '=', 'po.created_by')
       ->leftJoin('suppliers', 'suppliers.id', '=', 'po.supplier_id')
+      ->leftJoin('dph','dph.id','=','po.dph_id')
       ->leftJoin('purchase_requisitions', 'purchase_requisitions.id', '=', 'po.purchase_id')
       ->when(!empty($user), function ($query) use ($user) {
          return $query->where('po.created_by', $user);
-     })
+      })
       ->when(!empty($request['purchaser_id']), function ($query) use ($request) {
           return $query->where('po.created_by',$request['purchaser_id']);
+      })
+      ->when(!empty($request['department_id']), function ($query) use ($request) {
+          return $query->where('purchase_requisitions.department_id',$request['department_id']);
       })
       ->when(!empty($request['amp;project_id']), function ($query) use ($request) {
           return $query->where('purchase_requisitions.project_id',$request['amp;project_id']);
@@ -59,8 +66,21 @@ class PurchaseOrder extends Model
           $start = date("Y-m-d",strtotime($request['amp;start_date']));
           $end   = date("Y-m-d",strtotime($request['amp;end_date']."+1 day"));
           return $query->whereBetween('po.created_at', [$start , $end]);
-      })
-      ->where('po.status','!=', 10);
+      });
+      
+      
+      if(isAdminEmail()) {
+         $query->whereIn('po.status',[2,4,5,8])->orderBy('po.id','DESC');
+      }else if(Auth::user()->type == 4 && Auth::user()->data_access == 1){
+         $query->orderByRaw("CASE WHEN po.approved IS NOT NULL AND po.last_print IS NULL THEN 0 ELSE 1 END");
+      }else{
+         $query->orderBy('po.id','DESC');
+      }
+
+      if(isAdministratorCompany()){
+         $query->where('po.company_id','=',Auth::user()->company_id);
+      }
+     
       return $query;
   }
 
@@ -70,7 +90,8 @@ class PurchaseOrder extends Model
 
       $query = DB::table('po')
       ->select('po.*',
-         'payment_terms.name AS payment_term',  
+         'payment_terms.name AS payment_term',
+         'payment_terms.type_body_email AS typeBodyEmail',  
          'po_terms.name AS po_term',
          'po_terms.description AS po_termDescription',
          'purchases.mr_file',
@@ -90,11 +111,14 @@ class PurchaseOrder extends Model
          'companies.address AS companyAddress',
          'companies.telp AS companyTelp',
          'companies.fax AS companyFax',
-         'users.name AS created',
+         'created_users.name AS created',  // Aliased for clarity
          'departments.name AS department',
-         'currencies.symbol AS currencysymbol'
-
+         'currencies.name AS currencysymbol',
+         'po_notes.description AS notesDescription',
+         'ttd_users.ttd AS ttd',  // Aliased for clarity
+         'created_users.email AS emailPurchaser'
       )
+      ->leftJoin('users AS ttd_users', 'ttd_users.id', '=', 'po.approved_by')  // Aliased join for approved_by
       ->leftJoin('suppliers', 'suppliers.id', '=', 'po.supplier_id')
       ->leftJoin('supplier_contacts', function($join)
       {
@@ -105,11 +129,12 @@ class PurchaseOrder extends Model
       ->leftJoin('purchases', 'purchase_requisitions.purchase_id', '=', 'purchases.id')
       ->leftJoin('payment_terms', 'payment_terms.id', '=', 'po.payment_term_id')
       ->leftJoin('po_terms', 'po_terms.id', '=', 'po.po_term_id')
-      ->leftJoin('users', 'users.id', '=', 'po.created_by')
+      ->leftJoin('users AS created_users', 'created_users.id', '=', 'po.created_by')  // Aliased join for created_by
       ->leftJoin('departments', 'departments.id', '=', 'purchase_requisitions.department_id')
       ->leftJoin('locations', 'locations.id', '=', 'purchase_requisitions.location_id')
       ->leftJoin('companies', 'companies.id', '=', 'locations.company_id')
       ->leftJoin('currencies', 'currencies.name', '=', 'po.currency')
+	  ->leftJoin('po_notes','po_notes.id','=','po.po_note')
       ->where('po.id', $id)
       ->first();
 
@@ -209,6 +234,16 @@ class PurchaseOrder extends Model
 
    }
 
+   public static function getItemPo()
+   {
+      return DB::table('po_items AS pi')
+         ->select('pi.*', 'po.doc_no AS doc_noPo', 'mip.name AS nameProduct')
+         ->leftJoin('master_item_products AS mip', 'pi.product_id', '=', 'mip.id')
+         ->leftJoin('po AS po', 'pi.po_id', '=', 'po.id')
+         ->orderBy('pi.id', 'DESC')
+         ->get();
+   }
+
 
    public static function getProductItemLPB($id){
 
@@ -224,10 +259,12 @@ class PurchaseOrder extends Model
          'master_item_products.conversion AS productConversion', 
          'master_item_products.part_number AS productPartNumber',
          'master_item_products.measure_inventory AS productMeasure',  
-         'master_item_brands.name AS productBrand'
+         'master_item_brands.name AS productBrand',
+         'minv.name AS measure_inventory'
          )
         ->leftJoin('master_item_products', 'master_item_products.id', '=', 'po_items.product_id')
         ->leftJoin('master_item_brands', 'master_item_products.brand_id', '=', 'master_item_brands.id')
+        ->leftJoin('measures as minv', 'master_item_products.measure_inventory', '=', 'minv.id')
         ->leftJoin('purchase_items', 'purchase_items.id', '=', 'po_items.pr_item_id')
         ->leftJoin('po', 'po_items.po_id', '=', 'po.id')
         ->where('po_items.po_id', $id)
@@ -285,7 +322,7 @@ class PurchaseOrder extends Model
 
    public static function getProductItemHistory($id){
       $query = DB::table('po_items')
-        ->select('po_items.*','po.created_at','po.doc_no','suppliers.name AS supplier')
+        ->select('po_items.*','po.created_at','po.doc_no','suppliers.name AS supplier','po.id as poId')
         ->leftJoin('po', 'po.id', '=', 'po_items.po_id')
         ->leftJoin('suppliers', 'suppliers.id', '=', 'po.supplier_id')
         ->where('po_items.product_id', $id)
@@ -295,25 +332,32 @@ class PurchaseOrder extends Model
 
 
 
-   public static function getStats($assign_id = null){
+      public static function getStats($assign_id = null){
 
-      $where = '';
-      if($assign_id)  $where =  " WHERE created_by = ". $assign_id;
-      
-      $sql = "
+         $where = '';
+         if($assign_id)  $where =  " WHERE created_by = ". $assign_id;
 
-          SELECT 
-          COALESCE(SUM(CASE WHEN po.status = 1 THEN 1 ELSE 0 END),0) AS on_progress,
-          COALESCE(SUM(CASE WHEN po.status = 2 THEN 1 ELSE 0 END),0) AS issued,
-          COALESCE(SUM(CASE WHEN po.status = 3 THEN 1 ELSE 0 END),0) AS revision,
-          COALESCE(SUM(CASE WHEN po.status = 5 THEN 1 ELSE 0 END),0) AS done,
-          COALESCE(SUM(CASE WHEN po.status = 6 THEN 1 ELSE 0 END),0) AS close
-          FROM po
-          $where
-      ";
-      return DB::select( DB::raw($sql));
+         $where2 = '';
+         if(isAdministratorCompany()) $where2 = " WHERE company_id = ". Auth::user()->company_id;
 
-  }
+         $sql = "
+
+            SELECT
+            COALESCE(SUM(CASE WHEN po.status = 1 THEN 1 ELSE 0 END),0) AS on_progress,
+            COALESCE(SUM(CASE WHEN po.status = 2 THEN 1 ELSE 0 END),0) AS issued,
+            COALESCE(SUM(CASE WHEN po.status = 3 THEN 1 ELSE 0 END),0) AS revision,
+            COALESCE(SUM(CASE WHEN po.status = 4 THEN 1 ELSE 0 END),0) AS lpb_parsial,
+            COALESCE(SUM(CASE WHEN po.status = 5 THEN 1 ELSE 0 END),0) AS done,
+            COALESCE(SUM(CASE WHEN po.status = 6 THEN 1 ELSE 0 END),0) AS close,
+            COALESCE(SUM(CASE WHEN po.status = 8 THEN 1 ELSE 0 END),0) AS revised_closed,
+            COALESCE(SUM(CASE WHEN po.status = 9 OR po.status = 10 OR po.status = 0 THEN 1 ELSE 0 END),0) AS draft
+            FROM po
+            $where
+            $where2
+         ";
+         return DB::select( DB::raw($sql));
+
+      }
 
 
    public function searchableAs()

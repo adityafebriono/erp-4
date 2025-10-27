@@ -57,7 +57,7 @@
                             $no = 1
                         @endphp
                         @foreach ($lpb_items as $item)
-                            <tr>
+							<tr class="product_{{$item->id}}">
                                 <input name="po_item_id[]" type="hidden" value="{{ $item->po_item_id }}">
                                 <input name="pr_item_id[]" type="hidden" value="{{ $item->pr_item_id }}">
                                 <td>{{ $no }}</td>
@@ -66,24 +66,26 @@
                                     <input name="product_id[]" type="hidden" value="{{ $item->product_id }}" >
                                 </td>
                                 <td>
-                                    {{ $item->specification }} <br>
+                                    {!! $item->specification !!} <br>
                                     <small>{{ $item->productBrand != NULL ? 'Brand: '.$item->productBrand : '' }} </small>
                                 </td>
                                 <td class="text-center">
                                     {{ $item->qtyPO }}
+                                    @if ($item->lpb_status == 2)
+                                    <br>Belum diterima: {{$item->qty_parsial+$item->qty}}
+                                    @endif
                                 </td>
                                 <td class="text-center">
                                     @if ($item->lpb_status == 2)
-                                        <input name="qty_po[]" type="hidden" value="{{ $item->qty_parsial }}"  id='qty_po_{{$item->id}}'>
+                                        <input name="qty_po[]" type="hidden" value="{{ $item->qty_parsial + $item->qty }}"  id='qty_po_{{$item->id}}'>
                                     @else
                                         <input name="qty_po[]" type="hidden" value="{{ $item->qty }}"  id='qty_po_{{$item->id}}'>
                                     @endif
-                                    {{ $item->qty }}
-                                    <input type="hidden" name="qty[]" class="form-control" value="{{ $item->qty }}">
+                                    <input name="qty[]" id='qty_req_po_{{$item->id}}'  class="form-control" value="{{ $item->qty }}">
                                 </td>
 								<td>{{ $item->measure }}</td>
                                 <td>  <textarea name="notes[]" class="form-control">{{ $item->notes }}</textarea></td>
-                            </tr>
+							</tr>
                         @php
                             $no++
                         @endphp
@@ -97,7 +99,7 @@
 
         <div class="mt-4">
             <a href="{{ route('logistic.lpb.index') }}" class="btn btn-light mr-1 text-uppercase fsz-sm fw-600">{{ trans('Cancel') }}</a>
-            <input class="btn btn-info text-uppercase fsz-sm fw-600" type="submit" name="save" value="Save as Draft" id="btn-draft">
+            <!-- <input class="btn btn-info text-uppercase fsz-sm fw-600" type="submit" name="save" value="Save as Draft" id="btn-draft"> -->
             @if($lpb->status==0)
                 <input type="hidden" value="0" name="status">
                 <input class="btn btn-danger text-uppercase fsz-sm fw-600"  type="submit" name="publish" id="btn-submit" value="Publish LPB">
@@ -115,13 +117,29 @@
 <script  type='text/javascript'>
 	$(document).ready(function() {
         
-
+		@foreach ($lpb_items as $item)
+         $('#qty_req_po_{{$item->id}}').on('keyup', function(e) {
+                $('.product_{{$item->id}}').css("background-color", "#fff"); 
+                var qty_po  = $('#qty_po_{{$item->id}}').val();
+                var qty_req = $('#qty_req_po_{{$item->id}}').val();
+                if(parseInt(qty_req) > parseInt(qty_po)){
+                    e.preventDefault();
+                    Swal.fire(
+                    'Peringatan!',
+                        'QTY LPB tidak boleh melebihi QTY PO',
+                        'warning'
+                    );
+                    $('#qty_req_po_{{$item->id}}').val('');
+                }
+            });
+		@endforeach
+   
         $(document).on("click", "#btn-submit", function(e) {
             $('input[name="status"]').val('1');
         });
 
         $(document).on("click", "#btn-draft", function(e) {
-            $('input[name="status"]').val('0');
+            $('input[name="status"]').val('1');
         });
 
    

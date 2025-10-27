@@ -105,6 +105,12 @@
                         </div>
                     </div>
 
+                    <div class="form-group row">
+                        <label class="col-sm-3 col-form-label text-right">Is Hand Carry</label>
+                        <div class="col-sm-8">
+                            <input type="checkbox" name="is_handcarry" class="switch switch-info" id="is_handcarry" value="{{ $expedition->is_handcarry or '0'}}">
+                        </div>
+                    </div>
 
                     <div class="form-group row">
                         <label class="col-sm-3 col-form-label text-right">Status <span class="text-danger">*</span></label>
@@ -146,6 +152,15 @@
             });
             $('#status').on('ifUnchecked', function(){
                 $("#status" ).attr('value', '0');
+            });
+            if($('#is_handcarry').val()=='1'){
+                $('#is_handcarry').attr('checked','checked').iCheck('update');
+            }
+            $('#is_handcarry').on('ifChecked', function(){
+                $("#is_handcarry" ).attr('value', '1');
+            });
+            $('#is_handcarry').on('ifUnchecked', function(){
+                $("#is_handcarry" ).attr('value', '0');
             });
         });
     </script>

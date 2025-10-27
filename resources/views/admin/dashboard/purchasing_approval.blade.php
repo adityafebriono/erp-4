@@ -2,7 +2,7 @@
 
 @section('content')
 
-    <div class="row gap-20 masonry pos-r">
+    <div class="row gap-20 masonry mB-20 pos-r">
         <div class="masonry-sizer col-md-6"></div>
         <div class="masonry-item  w-100">
             <div class="row gap-20">
@@ -41,7 +41,7 @@
                                     <i class="ti-shopping-cart fa-2x"></i>
                                 </div>
                                 <div class="peer">
-                                    <a href="{{ route('purchasing.po.index') }}"> 
+                                    <a href="{{ route('purchasing.po.index') }}">
                                         <span class="d-ib lh-0 va-m fw-600 bdrs-10em pX-15 pY-15 bgc-red-50 c-red-500">{{ $countPO }}</span>
                                     </a>
                                 </div>
@@ -52,24 +52,24 @@
 
                 <!-- #Unique Visitors ==================== -->
                 <div class='col-md-3'>
-                        <div class="layers bd bgc-white p-20">
-                            <div class="layer w-100 mB-10">
-                                <h6 class="mb-0">Supplier</h6>
-                                <small>Total supplier Aktif</small>
-                            </div>
-                            <div class="layer w-100">
-                                <div class="peers ai-sb fxw-nw">
-                                    <div class="peer peer-greed">
-                                        <i class="ti-truck fa-2x"></i>
-                                    </div>
-                                    <div class="peer">
-                                        <a href="{{ route('purchasing.suppliers.index') }}">
-                                            <span class="d-ib lh-0 va-m fw-600 bdrs-10em pX-15 pY-15 bgc-purple-50 c-purple-500">{{ $countSupplier }}</span>
-                                        </a>
-                                    </div>
+                    <div class="layers bd bgc-white p-20">
+                        <div class="layer w-100 mB-10">
+                            <h6 class="mb-0">Supplier</h6>
+                            <small>Total supplier Aktif</small>
+                        </div>
+                        <div class="layer w-100">
+                            <div class="peers ai-sb fxw-nw">
+                                <div class="peer peer-greed">
+                                    <i class="ti-truck fa-2x"></i>
+                                </div>
+                                <div class="peer">
+                                    <a href="{{ route('purchasing.suppliers.index') }}">
+                                        <span class="d-ib lh-0 va-m fw-600 bdrs-10em pX-15 pY-15 bgc-purple-50 c-purple-500">{{ $countSupplier }}</span>
+                                    </a>
                                 </div>
                             </div>
                         </div>
+                    </div>
                 </div>
 
                 <!-- #Bounce Rate ==================== -->
@@ -96,92 +96,149 @@
             </div>
         </div>
 
-        
+
         <div class="masonry-item col-12">
             <!-- #Site Visits ==================== -->
             <div class="bd bgc-white">
                 <div class="peers fxw-nw@lg+ ai-s row">
-                    <div class="peer peer-greed w-70p@lg+ w-100@lg- p-20 col-sm-8">
+                    <div class="peer peer-greed w-70p@lg+ w-100@lg- p-20 col-sm-6">
                         <div class="layers">
                             <div class="layer w-100 mB-10">
                                 <div class="text-right">
-                                    <a href="{{ route('approval.po.index') }}"> 
-                                        <span class="d-ib lh-0 va-m fw-600 bdrs-10em pX-15 pY-15 bgc-red-50 c-red-500">Tampilkan Semua</span>
+                                    <a href="{{ route('approval.dph.index') }}">
+                                        <span class="d-ib lh-0 va-m fw-600 bdrs-10em pX-15 pY-15 bgc-red-50 c-red-500">Tampilkan Semua DPH</span>
                                     </a>
                                 </div>
-                                <h6 class="lh-1">Purchase Order Pending Approval</h6>
+                                <h6 class="lh-1 text-black">Daftar Perbandingan Harga Pending Approval</h6>
                             </div>
                             <div class="layer w-100">
                                 <div id="container" style="width: 100%;">
-                                    <table class="table table-striped table-bordered" cellspacing="0" width="100%">
-                                        <thead>
-                                            <tr>
-                                                <th>NO. PO</th>
-                                                <th>AMOUNT</th>
-                                                <th>SUPPLIER</th>
-                                                <th>PURCHASER</th>
-                                                <th>AKSI</th>
-                                            </tr>
-                                        </thead>
-                                        @if (count($po) > 0)
-                                            @foreach ($po as $val)
+                                    <div class="table-responsive">
+                                        <table class="table table-striped table-bordered" cellspacing="0" width="100%">
+                                            <thead>
                                                 <tr>
-                                                    <td>
-                                                        <?php
-                                                        echo "<a href='".route('purchasing.po.show', Hashids::encode($val->id))."'>". $val->doc_no." </a>";
-                                                        ?>
-                                                    </td>
-                                                    <td>
-                                                        <?php 
-                                                             echo "<span class='currency' data-content='".getCurrencySymbol($val->currency)."'>".number_format($val->payment_amount,2,".",',')."</span>";
-                                                        ?>
-                                                    </td>
-                                                    <td>{{ $val->supplier }}</td>
-                                                    <td>{{ $val->created }}</td>
-                                                    <td>
-                                                        <?php
-                                                            echo "<div class='btn-group'>
-                                                            <a href='".route('approval.po.set', ['id' => Hashids::encode($val->id)])."' title='Approval PO' data-toggle='tooltip' class='btn btn-outline'><span class='ti-thumb-up icon-lg'></span> </a>
-                                                            </div>";
-                                                        ?>
-                                                    </td>
+                                                    <th>No. DPH</th>
+                                                    <th>Dibuat Oleh</th>
+                                                    <th>Jumlah Supplier</th>
+                                                    <th>Aksi</th>
                                                 </tr>
-                                            @endforeach
-                                        @else
-                                            <tr><td colspan="5" class="text-center">Tidak ada data</td></tr>
-                                        @endif
-                                    </table>
+                                            </thead>
+                                            @if (count($dph) > 0)
+                                                @foreach ($dph as $val2)
+                                                    <tr>
+                                                        <td>
+                                                            <?php
+                                                            echo "<a target='_blank' href='".route('purchasing.dph.show', Hashids::encode($val2->id))."'>". $val2->doc_no." </a>";
+                                                            ?>
+                                                        </td>
+                                                        <td>{{getUserByID($val2->created_by)}}</td>
+                                                        <td>{{$val2->supplier_count.' Supplier'}}</td>
+                                                        <td>
+                                                            <?php
+                                                                echo "<a href='".route('approval.dph.set', ['id' => Hashids::encode($val2->id)])."' title='".trans('app.show_title')."' data-toggle='tooltip' class='btn btn-outline'><span class='ti-thumb-up icon-lg'></span> </a>";
+                                                            ?>
+                                                        </td>
+                                                    </tr>
+                                                @endforeach
+                                            @else
+                                                <tr><td colspan="5" class="text-center">Tidak ada data</td></tr>
+                                            @endif
+                                        </table>
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     </div>
 
-                    <div class="peer bdL p-20 w-30p@lg+ w-100p@lg- col-sm-4">
+                    <div class="peer peer-greed bdL w-70p@lg+ w-100@lg- p-20 col-sm-6">
                         <div class="layers">
+                            <div class="layer w-100 mB-10">
+                                <div class="text-right">
+                                    <a href="{{ route('approval.po.index') }}">
+                                        <span class="d-ib lh-0 va-m fw-600 bdrs-10em pX-15 pY-15 bgc-red-50 c-red-500">Tampilkan Semua PO</span>
+                                    </a>
+                                </div>
+                                <h6 class="lh-1 text-black">Purchase Order Pending Approval</h6>
+                            </div>
                             <div class="layer w-100">
-                                <h6 class="lh-1 mt-3">Jumlah Seluruh PO per Company</h6>
-                                <div class="layers mt-4">
-                                    @foreach ($loc as $key => $val)
-                                        <div class="layer w-100 mB-20 border-bottom pb-3 row justify-content-between">
-                                            <div class="layer w-100">
-                                                <strong>{{ $key }}</strong>
-                                            </div>
-                                            <?php 
-                                                foreach($val as $values)
-                                                {
-                                                    echo '<div class="col-sm-5 pt-2 pb-2 border border-info mt-2">';
-                                                        echo "<span class='c-grey-600 text-capitalize'>".ucwords(strtolower($values->name)). "</span>";
-                                                        echo "<span class='pull-right c-grey-600 font-weight-bold'>".$values->num."</span>";
-                                                    echo "</div>";
-                                                }
-                                            ?>
-                                        </div>
-                                    @endforeach
+                                <div id="container" style="width: 100%;">
+                                    <div class="table-responsive">
+                                        <table class="table table-striped table-bordered" cellspacing="0" width="100%">
+                                            <thead>
+                                                <tr>
+                                                    <th>NO. PO</th>
+                                                    <th>AMOUNT</th>
+                                                    <th>SUPPLIER</th>
+                                                    <th>PURCHASER</th>
+                                                    <th>AKSI</th>
+                                                </tr>
+                                            </thead>
+                                            @if (count($po) > 0)
+                                                @foreach ($po as $val)
+                                                    <tr>
+                                                        <td>
+                                                            <?php
+                                                            echo "<a target='_blank' href='".route('purchasing.po.show', Hashids::encode($val->id))."'>". $val->doc_no." </a>";
+                                                            ?>
+                                                        </td>
+                                                        <td>
+                                                            <?php
+                                                                echo "<span class='currency' data-content='".$val->currency."'>".number_format($val->payment_amount,2,".",',')."</span>";
+                                                            ?>
+                                                        </td>
+                                                        <td>{{ $val->supplier }}</td>
+                                                        <td>{{ $val->created }}</td>
+                                                        <td>
+                                                            <?php
+                                                                echo "<div class='btn-group'>
+                                                                <a href='".route('approval.po.set', ['id' => Hashids::encode($val->id)])."' title='Approval PO' data-toggle='tooltip' class='btn btn-outline'><span class='ti-thumb-up icon-lg'></span> </a>
+                                                                </div>";
+                                                            ?>
+                                                        </td>
+                                                    </tr>
+                                                @endforeach
+                                            @else
+                                                <tr><td colspan="5" class="text-center">Tidak ada data</td></tr>
+                                            @endif
+                                        </table>
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     </div>
-                    
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div href="#" id="toggleButton" style="background-color: white; border-color: white;border-bottom-left-radius: 0;" class="btn btn-outline text-uppercase fw-600" data-toggle="collapse" data-target="#infoPo" aria-expanded="false" onclick="toggleText()">
+        TAMPILKAN DATA JUMLAH PO PER COMPANY
+    </div>
+
+    <div class="collapse mB-20" id="infoPo" aria-expanded="false">
+        <div class="bgc-white bd bdrs-3 p-20 mB-20">
+                <h5 style="font-weight:bold;">
+                    DATA JUMLAH PO PER COMPANY
+                </h5>
+            <div class="bd bgc-white" style="width 5000px;">
+                <div class="row d-flex flex-wrap justify-content-between">
+                    @foreach ($loc as $key => $val)
+                        <div class="col p-2" style="flex: 1 1 0%; text-align: center; box-sizing: border-box;">
+                            <div class="layer w-100 text-end">
+                                <strong>{{ $key }}</strong>
+                            </div>
+                            <div class="layer w-100" style="display: flex; justify-content: center; align-items: center; flex-direction: column;">
+                                <?php
+                                foreach($val as $values) {
+                                    echo '<div class="pt-2 pb-2 border border-info mt-2" style="box-sizing: border-box; width: 80%; display: flex; justify-content: space-between; align-items: center; background-color: rgba(128, 128, 128, 0.1);">';
+                                        echo "<span style='padding-left:10px;' class='c-grey-600 text-capitalize'>".ucwords(strtolower($values->name)). "</span>";
+                                        echo "<span style='padding-right:10px;' class='c-grey-600 font-weight-bold'>".($values->num ?? 0)."</span>";
+                                    echo "</div>";
+                                }
+                                ?>
+                            </div>
+                        </div>
+                    @endforeach
                 </div>
             </div>
         </div>
@@ -191,10 +248,23 @@
 
 
 @section('js')
-    <script>
+<script>
     $(document).ready(function() {
-        
+
 
     });
+
+    function toggleText() {
+        var collapseElement = document.getElementById("infoPo");
+        var toggleButton = document.getElementById("toggleButton");
+
+        if (collapseElement.classList.contains("show")) {
+            toggleButton.innerText = "TAMPILKAN DATA JUMLAH PO PER COMPANY";
+        } else {
+            toggleButton.innerText = "SEMBUNYIKAN DATA JUMLAH PO PER COMPANY";
+        }
+    }
 </script>
 @stop
+
+

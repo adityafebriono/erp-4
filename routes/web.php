@@ -27,6 +27,9 @@ Route::group(['prefix' => 'master', 'as' => 'master.', 'middleware'=>['auth']], 
     Route::get('item_products_upload', ['uses' => 'Master\ItemProductController@upload', 'as' => 'item_products.upload']);
     Route::post('item_products_import', ['uses' => 'Master\ItemProductController@import', 'as' => 'item_products.import']);
     Route::get('item_products_export', ['uses' => 'Master\ItemProductController@export', 'as' => 'item_products.export'] );
+    // NEW PRODUCK MULTIPLE
+    Route::get('item_products_create_multiple', ['uses' => 'Master\ItemProductController@create_multiple', 'as' => 'item_products.create_multiple']);
+    Route::post('item_products_store_multiple', ['uses' => 'Master\ItemProductController@store_multiple', 'as' => 'item_products.store_multiple']);
 
     Route::resource('measures', 'Master\MeasureController')->except(['show']);
     Route::post('measures_delete', ['uses' => 'Master\MeasureController@delete', 'as' => 'measures.delete']);
@@ -49,7 +52,7 @@ Route::group(['prefix' => 'master', 'as' => 'master.', 'middleware'=>['auth']], 
     Route::resource('expeditions', 'Master\ExpeditionController')->except(['show']);
     Route::post('expeditions_delete', ['uses' => 'Master\ExpeditionController@delete', 'as' => 'expeditions.delete']);
     Route::get('expeditions_datatables', ['uses' => 'Master\ExpeditionController@datatables', 'as' => 'expeditions.datatables'] );
- 
+
     Route::get('get_item', ['uses' => 'Master\ItemController@getItem'] );
     Route::get('get_product/{pid?}', ['uses' => 'Master\ItemProductController@loadData','as' => 'get_product' ] );
     Route::get('get_products/{pid?}', ['uses' => 'Master\ItemProductController@getData','as' => 'get_products' ] );
@@ -57,6 +60,7 @@ Route::group(['prefix' => 'master', 'as' => 'master.', 'middleware'=>['auth']], 
     Route::get('get_type/{id}', ['uses' => 'Master\ItemProductController@getType'] );
     Route::get('get_item_detail/{id?}', ['uses' => 'Master\ItemController@getItemDetail', 'as' => 'get_item_detail'] );
     Route::get('get_measure', ['uses' => 'Master\MasterController@getMeasure'] );
+    Route::get('get_product_part_number', ['uses' => 'Master\ItemProductController@getProductByPartNumber'] ); // Suggestion Product by Part Number
 
     Route::get('get_city', ['uses' => 'Master\MasterController@getCity'] );
     Route::get('get_province', ['uses' => 'Master\MasterController@getProvince'] );
@@ -69,6 +73,7 @@ Route::group(['prefix' => 'master', 'as' => 'master.', 'middleware'=>['auth']], 
     Route::get('get_user/{id?}', ['uses'  => 'Master\MasterController@loadDataUsers','as' => 'get_user'] );
     Route::get('get_operator/{id?}', ['uses'  => 'Master\MasterController@loadDataOperator','as' => 'get_operator'] );
     Route::get('get_expedition/{id?}', ['uses'  => 'Master\MasterController@loadDataExpedition','as' => 'get_expedition'] );
+    Route::get('get_handcarry/{id?}', ['uses'  => 'Master\MasterController@loadDataHandCarry','as' => 'get_handcarry'] );
     Route::get('get_user_purchasing', ['uses'  => 'Master\MasterController@loadUsersPurchasing','as' => 'get_user_purchasing'] );
     Route::get('search_user/{id}', ['uses'  => 'Master\MasterController@searchUsers'] );
     Route::get('search_department/{id}', ['uses'  => 'Master\MasterController@searchDepartments'] );
@@ -94,6 +99,7 @@ Route::group(['prefix' => 'master', 'as' => 'master.', 'middleware'=>['auth']], 
 
 Route::group(['prefix' => ADMIN, 'as' => ADMIN . '.', 'middleware'=>['auth']], function () {
     Route::get('dashboard', ['uses' => 'DashboardController@index', 'as' => 'dashboard'] );
+    Route::get('datatables_dpm', ['uses' => 'DashboardController@datatables_dpm', 'as' => 'datatables_dpm'] );
     Route::resource('permissions', 'Admin\PermissionsController');
     Route::get('permission_datatables', ['uses' => 'Admin\PermissionsController@datatables', 'as' => 'permissions.datatables'] );
     Route::post('permission_delete', ['uses' => 'Admin\PermissionsController@delete', 'as' => 'permissions.delete']);
@@ -128,9 +134,16 @@ Route::group(['middleware' => ['auth']],  function () {
     Route::get('purchase_print/{id}/{type}', ['uses' => 'Logistic\PurchaseRequestController@print', 'as' => 'purchase_request.print'] );
     Route::get('purchase_notes/{id}', ['uses' => 'Logistic\PurchaseRequestController@getPrItemNotes', 'as' => 'purchase_request_item.notes'] );
     Route::get('purchase_export/', ['uses' => 'Logistic\PurchaseRequestController@export', 'as' => 'purchase_request.export'] );
+    Route::get('purchase_export_new/', ['uses' => 'Logistic\PurchaseRequestController@export_new', 'as' => 'purchase_request.export_new'] );
+    Route::get('purchase_export_sla/', ['uses' => 'Logistic\PurchaseRequestController@export_sla', 'as' => 'purchase_request.export_sla'] );
     Route::get('purchase_export_historical/', ['uses' => 'Logistic\PurchaseRequestController@export_historical', 'as' => 'purchase_request.export_historical'] );
     Route::post('purchase_publish/{id}', ['uses' => 'Logistic\PurchaseRequestController@publish', 'as' => 'purchase_request.publish'] );
     Route::get('purchase_remove_item', ['uses' => 'Logistic\PurchaseRequestController@remove_item', 'as' => 'purchase_request.remove_item'] );
+    Route::put('purchase_updatenewdraft/{id}', ['uses' => 'Logistic\PurchaseRequestController@updatenewdraft', 'as' => 'purchase_request.updatenewdraft'] );
+    Route::post('purchase_request_publish_approval/{id}', ['uses' => 'Logistic\PurchaseRequestController@publish_approval', 'as' => 'purchase_request.publish_approval']);
+
+    Route::post('purchase_request_reject', ['uses' => 'Logistic\PurchaseRequestController@reject', 'as' => 'purchase_request.reject']);
+    Route::get('getDpmRejectById/{id}', ['uses' => 'Logistic\PurchaseRequestController@getDpmRejectById', 'as' => 'purchase_request.getDpmRejectById'] );
 
     Route::get('purchase_order/{id}', ['uses' => 'Logistic\PurchaseOrderController@show', 'as' => 'purchase_order.show'] );
 
@@ -138,6 +151,11 @@ Route::group(['middleware' => ['auth']],  function () {
     Route::get('purchase_revision_datatables', ['uses' => 'Logistic\PurchaseRequestRevisionController@datatables', 'as' => 'purchase_revision.datatables'] );
     Route::get('purchase_revision_edit/{id}', ['uses' => 'Logistic\PurchaseRequestRevisionController@edit', 'as' => 'purchase_revision.edit'] );
     Route::post('purchase_revision_publish', ['uses' => 'Logistic\PurchaseRequestRevisionController@publish', 'as' => 'purchase_revision.publish'] );
+
+    Route::get('logistic/ctp', ['uses' => 'Logistic\ChangeTypePoController@index', 'as' => 'logistic.ctp.index']);
+    Route::get('logistic/ctp_datatables', ['uses' => 'Logistic\ChangeTypePoController@datatables', 'as' => 'logistic.ctp.datatables'] );
+    Route::post('logistic/ctp/change-type', ['uses' => 'Logistic\ChangeTypePoController@changeType', 'as' => 'logistic.ctp.changeType'] );
+    Route::post('logistic/ctp/change-type-multiple', ['uses' => 'Logistic\ChangeTypePoController@changeTypeMultiple', 'as' => 'logistic.ctp.changeTypeMultiple'] );
 
     //Master Company
     Route::resource('company', 'Master\CompanyController');
@@ -178,7 +196,7 @@ Route::group(['middleware' => ['auth']],  function () {
     Route::get('notifications', ['uses' => 'Admin\NotificationController@index', 'as' => 'notifications'] );
     Route::get('notifications/{id}', ['uses' => 'Admin\NotificationController@show', 'as' => 'notifications.show'] );
     Route::get('notifications_clear', ['uses' => 'Admin\NotificationController@clear', 'as' => 'notifications.clear'] );
-  
+
 });
 
 
@@ -190,8 +208,26 @@ Route::group(['middleware' => ['auth']],  function () {
 
 Route::group(['prefix' => 'purchasing', 'as' => 'purchasing.', 'middleware'=>['auth']], function () {
 
+    //DPH
+    Route::resource('dph', 'Purchasing\DphController');
+    Route::get('dph_datatables', ['uses' => 'Purchasing\DphController@datatables', 'as' => 'dph.datatables'] );
+    Route::post('dph_store', ['uses' => 'Purchasing\DphController@store', 'as' => 'dph.store'] );
+    Route::get('dph_create', ['uses' => 'Purchasing\DphController@create', 'as' => 'dph.create'] );
+    Route::get('dph_print', ['uses' => 'Purchasing\DphController@print', 'as' => 'dph.print'] );
+    Route::get('dph_create_list_item', ['uses' => 'Purchasing\DphController@create_list_item', 'as' => 'dph.create_list_item'] );
+    Route::get('dph_show/{id}', ['uses' => 'Purchasing\DphController@show', 'as' => 'dph.show'] );
+    Route::get('dph_show_edit/{id}', ['uses' => 'Purchasing\DphController@show_edit', 'as' => 'dph.show_edit'] );
+    Route::post('dph_toApproval/{id}', ['uses' => 'Purchasing\DphController@toApproval', 'as' => 'dph.toApproval'] );
+    Route::post('dph_updateNotes/{id}', ['uses' => 'Purchasing\DphController@updateNotes', 'as' => 'dph.updateNotes'] );
+    Route::post('dph_cancel/{id}', ['uses' => 'Purchasing\DphController@cancel', 'as' => 'dph.cancel'] );
+
+    Route::post('dph_add_store', ['uses' => 'Purchasing\DphController@add_store', 'as' => 'dph.add_store'] );
+    Route::get('dph_add_supplier', ['uses' => 'Purchasing\DphController@add_supplier', 'as' => 'dph.add_supplier'] );
+    Route::post('delete_supplier', ['uses' => 'Purchasing\DphController@delete_supplier', 'as' => 'dph.delete_supplier'] );
+
     Route::resource('po', 'Purchasing\PoController');
     Route::post('po_delete', ['uses' => 'Purchasing\PoController@delete', 'as' => 'po.delete']);
+    Route::post('po_email', ['uses' => 'Purchasing\PoController@email', 'as' => 'po.email']);
     Route::get('po_datatables', ['uses' => 'Purchasing\PoController@datatables', 'as' => 'po.datatables'] );
     Route::get('po_search', ['uses' => 'Purchasing\PoController@search', 'as' => 'po.search'] );
     Route::get('po_print/{id}/{type}', ['uses' => 'Purchasing\PoController@print', 'as' => 'po.print'] );
@@ -203,12 +239,20 @@ Route::group(['prefix' => 'purchasing', 'as' => 'purchasing.', 'middleware'=>['a
     Route::get('po_remove_item', ['uses' => 'Purchasing\PoController@remove', 'as' => 'po.remove_item'] );
     Route::get('get_po', ['uses' => 'Purchasing\PoController@loadData'] );
     Route::get('get_po_lpb/', ['uses' => 'Purchasing\PoController@getPOlpb'] );
-
-    Route::get('dph/{id}', ['uses' => 'Purchasing\PrController@dph', 'as' => 'dph'] );
-    Route::post('dph_store', ['uses' => 'Purchasing\PrController@dph_store', 'as' => 'dph.store'] );
+    Route::get('getUpdateDate/{id}', ['uses' => 'Purchasing\PoController@getUpdateDate', 'as' => 'po.getUpdateDate'] );
+    Route::put('po.update_date/{id}', ['uses' => 'Purchasing\PoController@storeUpdateDate', 'as' => 'po.update_date'] );
+    Route::get('po_export_2_admin', ['uses' => 'Purchasing\PoController@export_2_admin', 'as' => 'po.export_2_admin'] );
+    
+    
+    // EMAIL TAMBAHAN
+    Route::get('get_info_po/{id}', ['uses' => 'Purchasing\PoController@getInfoPo', 'as' => 'po.get_info_po'] );
+    Route::get('Attachment_po/{id}', ['uses' => 'Purchasing\PoController@checkAttachment', 'as' => 'po.Attachment_po'] );
 
     Route::get('pr', ['uses' => 'Purchasing\PrController@index', 'as' => 'pr'] );
     Route::get('pr_show/{id}', ['uses' => 'Purchasing\PrController@show', 'as' => 'pr.show'] );
+    Route::get('pr_cancel/{id}', ['uses' => 'Purchasing\PrController@cancel', 'as' => 'pr.cancel'] );
+    Route::post('pr_close/{id}', ['uses' => 'Purchasing\PrController@closePR', 'as' => 'pr.closepr'] );
+    Route::get('pr_detail/{id}', ['uses' => 'Purchasing\PrController@detail', 'as' => 'pr.detail'] );
     Route::get('pr_history/{id}', ['uses' => 'Purchasing\PrController@history', 'as' => 'pr.history'] );
     Route::get('pr_datatables', ['uses' => 'Purchasing\PrController@datatables', 'as' => 'pr.datatables'] );
     Route::get('pr_category/{id}', ['uses' => 'Purchasing\PrController@category', 'as' => 'pr.category'] );
@@ -241,6 +285,9 @@ Route::group(['prefix' => 'purchasing', 'as' => 'purchasing.', 'middleware'=>['a
     Route::get('approval/config/{id}', ['uses' => 'Purchasing\ApprovalController@config', 'as' => 'approval.config']);
     Route::get('approval_datatables', ['uses' => 'Purchasing\ApprovalController@datatables', 'as' => 'approval.datatables'] );
     Route::post('approval_store', ['uses' => 'Purchasing\\ApprovalController@store', 'as' => 'approval.store']);
+    //APPROVAL DPH
+    Route::get('approval/config_dph/{id}', ['uses' => 'Purchasing\ApprovalController@config_dph', 'as' => 'approval.config_dph']);
+    Route::post('approval_store_dph', ['uses' => 'Purchasing\\ApprovalController@store_dph', 'as' => 'approval.store_dph']);
 
     Route::resource('po_terms', 'Purchasing\PoTermController')->except(['show']);
     Route::post('po_terms_delete', ['uses' => 'Purchasing\PoTermController@delete', 'as' => 'po_terms.delete']);
@@ -264,6 +311,7 @@ Route::group(['prefix' => 'purchasing', 'as' => 'purchasing.', 'middleware'=>['a
     Route::get('get_notes/{id?}', ['uses' => 'Purchasing\PoNotesController@getNotesDetail', 'as' => 'get_notes'] );
     Route::get('get_supplier', ['uses' => 'Purchasing\SupplierController@loadData', 'as' => 'get_supplier'] );
     Route::get('get_payment_term', ['uses' => 'Purchasing\SupplierController@getPaymentTerm','as' => 'get_payment_term'] );
+    Route::get('get_payment_method', ['uses' => 'Purchasing\SupplierController@getPaymentMethod','as' => 'get_payment_method'] );
     Route::get('get_supplier_pic/{pid?}', ['uses' => 'Purchasing\SupplierController@getSupplierContact','as' => 'get_supplier_pic'] );
     Route::get('get_supplier_pic_detail/{id?}', ['uses' => 'Purchasing\SupplierController@getSupplierContactDetail','as' => 'get_supplier_pic_detail'] );
     Route::get('get_pr/{location}', ['uses' => 'Logistic\PurchaseRequestController@getPR'] );
@@ -278,6 +326,39 @@ Route::group(['prefix' => 'purchasing', 'as' => 'purchasing.', 'middleware'=>['a
     Route::get('monitoring_pr_search', ['uses' => 'Purchasing\MonitoringItemController@search', 'as' => 'monitoring_pr.search'] );
     Route::get('monitoring_pr_export', ['uses' => 'Purchasing\MonitoringItemController@export', 'as' => 'monitoring_pr.export'] );
     Route::get('monitoring_pr_detail/{id}', ['uses' => 'Purchasing\MonitoringItemController@detail', 'as' => 'monitoring_pr.detail'] );
+
+    //Monitoring Item PO
+    Route::get('monitoring_po', ['uses' => 'Purchasing\MonitoringItemPoController@index', 'as' => 'monitoring_po'] );
+    Route::get('monitoring_po_datatables', ['uses' => 'Purchasing\MonitoringItemPoController@datatables', 'as' => 'monitoring_po.datatables'] );
+    Route::get('monitoring_po_search', ['uses' => 'Purchasing\MonitoringItemPoController@search', 'as' => 'monitoring_po.search'] );
+    Route::get('monitoring_po_export', ['uses' => 'Purchasing\MonitoringItemPoController@export', 'as' => 'monitoring_po.export'] );
+    Route::get('monitoring_po_show/{id}', ['uses' => 'Purchasing\MonitoringItemPoController@show', 'as' => 'monitoring_po.show'] );
+
+    //Master Push Mail
+    Route::get('po_post_mails', ['uses' => 'Purchasing\PoPostMailsController@index', 'as' => 'po_post_mails']);
+    Route::get('po_post_mails_datatables', ['uses' => 'Purchasing\PoPostMailsController@datatables', 'as' => 'po_post_mails.datatables'] );
+    Route::get('po_post_mails_create', ['uses' => 'Purchasing\PoPostMailsController@create', 'as' => 'po_post_mails.create']);
+    Route::get('po_post_mails_edit/{id}', ['uses' => 'Purchasing\PoPostMailsController@edit', 'as' => 'po_post_mails.edit']);
+    Route::post('po_post_mails_store', ['uses' => 'Purchasing\PoPostMailsController@store', 'as' => 'po_post_mails.store']);
+    Route::put('po_post_mails_update/{id}', ['uses' => 'Purchasing\PoPostMailsController@update', 'as' => 'po_post_mails.update']);
+
+    // CIRCULAR INVOICES
+    Route::get('circular_invoice', ['uses' => 'Purchasing\CircularInvoiceController@index', 'as' => 'circular_invoice'] );
+    Route::get('circular_invoice_datatables', ['uses' => 'Purchasing\CircularInvoiceController@datatables', 'as' => 'circular_invoice.datatables'] );
+    Route::get('circular_invoice/create', ['uses' => 'Purchasing\CircularInvoiceController@create', 'as' => 'circular_invoice.create'] );
+    Route::post('circular_invoice/store', ['uses' => 'Purchasing\CircularInvoiceController@store', 'as' => 'circular_invoice.store']);
+    Route::post('circular_invoice/publish/{id}', ['uses' => 'Purchasing\CircularInvoiceController@publish', 'as' => 'circular_invoice.publish'] );
+    Route::post('circular_invoice/cancel/{id}', ['uses' => 'Purchasing\CircularInvoiceController@cancel', 'as' => 'circular_invoice.cancel']);
+    Route::get('circular-invoice/{id}/edit', ['uses' => 'Purchasing\CircularInvoiceController@edit', 'as' => 'circular_invoice.edit']);
+    Route::put('circular-invoice/{id}/update', ['uses' => 'Purchasing\CircularInvoiceController@update', 'as' => 'circular_invoice.update']);
+    Route::get('circular-invoice/{id}/show', ['uses' => 'Purchasing\CircularInvoiceController@show', 'as' => 'circular_invoice.show'] );
+    Route::get('circular-invoice/{id}/print', ['uses' => 'Purchasing\CircularInvoiceController@print', 'as' => 'circular_invoice.print'] );
+    Route::get('circular-invoice/print-multiple', ['uses' => 'Purchasing\CircularInvoiceController@printMultiple', 'as' => 'circular_invoice.print_multiple'] );
+    Route::get('circular_invoice/ci_po', ['uses' => 'Purchasing\CircularInvoiceController@list', 'as' => 'circular_invoice.list'] );
+    Route::get('circular_invoice_list_datatables', ['uses' => 'Purchasing\CircularInvoiceController@list_datatables', 'as' => 'circular_invoice.list_datatables'] );
+    Route::get('circular_invoice_search', ['uses' => 'Purchasing\CircularInvoiceController@search', 'as' => 'circular_invoice.search'] );
+    Route::get('circular_invoice_search_po', ['uses' => 'Purchasing\CircularInvoiceController@search_po', 'as' => 'circular_invoice.search_po'] );
+    Route::post('circular_invoice/selesai', ['uses' => 'Purchasing\CircularInvoiceController@selesai', 'as' => 'circular_invoice.selesai'] );
 
 });
 
@@ -301,6 +382,12 @@ Route::group(['prefix' => 'approval', 'as' => 'approval.', 'middleware'=>['auth'
     Route::post('po_update_multiple', ['uses' => 'Approval\PoController@updateMultiple', 'as' => 'po.update.multiple'] );
     Route::get('po_datatables', ['uses' => 'Approval\PoController@datatables', 'as' => 'po.datatables'] );
 
+    Route::get('dph', ['uses' => 'Approval\DphController@index', 'as' => 'dph.index'] );
+    Route::get('dph_set/{id}', ['uses' => 'Approval\DphController@set', 'as' => 'dph.set'] );
+    Route::get('dph_datatables', ['uses' => 'Approval\DphController@datatables', 'as' => 'dph.datatables'] );
+    Route::post('dph_update/{id}', ['uses' => 'Approval\DphController@update', 'as' => 'dph.update'] );
+    // Route::post('dph_update_multiple', ['uses' => 'Approval\DphController@updateMultiple', 'as' => 'dph.update.multiple'] );
+
 });
 
 
@@ -312,8 +399,28 @@ Route::group(['prefix' => 'approval', 'as' => 'approval.', 'middleware'=>['auth'
 
 Route::group(['prefix' => 'logistic', 'as' => 'logistic.', 'middleware'=>['auth']], function () {
 
+    Route::resource('master_data_report','Logistic\MasterDataReportController');
+    Route::get('master_data_report.pending_po', ['uses' => 'Logistic\MasterDataReportController@pending_po', 'as' => 'master_data_report.pending_po'] );
+    Route::get('master_data_report.pending_pr', ['uses' => 'Logistic\MasterDataReportController@pending_pr', 'as' => 'master_data_report.pending_pr'] );
+    Route::get('master_data_report.pending_approval', ['uses' => 'Logistic\MasterDataReportController@pending_approval', 'as' => 'master_data_report.pending_approval'] );
+
     Route::get('monitoring', ['uses' => 'Logistic\MonitoringController@index', 'as' => 'monitoring.dpm'] );
     Route::get('monitoring_datatables', ['uses' => 'Logistic\MonitoringController@datatables', 'as' => 'monitoring.dpm.datatables'] );
+
+    Route::get('monitoring_pending', ['uses' => 'Logistic\MonitoringController@index_pending', 'as' => 'monitoring.dpm_pending'] );
+    Route::get('monitoring_datatables_pending', ['uses' => 'Logistic\MonitoringController@datatables_pending', 'as' => 'monitoring.dpm.datatables_pending'] );
+
+    //DAHBOARD PENDING LOGISTIK
+    Route::get('monitoring_count_dpm_pending', ['uses' => 'Logistic\MonitoringController@getDPMPending', 'as' => 'monitoring.monitoring_count_dpmp'] );
+    Route::get('monitoring_count_pr_pending', ['uses' => 'Logistic\MonitoringController@getPRPending', 'as' => 'monitoring.monitoring_count_prp'] );
+    Route::get('monitoring_count_pol_pending', ['uses' => 'Logistic\MonitoringController@getPOLPending', 'as' => 'monitoring.monitoring_count_polp'] );
+    Route::get('monitoring_count_poj_pending', ['uses' => 'Logistic\MonitoringController@getPOJPending', 'as' => 'monitoring.monitoring_count_pojp'] );
+    Route::get('monitoring_count_lpb_pending', ['uses' => 'Logistic\MonitoringController@getLPBPending', 'as' => 'monitoring.monitoring_count_lpbp'] );
+    Route::get('monitoring_count_spb_pending', ['uses' => 'Logistic\MonitoringController@getSPBPending', 'as' => 'monitoring.monitoring_count_spbp'] );
+    Route::get('export_lpb_pending', ['uses' => 'Logistic\MonitoringController@export_lpb_pending', 'as' => 'monitoring.export_lpb_pending'] );
+
+    Route::get('monitoring_datatables_logistic', ['uses' => 'Logistic\MonitoringController@datatables_logistic', 'as' => 'monitoring.dpm.datatables_logistic'] );
+    Route::get('monitoring_datatables_lpb_dashboard', ['uses' => 'Logistic\MonitoringController@datatables_lpb_dashboard', 'as' => 'monitoring.dpm.datatables_lpb_dashboard'] );
     Route::get('monitoring_detail/{id}', ['uses' => 'Logistic\MonitoringController@detail', 'as' => 'monitoring.dpm.detail'] );
     Route::get('monitoring_search', ['uses' => 'Logistic\MonitoringController@search', 'as' => 'monitoring.dpm.search'] );
     Route::post('monitoring_export/', ['uses' => 'Logistic\MonitoringController@export', 'as' => 'monitoring.dpm.export'] );
@@ -328,6 +435,32 @@ Route::group(['prefix' => 'logistic', 'as' => 'logistic.', 'middleware'=>['auth'
     Route::get('monitoring_item_datatables', ['uses' => 'Logistic\MonitoringItemController@datatables', 'as' => 'monitoring.item.datatables'] );
     Route::get('monitoring_item_detail/{id}', ['uses' => 'Logistic\MonitoringItemController@detail', 'as' => 'monitoring.item.detail'] );
     Route::get('monitoring_item_search', ['uses' => 'Logistic\MonitoringItemController@search', 'as' => 'monitoring.item.search'] );
+    Route::get('monitoring_item_log/{id}', ['uses' => 'Logistic\MonitoringItemController@getLogItems', 'as' => 'monitoring.item.log'] );
+
+    // Monitoring PR
+    Route::get('monitoring_pr', ['uses' => 'Logistic\MonitoringItemPrController@index', 'as' => 'monitoring.item_pr'] );
+    Route::get('monitoring_pr_datatables', ['uses' => 'Logistic\MonitoringItemPrController@datatables', 'as' => 'monitoring.item_pr.datatables'] );
+
+    //Monitoring Item LPB
+    Route::get('monitoring_lpb', ['uses' => 'Logistic\MonitoringItemLpbController@index', 'as' => 'monitoring.item_lpb'] );
+    Route::get('monitoring_lpb_datatables', ['uses' => 'Logistic\MonitoringItemLpbController@datatables', 'as' => 'monitoring.item_lpb.datatables'] );
+    Route::get('monitoring_lpb_export', ['uses' => 'Logistic\MonitoringItemLpbController@export', 'as' => 'monitoring_lpb.export'] );
+    Route::get('data_item_lpb/{product_id}/{company_id}', ['uses' => 'Logistic\MonitoringItemLpbController@getDataMonitoringItemLpb', 'as' => 'monitoring_lpb.data_item_lpb']);
+
+    //Monitoring Item SPB
+    Route::get('monitoring_spb', ['uses' => 'Logistic\MonitoringItemSpbController@index', 'as' => 'monitoring.item_spb'] );
+    Route::get('monitoring_spb_datatables', ['uses' => 'Logistic\MonitoringItemSpbController@datatables', 'as' => 'monitoring.item_spb.datatables'] );
+    
+    // Monitoring BPB Jakarta
+    Route::get('monitoring_bpb_jakarta', ['uses' => 'Logistic\MonitoringItemBpbJakartaController@index', 'as' => 'monitoring.item_bpb_jakarta']);
+    Route::get('monitoring_bpb_jakarta_datatables', ['uses' => 'Logistic\MonitoringItemBpbJakartaController@datatables', 'as' => 'monitoring.item_bpb_jakarta.datatables'] );
+
+    // Monitoring BPB Lokal
+    Route::get('monitoring_bpb_lokal', ['uses' => 'Logistic\MonitoringItemBpbLokalController@index', 'as' => 'monitoring.item_bpb_lokal']);
+    Route::get('monitoring_bpb_lokal_datatables', ['uses' => 'Logistic\MonitoringItemBpbLokalController@datatables', 'as' => 'monitoring.item_bpb_lokal.datatables'] );
+
+    // Route::get('monitoring_lpb_search', ['uses' => 'Logistic\MonitoringItemLpbController@search', 'as' => 'monitoring_lpb.search'] );
+    // Route::get('monitoring_lpb_show/{id}', ['uses' => 'Logistic\MonitoringItemLpbController@show', 'as' => 'monitoring_lpb.show'] );
 
 
 /*
@@ -341,10 +474,17 @@ Route::group(['prefix' => 'logistic', 'as' => 'logistic.', 'middleware'=>['auth'
     Route::get('lpb_po_datatabels', ['uses' => 'Logistic\LpbController@listDatatables', 'as' => 'lpb.list.datatables'] );
     Route::get('lpb_datatables', ['uses' => 'Logistic\LpbController@datatables', 'as' => 'lpb.datatables'] );
     Route::get('lpb_search', ['uses' => 'Logistic\LpbController@search', 'as' => 'lpb.search'] );
+    Route::get('lpb_view_revisi/{id}', ['uses' => 'Logistic\LpbController@view_revisi', 'as' => 'lpb.view_revisi']);
+    Route::post('lpb_revisi/{id}', ['uses' => 'Logistic\LpbController@revisi', 'as' => 'lpb.revisi']);
     Route::post('lpb_delete', ['uses' => 'Logistic\LpbController@delete', 'as' => 'lpb.delete']);
     Route::get('lpb_print/{id}/{type}', ['uses' => 'Logistic\LpbController@print', 'as' => 'lpb.print'] );
     Route::get('lpb_detail/{id}', ['uses' => 'Logistic\LpbController@detail', 'as' => 'lpb.detail'] );
     Route::get('lpb_export/', ['uses' => 'Logistic\LpbController@export', 'as' => 'lpb.export'] );
+
+    Route::post('close_lpb/{id}', ['uses' => 'Logistic\LpbController@close', 'as' => 'lpb.close_lpb'] );
+
+    Route::get('get_dokumen_lpb/{id}', ['uses' => 'Logistic\LpbController@getDokumenLpbById', 'as' => 'lpb.get_dokumen_lpb'] );
+    Route::post('lpb_upload_dokumen', ['uses' => 'Logistic\LpbController@uploadDokumenLpb', 'as' => 'lpb.upload_dokumen'] );
 
     Route::resource('spb', 'Logistic\SpbController', ['parameters' => ['create' => 'id']]);
     Route::get('spb_datatables', ['uses' => 'Logistic\SpbController@datatables', 'as' => 'spb.datatables'] );
@@ -359,6 +499,10 @@ Route::group(['prefix' => 'logistic', 'as' => 'logistic.', 'middleware'=>['auth'
     Route::get('spb_popup/{id}', ['uses' => 'Logistic\SpbController@popup', 'as' => 'spb.popup'] );
     Route::get('spb_items', ['uses' => 'Logistic\SpbController@remove', 'as' => 'spb.item'] );
     Route::get('spb_remove_lpb', ['uses' => 'Logistic\SpbController@remove_lpb', 'as' => 'spb.remove_lpb'] );
+    Route::get('get_dokumen_spb/{id}', ['uses' => 'Logistic\SpbController@getDokumenSpbById', 'as' => 'spb.get_dokumen_spb'] );
+    Route::post('spb_upload_dokumen', ['uses' => 'Logistic\SpbController@uploadDokumenSpb', 'as' => 'spb.upload_dokumen'] );
+    Route::post('spb_set_done/{id}', ['uses' => 'Logistic\SpbController@set_done', 'as' => 'spb.set_done'] );
+    Route::get('get_item_spb_by_id/{id}', ['uses' => 'Logistic\SpbController@getProductItemById', 'as' => 'spb.getItem'] );
 
 
     Route::resource('bpb', 'Logistic\BpbController', ['parameters' => ['create' => 'id']]);
@@ -371,6 +515,9 @@ Route::group(['prefix' => 'logistic', 'as' => 'logistic.', 'middleware'=>['auth'
     Route::get('bpb_export/', ['uses' => 'Logistic\BpbController@export', 'as' => 'bpb.export'] );
     Route::post('bpb_publish/{id}', ['uses' => 'Logistic\BpbController@publish', 'as' => 'bpb.publish'] );
 
+    Route::get('get_dokumen_bpb/{id}', ['uses' => 'Logistic\BpbController@getDokumenBpbById', 'as' => 'bpb.get_dokumen_bpb'] );
+    Route::post('bpb_upload_dokumen', ['uses' => 'Logistic\BpbController@uploadDokumenBpb', 'as' => 'bpb.upload_dokumen'] );
+
     Route::resource('bpb_franco', 'Logistic\BpbFrancoController', ['parameters' => ['create' => 'id']]);
     Route::get('bpb_franco_datatables', ['uses' => 'Logistic\BpbFrancoController@datatables', 'as' => 'bpb_franco.datatables'] );
     Route::get('bpb_franco_spb', ['uses' => 'Logistic\BpbFrancoController@list', 'as' => 'bpb_franco.list'] );
@@ -380,6 +527,9 @@ Route::group(['prefix' => 'logistic', 'as' => 'logistic.', 'middleware'=>['auth'
     Route::get('bpb_franco_print/{id}/{type}', ['uses' => 'Logistic\BpbFrancoController@print', 'as' => 'bpb_franco.print'] );
     Route::get('bpb_franco_export/', ['uses' => 'Logistic\BpbFrancoController@export', 'as' => 'bpb_franco.export'] );
     Route::post('bpb_franco_publish/{id}', ['uses' => 'Logistic\BpbFrancoController@publish', 'as' => 'bpb.publish'] );
+
+    Route::get('get_dokumen_bpb_franco/{id}', ['uses' => 'Logistic\BpbFrancoController@getDokumenBpbFrancoById', 'as' => 'bpb_franco.get_dokumen_bpb_franco'] );
+    Route::post('bpb_franco_upload_dokumen', ['uses' => 'Logistic\BpbFrancoController@uploadDokumenBpbFranco', 'as' => 'bpb_franco.upload_dokumen'] );
 
     Route::resource('inventory', 'Logistic\InventoryController');
     Route::get('inventory_datatables', ['uses' => 'Logistic\InventoryController@datatables', 'as' => 'inventory.datatables'] );
@@ -393,6 +543,37 @@ Route::group(['prefix' => 'logistic', 'as' => 'logistic.', 'middleware'=>['auth'
     Route::post('inventory_proses/', ['uses' => 'Logistic\InventoryController@proses', 'as' => 'inventory.proses'] );
     Route::get('inventory_print_qr', ['uses' => 'Logistic\InventoryController@print_qr', 'as' => 'inventory.print_qr'] );
     Route::match(['get', 'post'], 'inventory_import', ['uses' => 'Logistic\InventoryController@import', 'as' => 'inventory.import']);
+    Route::get('inventory_print_single/{id}', ['uses' => 'Logistic\InventoryController@print_single', 'as' => 'inventory.print_single'] );
+    Route::get('inventory_print_merge', ['uses' => 'Logistic\InventoryController@print_merge', 'as' => 'inventory.print_merge'] );
+
+    // SCAN
+    Route::get('inventory_scan_qr', ['uses' => 'Logistic\InventoryController@scan_qr', 'as' => 'inventory.scan_qr'] );
+    Route::post('inventory_store_scan_qr', ['uses' => 'Logistic\InventoryController@store_scan_qr', 'as' => 'inventory.store_scan_qr'] );
+    Route::get('inventory_check-uuid/{uuid}', ['uses' => 'Logistic\InventoryController@checkUuid', 'as' => 'inventory.checkUuid'] );
+    Route::get('inventory_fetch_produk_by_uuid/{uuid}', ['uses' => 'Logistic\InventoryController@fetch_produk_by_uuid', 'as' => 'inventory.fetch_produk_by_uuid'] );
+    Route::post('store_status_label_applied', ['uses' => 'Logistic\InventoryController@store_status_label_applied', 'as' => 'inventory.store_status_label_applied'] );
+
+    Route::resource('master_user_asset', 'Logistic\MasterUserAssetController');
+    Route::get('master_user_asset_datatables', ['uses' => 'Logistic\MasterUserAssetController@datatables', 'as' => 'master_user_asset_datatables.datatables'] );
+
+
+    // ASSET
+    Route::resource('inventory_asset', 'Logistic\InventoryAssetController');
+    Route::get('inventory_asset_datatables', ['uses' => 'Logistic\InventoryAssetController@datatables', 'as' => 'inventory_asset_datatables.datatables'] );
+    Route::get('get_product_by_req', ['uses' => 'Logistic\InventoryAssetController@getProductByReq','as' => 'get_product_by_req' ] );
+    Route::get('get_data_relation/{type?}/{product_id?}', ['uses' => 'Logistic\InventoryAssetController@getDataRelation','as' => 'get_data_relation']);
+    Route::post('create_instant', ['uses' => 'Logistic\InventoryAssetController@create_instant','as' => 'inventory_asset.create_instant' ] );
+    Route::get('get_data_department_by_company/{company_id?}', ['uses' => 'Logistic\InventoryAssetController@getDataDeptByCompany','as' => 'get_data_department_by_company']);
+    Route::get('get_data_location_by_company/{company_id?}', ['uses' => 'Logistic\InventoryAssetController@getDataLocByCompany','as' => 'get_data_location_by_company']);
+    Route::get('inventory_asset_print/{id}', ['uses' => 'Logistic\InventoryAssetController@print', 'as' => 'inventory_asset.print'] );
+    Route::post('inventory_asset_print_merge', ['uses' => 'Logistic\InventoryAssetController@print_merge', 'as' => 'inventory_asset.print_merge'] );
+    Route::resource('parent_inventory_asset', 'Logistic\ParentInventoryAssetController');
+    Route::get('parent_inventory_asset_datatables', ['uses' => 'Logistic\ParentInventoryAssetController@datatables', 'as' => 'parent_inventory_asset_datatables.datatables'] );
+    Route::resource('user_inventory_asset', 'Logistic\UserInventoryAssetController');
+    Route::get('user_inventory_asset_datatables', ['uses' => 'Logistic\UserInventoryAssetController@datatables', 'as' => 'user_inventory_asset_datatables.datatables'] );
+
+    Route::post('inventory_asset/{id}', ['uses' => 'Logistic\InventoryAssetController@destroy', 'as' => 'logistic.inventory_asset.destroy'] );
+    Route::get('parent_inventory_asset_print/{id}', ['uses' => 'Logistic\ParentInventoryAssetController@print', 'as' => 'parent_inventory_asset.print']);
 
     Route::get('inventory_mutation', ['uses' => 'Logistic\InventoryMutationController@index', 'as' => 'inventory.mutation'] );
     Route::get('inventory_mutation_export', ['uses' => 'Logistic\InventoryMutationController@export', 'as' => 'inventory.mutation.export'] );
@@ -424,6 +605,10 @@ Route::group(['prefix' => 'logistic', 'as' => 'logistic.', 'middleware'=>['auth'
     Route::get('writeoff/{id}', ['uses' => 'Logistic\InventoryController@writeoff','as' => 'inventory.writeoff']);
     Route::post('writeoff_store', ['uses' => 'Logistic\InventoryController@storeWriteoff','as' => 'inventory.writeoff.store']);
     Route::get('writeoff_print/{id}', ['uses' => 'Logistic\InventoryController@getPrintWriteoff', 'as' => 'inventory.writeoff.print'] );
+
+    //AdjustmentMerge
+    Route::get('adjustment_merge', ['uses' => 'Logistic\InventoryController@adjustment_merge','as' => 'inventory.adjustment_merge']);
+    Route::post('adjustment_store_merge', ['uses' => 'Logistic\InventoryController@storeAdjustment_merge','as' => 'inventory.adjustment_merge.store']);
 
     Route::resource('write_off', 'Logistic\WriteOffController')->except(['show']);
     Route::get('write_off_datatables', ['uses' => 'Logistic\WriteOffController@datatables', 'as' => 'write_off.datatables'] );
@@ -513,6 +698,14 @@ Route::group(['prefix' => 'logistic', 'as' => 'logistic.', 'middleware'=>['auth'
     Route::get('stock_opname_datatables', ['uses' => 'Logistic\StockOpnameController@datatables', 'as' => 'stock_opname.datatables'] );
     Route::post('stock_opname_export', ['uses' => 'Logistic\StockOpnameController@export', 'as' => 'stock_opname.export'] );
 
+    Route::resource('insurance', 'Logistic\InsuranceController', ['parameters' => ['create' => 'id']]);
+    Route::get('insurance_datatables', ['uses' => 'Logistic\InsuranceController@datatables', 'as' => 'insurance.datatables'] );
+    Route::get('insurance_spb', ['uses' => 'Logistic\InsuranceController@list', 'as' => 'insurance.list'] );
+    Route::get('insurance_print/{id}/{type}', ['uses' => 'Logistic\InsuranceController@print', 'as' => 'insurance.print'] );
+    Route::post('insurance_export', ['uses' => 'Logistic\InsuranceController@export', 'as' => 'insurance.export'] );
+    Route::get('insurance_list_datatables', ['uses' => 'Logistic\InsuranceController@listDatatables', 'as' => 'insurance.list.datatables'] );
+    Route::get('insurance_approved/{id}', ['uses' => 'Logistic\InsuranceController@approved', 'as' => 'insurance.approved'] );
+    Route::post('insurance_approved_update', ['uses' => 'Logistic\InsuranceController@update_approved', 'as' => 'insurance.update_approved']);
 });
 
 
@@ -537,6 +730,38 @@ Route::group(['prefix' => 'accounting', 'as' => 'accounting.', 'middleware'=>['a
 
 
 Route::get('/', [ 'middleware' => 'auth','uses' => 'DashboardController@index']);
+Route::get('export_new_dashboard', ['uses' => 'DashboardController@export_new', 'as' => 'export_new_dashboard'] );
+Route::get('export_instan/{bulan}/{tahun}', ['uses' => 'DashboardController@export_instan', 'as' => 'export_instan'] );
+Route::get('export_instan_pending_table', ['uses' => 'DashboardController@export_instan_pending_table', 'as' => 'export_instan_pending_table'] );
+Route::get('pdf/{bulan}/{tahun}', ['uses' => 'DashboardController@pdf', 'as' => 'pdf'] );
+
+Route::get('export_instan_item_lpb_30Days', ['uses' => 'DashboardController@export_instan_item_lpb_30Days', 'as' => 'export_instan_item_lpb_30Days'] );
+
+Route::get('POHaritaShipping/{id}/{uuid}', ['uses' => 'PoController@show', 'as' => 'po_off_auth.show'] );
+
+Route::get('PrintPO/{doc_no}/{id}/{type}/{uuid}', ['uses' => 'PoController@print', 'as' => 'print_po.no_auth'] );
+
+// UNTUK MONITORING ITEM BPB
+Route::get('shipping/getAllDataItemBpb', ['uses' =>'API\ApiController@getAllDataItemBpb','as' => 'api.shipping.get_all_data_item_bpb']);
+
+// UNTUK MENAMPILKAN SEMUA DOKUMEN BPB
+Route::get('shipping/getAllBpbData', ['uses' =>'API\ApiController@getAllBpbData','as' => 'api.shipping.get_all_bpb_data']);
+
+// UNTUK MENAMPILKAN SHOW BPB BY ID
+Route::get('shipping/getBpbDataByIdBpb/{id}', ['uses' =>'API\ApiController@getBpbDatabyIdBpb','as' => 'api.shipping.get_bpb_data_by_id_bpb']);
+
+// Route::get('shipping/testGetData', ['uses' =>'API\ApiController@testGetData','as' => 'api.shipping.testGetData']);
+
+// FIX API
+Route::get('apiPoShipping', ['uses' =>'API\ApiController@apiPoShipping','as' => 'api.apiPoShipping']);
+
+// SHOW DATA ASSET
+Route::get('inventory_asset/{id}/{uuid}', ['uses' => 'InventoryAssetController@show', 'as' => 'inventory_asset_no_auth.show'] );
+Route::get('download_lampiran_inventory_asset/download_lampiran/{idd}', ['uses' => 'InventoryAssetController@downloadLampiran', 'as' => 'download_lampiran_inventory_asset'] );
+
+//API TO SHIP-HR
+Route::get('transferAssetData', ['uses' =>'API\ShipHrTransferController@transferAssetData','as' => 'api.transferAssetData']);
+Route::get('getAssetDataById/{id_hash}', ['uses' =>'API\ShipHrTransferController@getAssetDataById','as' => 'api.getAssetDataById']);
 
 Auth::routes();
 

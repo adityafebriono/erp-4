@@ -20,12 +20,17 @@
                 <a href="{{ route('purchasing.po.index') }}" class="nav-link"> <i class="ti-arrow-left"></i> Kembali  </a>
             </div>
             <div class="col-sm-6">
-                <a href="#" onclick="printAll()" class="btn btn-outline border-dark float-right  ml-2">
-                    <i class="ti-printer icon-lg"></i> Print
-                </a>
-                <a href="#" class="btn btn-outline border-dark float-right" data-toggle="collapse" data-target="#filter">
-                    <i class="ti-search icon-lg"></i> FILTER  | EXPORT
-                </a>
+                 @php
+                    use Illuminate\Support\Facades\Gate;
+                @endphp
+                @if(!Gate::allows('po_monitoring'))
+                    <a href="#" onclick="printAll()" class="btn btn-outline border-dark float-right  ml-2">
+                        <i class="ti-printer icon-lg"></i> Print
+                    </a>
+                    <a href="#" class="btn btn-outline border-dark float-right" data-toggle="collapse" data-target="#filter">
+                        <i class="ti-search icon-lg"></i> FILTER  | EXPORT
+                    </a>
+                @endif
             </div>
         </div>
         <hr>
@@ -36,20 +41,24 @@
                 <div class="bd p-20">
                     <div class="form-group row">
                         @if(Auth::user()->data_access == 1)
-                            <div class="col-auto">
+                            <div class="col-2">
                                 <label>Purchaser</label>
                                 {!! Form::select('purchaser_id', $purchaser, $data['purchaser_id'], ['class' => 'form-control select2']) !!}
                             </div>
                         @endif
-                        <div class="col-auto">
+                        <div class="col-2">
                             <label>Project</label>
                             {!! Form::select('project_id', $project, $data['project_id'], ['class' => 'form-control select2']) !!}
                         </div>
-                        <div class="col-auto">
+                        <div class="col-2">
+                            <label>Department</label>
+                            {!! Form::select('department_id', $department, old('department_id'), ['class' => 'form-control select2']) !!}
+                        </div>
+                        <div class="col-2">
                             <label>Supplier</label>
                             {!! Form::select('supplier_id', $supplier, $data['supplier_id'], ['class' => 'form-control select2']) !!}
                         </div>
-                        <div class="col-auto">
+                        <div class="col-3">
                             <label>Periode</label>
                             <div class="input-group w-100">
                                 <input type="text" name="start_date" class="form-control datepicker m-r-n-1" placeholder="mm/dd/yyyy"  required value="{{ $data['start_date'] }}">
@@ -79,6 +88,7 @@
                     <tr>
                         <th> </th>
                         <th>No. PO</th>
+                        <th>No. DPH</th>
                         <th>No. PR</th>
                         <th>Supplier</th>
                         @if(Auth::user()->data_access == 1)
@@ -93,10 +103,113 @@
         </div>
     </div>
 
+    <div class="modal fade" id="modalUpdateTimePO" tabindex="-1" role="dialog" aria-labelledby="modalUpdateTimePOLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalUpdateTimePOLabel">UPDATE PO</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div id="detailFormEdit"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="modalCancelPo2" tabindex="-1" role="dialog" aria-labelledby="modalCancelPo2Label" aria-hidden="true">
+        <div class="modal-dialog modal-lg" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalCancelPo2Label">CANCEL PO</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div id="detailFormCancelPo2"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="modalMdEmail" tabindex="-1" role="dialog" aria-labelledby="myModalLabel"
+        data-backdrop="static" data-keyboard="false">
+        <div class="modal-dialog modal-lg" role="document" style="box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);">
+            <div class="modal-content" style="border: 2px solid #0088c1; border-radius: 10px;">
+                <div class="modal-header" style="background-color: #0088c1">
+                    <h5 class="modal-title" style="color: white" id="modalMdEmailTitle">PUSH MAIL PO</h5>
+                    <button type="button" class="close" style="color: white" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body" style="margin: 20px; max-height: 600px; overflow-y: auto;">
+                    <div class="modalError"></div>
+                    <div id="modalMdEmailContent"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
 @endsection
 
 @section('js')
     <script>
+        window.addEventListener("pageshow", function (event) {
+            if (event.persisted) {
+            window.location.reload();
+            }
+        });
+$(document).on('click', '.btn-update-time-po', function() {
+            var po_id = $(this).data('id');
+            var url = "{{ route('purchasing.po.getUpdateDate', ['id' => ':id']) }}".replace(':id', po_id);
+            $.ajax({
+                url: url,
+                method: 'GET',
+                success: function(response) {
+                    $('#detailFormEdit').html(`
+                        <div style="display: flex; justify-content: flex-start; margin-bottom: 10px;">
+                            <span style="font-weight: bold; margin-right: 10px; min-width: 120px;">NO PO</span>
+                            <span style="flex-grow: 1; text-align: left;">: ${response.doc_no}</span>
+                        </div>
+                        <br>
+                        <div style="display: flex; justify-content: flex-start; margin-bottom: 10px;">
+                            <span style="font-weight: bold; margin-right: 10px; min-width: 120px;"></span>
+                            <span style="flex-grow: 1; text-align: left;">: mm/dd/yyyy</span>
+                        </div>
+                        <form action="{{ route('purchasing.po.update_date', ['id' => 'ID_PLACEHOLDER']) }}" method="POST" enctype="multipart/form-data">
+                            @method('PUT')
+                            @csrf
+                            <input name="po_id" type="hidden" value="${response.id}" />
+                            <div style="display: flex; justify-content: flex-start; margin-bottom: 10px;">
+                                <span style="font-weight: bold; margin-right: 10px; min-width: 120px;">Tanggal Kirim</span>
+                                <span style="flex-grow: 1; text-align: left;">
+                                    <input class="form-control" name="delivery_date" type="date" value="${response.delivery_date}" />
+                                </span>
+                            </div>
+                            <div style="display: flex; justify-content: flex-start; margin-bottom: 10px;">
+                                <span style="font-weight: bold; margin-right: 10px; min-width: 120px;">Estimasi Tiba</span>
+                                <span style="flex-grow: 1; text-align: left;">
+                                    <input class="form-control" name="estimated_receipt" type="date" value="${response.estimated_receipt}" />
+                                </span>
+                            </div>
+                            <div style="display: flex; justify-content: flex-end; margin-top: 10px;">
+                                <button class="btn btn-danger" type="submit">Update</button>
+                            </div>
+                        </form>
+                    `);
+
+                    $('#detailFormEdit form').attr('action', function(i, val) {
+                        return val.replace('ID_PLACEHOLDER', response.id);
+                    });
+                },
+                error: function() {
+                    $('#detailFormEdit').html('<p>Error loading PO details.</p>');
+                }
+            });
+        });
         
         $(document).ready(function() {
             var rows_selected = [];
@@ -118,6 +231,7 @@
                 columns: [
                     {data: 'id'},
                     {data: 'doc_no', name: 'doc_no'},
+                    {data: 'no_dph', name: 'dph.doc_no'},
                     {data: 'no_pr', name: 'purchase_requisitions.doc_no'},
                     {data: 'supplier', name: 'suppliers.name'},
                     @if(Auth::user()->data_access == 1)
@@ -128,9 +242,9 @@
                     {data: 'action', name: 'action', orderable: false, searchable: false}
                 ],
                 @if(Auth::user()->data_access == 1)
-                    "order": [[ 5, "desc" ]],
+                    "order": [[ 6, "desc" ]],
                 @else
-                    "order": [[ 4, "desc" ]],
+                    "order": [[ 5, "desc" ]],
                 @endif
                 'rowCallback': function(row, data, dataIndex){
                     var rowId = data['id'];
@@ -266,6 +380,9 @@
                 }else{
                     var id = arr_id;
                     $('input[name="po_id"]').val(id);
+					setTimeout(function() {
+                        window.location.reload();
+                    }, 1000);
                 }
             });
 
@@ -304,5 +421,67 @@
             }, true);
         }
        
+        $(document).on('click', '.modalMdEmail', function (e) {
+            e.preventDefault();
+            var url = $(this).attr('value');
+            $('#modalMdEmailContent').html('');
+            $('.modalError').html('');
+
+            $.ajax({
+                url: url,
+                type: 'GET',
+                dataType: 'html',
+                success: function (response) {
+                    $('#modalMdEmailContent').html(response);
+                    $('#modalMdEmail').modal('show');
+                },
+                error: function (xhr, status, error) {
+                    $('.modalError').html('<div class="alert alert-danger">Failed to load history item. Please try again later.</div>');
+                }
+            });
+        });
+
+        $(document).on('click', '.btn-cancel-po-2', function () {
+            var po_id = $(this).data('id');
+            var actionUrl = $(this).data('url');
+            var csrfToken = $('meta[name="csrf-token"]').attr('content');
+            $('#detailFormCancelPo2').html(`
+                <form id="formCancelPo${po_id}" action="${actionUrl}" method="POST" enctype="multipart/form-data">
+                    <input type="hidden" name="_token" value="${csrfToken}">
+                    <input name="po_id" type="hidden" value="${po_id}" />
+
+                    <label>Alasan Cancel : </label>
+                    <br>
+                    <input id="reason${po_id}" type="hidden" name="reason" value="">
+                    <div style="width: 100%;">
+                        <trix-editor input="reason${po_id}"></trix-editor>
+                    </div>
+                    <!-- Tempat munculnya error -->
+                    <div id="error-reason-${po_id}" class="text-danger" style="margin-top: 5px; display: none;"></div>
+
+                    <br><br>
+                    <input type="hidden" name="isPR" value="0" />
+                    <label>
+                        <input class="magic-checkbox" name="isPR" type="checkbox" value="1" id="checkisPR${po_id}" />
+                        <label for="checkisPR${po_id}">
+                            Checklist Jika Akan Cancel Sampai Dengan Purchase Request (PR) dan Item PR Tidak Dapat Dibuat PO Kembali
+                        </label>
+                    </label>
+                    <hr>
+                    <div style="display: flex; justify-content: flex-end; margin-top: 10px;">
+                        <button class="btn btn-danger" type="submit">Submit</button>
+                    </div>
+                </form>
+            `);
+            $(`#formCancelPo${po_id}`).on('submit', function (e) {
+                var reasonValue = $(`#reason${po_id}`).val().trim();
+                if (reasonValue === '') {
+                    e.preventDefault();
+                    $(`#error-reason-${po_id}`).text('Alasan cancel wajib diisi.').show();
+                } else {
+                    $(`#error-reason-${po_id}`).text('').hide();
+                }
+            });
+        });
     </script>
 @stop

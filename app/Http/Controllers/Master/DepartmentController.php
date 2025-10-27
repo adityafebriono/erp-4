@@ -21,7 +21,6 @@ class DepartmentController extends Controller
 
     function __construct()
     {
-        $this->middleware('permission:setting_company');
     }
 
     /**
@@ -32,6 +31,7 @@ class DepartmentController extends Controller
     public function index(Request $request)
     {
       
+        $this->middleware('permission:setting_company');
         $id = Hashids::decode($request->id);
         $company = Company::findOrFail($id['0']);
         
@@ -83,7 +83,7 @@ class DepartmentController extends Controller
      */
     public function create(Request $request)
     {
-       
+        $this->middleware('permission:setting_company');
         $id = Hashids::decode($request->id);
         $company = Company::findOrFail($id['0']);
 
@@ -118,7 +118,7 @@ class DepartmentController extends Controller
      */
     public function edit($id, Request $request)
     {
-      
+        $this->middleware('permission:setting_company');
         $company_id = Hashids::decode($request->company_id);
         $company = Company::findOrFail($company_id['0']);
 
@@ -137,6 +137,7 @@ class DepartmentController extends Controller
     public function update(Request $request, $id)
     {
        
+        $this->middleware('permission:setting_company');
         $department = Department::findOrFail($id);
         $data = $request->all();
         if($request->get('status')) $data['status'] = 1;
@@ -155,6 +156,7 @@ class DepartmentController extends Controller
      */
     public function destroy($id, Request $request)
     {
+        $this->middleware('permission:setting_company');
         $department  = Department::findOrFail($id);
         $department->delete();
         return redirect()->route('department.index',['id'=> $request->company_id])->with(['success' => 'Delete was successful!']);
@@ -174,6 +176,7 @@ class DepartmentController extends Controller
     public function export(Request $request)
     {
 
+        $this->middleware('permission:setting_company');
         $id = Hashids::decode($request->id);
         $company_id = $id['0'];
         
@@ -201,6 +204,7 @@ class DepartmentController extends Controller
 
 
     public function import(Request $request){
+        $this->middleware('permission:setting_company');
         if($request->isMethod('get')){
             $id     = Hashids::decode($request->id);
             $company= Company::findOrFail($id['0']);

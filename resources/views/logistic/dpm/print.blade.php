@@ -85,7 +85,7 @@
 								{!! $item->productPartNumber != NULL ? '<small> PN: '.$item->productPartNumber.'</small>' : '' !!} {!! $item->productBrand != NULL ? '<small>Brand: '.$item->productBrand.'</small>' : '' !!}
 							</td>
 							<td>{{ $item->qty }} {{ $item->measure }}</td>
-							<td>{!! $item->notes !!}</td>
+							<td style="width: 250px !important;">{!! $item->notes !!}</td>
 							<td>{{ $item->flag == "normal" ? "Normal" : "Urgent" }}</td>
 							<td>{{ date('d/m/Y',strtotime( $item->needed_on_date)) }}</td>
 							<td>{{ $item->approved }} <br><small>

@@ -111,6 +111,7 @@ class InventoryController extends Controller
         ->select('inventories.*',
         'master_item_products.name AS productName', 
         'master_item_brands.name AS productBrand',
+        'locations.alias AS aliasss',
         'master_item_products.code AS productCode', 
         'master_item_products.part_number AS productPartNumber',
         'locations.name AS location',
@@ -120,11 +121,15 @@ class InventoryController extends Controller
         ->leftJoin('master_item_products', 'master_item_products.id', '=', 'inventories.product_id')
         ->leftJoin('master_item_brands', 'master_item_brands.id', '=', 'master_item_products.brand_id')
         ->leftJoin('measures', 'measures.id', '=', 'inventories.measure_id')
+        ->where('inventories.deleted',false)
         ->when(!empty($request->get('amp;location_id')), function ($query) use ($request) {
             return $query->where('inventories.location_id',$request->get('amp;location_id'));
         })
         ->when(!empty($request->get('amp;item_id')), function ($query) use ($request) {
             return $query->where('master_item_products.item_id',$request->get('amp;item_id'));
+        })
+        ->when(!empty($request->get('amp;stock_onhand')), function ($query) use ($request) {
+            return $query->where('inventories.stock_onhand','>',0);
         })
         ->when(!empty($request->get('status')), function ($query) use ($request) {
             return $query->where('inventories.stock_status',$request->get('status'));
@@ -198,13 +203,27 @@ class InventoryController extends Controller
             }else{
                 $kind = "<label class='badge badge-danger mr-2' style='padding: .1em .4em;' data-toggle='tooltip' title='Slow Moving' >&nbsp;</label>";
             }
-            $brand  =  $result->productBrand != NULL ? ' Brand: '.$result->productBrand : '';
+            $brand  =  $result->productBrand != NULL ? ' Brand: '.$result->productBrand : 'Brand: -';
             return $kind.$result->productName."<br><small>". $brand."</small>";
         })
         ->editColumn('updated_at', function ($result) {
             return $result->updated_at ? with(new Carbon($result->updated_at))->format('d/m/Y H:i:s') : '';
         })
-        ->rawColumns(['action', 'status','productName','kind','price'])
+        ->editColumn('productCode', function ($result) {
+            if ($result->label_print) {
+                // Jika label_print ada, periksa status_label_applied
+                if ($result->status_label_applied == 0) {
+                    return '<span style="color:blue;">' . $result->productCode . '</span>';
+                } else {
+                    return '<span style="color:green; font-weight:bold;">' . $result->productCode . '</span>';
+                }
+            } else {
+                // Jika label_print tidak ada, tampilkan produkCode biasa
+                return '<span>' . $result->productCode . '</span>';
+            }
+        })
+
+        ->rawColumns(['action', 'status','productName','kind','price','productCode'])
         ->make(true);
 
     }
@@ -327,9 +346,24 @@ class InventoryController extends Controller
         if (! Gate::allows('inventory')) {
             return abort(401);
         }
+
+        $request->validate([
+            'image' => 'image|mimes:jpeg,png,jpg,gif|max:5120', // 5120 KB = 5 MB
+        ]);
+
         $inventory = Inventory::findOrFail($id);
 
         $data = $request->all();
+
+        if ($request->has('image')) {
+            $image = $request->file('image');
+            $name = Str::random(15).time();
+            $folder = '/uploads/image_item_inventory/';
+            $filePath = $folder . $name. '.' . $image->getClientOriginalExtension();
+            $this->uploadOne($image, $folder, 'public', $name);
+            $data['image'] = $filePath;
+        }
+
         $data['price']          = str_replace(",", "", $request->get('price'));
         $data['updated_by']     = Auth::user()->id;
         if($request->get('kind') != "Dead Stock"){
@@ -350,7 +384,7 @@ class InventoryController extends Controller
         if (! Gate::allows('inventory')) {
             return abort(401);
         }
-        $query = 'status='.$request->get('status').'&item_id='. $request->get('item_id')."&location_id=".$request->get('location_id');
+        $query = 'status='.$request->get('status').'&item_id='. $request->get('item_id')."&location_id=".$request->get('location_id')."&stock_onhand=".$request->get('stock_onhand');
         $data = $request->all();
         $search = "Cari Berdasarkan: ";
 
@@ -415,6 +449,19 @@ class InventoryController extends Controller
             header('Content-Disposition: attachment;filename="your_name.xls"');
             header('Cache-Control: max-age=0');
             return (new FastExcel($query))->download('inventory-'.date('d-m-Y').'.xlsx', function ($inv) {
+                $label_print = $inv->label_print;
+                $status_label_applied = $inv->status_label_applied;
+
+                $statusQR = '';
+                if($label_print) {
+                    if($status_label_applied === 1) {
+                        $statusQR = 'Sudah di print dan sudah di tempel';
+                    } else {
+                        $statusQR = 'Sudah di print';
+                    }
+                } else {
+                    $statusQR = 'Belum di print';
+                }
                 return [
                     'No'            => $inv->number,
                     'Nomor Rak'     => $inv->code_rack,
@@ -435,11 +482,11 @@ class InventoryController extends Controller
                     'Lokasi'        => $inv->location,
                     'Tipe Barang'   => $inv->kind,
                     'Keterangan'    => $inv->notes,
+                    'id_inv'        => $inv->id,
+                    'Status QR'     => $statusQR
                 ];
             });
         }
-
-
     }
 
     public function export_aging(Request $request)
@@ -843,7 +890,7 @@ class InventoryController extends Controller
         if ($request->hasFile('file')) {
             $file = $request->file('file');
             $name = 'adj_'.time();
-            $folder = 'uploads/inventory/'.date('Y').'/'.date('M').'/';
+            $folder = '/uploads/inventory/'.date('Y').'/'.date('M').'/';
             $filePath = $folder . $name. '.' . $file->getClientOriginalExtension();
             $this->uploadOne($file, $folder, 'public', $name);
             $data['file'] = $filePath;
@@ -890,6 +937,131 @@ class InventoryController extends Controller
             DB::rollback();
             return redirect()->back()->withInput()->withErrors(['error' => $e->getMessage()]);
         }
+    }
+
+    public function adjustment_merge(Request $request)
+    {
+        if (!Gate::allows('adjustment')) {
+            return abort(401);
+        }
+        if ($request->has('inv_id')) {
+            $invID = explode(',', $request->get('inv_id'));
+            $inventories = DB::table('inventories')
+            ->select('inventories.*',
+                'master_item_products.name AS productName', 
+                'master_item_brands.name AS brand', 
+                'master_item_products.code AS productCode', 
+                'master_item_products.part_number AS productPartNumber',
+                'locations.id AS locationID',
+                'locations.name AS location',
+                'measures.name AS unit')
+            ->leftJoin('locations', 'locations.id', '=', 'inventories.location_id')
+            ->leftJoin('master_item_products', 'master_item_products.id', '=', 'inventories.product_id')
+            ->leftJoin('master_item_brands', 'master_item_brands.id', '=', 'master_item_products.brand_id')
+            ->leftJoin('measures', 'measures.id', '=', 'inventories.measure_id')
+            ->whereIn('inventories.id', $invID)
+            ->orderByRaw(DB::raw("array_position(ARRAY[" . implode(',', $invID) . "], inventories.id)"))
+            ->get();
+        }
+        else {
+            return redirect()->back()->withErrors(['Belum melakukan Checklist Item Inventory']);
+        }
+        return view('logistic.inventory.adjustment_merge', compact('inventories'));
+    }
+
+    public function storeAdjustment_merge(Request $request)
+    {
+        if (! Gate::allows('adjustment')) {
+            return abort(401);
+        }
+        $inventCount = count($request->get('inventory_id'));
+        for ($i = $inventCount - 1; $i >= 0; $i--){
+            $data = [];
+
+            $increment = DB::table('inventory_adjustments')
+                ->leftJoin('inventories', 'inventories.id', '=', 'inventory_adjustments.inventory_id')
+                ->whereYear("inventory_adjustments.created_at", date('Y'))
+                ->where('inventories.location_id', $request->get('location_id')[$i])
+                ->get();
+
+            $code = DB::table('locations')
+                ->select('locations.alias AS locationCode', 'companies.alias AS companyCode')
+                ->leftJoin('companies', 'companies.id', '=', 'locations.company_id')
+                ->where('locations.id', $request->get('location_id')[$i])
+                ->first();
+
+            $num = sprintf("%'.05d", count($increment) + 1);
+            $no = "ADJ-" . $code->companyCode . "-" . $code->locationCode . "-" . date('my') . "-" . $num;
+
+            if($request->get('operator_all') == 1){
+                $operatorrr = $request->get('operatorAll');
+            }else{
+                $operatorrr = $request->get('operator')[$i];
+            }
+            if($request->get('reason_all') == 1){
+                $reasonnn = $request->get('reasonAll')?$request->get('reasonAll'):'-';
+            }else{
+                $reasonnn = $request->get('reason')[$i]?$request->get('reason')[$i]:'-';
+            }
+            
+            $data['inventory_id'] = $request->get('inventory_id')[$i];
+            $data['reason'] = $reasonnn;
+            $data['doc_no'] = $no;
+            $data['qty_awal'] = $request->get('qty_awal')[$i];
+            $data['operator'] = $operatorrr;
+            $data['qty_fisik'] = $request->get('qty_fisik')[$i];
+            $data['created_by'] = Auth::user()->id;
+            if ($request->hasFile('file') != null) {
+                $file = $request->file('file');
+                $name = 'adj_' . time();
+                $folder = '/uploads/inventory/' . date('Y') . '/' . date('M') . '/';
+                $filePath = $folder . $name . '.' . $file->getClientOriginalExtension();
+                $this->uploadOne($file, $folder, 'public', $name);
+                $data['file'] = $filePath;
+            }
+
+            DB::beginTransaction();
+
+            try {
+                $inventory = Inventory::findOrFail($request->get('inventory_id')[$i]);
+                
+                $adjustment = InventoryAdjustment::insert($data);
+                $dataInv['stock_onhand'] = $request->get('qty_fisik')[$i];
+                if ($request->get('qty_fisik')[$i] > $request->get('qty_awal')[$i]) {
+                    $dataInv['in'] = $inventory->in + $request->get('qty_fisik')[$i] - $request->get('qty_awal')[$i];
+                } else {
+                    $dataInv['out'] = $inventory->out + $request->get('qty_awal')[$i] - $request->get('qty_fisik')[$i];
+                }
+                $dataInv['stock_status'] = getStatusInventory($inventory->stock_max, $inventory->stock_min, $request->get('qty_fisik')[$i], 'raw');
+                $inventory->update($dataInv);
+
+                if ($request->get('qty_fisik')[$i] > $request->get('qty_awal')[$i]) {
+                    $invHistory = [
+                        'inventory_id' => $request->get('inventory_id')[$i],
+                        'qty_in' => $request->get('qty_fisik')[$i] - $request->get('qty_awal')[$i],
+                        'qty_awal' => $request->get('qty_awal')[$i],
+                        'message' => $no,
+                        'description' => $request->get('reason')[$i]
+                    ];
+                } else {
+                    $invHistory = [
+                        'inventory_id' => $request->get('inventory_id')[$i],
+                        'qty_out' => $request->get('qty_awal')[$i] - $request->get('qty_fisik')[$i],
+                        'qty_awal' => $request->get('qty_awal')[$i],
+                        'message' => $no,
+                        'description' => $request->get('reason')[$i]
+                    ];
+                }
+
+                InventoryHistory::insert($invHistory);
+
+                DB::commit();
+            } catch (\Exception $e) {
+                DB::rollback();
+                return redirect()->back()->withInput()->withErrors(['error' => $e->getMessage()]);
+            }
+        }
+        return redirect()->route('logistic.adjustment_stock.index', ['id' => Hashids::encode($request->get('inventory_id')[$i + 1])])->with(['success' => 'Berhasil melakukan Adjustment Stock!']);
     }
 
     public function getPrintAdjustment($id)
@@ -1040,56 +1212,57 @@ class InventoryController extends Controller
 
     public function history($id)
     {
-        if (! Gate::allows('inventory')) {
+        if (Gate::allows('inventory') || Gate::allows('inventory_monitoring') ) {
+            $id = Hashids::decode($id);
+    
+            $inventory = DB::table('inventories')
+            ->select('inventories.*',
+            'master_item_products.name AS productName', 
+            'master_item_products.code AS productCode', 
+            'master_item_products.part_number AS productPartNumber',
+            'locations.id AS locationID',
+            'locations.name AS location',
+            'companies.name AS company',
+            'measures.name AS unit')
+            ->leftJoin('locations', 'locations.id', '=', 'inventories.location_id')
+            ->leftJoin('companies', 'companies.id', '=', 'locations.company_id')
+            ->leftJoin('master_item_products', 'master_item_products.id', '=', 'inventories.product_id')
+            ->leftJoin('measures', 'measures.id', '=', 'inventories.measure_id')
+            ->where('inventories.id', $id['0'])
+            ->first();
+    
+            return view('logistic.inventory.history',compact('inventory'));
+            
+        } else{
             return abort(401);
         }
-        $id = Hashids::decode($id);
-
-        $inventory = DB::table('inventories')
-        ->select('inventories.*',
-        'master_item_products.name AS productName', 
-        'master_item_products.code AS productCode', 
-        'master_item_products.part_number AS productPartNumber',
-        'locations.id AS locationID',
-        'locations.name AS location',
-        'companies.name AS company',
-        'measures.name AS unit')
-        ->leftJoin('locations', 'locations.id', '=', 'inventories.location_id')
-        ->leftJoin('companies', 'companies.id', '=', 'locations.company_id')
-        ->leftJoin('master_item_products', 'master_item_products.id', '=', 'inventories.product_id')
-        ->leftJoin('measures', 'measures.id', '=', 'inventories.measure_id')
-        ->where('inventories.id', $id['0'])
-        ->first();
-
-        return view('logistic.inventory.history',compact('inventory'));
     }
 
     public function historyDatatables($id)
     {
-        if (! Gate::allows('inventory')) {
+        if (Gate::allows('inventory') || Gate::allows('inventory_monitoring') ) {
+            $id = Hashids::decode($id);
+            $result = Inventory::getHistoryStock($id['0']);
+            return  DataTables::of($result)
+            ->editColumn('stock_awal', function ($result) {
+                return format_number($result->stock_awal);
+            })
+            ->editColumn('qty_in', function ($result) {
+                return format_number($result->qty_in);
+            })
+            ->editColumn('qty_out', function ($result) {
+                return format_number($result->qty_out);
+            })
+            ->editColumn('stock', function ($result) {
+                return format_number($result->stock_awal+$result->qty_in-$result->qty_out);
+            })
+            ->editColumn('created_at', function ($result) {
+                return $result->created ? with(new Carbon($result->created))->format('d M Y  H:i') : '';
+            })
+            ->make(true);
+        }else{
             return abort(401);
         }
-        $id = Hashids::decode($id);
-
-        $result = Inventory::getHistoryStock($id['0']);
-
-        return  DataTables::of($result)
-        ->editColumn('stock_awal', function ($result) {
-            return format_number($result->stock_awal);
-        })
-        ->editColumn('qty_in', function ($result) {
-            return format_number($result->qty_in);
-        })
-        ->editColumn('qty_out', function ($result) {
-            return format_number($result->qty_out);
-        })
-        ->editColumn('stock', function ($result) {
-            return format_number($result->stock_awal+$result->qty_in-$result->qty_out);
-        })
-        ->editColumn('created_at', function ($result) {
-            return $result->created ? with(new Carbon($result->created))->format('d M Y  H:i') : '';
-        })
-        ->make(true);
 
     }
 
@@ -1457,6 +1630,201 @@ class InventoryController extends Controller
                     return redirect()->route('logistic.inventory.index')->with(['error' =>' File is a '.$extension.' file.!! Please upload a valid xls/csv file..!!']);
                 }
             }
+        }
+    }
+
+    public function print_single(Request $request, $id)
+    {
+        $id = Hashids::decode($id);
+
+        $inv_id = $id[0];
+
+        $data = DB::table('inventories')
+            ->select(
+                'inventories.*',
+                'master_item_products.name AS produk',
+                'master_item_products.part_number AS produkpn',
+                'master_item_products.code AS produkcode',
+                'locations.name AS lokasi',
+                'master_item_brands.name AS brand',
+                'master_item_products.code AS doc_no',
+                'measures.name AS measure',
+                'locations.alias AS lokasi_kode',
+                'companies.alias AS company_kode'
+            )
+            ->leftJoin('master_item_products','master_item_products.id','=','inventories.product_id')
+            ->leftJoin('locations','locations.id','=','inventories.location_id')
+            ->leftJoin('companies','companies.id','=','locations.company_id')
+            ->leftJoin('master_item_brands','master_item_brands.id','=','master_item_products.brand_id')
+            ->leftJoin('measures', 'measures.id', '=', 'inventories.measure_id')
+            ->where('inventories.id', '=', $inv_id)
+            ->first();
+
+        $tinggiMM = $request->get('ukuran');
+        $ukuranQr = ($tinggiMM-6) * 3.7;
+        $qrCodeData = QrCode::size($ukuranQr)->generate($data->uuid);
+        $qrCodeBase64 = base64_encode($qrCodeData);
+        $qrCodeImage = 'data:image/png;base64,' . $qrCodeBase64;
+        $lebarMM = $tinggiMM * 3;
+
+        $tinggiPt = $tinggiMM * 2.83465;
+        $lebarPt = $lebarMM * 2.83465;
+
+        DB::table('inventories')
+            ->where('id', $inv_id)
+            ->update(['label_print' => now()]);
+
+        $pdf = Pdf::loadView('logistic.inventory.print_single', compact('data', 'qrCodeImage', 'tinggiMM'))->setPaper([0, 0, $lebarPt, $tinggiPt], 'portrait');
+        return $pdf->download('['.$tinggiMM.'mm]QRCODE-' . $data->doc_no . '.pdf');
+    }
+
+    // Print Label Merge
+    public function print_merge(Request $request)
+    {
+        $rawIds = $request->input('inv_id', []);
+        if (is_string($rawIds)) {
+            $ids = array_filter(array_map('trim', explode(',', $rawIds)));
+        } elseif (is_array($rawIds)) {
+            $ids = $rawIds;
+        } else {
+            $ids = [];
+        }
+
+        $result = DB::table('inventories')
+            ->select(
+                'inventories.*',
+                'master_item_products.name AS produk',
+                'master_item_products.part_number AS produkpn',
+                'master_item_products.code AS produkcode',
+                'locations.name AS lokasi',
+                'master_item_brands.name AS brand',
+                'master_item_products.code AS doc_no',
+                'measures.name AS measure',
+                'locations.alias AS lokasi_kode',
+                'companies.alias AS company_kode'
+            )
+            ->leftJoin('master_item_products','master_item_products.id','=','inventories.product_id')
+            ->leftJoin('locations','locations.id','=','inventories.location_id')
+            ->leftJoin('companies','companies.id','=','locations.company_id')
+            ->leftJoin('master_item_brands','master_item_brands.id','=','master_item_products.brand_id')
+            ->leftJoin('measures','measures.id','=','inventories.measure_id')
+            
+            ->whereIn('inventories.id', $ids)
+            ->orderBy('master_item_products.code','ASC')
+            ->get();
+
+        $tinggiMM = $request->get('ukuran');
+        $ukuranQr = ($tinggiMM-6) * 3.7;
+        $lebarMM = $tinggiMM * 3;
+        $tinggiPt = $tinggiMM * 2.83465;
+        $lebarPt = $lebarMM * 2.83465;
+
+        foreach($result as $data) {
+            $qrCodeData = QrCode::size($ukuranQr)->generate($data->uuid);
+            $qrCodeBase64 = base64_encode($qrCodeData);
+            $qrCodeImage = 'data:image/png;base64,' . $qrCodeBase64;
+            $data->id = $qrCodeImage;
+        }
+
+        DB::table('inventories')
+            ->whereIn('id', $ids)
+            ->update(['label_print' => now()]);
+
+        $pdf = Pdf::loadView('logistic.inventory.print_multiple', compact('result', 'tinggiMM'))->setPaper([0, 0, $lebarPt, $tinggiPt], 'portrait');
+        return $pdf->download('['.$tinggiMM.'mm]-QRCODE-ALL.pdf');
+    }
+
+    public function getInventoryData($uuid)
+    {
+        $inventory = Inventory::where('uuid', $uuid)->first();
+
+        if ($inventory) {
+            return response()->json(['id' => $inventory->id]);
+        } else {
+            return response()->json(['error' => 'Inventory not found'], 404);
+        }
+    }
+
+    public function scan_qr(){
+        $canPrintQR = Gate::allows('print_qr_inventory');
+        return view('logistic.inventory.scan_qr',compact('canPrintQR'));
+    }
+    public function store_scan_qr(Request $request){
+        dd($request);
+    }
+    public function fetch_produk_by_uuid($uuid)
+    {
+        $inventory = DB::table('inventories')
+            ->select(
+                'inventories.*',
+                'master_item_products.id AS product_id',
+                'master_item_products.name AS product_name',
+                'master_item_products.code AS product_code',
+                'master_item_products.part_number AS product_part_number',
+                'measures.name AS measure_name',
+                'locations.name AS location_name',
+                'companies.alias AS company_alias'
+            )
+            ->leftJoin('locations','locations.id','=','inventories.location_id')
+            ->leftJoin('companies','companies.id','=','locations.company_id')
+            ->leftJoin('master_item_products','master_item_products.id','=','inventories.product_id')
+            ->leftJoin('measures','measures.id','=','inventories.measure_id')
+            ->where('uuid','=',$uuid)
+            ->first();
+
+        if (!$inventory) {
+            return response()->json(['message' => 'Data Tidak Ada'], 404);
+        }
+
+        $invHistory = DB::table('inventory_histories')
+            ->select(
+                'id',
+                'message AS doc_no',
+                'qty_in',
+                'qty_out',
+                'description',
+                'created_at AS created',
+                'qty_awal AS stock_awal'
+            )
+            ->where('inventory_id', '=',$inventory->id)
+            ->orderBy('created_at','DESC')
+            ->orderBy('id','DESC')
+            ->get();
+
+        return response()->json([
+            'uuid'                  => $inventory->uuid,
+            'product_id'            => $inventory->product_id,
+            'product_name'          => $inventory->product_name,
+            'product_code'          => $inventory->product_code,
+            'product_part_number'   => $inventory->product_part_number,
+            'stock_onhand'          => $inventory->stock_onhand,
+            'initial'               => $inventory->initial,
+            'in'                    => $inventory->in,
+            'out'                   => $inventory->out,
+            'measure_name'          => $inventory->measure_name,
+            'code_rack'             => $inventory->code_rack,
+            'location_name'         => $inventory->location_name,
+            'company_alias'         => $inventory->company_alias,
+            'status_label_applied'  => $inventory->status_label_applied,
+            'history_data'          => $invHistory
+        ]);
+    }
+
+    public function store_status_label_applied(Request $request)
+    {
+        DB::beginTransaction();
+        try {
+            DB::table('inventories')
+                ->where('uuid','=', $request->uuid)
+                ->update([
+                    'status_label_applied' => 1,
+                    'set_label_applied_by' => Auth::user()->id
+                ]);
+            DB::commit();
+            return back()->with('success', 'Status penempelan label berhasil diubah.');
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return back()->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
         }
     }
 

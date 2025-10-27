@@ -76,7 +76,9 @@ Laporan Penerimaan Barang
                     <th rowspan="2" style="width:300px">Nama Barang</th>
 				    <th rowspan="2" style="width:300px">Spesifikasi</th>
                     <th colspan="2" class="text-center">Jumlah </th>
-                    <th rowspan="2" >Satuan</th>
+                    <th rowspan="2" class="text-center" >Satuan</th>
+                    {{-- <th rowspan="2" class="text-center" >Satuan Inventory</th>
+                    <th rowspan="2" class="text-center" >Konversi</th> --}}
                     <th rowspan="2" style="width:300px">Catatan</th>
                 </tr>
                 <tr>
@@ -92,6 +94,7 @@ Laporan Penerimaan Barang
                     @foreach ($po_items as $item)
                             <tr class="product_{{$item->id}}">
                                 <input name="po_item_id[]" type="hidden" value="{{ $item->id }}">
+                                <input name="" type="hidden" value="{{ $item->productConversion }}" id="conversion_lpb_item{{ $item->id }}">
                                 <input name="pr_item_id[]" type="hidden" value="{{ $item->pr_item_id }}">
                                 <td><input type="checkbox" name="iscreateLPB[]" class="checkSingle magic-checkbox"  value="{{ $item->id }}" id="{{ $item->id }}"><label for="{{ $item->id }}"></label></td>
                                 <td>
@@ -99,7 +102,7 @@ Laporan Penerimaan Barang
                                     <input name="product_id[]" type="hidden" value="{{ $item->product_id }}" >
                                 </td>
                                 <td>
-                                    {{ $item->specification }} <br>
+                                    {!! $item->specification !!} <br>
                                         {{ $item->productBrand != NULL ? 'Brand: '.$item->productBrand : '' }} </small>
                                 </td>
                                 <td class="text-center">{{$item->qty}} 
@@ -113,6 +116,8 @@ Laporan Penerimaan Barang
                                 
                                 <td class="text-center"><input type="number" name="qty[]" class="form-control" id='qty_lpb_{{$item->id}}' value="0" min="0" oninput="this.value = Math.abs(this.value)"></td>
                                 <td>{{ $item->measure }}</td>
+                                {{-- <td>{{ $item->measure_inventory }}</td>
+                                <td id="product_conversion_{{$item->id}}"></td> --}}
                                 <td><textarea name="notes[]" class="form-control"></textarea></td>
                             </tr>
                         @php
@@ -126,7 +131,7 @@ Laporan Penerimaan Barang
     </div>
     <div class="mt-4">
         <a href="{{ route('logistic.lpb.index') }}" class="btn btn-light mr-1 text-uppercase fsz-sm fw-600">{{ trans('Cancel') }}</a>
-        <input class="btn btn-info text-uppercase fsz-sm fw-600" type="submit" name="save" value="Save as Draft" id="btn-draft">
+        <!-- <input class="btn btn-info text-uppercase fsz-sm fw-600" type="submit" name="save" value="Save as Draft" id="btn-draft"> -->
         <input type="hidden" value="0" name="status">
         <input class="btn btn-danger text-uppercase fsz-sm fw-600" type="submit" name="publish" id="btn-submit" value="Publish LPB">
     </div>
@@ -242,7 +247,7 @@ Laporan Penerimaan Barang
         });
 
         $(document).on("click", "#btn-draft", function(e) {
-            $('input[name="status"]').val('0');
+            $('input[name="status"]').val('1');
            
             var _this = $(this);
             var form = _this.parents('form');
@@ -312,6 +317,15 @@ Laporan Penerimaan Barang
             }else {
             $("#checkedAll").prop("checked", false);
             }
+        });
+
+        $('[id^="qty_lpb_"]').change(function() {
+            let id = $(this).attr('id').replace('qty_lpb_', '');
+            let conversion = parseFloat($(`#conversion_lpb_item${id}`).val());
+            let quantity = parseFloat($(this).val());
+            let total = quantity * conversion;
+
+            $(`#product_conversion_${id}`).html(total);
         });
    
     });

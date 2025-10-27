@@ -4,10 +4,18 @@
     Kartu Stock
 @stop
 
+@php 
+    use Illuminate\Support\Facades\Gate;
+@endphp
+
 @section('breadcrumbs')
     <ol class="breadcrumb">
         <li class="breadcrumb-item"><a href="{{ route(ADMIN . '.dashboard') }}">Home</a></li>
-        <li class="breadcrumb-item"><a href="{{ route('logistic.inventory.index') }}">Inventory</a></li>
+        @if(GATE::allows('inventory_monitoring'))
+            <li class="breadcrumb-item"><a href="{{ route('logistic.monitoring.inv') }}">Monitoring Inventory</a></li>
+        @else
+            <li class="breadcrumb-item"><a href="{{ route('logistic.inventory.index') }}">Inventory</a></li>
+        @endif
         <li class="breadcrumb-item active" aria-current="page">Kartu Stock</li>
     </ol>
 @endsection
@@ -18,11 +26,13 @@
 
 	<div class="col-sm-12">
         <div class="bgc-white p-30 bd">
-            <a href="#" class="btn btn-outline border-dark fsz-sm fw-600  float-right mr-2 " data-toggle="collapse" data-target="#filter">
-                <i class="fa fa-file-excel-o text-success"></i> Export
-            </a>
-            <h6><a class="float-left" href="{{ route('logistic.inventory.index') }}"><i class="ti-arrow-left mR-10"></i></a> Inventory</h6>
-            <hr class="mB-30">
+            @if(!Gate::allows('inventory_monitoring'))
+                <h6><a class="float-left" href="{{ route('logistic.inventory.index') }}"><i class="ti-arrow-left mR-10"></i></a> Inventory</h6>
+                <a href="#" class="btn btn-outline border-dark fsz-sm fw-600  float-right mr-2 " data-toggle="collapse" data-target="#filter">
+                    <i class="fa fa-file-excel-o text-success"></i> Export
+                </a>
+                <hr class="mB-30">
+            @endif
             <div class="collapse mB-20" id="filter" aria-expanded="false">
                 <form class="form-horizontal" action="{{ route('logistic.inventory.history.export',$inventory->id)}}" method='GET'>
                     {{ csrf_field() }}
@@ -99,6 +109,15 @@
                             <label class="col-sm-3">Warehouse </label>
                             <div class="col-sm-6">: {{ $inventory->location }}  </div>
                         </div>
+                        <div class="row">
+                            @if ($inventory->image)
+                                <div class="col-sm-3">
+                                    <a id="btn-image">
+                                        <img src="{{ asset('storage'.$inventory->image) }}" alt="Sample Image" id="inventory-image">
+                                    </a>
+                                </div>
+                            @endif
+                        </div>
                        
                     </div>
                 </div>
@@ -129,7 +148,19 @@
 
 @section('js')
     <script>
+        $(document).on('click', "#btn-image", function(e) {
+            Swal.fire({
+            title: "<br><small>{{ $inventory->productName }}</small>",
+            html: `
+                <img src="{{ asset('storage'.$inventory->image) }}" alt="Sample Image" style="max-height:80vh;">
+            `,
+            showCloseButton: true,
+            showConfirmButton: false,
+            });
+        });
+
         $(document).ready(function() {
+
       
             $('#dataTables').DataTable({
                 processing: true,
@@ -152,6 +183,17 @@
                     {data: 'stock', name: 'stock', searchable: false, orderable: false},
                 ]
             });
+
+            function readURL(input) {
+                if (input.files && input.files[0]) {
+                    var reader = new FileReader();
+                    
+                    reader.onload = function (e) {
+                        $('#inventory-image-tag').attr('src', e.target.result);
+                    }
+                    reader.readAsDataURL(input.files[0]);
+                }
+            }
 
         });
     </script>

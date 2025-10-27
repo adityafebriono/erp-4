@@ -49,7 +49,12 @@
                         </div>
                         <div class="col-sm-3">
                             <button type="submit" class="btn btn-info mt-4" id="btn-filter">FILTER</button>
-                            <button type="submit" class="btn btn-danger mt-4" id="btn-export">EXPORT</button>
+                            @php
+                                use Illuminate\Support\Facades\Gate;
+                            @endphp
+                            @if(!GATE::allows('bpb_monitoring'))
+                                <button type="submit" class="btn btn-danger mt-4" id="btn-export">EXPORT</button>
+                            @endif
                         </div>
                     </div>
                     
